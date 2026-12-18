@@ -12,10 +12,9 @@ from check_native_hotspot_budgets import production_source
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO_ROOT
+from _common import NETWORK_WORKSPACE as NETWORK_ROOT, REPO_ROOT
 WORKSPACE_MANIFEST = Path("native/rust/Cargo.toml")
 CRATES_ROOT = Path("native/rust/crates")
-NETWORK_ROOT = Path("native/rust/network")
 NETWORK_MANIFEST = NETWORK_ROOT / "Cargo.toml"
 FUZZ_MANIFEST = Path("native/rust/fuzz/Cargo.toml")
 CRATES_ROOTS = (CRATES_ROOT, NETWORK_ROOT / "crates")
@@ -768,7 +767,7 @@ def workspace_split_violations(repo_root: Path) -> list[Violation]:
 
 TOOLCHAIN_PATH = Path("native/rust/rust-toolchain.toml")
 CLIPPY_CONFIG_PATH = Path("native/rust/clippy.toml")
-PROTECT_SCAN_ROOTS = ("native/rust/crates", "native/rust/network/crates", "core", "app")
+PROTECT_SCAN_ROOTS = tuple(root.as_posix() for root in CRATES_ROOTS) + ("core", "app")
 PROTECT_SCAN_SUFFIXES = {".rs", ".kt", ".java", ".c", ".cc", ".cpp", ".h"}
 
 

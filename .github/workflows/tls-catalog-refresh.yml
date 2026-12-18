@@ -35,4 +35,4 @@ jobs:
           fetch-depth: 0
 
       - name: Check Mozilla CA bundle freshness
-        run: scripts/ci/refresh_mozilla_ca_bundle.sh
+        run: native/rust/network/crates/foundation/ripdpi-tls-profiles/ca-bundle/refresh.sh

@@ -47,30 +47,40 @@ pub enum FailureClass {
     ConfirmGoodDpiSuspected,
 }
 
-impl FailureClass {
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Unknown => "unknown",
-            Self::DnsTampering => "dns_tampering",
-            Self::DnsResolutionFailure => "dns_resolution_failure",
-            Self::TcpReset => "tcp_reset",
-            Self::SilentDrop => "silent_drop",
-            Self::TlsAlert => "tls_alert",
-            Self::HttpBlockpage => "http_blockpage",
-            Self::QuicBreakage => "quic_breakage",
-            Self::Redirect => "redirect",
-            Self::TlsHandshakeFailure => "tls_handshake_failure",
-            Self::ConnectFailure => "connect_failure",
-            Self::StrategyExecutionFailure => "strategy_execution_failure",
-            Self::ConnectionFreeze => "connection_freeze",
-            Self::CapabilitySkipped => "capability_skipped",
-            Self::TuicVersionUnsupported => "tuic_version_unsupported",
-            Self::ShadowTlsVersionMismatch => "shadowtls_version_mismatch",
-            Self::IpBlockSuspect => "ip_block_suspect",
-            Self::MasqueH3TcpUnsupported => "masque_h3_tcp_unsupported",
-            Self::ConfirmGoodDpiSuspected => "confirm_good_dpi_suspected",
+macro_rules! failure_classes {
+    ($($variant:ident => $name:literal,)*) => {
+        impl FailureClass {
+            pub const ALL: &'static [Self] = &[$(Self::$variant,)*];
+
+            pub const fn as_str(self) -> &'static str {
+                match self {
+                    $(Self::$variant => $name,)*
+                }
+            }
         }
-    }
+    };
+}
+
+failure_classes! {
+    Unknown => "unknown",
+    DnsTampering => "dns_tampering",
+    DnsResolutionFailure => "dns_resolution_failure",
+    TcpReset => "tcp_reset",
+    SilentDrop => "silent_drop",
+    TlsAlert => "tls_alert",
+    HttpBlockpage => "http_blockpage",
+    QuicBreakage => "quic_breakage",
+    Redirect => "redirect",
+    TlsHandshakeFailure => "tls_handshake_failure",
+    ConnectFailure => "connect_failure",
+    StrategyExecutionFailure => "strategy_execution_failure",
+    ConnectionFreeze => "connection_freeze",
+    CapabilitySkipped => "capability_skipped",
+    TuicVersionUnsupported => "tuic_version_unsupported",
+    ShadowTlsVersionMismatch => "shadowtls_version_mismatch",
+    IpBlockSuspect => "ip_block_suspect",
+    MasqueH3TcpUnsupported => "masque_h3_tcp_unsupported",
+    ConfirmGoodDpiSuspected => "confirm_good_dpi_suspected",
 }
 
 /// Controls which circumvention arms the engine is allowed to attempt after

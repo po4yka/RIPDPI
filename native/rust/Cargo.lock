@@ -2051,6 +2051,7 @@ dependencies = [
 name = "feature-contract-harness"
 version = "0.1.0"
 dependencies = [
+ "repo-test-support",
  "ripdpi-diagnostics-probes",
  "ripdpi-relay-core",
  "ripdpi-root-helper-protocol",

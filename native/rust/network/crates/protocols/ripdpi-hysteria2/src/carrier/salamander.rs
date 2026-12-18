@@ -362,6 +362,7 @@ mod tests {
     fn upstream_salamander_vectors_match_encode_and_decode() {
         let upstream_tag =
             pinned_upstream_tag(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("SPEC_VERSION.md"));
+        golden_test_support::assert_fixture_tags("hysteria2", &[&upstream_tag]);
         let salamander_dir =
             golden_test_support::network_fixture_path("hysteria2").join(&upstream_tag).join("salamander");
         assert!(salamander_dir.is_dir(), "missing pinned Salamander fixture dir: {salamander_dir:?}");

@@ -111,6 +111,7 @@ pub ripdpi_failure_classifier::FailureClass::TlsHandshakeFailure
 pub ripdpi_failure_classifier::FailureClass::TuicVersionUnsupported
 pub ripdpi_failure_classifier::FailureClass::Unknown
 impl ripdpi_failure_classifier::FailureClass
+pub const ripdpi_failure_classifier::FailureClass::ALL: &'static [Self]
 pub const fn ripdpi_failure_classifier::FailureClass::as_str(self) -> &'static str
 pub enum ripdpi_failure_classifier::FailureStage
 pub ripdpi_failure_classifier::FailureStage::Connect

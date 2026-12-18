@@ -106,6 +106,19 @@ pub fn network_fixture_path(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../contract-fixtures").join(name)
 }
 
+pub fn assert_fixture_tags(protocol: &str, tags: &[&str]) {
+    let directory = network_fixture_path(protocol);
+    let mut found: Vec<String> = fs::read_dir(&directory)
+        .unwrap_or_else(|err| panic!("read {}: {err}", directory.display()))
+        .map(|entry| entry.expect("fixture entry").file_name().to_string_lossy().into_owned())
+        .filter(|name| name != "README.md")
+        .collect();
+    found.sort();
+    let mut expected: Vec<String> = tags.iter().map(ToString::to_string).collect();
+    expected.sort();
+    assert_eq!(found, expected, "{} must hold only the pinned fixture tags", directory.display());
+}
+
 /// Extracts all JSON field key paths from a `serde_json::Value`, recursively.
 /// Returns a sorted list of dot-separated paths (e.g., `["health", "tunnelStats.rxBytes"]`).
 pub fn extract_field_paths(value: &Value) -> Vec<String> {

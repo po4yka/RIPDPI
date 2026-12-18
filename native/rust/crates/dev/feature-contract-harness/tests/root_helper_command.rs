@@ -7,12 +7,13 @@
 //! but forgot the descriptor row" and "added the descriptor row but forgot
 //! the dispatch handler" via the marker check.
 
-use feature_contract_harness::{assert_layer_markers, load_family_manifests, locate_repo_root};
+use feature_contract_harness::{assert_layer_markers, load_family_manifests};
+use repo_test_support::repo_root;
 use ripdpi_root_helper_protocol::{COMMAND_DESCRIPTORS, command_descriptor, validate_request};
 
 #[test]
 fn root_helper_command_manifests_pin_their_cross_layer_markers() {
-    let repo_root = locate_repo_root();
+    let repo_root = repo_root();
     for (_path, manifest) in load_family_manifests("root_helper_command") {
         assert_layer_markers(&repo_root, &manifest);
     }

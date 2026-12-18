@@ -22,12 +22,6 @@
       "path": "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/kind/RelayKindDescriptor.kt",
       "marker": "kindId = RelayKindOff",
       "fixHint": "Add a RelayKindDescriptor row to RelayKindDescriptors with kindId equal to the new constant. The RelayKindDescriptorDriftTest enforces a 1:1 mapping against the resolver registry."
-    },
-    {
-      "id": "rust_transport_descriptor",
-      "path": "native/rust/network/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs",
-      "marker": "\"off\"",
-      "fixHint": "Mirror the Kotlin descriptor row in RELAY_TRANSPORT_REGISTRATIONS with matching capability fields (tcp, udp, reusable, supports_outbound_bind_ip). The 'off' kind has no transport entry — it is the catch-all passthrough; any concrete relay kind needs a row."
     }
   ],
   "checklist": [

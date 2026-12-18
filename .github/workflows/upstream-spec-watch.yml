@@ -1,7 +1,7 @@
 name: Upstream Spec Watch
 
-# Checks each protocol crate's SPEC_VERSION.md metadata, SPEC.md presence, and
-# pinned fixture tags, then uploads a non-blocking pin-inventory report.
+# Checks each protocol crate's SPEC_VERSION.md metadata and SPEC.md presence,
+# then uploads a non-blocking pin-inventory report.
 
 on:
   pull_request:
@@ -11,10 +11,8 @@ on:
       - "native/rust/crates/**/SPEC_VERSION.md"
       - "native/rust/network/crates/**/SPEC_VERSION.md"
       - "native/rust/network/contract-fixtures/**"
-      - "scripts/ci/check_protocol_fixture_versions.py"
       - "scripts/ci/verify_spec_md_present.sh"
       - "scripts/ci/verify_spec_versions.py"
-      - "scripts/tests/test_protocol_fixture_versions.py"
       - ".github/workflows/upstream-spec-watch.yml"
   schedule:
     - cron: "47 9 * * 1"  # Mondays 09:47 UTC
@@ -40,9 +38,6 @@ jobs:
 
       - name: Verify SPEC_VERSION.md format
         run: python3 scripts/ci/verify_spec_versions.py --format-only
-
-      - name: Verify protocol fixture tags
-        run: python3 scripts/ci/check_protocol_fixture_versions.py
 
       - name: Verify SPEC.md presence
         run: bash scripts/ci/verify_spec_md_present.sh

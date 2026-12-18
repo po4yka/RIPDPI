@@ -6,12 +6,13 @@
 //! adds the layer-marker check to catch the case where a contributor adds a
 //! probe but forgets the descriptor table OR the scheduled inventory.
 
-use feature_contract_harness::{assert_layer_markers, load_family_manifests, locate_repo_root};
+use feature_contract_harness::{assert_layer_markers, load_family_manifests};
+use repo_test_support::repo_root;
 use ripdpi_diagnostics_probes::{PROBE_DESCRIPTORS, descriptor_by_probe_type};
 
 #[test]
 fn diagnostics_probe_manifests_pin_their_cross_layer_markers() {
-    let repo_root = locate_repo_root();
+    let repo_root = repo_root();
     for (_path, manifest) in load_family_manifests("diagnostics_probe") {
         assert_layer_markers(&repo_root, &manifest);
     }

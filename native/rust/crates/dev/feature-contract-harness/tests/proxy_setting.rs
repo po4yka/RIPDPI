@@ -9,11 +9,12 @@
 //! per-layer markers (proto field, settings section field, mapper line,
 //! Rust runtime field, Rust default) rather than a registry lookup.
 
-use feature_contract_harness::{assert_layer_markers, load_family_manifests, locate_repo_root};
+use feature_contract_harness::{assert_layer_markers, load_family_manifests};
+use repo_test_support::repo_root;
 
 #[test]
 fn proxy_setting_manifests_pin_their_cross_layer_markers() {
-    let repo_root = locate_repo_root();
+    let repo_root = repo_root();
     let manifests = load_family_manifests("proxy_setting");
     for (_path, manifest) in &manifests {
         assert_layer_markers(&repo_root, manifest);

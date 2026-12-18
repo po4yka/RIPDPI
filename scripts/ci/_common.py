@@ -11,7 +11,8 @@ from pathlib import Path
 
 REPO_ROOT: Path = Path(__file__).resolve().parents[2]
 
-NETWORK_CONTRACT_FIXTURES: Path = Path("native/rust/network/contract-fixtures")
+NETWORK_WORKSPACE: Path = Path("native/rust/network")
+NETWORK_CONTRACT_FIXTURES: Path = NETWORK_WORKSPACE / "contract-fixtures"
 
 _BLOCK_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
 _LINE_COMMENT_RE = re.compile(r"//[^\n]*")
@@ -25,7 +26,7 @@ def strip_comments(text: str) -> str:
 
 RUST_CRATES_ROOTS: tuple[Path, ...] = (
     REPO_ROOT / "native" / "rust" / "crates",
-    REPO_ROOT / "native" / "rust" / "network" / "crates",
+    REPO_ROOT / NETWORK_WORKSPACE / "crates",
 )
 
 

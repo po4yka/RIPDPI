@@ -22,12 +22,6 @@
       "path": "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/kind/RelayKindDescriptor.kt",
       "marker": "kindId = RelayKindSsh",
       "fixHint": "Add a RelayKindDescriptor row to RelayKindDescriptors with kindId = RelayKindSsh and the capability tuple tcp=true, udp=false, reusable=false, supportsOutboundBindIp=false."
-    },
-    {
-      "id": "rust_transport_descriptor",
-      "path": "native/rust/network/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs",
-      "marker": "kind_id: \"ssh\"",
-      "fixHint": "Mirror the Kotlin descriptor row in RELAY_TRANSPORT_REGISTRATIONS with matching capability fields (tcp=true, udp=false, reusable=false, supports_outbound_bind_ip=false) and a build_ssh backend builder."
     }
   ],
   "checklist": [

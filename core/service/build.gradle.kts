@@ -54,6 +54,16 @@ val sharedPriorsPriorsUrl =
 // Same resolver as the rust-native convention plugin: native and BuildConfig cannot disagree.
 val sharedPriorsPublicKeyConfigured = SharedPriorsKey.resolve(project).get().isNotEmpty()
 
+val relayTransportDescriptors =
+    rootProject.layout.projectDirectory
+        .dir(providers.gradleProperty("ripdpi.nativeNetworkWorkspaceDir").get())
+        .file("contract-fixtures/relay_transport_descriptors.json")
+
+tasks.withType<Test>().configureEach {
+    inputs.file(relayTransportDescriptors).withPathSensitivity(PathSensitivity.NONE)
+    systemProperty("ripdpi.relayTransportDescriptors", relayTransportDescriptors.asFile.path)
+}
+
 extensions.configure<LibraryExtension> {
     namespace = "com.poyka.ripdpi.core.service"
 

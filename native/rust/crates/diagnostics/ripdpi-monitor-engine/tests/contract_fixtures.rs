@@ -4,6 +4,7 @@ use std::path::Path;
 
 use golden_test_support::{assert_text_golden, canonicalize_json};
 use repo_test_support::repo_root;
+use ripdpi_failure_classifier::FailureClass;
 use ripdpi_monitor_engine::contracts::connectivity_partial_report_contract_fixture;
 use ripdpi_monitor_engine::wire::{
     DIAGNOSTICS_ENGINE_SCHEMA_VERSION, EngineProgressWire, EngineScanReportWire, EngineScanRequestWire,
@@ -268,11 +269,9 @@ fn emitted_native_outcome_tokens() -> BTreeSet<String> {
         "pub(in crate::connectivity) fn run_verified_upload",
     );
     tokens.extend(quoted_outcome_tokens(&upload).into_iter().filter(|token| token.starts_with("verified_upload_")));
-    tokens.extend(quoted_outcome_tokens(&section(
-        &repo.join("native/rust/network/crates/foundation/ripdpi-failure-classifier/src/types.rs"),
-        "impl FailureClass",
-        "impl FailureStage",
-    )));
+    tokens.extend(
+        FailureClass::ALL.iter().map(|class| class.as_str().to_string()).filter(|token| is_outcome_token(token)),
+    );
     for path in [
         "native/rust/crates/diagnostics/ripdpi-diagnostics-runner/src/connectivity/endpoint/selective_matrix.rs",
         "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/connectivity/selective_matrix.rs",
@@ -353,13 +352,6 @@ fn function_body(path: &Path, signature: &str) -> String {
         }
     }
     panic!("unclosed function body for {signature}");
-}
-
-fn section(path: &Path, start_marker: &str, end_marker: &str) -> String {
-    let source = fs::read_to_string(path).expect("source");
-    let start = source.find(start_marker).expect("section start");
-    let end = source[start..].find(end_marker).map(|offset| start + offset).expect("section end");
-    source[start..end].to_string()
 }
 
 fn quoted_outcome_tokens(segment: &str) -> BTreeSet<String> {

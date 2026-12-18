@@ -1,0 +1,18 @@
+[
+  {"kind_id": "hysteria2", "tcp": true, "udp": true, "reusable": true, "supports_outbound_bind_ip": false},
+  {"kind_id": "tuic_v5", "tcp": true, "udp": true, "reusable": true, "supports_outbound_bind_ip": true},
+  {"kind_id": "vless", "tcp": true, "udp": true, "reusable": true, "supports_outbound_bind_ip": true},
+  {"kind_id": "vless_reality", "tcp": true, "udp": true, "reusable": false, "supports_outbound_bind_ip": true},
+  {"kind_id": "mieru", "tcp": true, "udp": false, "reusable": true, "supports_outbound_bind_ip": false},
+  {"kind_id": "ssh", "tcp": true, "udp": false, "reusable": false, "supports_outbound_bind_ip": false},
+  {"kind_id": "cloudflare_tunnel", "tcp": true, "udp": false, "reusable": true, "supports_outbound_bind_ip": true},
+  {"kind_id": "chain_relay", "tcp": true, "udp": false, "reusable": false, "supports_outbound_bind_ip": true},
+  {"kind_id": "masque", "tcp": true, "udp": true, "reusable": true, "supports_outbound_bind_ip": false},
+  {"kind_id": "shadowtls_v3", "tcp": true, "udp": false, "reusable": false, "supports_outbound_bind_ip": true},
+  {"kind_id": "trojan", "tcp": true, "udp": true, "reusable": false, "supports_outbound_bind_ip": true},
+  {"kind_id": "anytls", "tcp": true, "udp": true, "reusable": true, "supports_outbound_bind_ip": true},
+  {"kind_id": "shadowsocks", "tcp": true, "udp": true, "reusable": false, "supports_outbound_bind_ip": true},
+  {"kind_id": "snell", "tcp": true, "udp": false, "reusable": false, "supports_outbound_bind_ip": true},
+  {"kind_id": "tor", "tcp": true, "udp": false, "reusable": true, "supports_outbound_bind_ip": false},
+  {"kind_id": "naiveproxy", "tcp": true, "udp": false, "reusable": false, "supports_outbound_bind_ip": false}
+]

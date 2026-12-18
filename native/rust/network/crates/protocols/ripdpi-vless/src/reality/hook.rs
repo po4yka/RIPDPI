@@ -454,7 +454,7 @@ mod tests {
     use std::time::Duration;
     use x25519_dalek::{PublicKey, StaticSecret};
 
-    const BORING_HOOK_VECTOR: &str = include_str!("../../tests/reality_hook_vector.json");
+    const BORING_HOOK_VECTOR: &str = include_str!("../../../../../contract-fixtures/reality_hook_vector.json");
     const REALITY_HOOK_FIXED_NOW_SECS: u32 = 1_700_000_000;
     const REALITY_HOOK_SHORT_ID: &[u8] = &[0xAB, 0xCD];
 

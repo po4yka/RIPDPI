@@ -1,5 +1,5 @@
 {
- "total": 44209,
+ "total": 44202,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 16,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -1721,7 +1721,7 @@
   "native/rust/crates/android/ripdpi-warp-android/src/registry.rs": 1,
   "native/rust/crates/android/ripdpi-warp-android/src/telemetry.rs": 21,
   "native/rust/crates/android/ripdpi-warp-android/src/vpn_protect.rs": 32,
-  "native/rust/crates/dev/feature-contract-harness/src/lib.rs": 67,
+  "native/rust/crates/dev/feature-contract-harness/src/lib.rs": 61,
   "native/rust/crates/dev/feature-contract-harness/tests/diagnostics_probe.rs": 7,
   "native/rust/crates/dev/feature-contract-harness/tests/manifest_self_check.rs": 9,
   "native/rust/crates/dev/feature-contract-harness/tests/proxy_setting.rs": 13,
@@ -2748,6 +2748,7 @@
   "native/rust/network/crates/foundation/ripdpi-socks5-core/src/util/stream.rs": 23,
   "native/rust/network/crates/foundation/ripdpi-socks5-core/src/util/target_addr.rs": 25,
   "native/rust/network/crates/foundation/ripdpi-subprocess-protect/src/lib.rs": 107,
+  "native/rust/network/crates/foundation/ripdpi-tls-profiles/ca-bundle/refresh.sh": 15,
   "native/rust/network/crates/foundation/ripdpi-tls-profiles/src/builder/apply.rs": 5,
   "native/rust/network/crates/foundation/ripdpi-tls-profiles/src/builder/mod.rs": 4,
   "native/rust/network/crates/foundation/ripdpi-tls-profiles/src/builder/trust.rs": 18,
@@ -3123,7 +3124,6 @@
   "scripts/ci/package_native_symbols.py": 3,
   "scripts/ci/phase16_pcap_summary.py": 1,
   "scripts/ci/prebuilt_android_instrumentation.py": 11,
-  "scripts/ci/refresh_mozilla_ca_bundle.sh": 16,
   "scripts/ci/release_dossier.py": 1,
   "scripts/ci/release_preflight.py": 1,
   "scripts/ci/resolve_change_routing.py": 7,

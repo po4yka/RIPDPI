@@ -50,6 +50,69 @@ fn relay_dispatch_class(kind: RelayKind<'_>) -> RelayDispatchClass {
     }
 }
 
+fn backend_config_expects_registration(backend: &RelayBackendConfig) -> bool {
+    match backend {
+        RelayBackendConfig::Hysteria2(_)
+        | RelayBackendConfig::TuicV5(_)
+        | RelayBackendConfig::Vless(_)
+        | RelayBackendConfig::VlessReality(_)
+        | RelayBackendConfig::Mieru(_)
+        | RelayBackendConfig::Ssh(_)
+        | RelayBackendConfig::CloudflareTunnel(_)
+        | RelayBackendConfig::ChainRelay(_)
+        | RelayBackendConfig::Masque(_)
+        | RelayBackendConfig::ShadowTlsV3(_)
+        | RelayBackendConfig::Trojan(_)
+        | RelayBackendConfig::Tor(_)
+        | RelayBackendConfig::AnyTls(_)
+        | RelayBackendConfig::Shadowsocks(_)
+        | RelayBackendConfig::Snell(_)
+        | RelayBackendConfig::NaiveProxy(_) => true,
+        RelayBackendConfig::Unsupported(_) => false,
+    }
+}
+
+#[test]
+fn relay_backend_config_kind_ids_match_the_registry() {
+    let mut variants = std::collections::HashSet::new();
+    for registration in RELAY_TRANSPORT_REGISTRATIONS {
+        let kind_id = registration.descriptor.kind_id;
+        let backend = sample_config(kind_id).backend;
+        assert!(backend_config_expects_registration(&backend), "{kind_id} is registered but has no config variant");
+        assert_eq!(kind_id, backend.kind_id(), "config variant kind_id for a registered kind");
+        assert!(variants.insert(std::mem::discriminant(&backend)), "{kind_id} shares a config variant");
+    }
+    for kind_id in ["off", "totally_unknown"] {
+        let backend = sample_config(kind_id).backend;
+        assert!(!backend_config_expects_registration(&backend), "{kind_id} must not have a config variant");
+        assert!(relay_transport_registration(backend.kind_id()).is_none(), "{kind_id} must not register");
+    }
+}
+
+#[test]
+fn relay_transport_descriptor_export_matches_the_registry() {
+    let exported: Vec<serde_json::Value> =
+        serde_json::from_str(include_str!("../../../../../contract-fixtures/relay_transport_descriptors.json"))
+            .expect("relay_transport_descriptors.json");
+    let registered: Vec<serde_json::Value> = RELAY_TRANSPORT_REGISTRATIONS
+        .iter()
+        .map(|registration| {
+            let descriptor = &registration.descriptor;
+            serde_json::json!({
+                "kind_id": descriptor.kind_id,
+                "tcp": descriptor.tcp,
+                "udp": descriptor.udp,
+                "reusable": descriptor.reusable,
+                "supports_outbound_bind_ip": descriptor.supports_outbound_bind_ip,
+            })
+        })
+        .collect();
+    assert_eq!(
+        registered, exported,
+        "contract-fixtures/relay_transport_descriptors.json must list each RELAY_TRANSPORT_REGISTRATIONS row"
+    );
+}
+
 /// Drift guard for the merged relay transport registry, tying
 /// `RELAY_TRANSPORT_REGISTRATIONS` to the runtime-dispatch surface:
 ///

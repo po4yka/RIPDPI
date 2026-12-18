@@ -7,9 +7,8 @@ This runbook covers operating the weekly upstream-spec-watch workflow that valid
 Defined in `.github/workflows/upstream-spec-watch.yml`. Runs every Monday at 09:00 UTC and on-demand via `workflow_dispatch`:
 
 1. Runs `scripts/ci/verify_spec_versions.py --format-only` to assert every protocol crate has a well-formed `SPEC_VERSION.md` with the required fields (`Upstream repo`, `Upstream tag`, `Upstream commit`, `Last reviewed`).
-2. Runs `scripts/ci/check_protocol_fixture_versions.py` to assert checked-in protocol fixtures use tags pinned by their crate's `SPEC_VERSION.md`.
-3. Runs `scripts/ci/verify_spec_md_present.sh` to assert every protocol crate ships a `SPEC.md` with at least an `Upstream` or `Standards` section.
-4. Emits a `drift-report.md` artifact. This is currently a **placeholder** (format-only; it echoes the `SPEC_VERSION.md` pins rather than diffing them against live upstream releases) — full per-crate drift detection is expanded as the watch matures.
+2. Runs `scripts/ci/verify_spec_md_present.sh` to assert every protocol crate ships a `SPEC.md` with at least an `Upstream` or `Standards` section.
+3. Emits a `drift-report.md` artifact. This is currently a **placeholder** (format-only; it echoes the `SPEC_VERSION.md` pins rather than diffing them against live upstream releases) — full per-crate drift detection is expanded as the watch matures.
 
 Currently the drift detection is format-only — the per-protocol upstream-release diffing (xray-core release feed, hysteria release tags, etc.) is staged in as those API integrations are added.
 
@@ -18,7 +17,7 @@ Currently the drift detection is format-only — the per-protocol upstream-relea
 ### Verify step fails
 
 - `verify_spec_versions.py` exits non-zero → a `SPEC_VERSION.md` is malformed. Open the named file and fix the missing field. The same script runs in PR CI so this should rarely fire on `main`.
-- `check_protocol_fixture_versions.py` exits non-zero → a checked-in fixture directory uses an unpinned or stale upstream tag. Move the fixture under a tag declared in the matching crate's `SPEC_VERSION.md` or update the pin after review.
+- The Rust tests `upstream_salamander_vectors_match_encode_and_decode` (`ripdpi-hysteria2`) and `upstream_yamux_fixtures_round_trip` (`ripdpi-relay-mux`) fail in the network workspace test run → a checked-in fixture directory uses an unpinned or stale upstream tag. Move the fixture under a tag declared in the matching crate's `SPEC_VERSION.md` or update the pin after review.
 - `verify_spec_md_present.sh` exits non-zero → a protocol crate is missing `SPEC.md` or its `## Upstream` / `## Standards` heading.
 
 ### Pin-inventory report is ready for review

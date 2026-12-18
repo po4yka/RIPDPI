@@ -10,9 +10,9 @@ from pathlib import Path
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO_ROOT as ROOT
+from _common import NETWORK_CONTRACT_FIXTURES, REPO_ROOT as ROOT
 CARGO_TOML = ROOT / "native/rust/Cargo.toml"
-VECTOR_PATH = ROOT / "native/rust/network/crates/protocols/ripdpi-vless/tests/reality_hook_vector.json"
+VECTOR_PATH = ROOT / NETWORK_CONTRACT_FIXTURES / "reality_hook_vector.json"
 PINNED_DEPS = ("boring", "tokio-boring")
 
 

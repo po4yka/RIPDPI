@@ -541,7 +541,9 @@ mod tests {
         let upstream_tag = pinned_upstream_tag(
             &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../protocols/ripdpi-vless/SPEC_VERSION.md"),
         );
-        let yamux_dir = golden_test_support::network_fixture_path("vless").join(upstream_tag).join("mux").join("yamux");
+        golden_test_support::assert_fixture_tags("vless", &[&upstream_tag, "sing-mux-6fb501d"]);
+        let yamux_dir =
+            golden_test_support::network_fixture_path("vless").join(&upstream_tag).join("mux").join("yamux");
         assert!(yamux_dir.is_dir(), "missing pinned yamux fixture dir: {yamux_dir:?}");
 
         let mut count = 0usize;

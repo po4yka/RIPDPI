@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Sequence
 
+from _common import NETWORK_WORKSPACE
 from check_file_loc_limits import (
     count_code_lines,
     git_ls_files,
@@ -172,7 +173,7 @@ def git_staged_paths(repo_root: Path) -> list[str]:
 
 def git_index_manifest_paths(repo_root: Path) -> list[str]:
     completed = subprocess.run(
-        ["git", "ls-files", "--cached", "--", ":(glob)native/rust/crates/*/*/Cargo.toml", ":(glob)native/rust/network/crates/*/*/Cargo.toml"],
+        ["git", "ls-files", "--cached", "--", ":(glob)native/rust/crates/*/*/Cargo.toml", f":(glob){NETWORK_WORKSPACE.as_posix()}/crates/*/*/Cargo.toml"],
         cwd=repo_root,
         check=True,
         capture_output=True,
@@ -276,7 +277,7 @@ def crate_name(manifest: Path) -> str:
 def iter_crate_manifests(repo_root: Path, tracked_paths: Sequence[str] | None) -> list[Path]:
     all_manifests = sorted(
         manifest
-        for crates in ("native/rust/crates", "native/rust/network/crates")
+        for crates in ("native/rust/crates", NETWORK_WORKSPACE / "crates")
         for manifest in (repo_root / crates).glob("*/*/Cargo.toml")
     )
     if tracked_paths is None:

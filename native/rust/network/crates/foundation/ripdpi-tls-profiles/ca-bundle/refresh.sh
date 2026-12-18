@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# Refresh the bundled Mozilla CCADB snapshot under
-# native/rust/network/crates/foundation/ripdpi-tls-profiles/ca-bundle/mozilla-ca.pem and fail CI
+# Refresh the bundled Mozilla CCADB snapshot mozilla-ca.pem next to this script and fail CI
 # if the committed bundle is older than MAX_AGE_DAYS.
 #
 # Usage:
-#   scripts/ci/refresh_mozilla_ca_bundle.sh [--write]
+#   ca-bundle/refresh.sh [--write]
 #
 # Without --write: checks the bundle age and root count, non-zero exit if
 # the in-tree bundle is older than MAX_AGE_DAYS or too small. The age is the
@@ -16,7 +15,7 @@
 
 set -euo pipefail
 
-BUNDLE_PATH="native/rust/network/crates/foundation/ripdpi-tls-profiles/ca-bundle/mozilla-ca.pem"
+BUNDLE_PATH="$(dirname "${BASH_SOURCE[0]}")/mozilla-ca.pem"
 UPSTREAM_URL="https://curl.se/ca/cacert.pem"
 MAX_AGE_DAYS="${MAX_AGE_DAYS:-180}"
 

@@ -6,12 +6,13 @@
 //! Rust backend builder. The harness pins the layer markers and cross-checks
 //! each manifest's `wireId` against the Rust descriptor table.
 
-use feature_contract_harness::{assert_layer_markers, load_family_manifests, locate_repo_root};
+use feature_contract_harness::{assert_layer_markers, load_family_manifests};
+use repo_test_support::repo_root;
 use ripdpi_relay_core::relay_transport_descriptor;
 
 #[test]
 fn relay_kind_manifests_pin_their_cross_layer_markers() {
-    let repo_root = locate_repo_root();
+    let repo_root = repo_root();
     for (_path, manifest) in load_family_manifests("relay_kind") {
         assert_layer_markers(&repo_root, &manifest);
     }

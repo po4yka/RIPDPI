@@ -23,6 +23,7 @@ serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 
 [dev-dependencies]
+repo-test-support = { workspace = true }
 ripdpi-strategy-config = { workspace = true }
 ripdpi-strategy-registry = { workspace = true }
 ripdpi-diagnostics-probes = { workspace = true }

@@ -44,7 +44,7 @@ The full protocol pin and supported scope remain in `SPEC_VERSION.md`.
 
 The vendored BoringSSL hook surface is declared in `reality/hook.rs`;
 `reality/seal.rs` owns the HKDF/AES-GCM sealing logic. The exact BoringSSL pin
-lives in `native/rust/Cargo.toml`; `tests/reality_hook_vector.json` and
+lives in `native/rust/Cargo.toml`; `contract-fixtures/reality_hook_vector.json` of the network workspace and
 `scripts/ci/check_reality_boring_vector.py` are the executable compatibility
 oracles.
 

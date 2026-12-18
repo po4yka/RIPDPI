@@ -6,7 +6,7 @@
 //!
 //! We ship a Mozilla CCADB snapshot (published by curl.se) and load it into
 //! the builder at construction. Refresh via
-//! `scripts/ci/refresh_mozilla_ca_bundle.sh` — CI fails once the snapshot is
+//! `ca-bundle/refresh.sh` of this crate — CI fails once the snapshot is
 //! older than the freshness window.
 
 use std::sync::OnceLock;
@@ -55,7 +55,7 @@ mod tests {
         assert!(
             certs.len() >= 100,
             "expected >=100 Mozilla CA roots in the bundle, got {} -- run \
-             scripts/ci/refresh_mozilla_ca_bundle.sh to refresh",
+             ca-bundle/refresh.sh of this crate to refresh",
             certs.len(),
         );
     }

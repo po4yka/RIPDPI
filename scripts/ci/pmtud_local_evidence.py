@@ -32,10 +32,10 @@ MAX_RUN_DURATION = timedelta(hours=1)
 FUTURE_SKEW = timedelta(minutes=5)
 CASE_TIMEOUT_SECONDS = 300
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO_ROOT as ROOT
+from _common import NETWORK_WORKSPACE, REPO_ROOT as ROOT
 RUNNER_RELATIVE = Path("scripts/ci/run-pmtud-local-evidence.sh")
 VALIDATOR_RELATIVE = Path("scripts/ci/pmtud_local_evidence.py")
-LOCK_RELATIVES = (Path("native/rust/Cargo.lock"), Path("native/rust/network/Cargo.lock"))
+LOCK_RELATIVES = (Path("native/rust/Cargo.lock"), NETWORK_WORKSPACE / "Cargo.lock")
 NETWORK_WORKSPACE_PACKAGES = frozenset({"ripdpi-masque"})
 TOOLCHAIN_RELATIVE = Path("native/rust/rust-toolchain.toml")
 CARGO_CONFIG_RELATIVE = Path("native/rust/.cargo/config.toml")
@@ -1069,7 +1069,7 @@ def run_evidence(output_dir: Path, *, repo: Path = ROOT) -> Path:
         for case in REQUIRED_CASES:
             result, _discarded_raw_output = run_case(
                 toolchain,
-                snapshot_root / ("native/rust/network" if case.package in NETWORK_WORKSPACE_PACKAGES else "native/rust"),
+                snapshot_root / (NETWORK_WORKSPACE if case.package in NETWORK_WORKSPACE_PACKAGES else "native/rust"),
                 target_dir,
                 cargo_home,
                 run_tmp,

@@ -23,6 +23,9 @@ import com.poyka.ripdpi.service.relay.config.validateSharedRelayTransportFeature
 import com.poyka.ripdpi.service.relay.supervisor.StaticMasquePrivacyPassProvider
 import com.poyka.ripdpi.service.testsupport.TestRelayCredentialStore
 import com.poyka.ripdpi.service.testsupport.TestRelayProfileStore
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
@@ -264,46 +267,23 @@ class RelayKindDescriptorDriftTest {
             masquePrivacyPassProvider = StaticMasquePrivacyPassProvider(),
         ).registrations
 
-    @Test
-    fun `rust descriptor parsing rejects a row with an unsupported capability expression`() {
-        val source =
-            File(
-                repoRoot(),
-                "native/rust/network/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs",
-            ).readText()
-        val unsupported = source.replaceFirst("tcp: true,", "tcp: capability_expression(),")
-
-        assertThrows(AssertionError::class.java) { parseRustDescriptorCapabilities(unsupported) }
-    }
-
     private fun parseRustDescriptorKinds(): Set<String> = parseRustDescriptorCapabilities().keys
 
-    private fun parseRustDescriptorCapabilities(
-        source: String =
-            File(
-                repoRoot(),
-                "native/rust/network/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs",
-            ).readText(),
-    ): Map<String, List<Boolean>> {
-        val descriptorPattern =
-            Regex(
-                """descriptor:\s*RelayTransportDescriptor\s*\{\s*kind_id:\s*"([a-z0-9_]+)",""" +
-                    """[\s\S]*?tcp:\s*(true|false),[\s\S]*?udp:\s*(true|false),""" +
-                    """[\s\S]*?reusable:\s*(true|false),""" +
-                    """[\s\S]*?supports_outbound_bind_ip:\s*(true|false),\s*\}""",
-            )
-        val declaredKinds =
-            Regex("""kind_id:\s*"([^"]+)"""")
-                .findAll(source)
-                .map { it.groupValues[1] }
-                .toList()
-        val matches = descriptorPattern.findAll(source).toList()
-        assertEquals("every declared Rust descriptor must be parsed", declaredKinds, matches.map { it.groupValues[1] })
-        assertEquals("Rust descriptor kind IDs must be unique", declaredKinds.size, declaredKinds.toSet().size)
-        return matches.associate { match ->
-            match.groupValues[1] to match.groupValues.drop(2).map(String::toBooleanStrict)
-        }
+    private fun parseRustDescriptorCapabilities(): Map<String, List<Boolean>> {
+        val exported = File(checkNotNull(System.getProperty("ripdpi.relayTransportDescriptors")))
+        val rows = Json.decodeFromString<List<RustRelayTransportDescriptor>>(exported.readText())
+        assertEquals("Rust descriptor kind IDs must be unique", rows.size, rows.map { it.kindId }.toSet().size)
+        return rows.associate { it.kindId to listOf(it.tcp, it.udp, it.reusable, it.supportsOutboundBindIp) }
     }
+
+    @Serializable
+    private data class RustRelayTransportDescriptor(
+        @SerialName("kind_id") val kindId: String,
+        val tcp: Boolean,
+        val udp: Boolean,
+        val reusable: Boolean,
+        @SerialName("supports_outbound_bind_ip") val supportsOutboundBindIp: Boolean,
+    )
 
     private fun parseProtoRelayKinds(): Set<String> {
         val source = File(repoRoot(), "core/data/model/src/main/proto/app_settings.proto").readText()

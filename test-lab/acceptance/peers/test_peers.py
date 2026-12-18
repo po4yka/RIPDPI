@@ -67,10 +67,11 @@ class ExactExecutionTest(unittest.TestCase):
                 )
 
     def test_relay_registry_has_an_explicit_evidence_tier(self):
-        source = (
-            runner.RUST / "network/crates/relay/ripdpi-relay-core/src/config/backend.rs"
-        ).read_text()
-        registered = set(re.findall(r'Self::\w+\(_\) => "([a-z0-9_]+)"', source))
+        sys.path.insert(0, str(runner.ROOT / "scripts/ci"))
+        from _common import NETWORK_CONTRACT_FIXTURES
+
+        exported = runner.ROOT / NETWORK_CONTRACT_FIXTURES / "relay_transport_descriptors.json"
+        registered = {row["kind_id"] for row in json.loads(exported.read_text())}
         self.assertTrue(registered)
         catalogued = {case["protocol"] for case in catalog.SCENARIOS.values()}
         self.assertFalse(registered - catalogued, registered - catalogued)

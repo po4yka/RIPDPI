@@ -249,8 +249,7 @@ jobs:
           python3 -m unittest \
             scripts.tests.test_fleet_fixtures \
             scripts.tests.test_netem_transaction \
-            scripts.tests.test_phase16_matrix \
-            scripts.tests.test_protocol_fixture_versions
+            scripts.tests.test_phase16_matrix
 
   android-e2e-result-contracts:
     runs-on: ubuntu-24.04

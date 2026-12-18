@@ -7,13 +7,14 @@
 //! added but no StepType variant) and registry mis-wiring (variant added but
 //! no linkme contribution).
 
-use feature_contract_harness::{assert_layer_markers, load_family_manifests, locate_repo_root};
+use feature_contract_harness::{assert_layer_markers, load_family_manifests};
+use repo_test_support::repo_root;
 use ripdpi_strategy_config::StepType;
 use ripdpi_strategy_registry::StrategyRegistry;
 
 #[test]
 fn strategy_step_manifests_pin_their_cross_layer_markers() {
-    let repo_root = locate_repo_root();
+    let repo_root = repo_root();
     for (_path, manifest) in load_family_manifests("strategy_step") {
         assert_layer_markers(&repo_root, &manifest);
     }

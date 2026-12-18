@@ -77,30 +77,6 @@ pub struct FeatureManifest {
 pub const KNOWN_FAMILIES: &[&str] =
     &["proxy_setting", "relay_kind", "strategy_step", "diagnostics_probe", "root_helper_command"];
 
-/// Walk up from `start` until a directory containing `settings.gradle.kts`
-/// is found. Panics if the marker is missing.
-///
-/// `start` defaults to `CARGO_MANIFEST_DIR` when called from a test under
-/// this crate; an override is supported for unit tests of the harness
-/// itself.
-#[must_use]
-pub fn locate_repo_root() -> PathBuf {
-    if let Some(root) = std::env::var_os("RIPDPI_REPO_ROOT") {
-        return PathBuf::from(root);
-    }
-
-    let start = env_path("CARGO_MANIFEST_DIR");
-    let mut current = start.as_path();
-    loop {
-        if current.join("settings.gradle.kts").exists() {
-            return current.to_path_buf();
-        }
-        current = current.parent().unwrap_or_else(|| {
-            panic!("repository root (with settings.gradle.kts) not found above {}", start.display())
-        });
-    }
-}
-
 fn env_path(var: &str) -> PathBuf {
     PathBuf::from(std::env::var(var).unwrap_or_else(|_| panic!("{var} must be set when running cargo tests")))
 }

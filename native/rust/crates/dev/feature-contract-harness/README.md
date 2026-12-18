@@ -25,7 +25,8 @@ forgot.
    `off`, which is documented in the test as a passthrough exception.
 4. List every layer the feature touches in `layers`. For each:
    - `id`: short snake_case label (`proto`, `kotlin_settings_section`,
-     `rust_transport_descriptor`, …).
+     `kotlin_descriptor`, …). A layer names a file of the application; a fact of a network crate
+     is checked through its API (see `tests/relay_kind.rs`).
    - `path`: repo-root-relative path to the file.
    - `marker`: a substring the file MUST contain. Keep it narrow enough that
      unrelated edits cannot satisfy it accidentally, but stable enough not
