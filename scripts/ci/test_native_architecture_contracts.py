@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -433,6 +434,7 @@ ripdpi-diagnostics-dns = { workspace = true }
 
 
 class RepoCollectionTests(unittest.TestCase):
+    @mock.patch.object(sut, "NETWORK_SOURCE_OPEN_LEAKS", frozenset())
     def test_collect_violations_reads_repo_layout(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             repo_root = Path(temp_dir)
@@ -567,6 +569,20 @@ class WorkspaceSplitTests(unittest.TestCase):
         outside = {"dev-dependencies": {"fixture": {"path": "../../../../crates/dev/fixture"}}}
         self.assertEqual(sut.network_containment_violations({manifest: inside}), [])
         self.assertEqual(len(sut.network_containment_violations({manifest: outside})), 1)
+
+    def test_network_source_path_cannot_leave_the_network_directory(self) -> None:
+        crate = sut.NETWORK_ROOT / "crates/wireguard/core"
+        source = crate / "src/runtime/tests.rs"
+
+        def found(text: str) -> int:
+            return len(sut.network_source_path_violations(source, crate, text))
+
+        self.assertEqual(found('include_bytes!("../../tests/fixtures/a.bin"); Path::new(env!("CARGO_MANIFEST_DIR")).join("src")'), 0)
+        self.assertEqual(found('#[path = "../../../../../vendor/fork/src/a.rs"] mod a;'), 0)
+        self.assertEqual(found('include_str!("../../../../../../../core/data/a.json")'), 1)
+        self.assertEqual(found('include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../../../../core/a.json"))'), 1)
+        self.assertEqual(found('PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../../../..")'), 1)
+        self.assertEqual(found("golden_test_support::repo_root().join(name)"), 1)
 
     def test_facts_that_both_workspaces_state_must_be_equal(self) -> None:
         application = {

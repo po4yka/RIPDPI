@@ -241,20 +241,9 @@ async fn silent_ipv4_primary_reaches_authenticated_ipv6_fallback_before_readines
 /// NOT cancel-safe: dropping this test during peer I/O or readiness sleep can detach its runtime task.
 /// Each bounded exchange is followed by stop and join.
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn built_in_warp_presets_authenticate_with_plain_wireguard_and_reserved_bytes() {
-    let catalog: serde_json::Value = serde_json::from_str(include_str!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../../../../core/data/settings/src/main/assets/integrations/amnezia-payloadgen-presets.json"
-    )))
-    .expect("bundled preset catalog");
-    for definition in catalog["presets"].as_array().expect("preset list") {
-        let mut fields = definition.as_object().expect("preset").clone();
-        let id = fields.remove("id").expect("preset id");
-        fields.remove("label");
-        fields.insert("enabled".into(), serde_json::json!(id != "random"));
-        fields.insert("wireProfile".into(), serde_json::json!("awg-3.1-ranges-v1"));
-        let amnezia: crate::config::WarpAmneziaConfig =
-            serde_json::from_value(fields.into()).expect("complete bundled preset");
+async fn plain_and_junk_configs_authenticate_with_plain_wireguard_and_reserved_bytes() {
+    for (id, enabled, jc, jmin, jmax) in [("plain", false, 0, 0, 0), ("junk", true, 3, 16, 64)] {
+        let amnezia = crate::config::WarpAmneziaConfig { enabled, jc, jmin, jmax, ..Default::default() };
         let socket = UdpSocket::bind("127.0.0.1:0").await.expect("peer");
         let mut config = config_for_peer(socket.local_addr().unwrap(), PublicKey::from(&StaticSecret::from([9; 32])));
         config.client_id = Some(STANDARD.encode([1, 2, 3]));

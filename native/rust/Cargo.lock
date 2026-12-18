@@ -5405,6 +5405,8 @@ name = "ripdpi-amneziawg-android"
 version = "0.1.0"
 dependencies = [
  "android-support",
+ "base64 0.23.1",
+ "boringtun",
  "jni",
  "log",
  "ripdpi-ffi-support",
@@ -7001,7 +7003,9 @@ name = "ripdpi-warp-android"
 version = "0.1.0"
 dependencies = [
  "android-support",
+ "base64 0.23.1",
  "boring",
+ "boringtun",
  "bytes",
  "http",
  "http-body-util",

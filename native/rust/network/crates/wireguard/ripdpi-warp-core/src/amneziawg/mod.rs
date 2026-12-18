@@ -813,25 +813,6 @@ mod tests {
     }
 
     #[test]
-    fn vendored_cross_repo_policy_keeps_its_reference_semantics() {
-        let repo_root = std::env::var_os("RIPDPI_REPO_ROOT").map_or_else(
-            || std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../../../.."),
-            std::path::PathBuf::from,
-        );
-        let policy_path = repo_root.join("core/data/src/test/resources/contract/amneziawg-arm64-version-floor.json");
-        let policy: serde_json::Value = serde_json::from_str(
-            &std::fs::read_to_string(&policy_path).expect("vendored AmneziaWG floor policy must be readable"),
-        )
-        .expect("vendored AmneziaWG floor policy must be valid JSON");
-
-        assert_eq!(policy["ripdpi_reference"]["upstream_semantics_version"].as_str(), Some("v0.2.18"));
-        // Client emulator observations do not lift the shared physical-device deployment guard.
-        assert_eq!(policy["guard_required"].as_bool(), Some(true));
-        assert!(policy["candidate_safe_floor"].is_null());
-        assert!(policy["verified_safe_floor"].is_null());
-    }
-
-    #[test]
     fn from_config_rejects_malformed_special_junk() {
         let c = cfg(0, 0, 0, [0; 4], [0; 4]);
         let err = AwgParams::from_config(&c, &["", "zz", "", "", ""]).unwrap_err();

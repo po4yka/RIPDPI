@@ -26,6 +26,7 @@ Cargo applies only the `[patch.crates-io]` table of the workspace that it resolv
 `scripts/ci/check_native_architecture_contracts.py` (pre-commit hook `native-contracts`, `just ci-gates`, CI) fails when one of these rules is broken:
 
 - A `path` value in a manifest under `native/rust/network/` (the vendored forks excluded) points out of that directory.
+- A Rust source file of a network crate names a path that points out of that directory (`include_str!`, `include_bytes!`, `#[path]`, a `..` path joined to `CARGO_MANIFEST_DIR`) or calls `repo_root()`. `NETWORK_SOURCE_OPEN_LEAKS` in the script lists the files of the leaks below; an entry without a finding also fails.
 - A crate that the network workspace patches is in the lock file of the application or fuzz workspace, and that workspace does not patch it to the same fork directory.
 - `rust-toolchain.toml`, `clippy.toml`, `rustfmt.toml`, `deny.toml`, or `.config/nextest.toml` is different between the two workspaces.
 - `[workspace.package]` or `[workspace.lints]` is different between the two manifests.
@@ -49,7 +50,6 @@ Change the version in the two manifests in one commit, then update the two lock 
 The workspace resolves and its libraries build from a copy of `native/rust/network/` alone. These items still read paths out of that directory. They are the work that remains before the extraction:
 
 - Tests in `ripdpi-tls-profiles`, `ripdpi-relay-mux`, `ripdpi-hysteria2`, and `ripdpi-vless` read `contract-fixtures/` at the repository root. Kotlin and Python gates read the same files.
-- Tests in `ripdpi-warp-core` read Kotlin assets below `core/data/`. Two of them use `include_str!`, so the test targets of that crate do not compile out of the monorepo.
 - `.cargo/config.toml` (Android link arguments) stays in `native/rust/`. Cargo finds it from `native/rust/network` only in the monorepo. The network crates are libraries and do not need it.
 - Application crates and Gradle read `ripdpi-packets` test fixtures and `blockpage_fingerprints.csv` by path in the network directory. After an extraction these files need a published location.
 - `ripdpi-snell` is GPL-3.0-or-later and is a default member of the network workspace. An iOS consumer must not link it.

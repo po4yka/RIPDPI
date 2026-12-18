@@ -48,6 +48,8 @@ mod lifecycle;
 mod provisioning;
 mod readiness;
 mod registry;
+#[cfg(test)]
+mod shipped_presets_tests;
 mod telemetry;
 mod vpn_protect;
 

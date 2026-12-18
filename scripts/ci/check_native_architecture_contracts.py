@@ -654,6 +654,59 @@ def network_containment_violations(manifests: dict[Path, dict]) -> list[Violatio
     ]
 
 
+NETWORK_PARENT_PATH_RE = re.compile(r'(include(?:_str|_bytes)?!\(\s*|#\[path\s*=\s*)?"(/?(?:\.\./)*\.\.(?:/[^"\n]*)?)"')
+NETWORK_REPO_ROOT_RE = re.compile(r"\brepo_root\(\)")
+NETWORK_SOURCE_OPEN_LEAKS = frozenset(
+    {
+        "native/rust/network/crates/dev/golden-test-support/src/lib.rs",
+        "native/rust/network/crates/foundation/ripdpi-tls-profiles/src/tests/mod.rs",
+        "native/rust/network/crates/foundation/ripdpi-tls-profiles/src/tests/packet_parity_tests.rs",
+        "native/rust/network/crates/protocols/ripdpi-hysteria2/src/carrier/salamander.rs",
+        "native/rust/network/crates/protocols/ripdpi-vless/src/mux.rs",
+        "native/rust/network/crates/relay/ripdpi-relay-mux/src/wire_mux/yamux.rs",
+    }
+)
+
+
+def network_source_path_violations(relative_path: Path, manifest_directory: Path, source_text: str) -> list[Violation]:
+    """No Rust source of a network crate can name a path that leaves `native/rust/network`.
+
+    An `include*!("..")` or `#[path = ".."]` literal is relative to its source file. Any other
+    literal that climbs with `..` (joined to `CARGO_MANIFEST_DIR`) is relative to the crate manifest.
+    """
+    violations = [
+        Violation(path=relative_path.as_posix(), message=f"path `{path}` leaves {NETWORK_ROOT}; a network crate must read only files of the network workspace")
+        for from_file, path in NETWORK_PARENT_PATH_RE.findall(source_text)
+        if inside_network(relative_path.parent if from_file else manifest_directory, path.lstrip("/")) is None
+    ]
+    if NETWORK_REPO_ROOT_RE.search(source_text):
+        violations.append(Violation(path=relative_path.as_posix(), message=f"`repo_root()` reaches the repository root, which is out of {NETWORK_ROOT}"))
+    return violations
+
+
+def network_source_violations(repo_root: Path) -> list[Violation]:
+    """`NETWORK_SOURCE_OPEN_LEAKS` holds the files of the leaks that ADR 0040 "Known leaks" lists
+    (now: `contract-fixtures/`). Close the leak, then delete the entry: an entry without a finding
+    fails. Do not add an entry to hide a new read."""
+    violations = []
+    leaking = set()
+    for manifest in crate_manifests(repo_root):
+        if not manifest.is_relative_to(NETWORK_ROOT):
+            continue
+        for source_path in sorted((repo_root / manifest.parent).rglob("*.rs")):
+            relative_path = source_path.relative_to(repo_root)
+            found = network_source_path_violations(relative_path, manifest.parent, source_path.read_text(encoding="utf-8"))
+            if found and relative_path.as_posix() in NETWORK_SOURCE_OPEN_LEAKS:
+                leaking.add(relative_path.as_posix())
+            else:
+                violations += found
+    violations += [
+        Violation(path=path, message="has no path out of the network directory; delete its NETWORK_SOURCE_OPEN_LEAKS entry")
+        for path in sorted(NETWORK_SOURCE_OPEN_LEAKS - leaking)
+    ]
+    return violations
+
+
 def locked_versions(lock: dict) -> dict[str, set[str]]:
     versions: dict[str, set[str]] = {}
     for package in lock.get("package", []):
@@ -792,6 +845,7 @@ def collect_violations(repo_root: Path) -> list[Violation]:
                 violations.extend(protect_from_vpn_violations(source_path.relative_to(repo_root), text))
 
     violations.extend(workspace_split_violations(repo_root))
+    violations.extend(network_source_violations(repo_root))
     workspace_dependencies, group_table, members = merged_workspaces(repo_root)
     graph, dependencies, manifest_paths = production_dependency_graph(repo_root, workspace_dependencies)
     violations.extend(group_edge_violations(graph, manifest_paths, group_table, members))

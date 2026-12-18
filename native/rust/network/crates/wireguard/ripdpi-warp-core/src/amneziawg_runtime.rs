@@ -1223,47 +1223,20 @@ mod tests {
         assert_eq!(runtime.telemetry().state, "idle");
     }
 
-    /// The shipped Android `rtk_south` cohort preset, read from the asset the app bundles.
-    fn rtk_south_obfuscation() -> AmneziaWgObfuscation {
-        let catalog: serde_json::Value = serde_json::from_str(include_str!(
-            "../../../../../../../core/data/runtime-state/src/main/assets/awg-cohorts.json"
-        ))
-        .expect("cohort asset is JSON");
-        let preset = catalog["presets"]
-            .as_array()
-            .and_then(|presets| presets.iter().find(|preset| preset["id"] == "rtk_south"))
-            .expect("rtk_south preset ships");
-        let int = |key: &str| i32::try_from(preset[key].as_i64().expect("integer knob")).expect("i32 knob");
-        let text = |key: &str| preset[key].as_str().expect("header text").to_string();
-        AmneziaWgObfuscation {
-            jc: int("jc"),
-            jmin: int("jmin"),
-            jmax: int("jmax"),
-            s1: int("s1"),
-            s2: int("s2"),
-            h1: text("h1"),
-            h2: text("h2"),
-            h3: text("h3"),
-            h4: text("h4"),
-            ..Default::default()
-        }
-    }
-
     /// # Cancel safety
     /// NOT cancel-safe: the test owns the runtime task and the endpoint task and stops, aborts, and joins both.
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-    async fn rtk_south_cohort_handshakes_with_a_synthetic_awg_endpoint() {
+    async fn junk_cohort_handshakes_with_a_synthetic_awg_endpoint() {
         use boringtun::noise::{Tunn, TunnResult};
 
-        let amnezia = rtk_south_obfuscation();
-        assert_eq!((amnezia.jc, amnezia.jmin, amnezia.jmax, amnezia.s1, amnezia.s2), (4, 10, 50, 0, 0));
+        let amnezia = AmneziaWgObfuscation { jc: 4, jmin: 10, jmax: 50, ..Default::default() };
         let (junk_count, junk_sizes) = (amnezia.jc as usize, amnezia.jmin as usize..=amnezia.jmax as usize);
         let client_private = StaticSecret::from([0x31; 32]);
         let endpoint_private = StaticSecret::from([0x47; 32]);
         let endpoint_socket = tokio::net::UdpSocket::bind("127.0.0.1:0").await.expect("synthetic endpoint socket");
         let config = AmneziaWgProfileConfig {
             enabled: true,
-            profile_id: "rtk-south-synthetic-endpoint".to_string(),
+            profile_id: "junk-cohort-synthetic-endpoint".to_string(),
             private_key: BASE64_STANDARD.encode(client_private.to_bytes()),
             peer_public_key: BASE64_STANDARD.encode(PublicKey::from(&endpoint_private).to_bytes()),
             endpoint_host: "127.0.0.1".to_string(),
@@ -1294,7 +1267,7 @@ mod tests {
             let TunnResult::WriteToNetwork(response) =
                 endpoint.decapsulate(Some(client.ip()), &datagram[..148], &mut out)
             else {
-                panic!("the endpoint must authenticate the RTK South initiation");
+                panic!("the endpoint must authenticate the cohort initiation");
             };
             assert_eq!(response.len(), 92, "S2=0 leaves the standard response size");
             endpoint_socket.send_to(response, client).await.expect("endpoint send");
@@ -1315,7 +1288,7 @@ mod tests {
         let stopped = timeout(Duration::from_secs(2), run_task).await;
         let endpoint_result = timeout(Duration::from_secs(1), endpoint_task).await;
 
-        readiness.expect("the runtime publishes readiness after the RTK South handshake");
+        readiness.expect("the runtime publishes readiness after the cohort handshake");
         assert_eq!(telemetry.state, "running");
         assert!(telemetry.upstream_rtt_ms.is_some(), "a running tunnel reports its handshake round trip");
         let listener: std::net::SocketAddr =
