@@ -18,9 +18,9 @@ This guard enforces three properties that together constitute the workspace's
    policy.md § "FFI layout and ABI" — "bindgen invocation" scanner pattern).
 
 2. No `.h` / `.hpp` / `.hxx` header files committed under `native/rust/`
-   except inside `vendor/` (BoringSSL vendored sources). Any other `.h`
-   indicates either auto-generated bindings (forbidden per #1) or hand-
-   written headers that need separate review for ABI compatibility.
+   except inside `vendor/` (BoringSSL vendored sources) and the entries of
+   REVIEWED_HEADERS. A reviewed header must declare exactly the functions
+   that its paired Rust file exports with `extern "C"`.
 
 3. No `*.bindings.rs` / `bindgen_bindings.rs` / similar auto-generated Rust
    file names committed under `native/rust/`. Such files are the typical
@@ -56,6 +56,16 @@ FORBIDDEN_FFI_CRATES = {
 }
 
 EXCLUDED_DIRS_FOR_HEADERS = {"vendor", "target"}
+
+REVIEWED_HEADERS = {
+    "native/rust/crates/host/ripdpi-ios-proof/include/ripdpi_ios_proof.h": (
+        "native/rust/crates/host/ripdpi-ios-proof/src/lib.rs"
+    ),
+}
+
+C_COMMENT = re.compile(r"/\*.*?\*/", re.DOTALL)
+C_DECLARED_FN = re.compile(r"\b(\w+)\s*\(")
+RUST_EXPORTED_FN = re.compile(r'extern\s+"C"\s+fn\s+(\w+)')
 
 AUTO_GENERATED_RUST_NAMES = re.compile(
     r"(?:^|/)(?:bindings|bindgen_bindings|generated|auto_bindings)\.rs$"
@@ -93,12 +103,32 @@ def find_unreviewed_c_headers() -> list[Path]:
     for header in RUST_ROOT.rglob("*.h"):
         if any(d in header.parts for d in EXCLUDED_DIRS_FOR_HEADERS):
             continue
+        if header.relative_to(REPO_ROOT).as_posix() in REVIEWED_HEADERS:
+            continue
         out.append(header.relative_to(REPO_ROOT))
     for ext in ("*.hpp", "*.hxx"):
         for header in RUST_ROOT.rglob(ext):
             if any(d in header.parts for d in EXCLUDED_DIRS_FOR_HEADERS):
                 continue
             out.append(header.relative_to(REPO_ROOT))
+    return out
+
+
+def find_reviewed_header_drift() -> list[str]:
+    out: list[str] = []
+    for header, rust_source in REVIEWED_HEADERS.items():
+        try:
+            declared = set(C_DECLARED_FN.findall(C_COMMENT.sub("", (REPO_ROOT / header).read_text())))
+            exported = set(RUST_EXPORTED_FN.findall((REPO_ROOT / rust_source).read_text()))
+        except OSError as error:
+            out.append(f"{header}: {error}")
+            continue
+        if not exported:
+            out.append(f"{header}: {rust_source} exports no extern \"C\" function")
+        for name in sorted(declared - exported):
+            out.append(f"{header}: declares {name}, which {rust_source} does not export")
+        for name in sorted(exported - declared):
+            out.append(f"{header}: lacks {name}, which {rust_source} exports")
     return out
 
 
@@ -117,7 +147,9 @@ def main() -> int:
     unreviewed_headers = find_unreviewed_c_headers()
     auto_files = find_auto_generated_rust_files()
 
-    violation_count = len(forbidden_deps) + len(unreviewed_headers) + len(auto_files)
+    header_drift = find_reviewed_header_drift()
+
+    violation_count = len(forbidden_deps) + len(unreviewed_headers) + len(auto_files) + len(header_drift)
 
     print(
         f"Scanned native/rust/ for FFI header hygiene "
@@ -140,6 +172,10 @@ def main() -> int:
         print(f"FAIL: {len(unreviewed_headers)} unreviewed C header(s):")
         for path in unreviewed_headers:
             print(f"  {path}")
+    if header_drift:
+        print(f"FAIL: {len(header_drift)} reviewed header(s) differ from the Rust exports:")
+        for line in header_drift:
+            print(f"  {line}")
     if auto_files:
         print(f"FAIL: {len(auto_files)} auto-generated Rust file(s):")
         for path in auto_files:

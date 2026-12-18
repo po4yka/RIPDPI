@@ -42,15 +42,19 @@ fn failure(code: i32, message: impl Into<String>) -> Failure {
     Failure { code, message: message.into() }
 }
 
+fn panicked() -> Result<(), Failure> {
+    Err(failure(RIPDPI_PANIC, "panic in ripdpi-ios-proof"))
+}
+
 /// # Safety
 ///
 /// `out_error` is null or points to a writable `*mut c_char`.
-unsafe fn finish(out_error: *mut *mut c_char, call: impl FnOnce() -> Result<(), Failure>) -> i32 {
+unsafe fn finish(out_error: *mut *mut c_char, result: Result<(), Failure>) -> i32 {
     if !out_error.is_null() {
         // SAFETY: the caller guarantees that a non-null `out_error` is writable.
         unsafe { *out_error = std::ptr::null_mut() };
     }
-    let Err(failure) = ffi_boundary(Err(failure(RIPDPI_PANIC, "panic in ripdpi-ios-proof")), call) else {
+    let Err(failure) = result else {
         return RIPDPI_OK;
     };
     if !out_error.is_null() {
@@ -153,7 +157,7 @@ pub unsafe extern "C" fn ripdpi_trojan_connect(
         Ok(())
     };
     // SAFETY: the caller guarantees `out_error` per the function contract.
-    unsafe { finish(out_error, connect) }
+    unsafe { finish(out_error, ffi_boundary(panicked(), connect)) }
 }
 
 /// # Safety
@@ -180,7 +184,7 @@ pub unsafe extern "C" fn ripdpi_trojan_write(
         })
     };
     // SAFETY: the caller guarantees `out_error` per the function contract.
-    unsafe { finish(out_error, write) }
+    unsafe { finish(out_error, ffi_boundary(panicked(), write)) }
 }
 
 /// # Safety
@@ -204,7 +208,7 @@ pub unsafe extern "C" fn ripdpi_trojan_read_exact(
         run(session, async |stream| stream.read_exact(bytes).await.map(drop))
     };
     // SAFETY: the caller guarantees `out_error` per the function contract.
-    unsafe { finish(out_error, read) }
+    unsafe { finish(out_error, ffi_boundary(panicked(), read)) }
 }
 
 #[unsafe(no_mangle)]

@@ -106,3 +106,68 @@ slice conversion is the safe-Rust adapter at the FFI boundary.
 """
 owner = "vless-team"
 review_date = "2026-11-17"
+
+[[entries]]
+file = "native/rust/crates/host/ripdpi-ios-proof/src/lib.rs"
+pattern = "from_raw_parts"
+line = 180
+reason = "Views the caller's write buffer at the C ABI entry point `ripdpi_trojan_write`."
+soundness_argument = """
+Pointer = `data`, a `*const u8` argument of the exported C function.
+The function rejects a null pointer before the conversion. The C
+contract in `include/ripdpi_ios_proof.h` and the `# Safety` section
+require `len` readable bytes.
+
+Alignment = `u8` requires alignment 1.
+
+Initialization = the contract requires initialized bytes; the caller
+passes data it wants sent.
+
+Length overflow = the function rejects `len > isize::MAX` before the
+conversion.
+
+Lifetime owner = the slice is used only inside this call; the future
+that reads it is driven to completion or dropped by `block_on` before
+the function returns.
+
+Aliasing = shared view; the contract requires that no one mutates the
+bytes during the call.
+
+Why not safe alternative = this is the C ABI boundary; C has no slice
+type, so the conversion happens once here and inner code takes `&[u8]`.
+"""
+owner = "host-ffi"
+review_date = "2027-06-17"
+
+[[entries]]
+file = "native/rust/crates/host/ripdpi-ios-proof/src/lib.rs"
+pattern = "from_raw_parts_mut"
+line = 207
+reason = "Views the caller's read buffer at the C ABI entry point `ripdpi_trojan_read_exact`."
+soundness_argument = """
+Pointer = `buffer`, a `*mut u8` argument of the exported C function.
+The function rejects a null pointer before the conversion. The C
+contract requires `len` writable bytes.
+
+Alignment = `u8` requires alignment 1.
+
+Initialization = the contract in the header and the `# Safety`
+section requires `len` initialized bytes, so the `&mut [u8]` never
+covers uninitialized memory.
+
+Length overflow = the function rejects `len > isize::MAX` before the
+conversion.
+
+Lifetime owner = the slice is used only inside this call; the future
+that writes it is driven to completion or dropped by `block_on` before
+the function returns.
+
+Aliasing = the contract requires exclusive access to the buffer for
+the call.
+
+Why not safe alternative = this is the C ABI boundary; C has no slice
+type, so the conversion happens once here and inner code takes
+`&mut [u8]`.
+"""
+owner = "host-ffi"
+review_date = "2027-06-17"
