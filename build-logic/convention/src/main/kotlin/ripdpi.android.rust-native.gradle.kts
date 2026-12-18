@@ -1652,7 +1652,10 @@ val rustWorkspaceManifestFile =
         .asFile
 val rustWorkspaceDir = rustWorkspaceManifestFile.parentFile
 val rustWorkspaceCratesDir = rustWorkspaceDir.resolve("crates")
-val rustNetworkWorkspaceDir = rustWorkspaceDir.resolve("network")
+val rustNetworkWorkspaceDir =
+    rootProject.layout.projectDirectory
+        .dir(providers.gradleProperty("ripdpi.nativeNetworkWorkspaceDir").get())
+        .asFile
 
 fun rustWorkspaceCrateSources() =
     files(

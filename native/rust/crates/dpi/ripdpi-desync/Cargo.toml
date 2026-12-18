@@ -17,7 +17,6 @@ ripdpi-strategy-trait = { workspace = true }
 ripdpi-tls-profiles = { workspace = true }
 
 [dev-dependencies]
-aes = { workspace = true }
 golden-test-support = { workspace = true }
-ring = { workspace = true }
 serde_json = "1.0"
+ripdpi-packets = { workspace = true, features = ["test-support"] }

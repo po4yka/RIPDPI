@@ -7,43 +7,17 @@ use ripdpi_proxy_runtime_adapter::model::config::{UdpChainStep, UdpChainStepKind
 
 fn real_initial(version: u32) -> Vec<u8> {
     if version == QUIC_V1_VERSION {
-        include_bytes!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-client-initial.bin"
-        ))
-        .to_vec()
+        ripdpi_packets::test_support::quic::RFC9001_CLIENT_INITIAL.to_vec()
     } else {
-        include_bytes!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9369-client-initial.bin"
-        ))
-        .to_vec()
+        ripdpi_packets::test_support::quic::RFC9369_CLIENT_INITIAL.to_vec()
     }
 }
 
 fn real_responses(version: u32) -> (&'static [u8], &'static [u8]) {
     if version == QUIC_V1_VERSION {
-        (
-            include_bytes!(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-server-initial.bin"
-            )),
-            include_bytes!(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-retry.bin"
-            )),
-        )
+        (ripdpi_packets::test_support::quic::RFC9001_SERVER_INITIAL, ripdpi_packets::test_support::quic::RFC9001_RETRY)
     } else {
-        (
-            include_bytes!(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9369-server-initial.bin"
-            )),
-            include_bytes!(concat!(
-                env!("CARGO_MANIFEST_DIR"),
-                "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9369-retry.bin"
-            )),
-        )
+        (ripdpi_packets::test_support::quic::RFC9369_SERVER_INITIAL, ripdpi_packets::test_support::quic::RFC9369_RETRY)
     }
 }
 
@@ -232,10 +206,7 @@ fn quic_reply_correlation_keeps_server_cid_changes_and_retry_context() {
         bare.extend_from_slice(&version.to_be_bytes());
         bare.extend_from_slice(&[0, 0]);
         assert!(!session.response_matches_outbound(&bare), "a bare matching header has no integrity evidence");
-        let next = include_bytes!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-post-retry-client.bin"
-        ));
+        let next = ripdpi_packets::test_support::quic::compatible::V1_V2_POST_RETRY_CLIENT;
         session.observe_committed_datagram(next, true);
         session.observe_committed_datagram(b"\x40later-client-data", true);
         assert!(session.response_matches_outbound(real_responses(version).0), "earlier real contexts are not evicted");

@@ -91,12 +91,7 @@ mod tests {
         RuntimeTriggerEvent, runtime_response_trigger_flag, runtime_response_trigger_supported,
     };
 
-    mod rust_packet_seeds {
-        include!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../network/crates/foundation/ripdpi-packets/tests/rust_packet_seeds.rs"
-        ));
-    }
+    use ripdpi_packets::test_support::seeds as rust_packet_seeds;
 
     #[test]
     fn first_write_desync_capability_errors_classify_as_strategy_execution_failures() {

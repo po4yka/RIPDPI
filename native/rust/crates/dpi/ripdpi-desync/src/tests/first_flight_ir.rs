@@ -11,34 +11,10 @@ fn first_cipher_suite_offset(packet: &[u8]) -> usize {
 }
 
 const GOLDEN_TLS_FIXTURES: &[(&[u8], &[u8])] = &[
-    (
-        include_bytes!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_tls12_example_com.bin"
-        )),
-        b"example.com",
-    ),
-    (
-        include_bytes!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_tls13_example_com.bin"
-        )),
-        b"example.com",
-    ),
-    (
-        include_bytes!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_auto_cloudflare_com.bin"
-        )),
-        b"cloudflare.com",
-    ),
-    (
-        include_bytes!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_tls13_github_com.bin"
-        )),
-        b"github.com",
-    ),
+    (ripdpi_packets::test_support::CURL_TLS12_EXAMPLE_COM, b"example.com"),
+    (ripdpi_packets::test_support::CURL_TLS13_EXAMPLE_COM, b"example.com"),
+    (ripdpi_packets::test_support::CURL_AUTO_CLOUDFLARE_COM, b"cloudflare.com"),
+    (ripdpi_packets::test_support::CURL_TLS13_GITHUB_COM, b"github.com"),
 ];
 
 #[test]
@@ -117,16 +93,8 @@ fn normalize_quic_initial_preserves_tls_authority_and_crypto_boundaries() {
 #[test]
 fn normalize_coalesced_quic_preserves_later_packet_coordinates() {
     for packet in [
-        include_bytes!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v1.bin"
-        ))
-        .as_slice(),
-        include_bytes!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v2.bin"
-        ))
-        .as_slice(),
+        ripdpi_packets::test_support::quic_initial::COALESCED_V1.as_slice(),
+        ripdpi_packets::test_support::quic_initial::COALESCED_V2.as_slice(),
     ] {
         let ir = normalize_quic_initial(packet).expect("coalesced Initial");
         assert_eq!(ir.tls_client_hello.authority, b"example.com");

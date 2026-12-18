@@ -35,3 +35,4 @@ loom = ["dep:loom", "ripdpi-desync-runtime/loom"]
 
 [dev-dependencies]
 libc = { workspace = true }
+ripdpi-packets = { workspace = true, features = ["test-support"] }

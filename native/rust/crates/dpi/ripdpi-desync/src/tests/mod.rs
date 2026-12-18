@@ -9,12 +9,7 @@ mod runtime_bounds;
 mod tls_prelude;
 
 #[allow(dead_code)]
-mod rust_packet_seeds {
-    include!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../network/crates/foundation/ripdpi-packets/tests/rust_packet_seeds.rs"
-    ));
-}
+use ripdpi_packets::test_support::seeds as rust_packet_seeds;
 
 use crate::fake::normalize_fake_tls_size;
 use crate::offset::gen_offset;

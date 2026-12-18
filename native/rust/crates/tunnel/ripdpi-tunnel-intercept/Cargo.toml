@@ -22,3 +22,6 @@ ripdpi-strategy-registry = { workspace = true, features = ["lua-strategies"] }
 ripdpi-strategy-trait = { workspace = true }
 ripdpi-strategy-udp = { workspace = true }
 tracing = { workspace = true }
+
+[dev-dependencies]
+ripdpi-packets = { workspace = true, features = ["test-support"] }

@@ -27,5 +27,4 @@ loom = ["dep:loom"]
 [dev-dependencies]
 libc = { workspace = true }
 ripdpi-runtime-platform = { workspace = true }
-aes = { workspace = true }
-ring = { workspace = true }
+ripdpi-packets = { workspace = true, features = ["test-support"] }

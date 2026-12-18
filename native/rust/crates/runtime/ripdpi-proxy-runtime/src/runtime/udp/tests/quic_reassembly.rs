@@ -5,10 +5,7 @@ use super::*;
 use crate::sync::{Arc, AtomicBool};
 use ripdpi_proxy_runtime_adapter::udp_desync::QuicClientHello;
 
-const COALESCED: &[u8] = include_bytes!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v1.bin"
-));
+const COALESCED: &[u8] = ripdpi_packets::test_support::quic_initial::COALESCED_V1;
 
 #[test]
 fn split_quic_sni_reselects_the_udp_group_without_moving_the_upstream_port() {

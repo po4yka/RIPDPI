@@ -44,6 +44,7 @@ Change the version in the two manifests in one commit, then update the two lock 
 - A network crate compiles one time for each workspace, because the two lock files give the build different package sets. With a shared `CARGO_TARGET_DIR` the artifacts do not collide.
 - `cargo-llvm-cov` measures only members of the workspace that it runs in. Coverage of a network crate comes only from the tests of the network workspace. `scripts/ci/run-rust-coverage.sh` adds the line totals of the two runs before it applies the threshold.
 - The network lock file was made from the application lock file, so the two files hold the same versions for each shared crate at the time of the split.
+- Code outside the network directory reaches network-owned data through a declared access point, not through a file path. Rust tests enable the `test-support` feature of `ripdpi-packets` from `[dev-dependencies]` and use `ripdpi_packets::test_support` (packet fixtures and seed builders); a release build does not enable the feature. Gradle resolves each network file from the `ripdpi.nativeNetworkWorkspaceDir` property in `gradle.properties`: the QUIC fixtures for the `:app` instrumentation assets and `blockpage_fingerprints.csv`, which `ripdpi-failure-classifier` owns and `:core:diagnostics` packages as a JVM resource.
 
 ## Known leaks
 
@@ -51,7 +52,7 @@ The workspace resolves and its libraries build from a copy of `native/rust/netwo
 
 - `golden-test-support` exports `repo_root()`, `contract_fixture_path()`, and `assert_contract_fixture()`, which resolve the monorepo root. Only application crates call them, for `contract-fixtures/` at the repository root. They move to the application workspace at the extraction. Network crates read their own vectors in `native/rust/network/contract-fixtures/` through `network_fixture_path()`.
 - `.cargo/config.toml` (Android link arguments) stays in `native/rust/`. Cargo finds it from `native/rust/network` only in the monorepo. The network crates are libraries and do not need it.
-- Application crates and Gradle read `ripdpi-packets` test fixtures and `blockpage_fingerprints.csv` by path in the network directory. After an extraction these files need a published location.
+- Source-text contract tests outside the network directory read network source files by path: `RelayKindDescriptorDriftTest` and the `feature-contract-harness` manifests read `ripdpi-relay-core/src/transport_descriptor.rs`, and `ripdpi-monitor-engine/tests/contract_fixtures.rs` reads `ripdpi-failure-classifier/src/types.rs`. Python and shell gates in `scripts/ci/` name `SPEC_VERSION.md`, `reality_hook_vector.json`, and `mozilla-ca.pem` by their full path.
 - `ripdpi-snell` is GPL-3.0-or-later and is a default member of the network workspace. An iOS consumer must not link it.
 
 ## Alternative: move no files and add a second manifest in `native/rust/`

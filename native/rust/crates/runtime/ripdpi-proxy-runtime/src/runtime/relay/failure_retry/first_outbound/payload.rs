@@ -190,12 +190,7 @@ mod tests {
     use std::thread;
     use std::time::{Duration, Instant};
 
-    mod rust_packet_seeds {
-        include!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../network/crates/foundation/ripdpi-packets/tests/rust_packet_seeds.rs"
-        ));
-    }
+    use ripdpi_packets::test_support::seeds as rust_packet_seeds;
 
     #[test]
     fn read_first_client_payload_reassembles_multi_write_client_hello() {

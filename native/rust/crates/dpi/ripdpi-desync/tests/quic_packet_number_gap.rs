@@ -6,10 +6,8 @@ use ripdpi_desync::{
 };
 use ripdpi_packets::{QuicInitialPacketLayout, QuicInitialSeed, packetize_quic_initial, parse_quic_initial_seed};
 
-const INPUTS: [&[u8]; 2] = [
-    include_bytes!("../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/token-v1.bin"),
-    include_bytes!("../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/token-v2.bin"),
-];
+const INPUTS: [&[u8]; 2] =
+    [ripdpi_packets::test_support::quic_initial::TOKEN_V1, ripdpi_packets::test_support::quic_initial::TOKEN_V2];
 
 fn group(steps: usize) -> DesyncGroup {
     let mut group = DesyncGroup::new(0);

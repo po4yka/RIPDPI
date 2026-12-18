@@ -1,14 +1,10 @@
 use super::*;
 
-const TLS12: &[u8] = include_bytes!(
-    "../../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_tls12_example_com.bin"
-);
-const TLS13: &[u8] = include_bytes!(
-    "../../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_tls13_example_com.bin"
-);
-const ECH: &[u8] = include_bytes!(
-    "../../../../../../network/crates/foundation/ripdpi-packets/src/fake_profiles/tls_clienthello_www_google_com.bin"
-);
+const TLS12: &[u8] = ripdpi_packets::test_support::CURL_TLS12_EXAMPLE_COM;
+const TLS13: &[u8] = ripdpi_packets::test_support::CURL_TLS13_EXAMPLE_COM;
+fn ech() -> &'static [u8] {
+    ripdpi_packets::tls_fake_profile_bytes(ripdpi_packets::TlsFakeProfile::GoogleChrome)
+}
 
 fn record_stream(header: &[u8], payload: &[u8], boundaries: &[usize]) -> Vec<u8> {
     let mut bytes = Vec::new();
@@ -42,7 +38,7 @@ fn reassemble(bytes: &[u8], header: &[u8]) -> (Vec<usize>, Vec<u8>) {
 #[test]
 fn tlsrec_preserves_captured_client_hello_at_every_input_record_split() {
     // Fixed payload offsets from the captured ClientHello fields, not the parser under test.
-    for (source, marker) in [(TLS12, 105usize), (TLS13, 89), (ECH, 115)] {
+    for (source, marker) in [(TLS12, 105usize), (TLS13, 89), (ech(), 115)] {
         let original = &source[5..];
         assert_eq!(usize::from(u16::from_be_bytes([source[3], source[4]])), original.len());
         assert_eq!(
@@ -127,8 +123,8 @@ fn tlsrec_leaves_incomplete_contributing_records_unchanged() {
 
 #[test]
 fn tlsrec_ech_filter_accepts_a_client_hello_with_split_sni() {
-    assert_eq!(&ECH[125..139], b"www.google.com");
-    let input = record_stream(&ECH[..3], &ECH[5..], &[122]);
+    assert_eq!(&ech()[125..139], b"www.google.com");
+    let input = record_stream(&ech()[..3], &ech()[5..], &[122]);
     let mut group = DesyncGroup::new(0);
     group.actions.tcp_chain = vec![
         TcpChainStep::new(TcpChainStepKind::TlsRec, OffsetExpr::host(1))
@@ -138,9 +134,9 @@ fn tlsrec_ech_filter_accepts_a_client_hello_with_split_sni() {
     let result = apply_tamper(&group, &input, 7).expect("ECH with split SNI");
 
     assert_eq!(result.tls_prelude.applied_count, 1);
-    let (lengths, payload) = reassemble(&result.bytes, &ECH[..3]);
-    assert_eq!(lengths, vec![121, 1, ECH.len() - 5 - 122]);
-    assert_eq!(payload, ECH[5..]);
+    let (lengths, payload) = reassemble(&result.bytes, &ech()[..3]);
+    assert_eq!(lengths, vec![121, 1, ech().len() - 5 - 122]);
+    assert_eq!(payload, ech()[5..]);
 }
 
 #[test]
@@ -152,7 +148,7 @@ fn tlsrec_keeps_client_hello_shaped_non_tls_envelopes_unchanged() {
             .with_activation_filter(Some(ActivationFilter { tcp_has_ech: Some(true), ..ActivationFilter::default() })),
     ];
     for (offset, byte) in [(0, 0x17), (1, 0x02)] {
-        let mut input = ECH.to_vec();
+        let mut input = ech().to_vec();
         input[offset] = byte;
         let result = apply_tamper(&group, &input, 7).expect("non-TLS envelope");
         assert_eq!(result.tls_prelude.applied_count, 0);
@@ -219,7 +215,7 @@ fn sni_record_scope_depends_on_repeat_count_or_remaining_payload() {
     for (host, last_repeat_vs_sni_end) in
         [("a.test", Greater), ("a-longer-server-name-used-by-the-record-planner.example.test", Less)]
     {
-        let input = ripdpi_packets::change_tls_sni_seeded_like_c(ECH, host.as_bytes(), ECH.len() + host.len(), 1);
+        let input = ripdpi_packets::change_tls_sni_seeded_like_c(ech(), host.as_bytes(), ech().len() + host.len(), 1);
         assert!(ripdpi_packets::is_complete_tls_client_hello(&input.bytes));
         assert_eq!(parse_tls(&input.bytes), Some(host.as_bytes()));
         let original = &input.bytes[5..];

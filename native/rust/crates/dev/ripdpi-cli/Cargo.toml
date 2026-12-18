@@ -28,12 +28,10 @@ tracing-subscriber = { workspace = true }
 loom = ["ripdpi-proxy-runtime/loom", "ripdpi-runtime-api/loom"]
 
 [dev-dependencies]
-aes = { workspace = true }
 libc = { workspace = true }
 local-network-fixture = { workspace = true }
 nix = { workspace = true }
-ring = { workspace = true }
-ripdpi-packets = { workspace = true }
+ripdpi-packets = { workspace = true, features = ["test-support"] }
 ripdpi-proxy-runtime-adapter = { workspace = true, features = ["privileged-packets"] }
 rustls = { workspace = true }
 serde = { workspace = true }

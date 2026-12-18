@@ -5597,11 +5597,9 @@ version = "0.1.0"
 name = "ripdpi-cli"
 version = "0.1.0"
 dependencies = [
- "aes",
  "libc",
  "local-network-fixture",
  "nix 0.32.0",
- "ring",
  "ripdpi-config",
  "ripdpi-failure-classifier",
  "ripdpi-packets",
@@ -5645,11 +5643,9 @@ dependencies = [
 name = "ripdpi-desync"
 version = "0.1.0"
 dependencies = [
- "aes",
  "golden-test-support",
  "linkme",
  "rand 0.10.4",
- "ring",
  "ripdpi-config",
  "ripdpi-ipfrag",
  "ripdpi-packets",
@@ -5662,10 +5658,8 @@ dependencies = [
 name = "ripdpi-desync-runtime"
 version = "0.1.0"
 dependencies = [
- "aes",
  "libc",
  "loom",
- "ring",
  "ripdpi-config",
  "ripdpi-desync",
  "ripdpi-ipfrag",
@@ -6251,6 +6245,7 @@ dependencies = [
  "aes",
  "cipher 0.5.2",
  "ctr",
+ "ripdpi-packets",
  "ripdpi-strategy-trait",
 ]
 
@@ -6561,7 +6556,6 @@ dependencies = [
 name = "ripdpi-runtime-policy"
 version = "0.1.0"
 dependencies = [
- "aes",
  "ipnet",
  "ring",
  "ripdpi-config",

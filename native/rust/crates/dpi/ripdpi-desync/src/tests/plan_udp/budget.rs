@@ -1,9 +1,6 @@
 use super::*;
 
-const PAYLOAD: &[u8] = include_bytes!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/token-v1.bin"
-));
+const PAYLOAD: &[u8] = ripdpi_packets::test_support::quic_initial::TOKEN_V1;
 
 fn planned_writes(counts: &[i32]) -> Vec<Vec<u8>> {
     let mut group = DesyncGroup::new(0);

@@ -7,6 +7,9 @@ pub mod fields;
 mod http;
 pub mod ip;
 mod quic;
+#[cfg(feature = "test-support")]
+#[path = "../tests/fixtures/mod.rs"]
+pub mod test_support;
 mod tls;
 pub(crate) mod tls_nom;
 mod types;

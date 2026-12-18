@@ -12,3 +12,6 @@ aes = { workspace = true }
 ctr = "0.10"
 cipher = "0.5"
 ripdpi-strategy-trait = { workspace = true }
+
+[dev-dependencies]
+ripdpi-packets = { workspace = true }

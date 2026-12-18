@@ -919,10 +919,7 @@ async fn shutdown_uses_one_grace_period_and_aborts_stalled_association_tasks() {
 #[test]
 fn record_quic_hello_records_only_complete_hellos_on_the_same_registration() {
     use ripdpi_packets::{QUIC_V1_VERSION, build_realistic_quic_initial};
-    let wire = include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v1.bin"
-    ));
+    let wire = ripdpi_packets::test_support::quic_initial::COALESCED_V1;
     let stats = crate::Stats::new();
     let mut associations = UdpAssociations::new();
     let src = "127.0.0.1:45237".parse().unwrap();

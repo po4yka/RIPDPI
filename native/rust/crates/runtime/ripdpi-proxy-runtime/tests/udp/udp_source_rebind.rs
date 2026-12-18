@@ -11,18 +11,10 @@ use ripdpi_proxy_runtime_adapter::model::config::UpstreamSocksConfig;
 use support::proxy::{ephemeral_proxy_config, start_proxy};
 use support::socks5::socks_udp_associate;
 
-const V1_REQUEST: &[u8] = include_bytes!(
-    "../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-client-initial.bin"
-);
-const V1_RESPONSE: &[u8] = include_bytes!(
-    "../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-server-initial.bin"
-);
-const V2_REQUEST: &[u8] = include_bytes!(
-    "../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9369-client-initial.bin"
-);
-const V2_RESPONSE: &[u8] = include_bytes!(
-    "../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9369-server-initial.bin"
-);
+const V1_REQUEST: &[u8] = ripdpi_packets::test_support::quic::RFC9001_CLIENT_INITIAL;
+const V1_RESPONSE: &[u8] = ripdpi_packets::test_support::quic::RFC9001_SERVER_INITIAL;
+const V2_REQUEST: &[u8] = ripdpi_packets::test_support::quic::RFC9369_CLIENT_INITIAL;
+const V2_RESPONSE: &[u8] = ripdpi_packets::test_support::quic::RFC9369_SERVER_INITIAL;
 
 #[test]
 fn source_rebind_requires_quic_context_and_keeps_pinned_socks_working() {

@@ -365,9 +365,7 @@ mod tests {
 
     #[test]
     fn fragmented_tls_host_markers_reference_original_stream() {
-        let original = include_bytes!(
-            "../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_tls13_example_com.bin"
-        );
+        let original = ripdpi_packets::test_support::CURL_TLS13_EXAMPLE_COM;
         let host_start = original.windows(b"example.com".len()).position(|part| part == b"example.com").unwrap();
         let split = host_start - 5 + 3;
         let body = &original[5..];
@@ -679,9 +677,7 @@ mod tests {
 mod stream_window_regressions {
     use super::*;
 
-    const HELLO: &[u8] = include_bytes!(
-        "../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_tls13_example_com.bin"
-    );
+    const HELLO: &[u8] = ripdpi_packets::test_support::CURL_TLS13_EXAMPLE_COM;
 
     fn pseudo_random(len: usize) -> Vec<u8> {
         let mut state: u32 = 0x9E37_79B9;

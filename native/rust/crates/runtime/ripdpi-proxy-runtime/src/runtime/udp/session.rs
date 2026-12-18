@@ -172,14 +172,8 @@ impl UdpFlowSession {
 mod tests {
     use super::*;
 
-    const REQUEST: &[u8] = include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-client-initial.bin"
-    ));
-    const RESPONSE: &[u8] = include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-server-initial.bin"
-    ));
+    const REQUEST: &[u8] = ripdpi_packets::test_support::quic::RFC9001_CLIENT_INITIAL;
+    const RESPONSE: &[u8] = ripdpi_packets::test_support::quic::RFC9001_SERVER_INITIAL;
 
     #[test]
     fn dpi20_late_vn_does_not_count_as_real_response() {
@@ -218,14 +212,8 @@ mod tests {
 
     #[test]
     fn dpi24_neutral_evidence_resets_on_reselection_and_acceptance() {
-        let request = include_bytes!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-partial-client.bin"
-        ));
-        let response = include_bytes!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/compatible/v1-v2-server.bin"
-        ));
+        let request = ripdpi_packets::test_support::quic::compatible::V1_V2_PARTIAL_CLIENT;
+        let response = ripdpi_packets::test_support::quic::compatible::V1_V2_SERVER;
         let mut session = UdpFlowSession::new();
         session.observe_committed_datagram(request, true);
         assert!(!session.response_matches_outbound(response));
@@ -237,10 +225,7 @@ mod tests {
         assert!(session.has_unverifiable_client_offer(), "bad integrity cannot replace retained evidence");
         session.observe_committed_datagram(request, true);
         assert!(session.has_unverifiable_client_offer(), "same-CID retransmit keeps evidence");
-        let compatible = include_bytes!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/compatible/v2-v1-client.bin"
-        ));
+        let compatible = ripdpi_packets::test_support::quic::compatible::V2_V1_CLIENT;
         session.observe_committed_datagram(compatible, true);
         assert!(session.has_unverifiable_client_offer(), "compatible version keeps CID identity");
         session.observe_committed_datagram(request, true);

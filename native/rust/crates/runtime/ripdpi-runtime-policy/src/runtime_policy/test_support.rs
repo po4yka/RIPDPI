@@ -2,12 +2,7 @@ use std::net::SocketAddr;
 
 use ripdpi_config::{DesyncGroup, RuntimeConfig};
 
-pub(super) mod rust_packet_seeds {
-    include!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../network/crates/foundation/ripdpi-packets/tests/rust_packet_seeds.rs"
-    ));
-}
+pub(super) use ripdpi_packets::test_support::seeds as rust_packet_seeds;
 
 pub(super) fn sample_dest(port: u16) -> SocketAddr {
     SocketAddr::from(([203, 0, 113, 10], port))

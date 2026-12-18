@@ -704,10 +704,7 @@ fn quic_markers_are_raw_udp_payload_offsets() {
 
 #[test]
 fn split_quic_client_hello_selects_host_only_on_the_completing_flow() {
-    let flight = include_bytes!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v2.bin"
-    ));
+    let flight = ripdpi_packets::test_support::quic_initial::COALESCED_V2;
     let datagram = |part: &[u8]| {
         let mut packet = part.to_vec();
         packet.resize(1200, 0x40);
@@ -733,16 +730,8 @@ fn split_quic_client_hello_selects_host_only_on_the_completing_flow() {
 #[test]
 fn coalesced_quic_markers_point_into_the_second_initial_packet() {
     for payload in [
-        include_bytes!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v1.bin"
-        ))
-        .as_slice(),
-        include_bytes!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v2.bin"
-        ))
-        .as_slice(),
+        ripdpi_packets::test_support::quic_initial::COALESCED_V1.as_slice(),
+        ripdpi_packets::test_support::quic_initial::COALESCED_V2.as_slice(),
     ] {
         let packet = ipv4_udp_packet(49152, 443, payload);
         let meta = PacketMeta::parse(&packet).expect("packet metadata");

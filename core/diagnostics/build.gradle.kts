@@ -27,9 +27,9 @@ abstract class PackageBlockpageCatalog : DefaultTask() {
 val blockpageCatalog =
     tasks.register<PackageBlockpageCatalog>("packageBlockpageCatalog") {
         catalog.set(
-            rootProject.layout.projectDirectory.file(
-                "native/rust/network/crates/foundation/ripdpi-failure-classifier/blockpage_fingerprints.csv",
-            ),
+            rootProject.layout.projectDirectory
+                .dir(providers.gradleProperty("ripdpi.nativeNetworkWorkspaceDir").get())
+                .file("crates/foundation/ripdpi-failure-classifier/blockpage_fingerprints.csv"),
         )
     }
 

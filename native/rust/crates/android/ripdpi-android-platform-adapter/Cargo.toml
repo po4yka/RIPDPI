@@ -27,3 +27,4 @@ tokio = { workspace = true, features = ["rt", "net", "time"] }
 
 [dev-dependencies]
 nix = { workspace = true }
+ripdpi-packets = { workspace = true, features = ["test-support"] }

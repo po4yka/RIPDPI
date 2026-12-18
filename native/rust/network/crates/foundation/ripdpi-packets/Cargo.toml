@@ -7,6 +7,10 @@ license.workspace = true
 [lints]
 workspace = true
 
+[features]
+# Test packets for dependent crates. Enable it only from [dev-dependencies].
+test-support = []
+
 [dependencies]
 ipnet = { workspace = true }
 aes = { workspace = true }

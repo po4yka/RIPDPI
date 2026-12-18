@@ -363,13 +363,7 @@ mod tests {
     fn payload_has_ech_accepts_split_sni_without_inventing_ech() {
         for (source, split, expected) in [
             (tls_fake_profile_bytes(TlsFakeProfile::GoogleChrome), 122, true),
-            (
-                &include_bytes!(
-                    "../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/curl_tls13_example_com.bin"
-                )[..],
-                96,
-                false,
-            ),
+            (&ripdpi_packets::test_support::CURL_TLS13_EXAMPLE_COM[..], 96, false),
         ] {
             let mut payload = Vec::new();
             for part in [&source[5..5 + split], &source[5 + split..]] {

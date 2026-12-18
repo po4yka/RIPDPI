@@ -48,6 +48,7 @@ ring = { workspace = true }
 turmoil = "0.7"
 local-network-fixture = { workspace = true }
 tracing-subscriber = { workspace = true }
+ripdpi-packets = { workspace = true, features = ["test-support"] }
 
 [[test]]
 name = "linux_tun_e2e"

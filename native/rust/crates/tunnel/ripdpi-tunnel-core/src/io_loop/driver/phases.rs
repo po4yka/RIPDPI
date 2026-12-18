@@ -873,10 +873,7 @@ mod tests {
     /// cancel-safe: the test owns the loop state and its workers.
     #[tokio::test]
     async fn forwarded_udp_association_reports_a_split_quic_name_after_completion() {
-        let flight = include_bytes!(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/coalesced-v1.bin"
-        ));
+        let flight = ripdpi_packets::test_support::quic_initial::COALESCED_V1;
         let handler = RecordingEgressHandler::new(false, Arc::default());
         let mut state = test_loop_state(Box::new(handler));
         for (index, part) in flight.as_chunks::<600>().0.iter().enumerate() {

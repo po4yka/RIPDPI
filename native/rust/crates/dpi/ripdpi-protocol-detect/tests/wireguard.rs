@@ -3,9 +3,7 @@ use ripdpi_strategy_trait::L7Protocol;
 
 #[test]
 fn detects_wireguard_initiation_sample_payload() {
-    let initiation = include_bytes!(
-        "../../../../network/crates/foundation/ripdpi-packets/src/fake_profiles/wireguard_initiation.bin"
-    );
+    let initiation = ripdpi_packets::udp_fake_profile_bytes(ripdpi_packets::UdpFakeProfile::WireGuardInitiation);
 
     assert_eq!(initiation.len(), 148);
     assert!(matches!(classify_l7(initiation, 47522, 51820, true), L7Protocol::WireGuard(_)));

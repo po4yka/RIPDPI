@@ -439,10 +439,8 @@ fn plan_udp_quic_crypto_split_uses_first_flight_ir_boundary() {
 
 #[test]
 fn quic_crypto_split_keeps_the_original_when_framing_exceeds_its_budget() {
-    let mut seed = ripdpi_packets::parse_quic_initial_seed(include_bytes!(
-        "../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/token-v1.bin"
-    ))
-    .expect("independent RFC ClientHello");
+    let mut seed = ripdpi_packets::parse_quic_initial_seed(ripdpi_packets::test_support::quic_initial::TOKEN_V1)
+        .expect("independent RFC ClientHello");
     seed.token.clear();
     // Add a TLS padding extension so the 1150-byte handshake fills a 1200-byte Initial.
     seed.client_hello.extend_from_slice(&[0, 21, 3, 137]);
@@ -465,10 +463,8 @@ fn quic_crypto_split_keeps_the_original_when_framing_exceeds_its_budget() {
 
 #[test]
 fn quic_crypto_split_declines_short_initial_datagrams() {
-    let mut seed = ripdpi_packets::parse_quic_initial_seed(include_bytes!(
-        "../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic-initial/token-v1.bin"
-    ))
-    .expect("independent complete ClientHello");
+    let mut seed = ripdpi_packets::parse_quic_initial_seed(ripdpi_packets::test_support::quic_initial::TOKEN_V1)
+        .expect("independent complete ClientHello");
     let mut group = DesyncGroup::new(0);
     group.actions.udp_chain = vec![UdpChainStep::new(UdpChainStepKind::QuicCryptoSplit, 1)];
     for version in [ripdpi_packets::QUIC_V1_VERSION, QUIC_V2_VERSION] {

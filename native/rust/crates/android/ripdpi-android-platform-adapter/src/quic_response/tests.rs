@@ -4,22 +4,16 @@ use super::*;
 fn native_validator_classifies_independent_rfc_initial_and_retry_vectors() {
     for (request, initial, padded_initial, retry) in [
         (
-            include_bytes!("../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-client-initial.bin")
-                .as_slice(),
-            include_bytes!("../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-server-initial.bin")
-                .as_slice(),
-            include_bytes!("../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-server-initial-3000.bin")
-                .as_slice(),
-            include_bytes!("../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-retry.bin").as_slice(),
+            ripdpi_packets::test_support::quic::RFC9001_CLIENT_INITIAL.as_slice(),
+            ripdpi_packets::test_support::quic::RFC9001_SERVER_INITIAL.as_slice(),
+            ripdpi_packets::test_support::quic::RFC9001_SERVER_INITIAL_3000.as_slice(),
+            ripdpi_packets::test_support::quic::RFC9001_RETRY.as_slice(),
         ),
         (
-            include_bytes!("../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9369-client-initial.bin")
-                .as_slice(),
-            include_bytes!("../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9369-server-initial.bin")
-                .as_slice(),
-            include_bytes!("../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9369-server-initial-3000.bin")
-                .as_slice(),
-            include_bytes!("../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9369-retry.bin").as_slice(),
+            ripdpi_packets::test_support::quic::RFC9369_CLIENT_INITIAL.as_slice(),
+            ripdpi_packets::test_support::quic::RFC9369_SERVER_INITIAL.as_slice(),
+            ripdpi_packets::test_support::quic::RFC9369_SERVER_INITIAL_3000.as_slice(),
+            ripdpi_packets::test_support::quic::RFC9369_RETRY.as_slice(),
         ),
     ] {
         assert_eq!(validate_response(request, initial, false), ProbeReplyStatus::Uncorrelated);
@@ -43,10 +37,7 @@ fn native_validator_classifies_independent_rfc_initial_and_retry_vectors() {
 
 #[test]
 fn version_negotiation_cannot_count_as_an_initial_fingerprint_success() {
-    let mut request = include_bytes!(
-        "../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-client-initial.bin"
-    )
-    .to_vec();
+    let mut request = ripdpi_packets::test_support::quic::RFC9001_CLIENT_INITIAL.to_vec();
     let response = [0x80, 0, 0, 0, 0, 0, 8, 0x83, 0x94, 0xc8, 0xf0, 0x3e, 0x51, 0x57, 0x08, 0x6b, 0x33, 0x43, 0xcf];
     assert_eq!(validate_response(&request, &response, true), ProbeReplyStatus::VersionNegotiation);
     assert_eq!(validate_response(&request, &response, false), ProbeReplyStatus::Uncorrelated);
@@ -60,9 +51,7 @@ fn native_validator_classifies_non_ack_eliciting_initials_without_padding_to_120
     // aioquic 1.3.0 server Initials with the CID context of RFC 9001 Appendix A.3.
     // PN 0 acknowledges client PN 0. PN 2 closes with NO_ERROR.
     // The third carries only PADDING. None carries CRYPTO.
-    let request = include_bytes!(
-        "../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-client-initial.bin"
-    );
+    let request = ripdpi_packets::test_support::quic::RFC9001_CLIENT_INITIAL;
     let cases: &[(&[u8], ProbeReplyStatus)] = &[
         (
             &[
@@ -95,9 +84,7 @@ fn native_validator_classifies_non_ack_eliciting_initials_without_padding_to_120
 
     let ack = cases[0].0;
     let close = cases[1].0;
-    let crypto = include_bytes!(
-        "../../../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-server-initial.bin"
-    );
+    let crypto = ripdpi_packets::test_support::quic::RFC9001_SERVER_INITIAL;
     let mut datagram = [ack, crypto].concat();
     // Pad the datagram for the ack-eliciting Initial. The trailing bytes are not a valid packet.
     datagram.resize(1200, 0);

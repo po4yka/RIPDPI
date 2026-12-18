@@ -25,8 +25,7 @@ use support::socks5::{socks_udp_associate, udp_proxy_client, udp_proxy_roundtrip
 use support::wire::RecordingUdpServer;
 
 #[allow(dead_code)]
-#[path = "../../../../network/crates/foundation/ripdpi-packets/tests/rust_packet_seeds.rs"]
-mod rust_packet_seeds;
+use ripdpi_packets::test_support::seeds as rust_packet_seeds;
 
 static TEST_LOCK: OnceLock<Mutex<()>> = OnceLock::new();
 

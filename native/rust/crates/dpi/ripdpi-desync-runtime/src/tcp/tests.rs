@@ -30,12 +30,7 @@ use crate::tcp_plan::{
 };
 use crate::transport_io::{set_stream_ttl, write_payload_progress};
 
-mod rust_packet_seeds {
-    include!(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../network/crates/foundation/ripdpi-packets/tests/rust_packet_seeds.rs"
-    ));
-}
+use ripdpi_packets::test_support::seeds as rust_packet_seeds;
 
 fn test_group() -> DesyncGroup {
     DesyncGroup::new(0)

@@ -22,4 +22,4 @@ tempfile = { workspace = true }
 tracing = { workspace = true }
 
 [dev-dependencies]
-aes = { workspace = true }
+ripdpi-packets = { workspace = true, features = ["test-support"] }

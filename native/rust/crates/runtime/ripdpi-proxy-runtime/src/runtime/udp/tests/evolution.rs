@@ -7,14 +7,8 @@ use ripdpi_proxy_runtime_adapter::model::config::{
 };
 use ripdpi_proxy_runtime_adapter::model::ports::AdaptiveHintPort;
 
-const REQUEST: &[u8] = include_bytes!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-client-initial.bin"
-));
-const RESPONSE: &[u8] = include_bytes!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../../../network/crates/foundation/ripdpi-packets/tests/fixtures/quic/rfc9001-server-initial.bin"
-));
+const REQUEST: &[u8] = ripdpi_packets::test_support::quic::RFC9001_CLIENT_INITIAL;
+const RESPONSE: &[u8] = ripdpi_packets::test_support::quic::RFC9001_SERVER_INITIAL;
 
 fn fixture(active_round: i64) -> (RuntimeState, RuntimeConfig, UdpFlowActivationState, UdpSocket) {
     let mut group = DesyncGroup::new(0);

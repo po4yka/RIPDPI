@@ -39,7 +39,7 @@ native-soak-support = { workspace = true }
 proptest = { workspace = true }
 quinn = { workspace = true }
 rcgen = { workspace = true }
-ripdpi-packets = { workspace = true }
+ripdpi-packets = { workspace = true, features = ["test-support"] }
 ripdpi-tunnel-core = { workspace = true }
 ripdpi-ws-tunnel = { workspace = true }
 ring = { workspace = true }

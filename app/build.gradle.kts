@@ -444,7 +444,10 @@ extensions.configure<ApplicationExtension> {
         .add("src/testShared/kotlin")
 
     sourceSets.getByName("androidTest").assets.srcDir(
-        rootProject.file("native/rust/network/crates/foundation/ripdpi-packets/tests/fixtures/quic"),
+        rootProject.layout.projectDirectory
+            .dir(providers.gradleProperty("ripdpi.nativeNetworkWorkspaceDir").get())
+            .dir("crates/foundation/ripdpi-packets/tests/fixtures/quic")
+            .asFile,
     )
 
     namespace = "com.poyka.ripdpi"
