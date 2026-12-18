@@ -2,7 +2,7 @@
 
 The Next.js + Puppeteer renderer produces six 1080×1920 phone posters and one 1024×500 feature graphic in `en`, `ru`, `es`, `de`, `fr`, `fa`, and `zh-CN`.
 
-Final RGB PNGs are committed to `../docs/screenshots/`. Root files are exact English aliases. The translated READMEs use the store posters. The English README uses a separate gallery in `../assets/readme/`. Unchanged Android frames remain in `public/screenshots/<locale>/` and `../docs/screenshots/ui/<locale>/` for inspection.
+Final RGB PNGs are committed to `../docs/screenshots/`. Root files are exact English aliases. All nine project READMEs share a separate English gallery with localized alt text in `../assets/readme/`. Unchanged Android frames remain in `public/screenshots/<locale>/` and `../docs/screenshots/ui/<locale>/` for inspection.
 
 ## Preview and export
 
@@ -60,7 +60,7 @@ Inspect all 42 source frames at full size. Check the captured state and whole co
 
 Display-only frame retakes retain the original APK/build producer and the other frame hashes. The manifest records each retake in `frameRecaptures`, including the tool revision, actual time, and old/new image hashes. The source validator checks this receipt history as well as all retained images.
 
-Generic user-visible section and built-in profile names are localized in the app. Protocol names and user-defined names remain unchanged. The seven artwork locales use their own Android frames. Hindi and Brazilian Portuguese README galleries retain an explicitly labelled English fallback.
+Generic user-visible section and built-in profile names are localized in the app. Protocol names and user-defined names remain unchanged. The seven artwork locales use their own Android frames.
 
 ## Hosted source refresh
 
@@ -127,7 +127,7 @@ render no longer reports retained committed files as successfully regenerated.
 
 Every phone poster contains one complete, unchanged feature frame. All six features are shown in the app; protocol-only diagrams and repeated Home illustrations are not used. The source frame is 840 px wide on each 1080 px poster. Top and bottom captions alternate, with different alignments. The sixth poster uses the dark brand palette, while the real app frame retains its captured light theme.
 
-Headlines use 100 px type, and explanatory copy uses 48 px type. At a 260 px poster width, the app frame is about 202 px wide and explanatory type is at least 11.5 px. README galleries use larger posters, two per row. The banner has one short action, a small brand icon, and a clear connection path diagram. It does not use a miniature app screen or imitate measured data.
+Headlines use 100 px type, and explanatory copy uses 48 px type. At a 260 px poster width, the app frame is about 202 px wide and explanatory type is at least 11.5 px. The banner has one short action, a small brand icon, and a clear connection path diagram. It does not use a miniature app screen or imitate measured data.
 
 Persian copy uses bundled **Vazirmatn v33.003**, regular and bold. Chinese copy uses a pinned local **Noto Sans SC** variable subset. The sources, SHA-256 values, and SIL OFL 1.1 licenses are in [`public/fonts`](public/fonts/README.md). The RTL brand group and banner composition mirror together. Other locales retain Geist Sans. These fonts are marketing assets, not Android dependencies.
 

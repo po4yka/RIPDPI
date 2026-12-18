@@ -1,207 +1,126 @@
 <div dir="rtl">
 
+<h1 align="center"><img src="../../assets/readme/hero.svg" width="100%" alt="RIPDPI"></h1>
+
 <p align="center">
-  <a href="../../docs/screenshots/fa/feature-graphic.png"><img src="../../docs/screenshots/fa/feature-graphic.png" width="100%" alt="بنر RIPDPI برای Google Play"/></a>
+  <strong>عیب‌یابی شبکه و مدیریت اتصال در اندروید</strong><br>
+  زمان پاسخ را مقایسه کنید، علت باز نشدن سایت‌ها را بررسی کنید و ترافیک دستگاه را مدیریت کنید.
 </p>
 
 <p align="center">
-  <a href="https://github.com/po4yka/RIPDPI/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/po4yka/RIPDPI/ci.yml?style=flat-square&label=CI" alt="CI"/></a>
-  <a href="https://github.com/po4yka/RIPDPI/releases/latest"><img src="https://img.shields.io/github/v/release/po4yka/RIPDPI?style=flat-square" alt="نسخه"/></a>
-  <a href="../../LICENSING.md"><img src="https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-blue?style=flat-square" alt="پروانه: AGPL-3.0 | commercial"/></a>
-  &nbsp;
-  <img src="https://img.shields.io/badge/Android-8.1%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="اندروید ۸٫۱+"/>
-  <img src="https://img.shields.io/badge/Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="کاتلین"/>
-  <img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="راست"/>
+  <a href="https://github.com/po4yka/RIPDPI/releases/latest/download/app-github-release-universal.apk"><strong>دریافت APK</strong></a> ·
+  <a href="https://github.com/po4yka/RIPDPI/releases">همهٔ نسخه‌ها</a> ·
+  <a href="../../docs/README.md">مستندات</a> ·
+  <a href="https://github.com/po4yka/RIPDPI/issues">گزارش مشکل</a>
 </p>
+
+<p align="center"><span dir="ltr">Android 8.1+</span> · بدون نیاز به روت · <a href="../../LICENSING.md">مجوز AGPL-3.0 یا تجاری</a></p>
+
+<div dir="ltr">
 
 <p align="center"><a href="../../README.md">English</a> | <a href="../../README-ru.md">Русский</a> | <a href="../../README-es.md">Español</a> | <a href="../../README-de.md">Deutsch</a> | <a href="../../README-fr.md">Français</a> | <b>فارسی</b> | <a href="../../README-zh-CN.md">简体中文</a> | <a href="../../README-hi.md">हिन्दी</a> | <a href="../../README-pt-BR.md">Português (Brasil)</a></p>
 
-> [!WARNING]
-> **این پروژه در فاز فعال توسعه قرار دارد.** ویژگی‌های جدید در حال افزوده شدن هستند و بازآرایی‌های (refactoring) گسترده‌ای به‌طور مکرر برای بهبود کیفیت کدبیس انجام می‌شود. در این کار از عامل‌های کدنویسی (coding agents) به‌طور گسترده استفاده می‌شود، بنابراین در شاخهٔ `main` در حال حاضر **breaking changes، مهاجرت‌های اسکیما و عملکرد بخشی ناقص ممکن است رخ دهد**. اگر با یک رگرسیون مواجه شدید، لطفاً [یک issue باز کنید](https://github.com/po4yka/RIPDPI/issues) — بازخورد شما به پایدارسازی پروژه کمک می‌کند.
+</div>
 
-RIPDPI یک جعبه‌ابزار اندرویدی برای تشخیص و بهینه‌سازی مسیر شبکه است. اندازه می‌گیرد چرا یک مقصد شکست می‌خورد یا کیفیتش افت می‌کند، راهبردهای بسته‌ای قابل پیکربندی را روی دستگاه اعمال می‌کند و می‌تواند از طریق سرورهای رلهٔ تحت کنترل شما متصل شود. هر قابلیت به‌صورت مستقل یا ترکیبی کار می‌کند.
+## تصاویر برنامه
 
-## تصاویر
+<p align="center" dir="ltr"><a href="../../assets/readme/raw/status.png"><img src="../../assets/readme/cards/01.png" width="164" alt="وضعیت اتصال — توقف موقت یا قطع اتصال"></a><a href="../../assets/readme/raw/latency.png"><img src="../../assets/readme/cards/02.png" width="164" alt="تحلیل شبکه — مقایسهٔ زمان پاسخ DNS، TCP و QUIC"></a><a href="../../assets/readme/raw/filtering.png"><img src="../../assets/readme/cards/03.png" width="164" alt="بررسی احتمال فیلتر شدن ترافیک توسط ارائه‌دهندهٔ اینترنت — دسترسی به سایت‌ها و سرعت دانلود"></a><a href="../../assets/readme/raw/dns.png"><img src="../../assets/readme/cards/04.png" width="164" alt="انتخاب سرویس DNS رمزگذاری‌شده"></a><br>
+<a href="../../assets/readme/raw/adaptive.png"><img src="../../assets/readme/cards/05.png" width="164" alt="بازگشت تطبیقی — تلاش دوباره و ذخیرهٔ مسیر موفق"></a><a href="../../assets/readme/raw/server.png"><img src="../../assets/readme/cards/06.png" width="164" alt="افزودن سرور با پیوند، کد QR یا فایل پیکربندی"></a><a href="../../assets/readme/raw/protocols.png"><img src="../../assets/readme/cards/07.png" width="164" alt="تبادل کلید پساکوانتومی — X25519 + ML-KEM-768 روی سرورهای سازگار REALITY"></a><a href="../../assets/readme/raw/source.png"><img src="../../assets/readme/cards/08.png" width="164" alt="کد منبع باز در GitHub با مجوز AGPL-3.0-only"></a></p>
 
-<p align="center">
-  <a href="../../docs/screenshots/fa/01-hero.png"><img src="../../docs/screenshots/fa/01-hero.png" width="380" alt="کنترل اتصال — صفحهٔ اصلی واقعی"/></a>
-  <a href="../../docs/screenshots/fa/02-diagnostics.png"><img src="../../docs/screenshots/fa/02-diagnostics.png" width="380" alt="عیب‌یابی شبکه — نتایج واقعی بررسی"/></a>
-</p>
+## شروع کار
 
-<p align="center">
-  <a href="../../docs/screenshots/fa/03-relays.png"><img src="../../docs/screenshots/fa/03-relays.png" width="380" alt="انتخاب رله — تنظیمات واقعی"/></a>
-  <a href="../../docs/screenshots/fa/04-dns.png"><img src="../../docs/screenshots/fa/04-dns.png" width="380" alt="DNS رمزگذاری‌شده — تنظیمات واقعی"/></a>
-</p>
+1. فایل APK عمومی را از [صفحهٔ انتشار در GitHub](https://github.com/po4yka/RIPDPI/releases/latest) نصب کنید. برای نسخه‌های دیگر، [روش‌های توزیع](../../docs/distribution.md) را ببینید.
+2. به **تشخیص ← داشبورد** بروید و روی **بررسی شبکه** بزنید. آزمایش مستقیم شبکه ممکن است اتصال فعال RIPDPI را موقتاً قطع کند.
+3. نتایج را در **تشخیص ← پویش** ببینید. برای مقایسهٔ شبکه‌ها، آزمایش را با وای‌فای و دادهٔ همراه تکرار کنید و سپس **تاریخچه** را باز کنید.
 
-<p align="center">
-  <a href="../../docs/screenshots/fa/05-strategies.png"><img src="../../docs/screenshots/fa/05-strategies.png" width="380" alt="راهبرد بسته‌ها — کنترل‌های واقعی"/></a>
-  <a href="../../docs/screenshots/fa/06-local-tools.png"><img src="../../docs/screenshots/fa/06-local-tools.png" width="380" alt="پشتیبان‌گیری و بازیابی — تنظیمات واقعی"/></a>
-</p>
+> **نسخه‌های در حال توسعه** از شاخهٔ `main` ممکن است شامل تغییرات ناسازگار و انتقال داده‌ها به ساختار جدید باشند. برای استفادهٔ روزمره نسخهٔ منتشرشده را انتخاب کنید.
 
-RIPDPI به‌جای یک سیاست سراسری واحد، هر مقصد و هر شبکه را جداگانه طبقه‌بندی می‌کند، نتایج اعتبارسنجی‌شده را به یاد می‌سپارد و حکم‌های شکست خود را قابل مشاهده می‌کند. از حالت محلی شروع کنید؛ فقط وقتی که مسیر مستقیم قابل بازیابی نیست، رله را وارد کنید.
+## چه چیزهایی را می‌توانید بررسی کنید؟
 
-## شروع سریع
+| پرسش | محل بررسی |
+| --- | --- |
+| چرا سایت به‌کندی باز می‌شود؟ | **تشخیص ← پویش** زمان پاسخ DNS، TCP، QUIC و هر سایت را نشان می‌دهد. |
+| اتصال در چه شرایطی ناموفق است؟ | در **تشخیص ← ابزارها** دسترسی به سایت‌ها، حجم دانلود و روش‌های انتقال HTTPS را مقایسه کنید. |
+| کدام تنظیمات در این شبکه کار می‌کنند؟ | **اتصال** نتایج آزمایش راهبردها را نشان می‌دهد. **بازگشت تطبیقی** می‌تواند اتصال به مقصد را دوباره امتحان کند و مسیر موفق را به خاطر بسپارد. |
+| از آخرین بررسی چه چیزی تغییر کرده است؟ | **تاریخچه** فهرست اتصال‌ها، نشست‌های عیب‌یابی و رویدادها را نشان می‌دهد. |
 
-قابلیت‌های ارائه‌دهندهٔ Xray به AAR وصله‌شدهٔ libXray نیاز دارند؛ بدون آن، ساخت debug از stub استفاده می‌کند. به [راهنمای libXray](../native/libxray-packaging.md#build) نگاه کنید.
+علت شکست آزمایش ممکن است فیلتر شدن ترافیک، خطای سرور یا مشکل موقت شبکه باشد. از یک نتیجه نمی‌توان سیاست ارائه‌دهندهٔ اینترنت را تعیین کرد.
 
-APK اشکال‌زدایی (debug) اندروید را از سورس بسازید:
+## حالت‌های اتصال
 
-```bash
-git clone https://github.com/po4yka/RIPDPI.git
-cd RIPDPI
-./gradlew assembleDebug
-```
+در بخش **اتصال** یک حالت را انتخاب کنید. هر دو حالت بدون سرور واسط کار می‌کنند.
 
-پیش از آماده‌سازی دستگاه یا ساخت release، [پیش‌نیازهای ساخت و مسیرهای خروجی](#build-requirements) را ببینید.
+| حالت | ترافیکی که RIPDPI پردازش می‌کند |
+| --- | --- |
+| **کل دستگاه** | اندروید ترافیک را از سرویس محلی VPN عبور می‌دهد. برای انتخاب برنامه‌ها از تونل‌سازی تفکیکی استفاده کنید. |
+| **فقط پروکسی** | فقط ترافیک برنامه‌هایی که برای استفاده از پراکسی محلی SOCKS5 تنظیم کرده‌اید. |
 
-## نحوهٔ کار
+در اتصال مستقیم، RIPDPI ترافیک را روی دستگاه پردازش می‌کند و نشانی IP عمومی شبکه تغییر نمی‌کند. برای استفاده از سرور واسط، **اتصال ← افزودن سرور** را باز کنید و پیوندی بچسبانید، کد QR را اسکن کنید یا فایل WireGuard یا AmneziaWG را وارد کنید.
 
-### راهبردهای بستهٔ روی دستگاه
-
-تبدیلات قابل پیکربندی در سطح بسته را روی دستگاه اعمال می‌کند بدون اینکه ترافیک را به یک سرور رله هدایت کند. مسیر اصلی به دسترسی روت نیاز ندارد.
-
-تکنیک‌های پشتیبانی‌شده: قطعه‌بندی و نامرتب‌سازی بخش‌های TCP، تزریق بسته‌های ساختگی، OOB (اشاره‌گر فوری)، قطعه‌بندی رکورد TLS، اولین پرواز TLS ساختگی، تغییر دست‌دهی QUIC، تغییر فیلد طول UDP، درج هدر افزونهٔ IPv6، ارسال بسته‌های خام تعریف‌شده با Lua، و نشانگرهای معنایی تطبیقی که موقعیت خود را در برابر `TCP_INFO` زنده حل می‌کنند. زنجیره‌های راهبرد از کرت‌های Rust درون این مخزن ساخته می‌شوند و به هیچ اجرایی خارجی وابسته نیستند.
-
-وقتی رله‌ای پیکربندی نشده باشد، ترافیک مستقیماً از دستگاه خارج می‌شود — تغییرات روی دستگاه تنها چیزی هستند که در مسیر اعمال می‌گردد.
-
-### تشخیص
-
-هر مقصد اتصال را جداگانه پویش می‌کند و یکی از سه نتیجهٔ نوع‌دار را تولید می‌کند:
-
-- `TRANSPARENT_WORKS` — یک مسیر شفاف آزموده‌شده کار می‌کند، با یا بدون راهبردهای روی دستگاه
-- `OWNED_STACK_ONLY` — فقط از طریق پشتهٔ TLS متعلق به برنامه کار می‌کند
-- `NO_DIRECT_SOLUTION` — هیچ راه‌حل مستقیم آزموده‌شده‌ای در بودجهٔ این اجرا موفق نشد؛ رله یا آزمون دیگری را در نظر بگیرید
-
-ظن به مسدودسازی جداگانه در `transportClass` ثبت می‌شود، برای نمونه `IP_BLOCK_SUSPECT`، `SNI_TLS_SUSPECT` یا `QUIC_BLOCK_SUSPECT`. این کلاس‌ها نشانه‌های یک علت احتمالی را توصیف می‌کنند؛ نه گونه‌های اضافی نتیجه هستند و نه اثبات مسدودسازی.
-
-نتایج به ازای اثر انگشت هر شبکه ذخیره می‌شوند و وقتی همان شبکه دوباره دیده شود، به‌صورت خودکار بازپخش می‌گردند. صفحهٔ تشخیص شامل کاوش راهبرد TCP و QUIC از مجموعه‌های `ripdpi-diagnostics-candidates` (quick/full-matrix)، شناسایی دستکاری DNS، توصیه‌های تحلیل‌گر DoH/DoT/DNSCrypt/DoQ، و بایگانی‌های تشخیص قابل صادرات است.
-
-### رلهٔ VPN اختیاری
-
-حالت relay ترافیک پراکسی محلی یا VPN را به سروری که پیکربندی می‌کنید می‌فرستد. پروتکل‌های پشتیبانی‌شده: VLESS (Reality, xHTTP), Hysteria2, TUIC v5, MASQUE, ShadowTLS v3, Trojan, AnyTLS, Shadowsocks, Mieru, SSH, NaiveProxy, Tor (Snowflake, WebTunnel, obfs4), Google Apps Script, Cloudflare Tunnel و زنجیره‌های ۲ تا ۴ گامی. [جدول پروتکل‌های relay](../../docs/native/README.md#relay-protocols) بک‌اند و پشتیبانی TCP/UDP هر پروتکل را نشان می‌دهد.
-
-هم حالت پراکسی محلی و هم حالت تغییر مسیر VPN اندروید با یا بدون رلهٔ پیکربندی‌شده کار می‌کنند.
-
-## چرا این رویکرد
-
-شبکه‌های مدرن اندرویدی معمولاً اثر انگشت‌گیری L7 (TLS JA3/JA4، QUIC)، QoS تهاجمی روی شبکه‌های همراه و وای‌فای عمومی، ناسازگاری MTU و ECN، و قطع دست‌دهی TLS توسط جعبهٔ میانی را اعمال می‌کنند — این مداخلات باعث می‌شوند برخی اهداف شکست بخورند در حالی که اهداف دیگر روی همان شبکه به‌خوبی کار می‌کنند. یک تنظیم سراسری واحد نمی‌تواند به همهٔ موارد پاسخ دهد.
-
-اصل طراحی RIPDPI: هر مقصد و هر شبکه را جداگانه طبقه‌بندی کن، سبک‌ترین راه‌حلی را که جواب می‌دهد اعمال کن، و آن را به یاد بسپار.
-
-۱. **پاسخ به ازای هر مقصد و هر شبکه** — نه یک سیاست سراسری. تشخیص هر مرجع را دسته‌بندی می‌کند و نتیجه را با کلید هش اثر انگشت شبکه ذخیره می‌کند.
-۲. **وقتی شبکه مشکل دارد، مسیر محلی را تغییر بده.** نشانگرهای معنایی، قرارگیری تقسیم تطبیقی، زنجیره‌های بار ساختگی، OOB/disorder، رکوردهای TLS تصادفی‌شده، تنوع اثر انگشت QUIC — همگی از کرت‌های Rust درون مخزن مونتاژ می‌شوند.
-۳. **اگر مسیر مستقیم تنزل یافت، به رلهٔ تونل‌شده برگرد.** ماتریس رله در بالا پشتیبان‌های بومی relay-core، فرایندهای کمکی، ترانسپورت‌های قابل اتصال خارجی و سطوح پروفایل VPN/تونل جداگانه را از هم متمایز می‌کند.
-۴. **گزارش‌دهی صادقانه.** نتایج نوع‌دار و قابل‌نمایش‌اند؛ نتایج طبقه‌بند شکست سرکوب نمی‌شوند، بلکه به‌وضوح نشان داده می‌شوند؛ بسته‌های صادرات تشخیصی اطلاعات حساس را ویرایش می‌کنند.
-
-## ویژگی‌ها
-
-- **حالت پراکسی**: پراکسی SOCKS5 محلی روی پورت localhost پیکربندی‌شده.
-- **حالت VPN**: ترافیک دستگاه اندرویدی را از طریق یک پل TUN-به-SOCKS محلی با استفاده از `VpnService` مسیریابی می‌کند.
-- **وارد کردن پروفایل**: یک طبقه‌بند مشترک به اسکنر QR (دوربین یا تصویر ذخیره‌شده)، کلیپ‌بورد و منوی اشتراک‌گذاری اندروید (تجربهٔ کامل) خدمت می‌کند. این طبقه‌بند URIهای پراکسی (`vless://`، `ss://`، `trojan://`، `hysteria2://`، `hy2://`، `anytls://`، `tuic://`، `mieru://`، `ssh://`)، پیوندهای اشتراک (`https://` به‌علاوهٔ پیوندهای اشتراک `ripdpi://`، `sing-box://`، `sn://` در NekoBox، Clash، v2rayNG و Hiddify)، متن `.conf` در WireGuard / AmneziaWG، پیوندهای `amneziawg://` و کلیدهای `vpn://` در AmneziaVPN، از جمله مجموعه‌های چندکدی QR آن‌ها را می‌پذیرد. **افزودن پروفایل** در تنظیمات VPN همچنین صفحهٔ پیوند اشتراک و انتخاب‌گر فایل `.conf` را باز می‌کند. پروفایل‌ها را می‌توان به‌صورت کد QR نیز به اشتراک گذاشت.
-- **پیوندهای تنظیمات پشتیبانی**: `ripdpi://support-config` و پیوندهای HTTPS تأییدشدهٔ پشتیبانی می‌توانند پس از تأیید کاربر، یک وصلهٔ ارائه‌شده از سوی پشتیبانی را برای هر تنظیم ذخیره‌شدهٔ برنامه پیش‌نمایش و اعمال کنند.
-- **اشتراک‌ها**: فرمت‌های اشتراک base64، Clash / Clash.Meta YAML، sing-box JSON و WireGuard-INI با به‌روزرسانی خودکار پس‌زمینه، شناسایی پروفایل‌های تکراری، گروه‌های selector/urltest و تحویل چند‌آینه‌ای.
-- **رسیدهای مهاجرت سرور**: یک اشتراک جایگزین می‌تواند هویت تحویل دقیق را حفظ کند. در وضعیت اشتراک، یک مسیر جایگزین اعلام‌شده را صریحاً آزمایش کنید و یک رسید JSON محلی به اشتراک بگذارید. Reality/Vision، XHTTP و Hysteria2 از کاوش‌های ایزولهٔ نامزد استفاده می‌کنند؛ AmneziaWG ابتدا نیاز دارد پروفایل جایگزین واردشده را متصل کنید. رسیدهای «فقط دریافت‌شده» و «آزموده‌شده» از هم متمایزند؛ هیچ‌کدام به‌صورت خودکار بارگذاری نمی‌شوند.
-- **DNS رمزنگاری‌شده**: پشتیبانی از تحلیل‌گرهای DoH، DoT، DNSCrypt و DoQ در مسیرهای مرتبط با VPN.
-- **کنترل‌های راهبرد**: خانوادهٔ split/disorder/fake برای TCP، قطعه‌بندی رکورد TLS و پروفایل‌های ساختگی، تنوع دست‌دهی QUIC، تنوع فیلد طول UDP، هدرهای افزونهٔ IPv6، `rawsend` در Lua، فیلترهای فعال‌سازی به ازای هر مرحله، کنترل شناسهٔ IPv4 و تزریق OOB.
-- **حافظهٔ سیاست به ازای هر شبکه**: نتایج اعتبارسنجی‌شده به ازای هر مرجع که با کلید اثر انگشت شبکه ذخیره می‌شوند؛ هنگام اتصال مجدد به‌صورت خودکار بازپخش می‌گردند.
-- **کاوش تطبیقی**: کاوش خودکار راهبرد برای شبکه‌هایی که اولین بار دیده می‌شوند؛ بررسی مجدد `quick_v1` پس‌زمینه هنگام تحویل شبکه.
-- **راه‌اندازی مجدد آگاه به تحویل**: ارزیابی مجدد سیاست زنده در گذار میان وای‌فای، همراه و رومینگ.
-- **مرورگر RIPDPI**: مرورگر متعلق به برنامه برای اهداف HTTPS که به پشتهٔ TLS متعلق نیاز دارند؛ مسیر مشترک `SecureHttpClient` برای درخواست‌های ایجاد‌شده توسط برنامه.
-- **سنجش و گزارش‌های زمان اجرا**: چرخهٔ حیات پراکسی، تصمیمات مسیر، رویدادهای بازگشت DNS، پیشرفت تشخیص و رویدادهای زمان اجرای بومی — به‌صورت تاریخچهٔ درون‌برنامه و صادرات پشتیبانی در دسترس‌اند.
-- **حالت روت اختیاری** در نسخه‌های F-Droid و GitHub در دسترس است. [تفاوت نسخه‌ها](../distribution.md#root-mode-and-packet-capture) را ببینید.
-
-## حالت‌های زمان اجرا
-
-### پراکسی
-
-پراکسی SOCKS5 روی پورت localhost پیکربندی‌شده. برای برنامه‌هایی که از پیکربندی پراکسی پشتیبانی می‌کنند. تغییرات راهبرد و زنجیر شدن از طریق رله روی همهٔ ترافیکی که از طریق پراکسی وارد می‌شود اعمال می‌گردد.
-
-### VPN
-
-از `VpnService` اندروید برای تغییر مسیر ترافیک دستگاه از طریق موتور محلی RIPDPI استفاده می‌کند. وقتی هیچ رله‌ای پیکربندی نشده باشد، حالت VPN تغییرات روی دستگاه را بدون تغییر IP خروجی اعمال می‌کند. وقتی رله پیکربندی شده باشد، ترافیک به‌صورت رمزنگاری‌شده به نقطهٔ پایانی پیکربندی‌شده ارسال می‌شود.
+- **DNS** از DoH، DoT، DNSCrypt و DoQ پشتیبانی می‌کند. [تنظیمات حل‌کنندهٔ نام](../../docs/specs/dns-resolver-settings.md) را ببینید.
+- **پروفایل‌های سرور واسط** از نظر پشتیبانی از TCP و UDP متفاوت‌اند. [پروتکل‌های پشتیبانی‌شده](../../docs/native/README.md#relay-protocols) و [وارد کردن پروفایل](../../docs/specs/in-app-import-surfaces.md) را ببینید.
+- **تبادل کلید پساکوانتومی** با سرورهای سازگار REALITY در دسترس است. کلاینت روش ترکیبی X25519 + ML-KEM-768 را پیشنهاد می‌دهد و در صورت نیاز می‌تواند به X25519 برگردد. [تبادل کلید TLS](../../docs/specs/tls-kem-audit-contracts.md) را ببینید.
 
 ## حریم خصوصی
 
-RIPDPI فراداده‌های عملیاتی را برای تشخیص و عیب‌یابی ذخیره می‌کند: تصاویر لحظه‌ای شبکه، وضعیت تحلیل‌گر، تصمیمات مسیر، نتایج پویش، وضعیت سرویس و رویدادهای زمان اجرای بومی.
+RIPDPI تاریخچهٔ عیب‌یابی را روی دستگاه نگه می‌دارد. به‌طور پیش‌فرض محتوای بسته‌ها و اسرار TLS را ثبت نمی‌کند. آزمایش‌های شبکه با مقصدهای انتخاب‌شده تماس می‌گیرند. اگر از سرور واسط استفاده کنید، گردانندهٔ آن ترافیکی را که از آن می‌فرستید پردازش می‌کند.
 
-در حالت عادی RIPDPI بسته‌ها را ضبط نمی‌کند، محتوای ترافیک را نگه نمی‌دارد و اسرار TLS را ثبت نمی‌کند. ضبط بسته در هر سه نسخه در دسترس است. ضبط به رضایت جداگانه و VPN فعال نیاز دارد. پس از قطع VPN هم می‌توان فایل‌های ذخیره‌شده را دید. ضبط و مشاهده به دسترسی روت نیاز ندارند. فایل‌های خام PCAP با نگه‌داری محدود روی دستگاه می‌مانند. فایل پاک‌سازی‌شده جدا از بایگانی عیب‌یابی صادر می‌شود.
+- **ضبط بسته‌ها** به رضایت جداگانه و VPN فعال نیاز دارد. داده‌های خام در فایل‌های محلی PCAP می‌مانند. می‌توانید نسخه‌ای با اطلاعات حساس حذف‌شده را جدا از بایگانی عیب‌یابی صادر کنید.
+- **گزارش‌های ناشناس** به‌طور پیش‌فرض خاموش‌اند. اگر آن‌ها را فعال کنید، گزارش‌ها از تونل فعال ارسال می‌شوند. هنگام استفاده از وای‌فای، برنامه می‌تواند برای دریافت اطلاعات شبکه مستقیماً با سرور گزارش اشتراک نیز تماس بگیرد. [ارسال گزارش](../../docs/specs/field-report-client.md) را ببینید.
 
-حریم خصوصی ترافیک رله به نقطهٔ پایانی رله و پروفایلی که شما پیکربندی می‌کنید بستگی دارد.
+برای گزارش مشکلات امنیتی، [راهنمای گزارش محرمانه](../../SECURITY.md) را دنبال کنید.
 
-زنجیره‌های رلهٔ چندگامی یک فهرست مرتب از ۲ تا ۴ گام TCP را حمل می‌کنند (ورودی، گام‌های میانی اختیاری، خروجی). مدل پروفایل ذخیره‌شده، اسکیمای بومی انتقال (`chainHops`)، سنجش به ازای هر گام و ویرایشگر زنجیره، همگی فهرست مرتب گام‌ها را حمل می‌کنند و شکل قدیمی دوگامی `chainEntry`/`chainExit` به‌عنوان آینهٔ سازگار با گذشته (hop[0]/hop[last]) حفظ شده است تا پیکربندی‌های دوگامی موجود به‌سادگی مهاجرت کنند. محدودیت ۲ تا ۴ به‌صورت یک خطای اعتبارسنجی نوع‌دار اعمال می‌شود، نه با برش بی‌صدا. UDP از طریق زنجیره عمداً پشتیبانی نمی‌شود (`udpCapable=false`). زنجیره فقط وقتی ضدهمبستگی را بهبود می‌دهد که گام‌ها در دامنه‌های اعتماد متفاوتی باشند؛ استفادهٔ مجدد از یک اپراتور یا حوزهٔ قضایی در چند گام می‌تواند اطمینان کاذب ایجاد کند و در رابط کاربری به‌صورت هشدار نمایش داده می‌شود.
+## ساخت از روی کد منبع
 
-## پیش‌نیازهای ساخت
+JDK 21، [Android SDK Platform 37.2 و NDK 30.0.16248370](../../gradle.properties)، CMake 4.1.2، Python 3، `just` و `lefthook` را نصب کنید. از [نسخهٔ تعیین‌شدهٔ ابزارهای Rust و هدف‌های اندروید](../../native/rust/rust-toolchain.toml) استفاده کنید.
 
-پیش‌نیازها: JDK 21، Android SDK (platform `37.2`, CMake `4.1.2`)، Android NDK `30.0.16248370`، زنجیرهٔ ابزار Rust `1.100.0`، اهداف Rust اندروید برای ABIهای مورد نیاز، [`just`](https://just.systems) (اجراکنندهٔ وظایف؛ دستورهای `justfile` با CI هم‌خوانند) و [`lefthook`](https://github.com/evilmartians/lefthook) (یک بار `lefthook install` را اجرا کنید تا بررسی‌های pre-commit فعال شوند).
+<div dir="ltr">
 
-بیلدهای release و CI به AAR واقعی و وصله‌شدهٔ libXray نیاز دارند؛ بیلدهای debug محلی بدون آن از stub استفاده می‌کنند (قابلیت‌های Xray در دسترس نیست). Go با معماری amd64، نسخه‌های تثبیت‌شدهٔ `gomobile` و `gobind` و `ANDROID_NDK_HOME` را طبق [راهنمای libXray](../native/libxray-packaging.md#build) آماده کنید. تولیدکننده به پوشهٔ جدید یا خالی `native/xray/artifacts/` و دسترسی به منابع تثبیت‌شده نیاز دارد. برای استفادهٔ دوباره از پوشهٔ تأییدشده و سازگار با نسخه‌های فعلی، `-Pripdpi.prebuiltXrayAarDir=/absolute/path/to/artifacts` را به Gradle بدهید؛ بررسی بسته‌بندی همچنان اجرا می‌شود.
-
-بسته‌های لازم SDK را با Android CLI 1.0+ نصب کنید:
-
-```bash
-android sdk install platforms/android-37.2 ndk/30.0.16248370 cmake/4.1.2
+```sh
+git clone https://github.com/po4yka/RIPDPI.git
+cd RIPDPI
+just setup
+just fetch-naive-upstream
+just build
 ```
-
-ساخت‌های محلی به‌صورت پیش‌فرض از `host` استفاده می‌کنند (`ripdpi.localNativeAbisDefault`) — ABI از معماری میزبان استخراج می‌شود (مثلاً `arm64-v8a` روی Apple Silicon). برای شبیه‌ساز: `./gradlew assembleDebug -Pripdpi.localNativeAbis=x86_64`.
-
-خروجی APK در پوشه‌های مخصوص هر variant ساخته می‌شود، برای نمونه `app/build/outputs/apk/github/debug/`؛ برای taskها و مسیرهای release به [distribution.md](../distribution.md) مراجعه کنید.
-
-ساخت debug محلی برای Snowflake، obfs4، WebTunnel و ابزار انتشار Cloudflare از اجراکننده‌های stub استفاده می‌کند. این ابزارها در APK debug پیش‌فرض ترافیک منتقل نمی‌کنند. برای ساخت ابزارهای واقعی، افزون بر Rust/NDK بالا به Go و Git و دسترسی به مخزن‌های تثبیت‌شده و ماژول‌های Go نیاز است. نسخه‌های Go در [مانیفست منبع](../../native/pluggable-transports/sources.json) آمده‌اند. خطاهای سخت‌گیرانه را فعال کنید تا شکست ساخت ابزار، ساخت را متوقف کند:
-
-```bash
-./gradlew assembleDebug \
-  -Pripdpi.pluggableTransportAssetsMode=source \
-  -Pripdpi.pluggableTransportAssetsStrictFailures=true
-```
-
-## آزمایش
-
-```bash
-./gradlew testDebugUnitTest :app:testGithubDebugUnitTest
-bash scripts/ci/run-rust-native-checks.sh
-bash scripts/ci/run-rust-network-e2e.sh
-./test-lab/scripts/start-lab.sh --profile emulator
-./test-lab/scripts/adb-install-debug.sh
-./test-lab/scripts/adb-run-probe-emulator.sh --mode diagnostics
-./test-lab/scripts/stop-lab.sh
-python3 -m unittest scripts.tests.test_offline_analytics_pipeline
-```
-
-جزئیات: [docs/testing.md](../../docs/testing.md)
-
-## اصل طراحی
-
-RIPDPI سادگیِ Linear یا Apple Notes را هدف دارد: هدف ساده، معماری ساده، طراحی ساده و پیاده‌سازی ساده. هر تغییر باید به کاربر، توسعه‌دهنده‌ای که کد را می‌خواند و عاملی که آن را بعداً ویرایش می‌کند خدمت کند، بدون آنکه رفتار موجود را بشکند. صفحه‌ها شعار یا زیرنویسی که چیدمان را توضیح دهد ندارند؛ اگر صفحه‌ای به آن نیاز داشته باشد، چیدمان اصلاح می‌شود. جزئیات: [DESIGN.md](../../DESIGN.md#product-principle).
-
-## مستندات
-
-**با RIPDPI تازه‌وارد هستید؟** مسیر مطالعهٔ پیشنهادی:
-[نمای کلی معماری](../../docs/architecture/ARCHITECTURE.md) ←
-[حالت‌های زمان اجرا](../../docs/architecture/RUNTIME_MODES.md) ←
-[فضای کاری Rust بومی](../../docs/architecture/NATIVE_RUST.md) ←
-[قرارداد JNI میان Kotlin و Rust](../../docs/architecture/JNI_CONTRACT.md) ←
-[قراردادهای پیکربندی](../../docs/architecture/CONFIG_CONTRACTS.md) ←
-[راهنمای گسترش ویژگی‌ها](../../docs/architecture/FEATURE_EXTENSION_GUIDE.md).
-
-- [یکپارچه‌سازی بومی و ماژول‌ها](../../docs/native/README.md)
-- [زمان اجرای راهبرد بسته](../../docs/packet-strategy-runtime.md)
-- [موتور پراکسی و سطح راهبرد](../../docs/native/proxy-engine.md)
-- [پل TUN-به-SOCKS](../../docs/native/tunnel.md)
-- [عملیات بستهٔ راهبرد و فهرست TLS](../../docs/strategy-pack-operations.md)
-- [نمونه‌های پروفایل رله](../../docs/relay-profile-examples.md)
-- [وارد کردن پیکربندی سرور](../../docs/server-integration.md)
-- [آزمایشگاه آزمون شبکهٔ محلی](../../test-lab/README.md)
-- [خودکارسازی خارجی رابط کاربری](../../docs/automation/README.md)
-- [یادداشت‌های معماری](../../docs/architecture/README.md)
-- [ثبت تصویر و خروجی](../../play-store-screenshots/README.md)
-- [نقشهٔ راه](../../ROADMAP.md)
-
-## ترجمهٔ RIPDPI
-
-ترجمه‌ها از سوی جامعه و از طریق pull request در GitHub ارائه می‌شوند. برای افزودن یا بهبود زبان، [docs/localization.md](../../docs/localization.md) و برای وضعیت و تاریخ بازبینی، [دفتر منشأ ترجمه‌ها](../localization-provenance.md) را ببینید. بررسی ساختاری دقت زبانی را اثبات نمی‌کند؛ عربی، هندی و پرتغالی برزیلی هنوز در انتظار بازبینی گویشور بومی هستند.
 
 </div>
 
-## پروانه
+فایل APK اشکال‌زدایی GitHub در `app/build/outputs/apk/github/debug/` قرار می‌گیرد. ساخت محلی به‌طور پیش‌فرض از ABI رایانهٔ میزبان استفاده می‌کند.
 
-RIPDPI دارای پروانهٔ دوگانه است: [AGPL-3.0-only](../../LICENSE) یا پروانهٔ تجاری از نویسنده. جزئیات در [LICENSING.md](../../LICENSING.md). مشارکت‌ها نیازمند پذیرش [CLA](../../CLA.md) هستند.
+<details>
+<summary>وابستگی‌های بومی و آزمون‌ها</summary>
+
+برای پروفایل‌های Xray، [فایل AAR اصلاح‌شدهٔ libXray](../../docs/native/libxray-packaging.md#build) را آماده کنید. این فایل برای ساخت نسخهٔ انتشار و CI الزامی است. در نبود آن، نسخهٔ اشکال‌زدایی محلی از یک جایگزین صوری استفاده می‌کند.
+
+نسخه‌های اشکال‌زدایی برای Snowflake، obfs4، WebTunnel و ابزار انتشار Cloudflare نیز از اجراگرهای صوری استفاده می‌کنند. برای ساخت این اجزا، Go و Git را نصب کنید و دسترسی به [نسخه‌های مشخص کد منبع](../../native/pluggable-transports/sources.json) را فراهم کنید.
+
+<div dir="ltr">
+
+```sh
+./gradlew :app:assembleGithubDebug \
+  -Pripdpi.pluggableTransportAssetsMode=source \
+  -Pripdpi.pluggableTransportAssetsStrictFailures=true
+./gradlew testDebugUnitTest :app:testGithubDebugUnitTest
+bash scripts/ci/run-rust-native-checks.sh
+```
+
+</div>
+
+[کارایی ساخت](../../docs/contributor/build-performance.md)، [آزمون‌ها](../../docs/testing.md) و [آزمایشگاه شبکهٔ محلی](../../test-lab/README.md) را ببینید.
+
+</details>
+
+## مستندات و مشارکت
+
+- [فهرست مستندات](../../docs/README.md) · [معماری](../../docs/architecture/ARCHITECTURE.md) · [حالت‌های اجرا](../../docs/architecture/RUNTIME_MODES.md)
+- [ماژول‌های بومی](../../docs/native/README.md) · [راهبردهای پردازش بسته](../../docs/packet-strategy-runtime.md) · [قرارداد JNI](../../docs/architecture/JNI_CONTRACT.md)
+- [نقشهٔ راه](../../ROADMAP.md) · [طراحی](../../DESIGN.md) · [یکپارچه‌سازی پیوسته](https://github.com/po4yka/RIPDPI/actions/workflows/ci.yml)
+
+برای افزودن یا بهبود ترجمه، [راهنمای بومی‌سازی](../../docs/localization.md) را دنبال کنید. [سوابق ترجمه](../../docs/localization-provenance.md) نشان می‌دهد کدام زبان‌ها هنوز به بازبینی نیاز دارند.
+
+## مجوز
+
+RIPDPI با مجوز [AGPL-3.0-only](../../LICENSE) یا [مجوز تجاری](../../LICENSING.md) در دسترس است. برای مشارکت باید [توافق‌نامهٔ مجوز مشارکت‌کنندگان](../../CLA.md) را بپذیرید.
+
+</div>

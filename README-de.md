@@ -1,203 +1,110 @@
+<h1 align="center"><img src="assets/readme/hero.svg" width="100%" alt="RIPDPI"></h1>
+
 <p align="center">
-  <a href="docs/screenshots/de/feature-graphic.png"><img src="docs/screenshots/de/feature-graphic.png" width="100%" alt="RIPDPI-Grafik für Google Play"/></a>
+  <strong>Netzwerkdiagnose und Verbindungssteuerung für Android</strong><br>
+  Vergleiche Antwortzeiten, untersuche Ladefehler und steuere den Datenverkehr auf deinem Gerät.
 </p>
 
 <p align="center">
-  <a href="https://github.com/po4yka/RIPDPI/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/po4yka/RIPDPI/ci.yml?style=flat-square&label=CI" alt="CI"/></a>
-  <a href="https://github.com/po4yka/RIPDPI/releases/latest"><img src="https://img.shields.io/github/v/release/po4yka/RIPDPI?style=flat-square" alt="Release"/></a>
-  <a href="LICENSING.md"><img src="https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-blue?style=flat-square" alt="License: AGPL-3.0 | commercial"/></a>
-  &nbsp;
-  <img src="https://img.shields.io/badge/Android-8.1%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.1+"/>
-  <img src="https://img.shields.io/badge/Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin"/>
-  <img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust"/>
+  <a href="https://github.com/po4yka/RIPDPI/releases/latest/download/app-github-release-universal.apk"><strong>APK herunterladen</strong></a> ·
+  <a href="https://github.com/po4yka/RIPDPI/releases">Alle Versionen</a> ·
+  <a href="docs/README.md">Dokumentation</a> ·
+  <a href="https://github.com/po4yka/RIPDPI/issues">Problem melden</a>
 </p>
+
+<p align="center">Android 8.1+ · Kein Root-Zugriff erforderlich · <a href="LICENSING.md">AGPL-3.0 oder kommerzielle Lizenz</a></p>
 
 <p align="center"><a href="README.md">English</a> | <a href="README-ru.md">Русский</a> | <a href="README-es.md">Español</a> | <b>Deutsch</b> | <a href="README-fr.md">Français</a> | <a href="docs/fa/README.md">فارسی</a> | <a href="README-zh-CN.md">简体中文</a> | <a href="README-hi.md">हिन्दी</a> | <a href="README-pt-BR.md">Português (Brasil)</a></p>
 
-> [!WARNING]
-> **Das Projekt befindet sich in einer aktiven Entwicklungsphase.** Neue Funktionen werden hinzugefügt und häufig werden umfangreiche Refactorings durchgeführt, um die Qualität der Codebasis zu verbessern. Dabei werden Coding-Agenten intensiv eingesetzt, daher sind auf `main` aktuell **Breaking Changes, Schema-Migrationen und teilweise fehlerhafte Funktionalität möglich**. Wenn Sie auf eine Regression stoßen, [öffnen Sie bitte ein Issue](https://github.com/po4yka/RIPDPI/issues) — Ihr Feedback hilft, das Projekt zu stabilisieren.
-
-RIPDPI ist ein Android-Toolkit zur Diagnose und Optimierung des Netzwerkpfads. Es misst, warum ein Ziel ausfällt oder sich verschlechtert, wendet konfigurierbare Paketstrategien auf dem Gerät an und kann über Relay-Server verbinden, die Sie kontrollieren. Jede Fähigkeit funktioniert einzeln oder in Kombination.
-
 ## Screenshots
 
-<p align="center">
-  <a href="docs/screenshots/de/01-hero.png"><img src="docs/screenshots/de/01-hero.png" width="380" alt="Verbindung steuern — echter Startbildschirm"/></a>
-  <a href="docs/screenshots/de/02-diagnostics.png"><img src="docs/screenshots/de/02-diagnostics.png" width="380" alt="Netzwerkdiagnose — echte Prüfergebnisse"/></a>
-</p>
+<p align="center"><a href="assets/readme/raw/status.png"><img src="assets/readme/cards/01.png" width="164" alt="Verbindungsstatus — Verbindung pausieren oder trennen"></a><a href="assets/readme/raw/latency.png"><img src="assets/readme/cards/02.png" width="164" alt="Netzwerkanalyse — Antwortzeiten für DNS, TCP und QUIC"></a><a href="assets/readme/raw/filtering.png"><img src="assets/readme/cards/03.png" width="164" alt="Mögliche Filter des Internetanbieters — Erreichbarkeit und Downloadgeschwindigkeit"></a><a href="assets/readme/raw/dns.png"><img src="assets/readme/cards/04.png" width="164" alt="Auswahl eines DNS-Servers mit Verschlüsselung"></a><br>
+<a href="assets/readme/raw/adaptive.png"><img src="assets/readme/cards/05.png" width="164" alt="Adaptives Fallback — erneute Versuche und gespeicherte Routen"></a><a href="assets/readme/raw/server.png"><img src="assets/readme/cards/06.png" width="164" alt="Server per Link, QR-Code oder Konfigurationsdatei hinzufügen"></a><a href="assets/readme/raw/protocols.png"><img src="assets/readme/cards/07.png" width="164" alt="Postquanten-Schlüsselaustausch — X25519 + ML-KEM-768 mit kompatiblen REALITY-Servern"></a><a href="assets/readme/raw/source.png"><img src="assets/readme/cards/08.png" width="164" alt="Offener Quellcode auf GitHub (AGPL-3.0-only)"></a></p>
 
-<p align="center">
-  <a href="docs/screenshots/de/03-relays.png"><img src="docs/screenshots/de/03-relays.png" width="380" alt="Relay auswählen — echte Einstellungen"/></a>
-  <a href="docs/screenshots/de/04-dns.png"><img src="docs/screenshots/de/04-dns.png" width="380" alt="Verschlüsseltes DNS — echte Einstellungen"/></a>
-</p>
+## Erste Schritte
 
-<p align="center">
-  <a href="docs/screenshots/de/05-strategies.png"><img src="docs/screenshots/de/05-strategies.png" width="380" alt="Paketstrategie — echte Steuerelemente"/></a>
-  <a href="docs/screenshots/de/06-local-tools.png"><img src="docs/screenshots/de/06-local-tools.png" width="380" alt="Sicherung und Wiederherstellung — echte Einstellungen"/></a>
-</p>
+1. Installiere die universelle APK aus den [GitHub Releases](https://github.com/po4yka/RIPDPI/releases/latest). Weitere Varianten findest du unter [Vertriebswege](docs/distribution.md).
+2. Öffne **Diagnose → Dashboard** und tippe auf **Netz prüfen**. Ein direkter Netzwerktest kann eine aktive RIPDPI-Verbindung kurz unterbrechen.
+3. Die Ergebnisse findest du unter **Diagnose → Scan**. Zum Vergleich teste das WLAN und das Mobilfunknetz und öffne dann **Verlauf**.
 
-Statt einer einzigen globalen Richtlinie klassifiziert RIPDPI jedes Ziel und jedes Netzwerk getrennt, merkt sich validierte Ergebnisse und macht seine Fehlerurteile sichtbar. Beginnen Sie lokal; setzen Sie ein Relay erst ein, wenn sich der direkte Pfad nicht wiederherstellen lässt.
+> **Entwicklungsversionen** aus `main` können inkompatible Änderungen und Datenmigrationen enthalten. Verwende im Alltag eine veröffentlichte Version.
 
-## Schnellstart
+## Was du prüfen kannst
 
-Xray-Provider-Funktionen benötigen das gepatchte libXray-AAR; ohne es nutzen Debug-Builds einen Stub. Siehe [libXray-Anleitung](docs/native/libxray-packaging.md#build).
+| Frage | Wo finde ich die Antwort? |
+| --- | --- |
+| Warum lädt eine Website langsam? | **Diagnose → Scan** zeigt die Antwortzeiten für DNS, TCP, QUIC und einzelne Websites. |
+| Wann scheitern Verbindungen? | **Diagnose → Werkzeuge** vergleicht die Erreichbarkeit von Websites, Downloadgrößen und HTTPS-Transportverfahren. |
+| Welche Einstellungen funktionieren in diesem Netz? | **Verbindung** zeigt die Ergebnisse der Strategietests. **Adaptives Fallback** kann ein Ziel erneut ansteuern und sich die funktionierende Route merken. |
+| Was hat sich seit dem letzten Test geändert? | **Verlauf** listet Verbindungen, Diagnosesitzungen und Ereignisse auf. |
 
-Den Android-Debug-APK aus dem Quellcode bauen:
+Filter, Serverfehler oder vorübergehende Netzprobleme können einen Test scheitern lassen. Ein einzelnes Ergebnis belegt keine bestimmte Filterregel deines Internetanbieters.
 
-```bash
-git clone https://github.com/po4yka/RIPDPI.git
-cd RIPDPI
-./gradlew assembleDebug
-```
+## Verbindungsmodi
 
-Lesen Sie die [Build-Voraussetzungen und Ausgabepfade](#build-requirements), bevor Sie ein Gerät oder einen Release-Build vorbereiten.
+Wähle unter **Verbindung** einen Modus. Beide funktionieren ohne Relay-Server.
 
-## So funktioniert es
+| Modus | Von RIPDPI verarbeiteter Datenverkehr |
+| --- | --- |
+| **Ganzes Gerät** | Android leitet den Datenverkehr über den lokalen VPN-Dienst. Mit Split-Tunneling wählst du einzelne Apps aus. |
+| **Nur Proxy** | Nur Datenverkehr von Apps, die du für den lokalen SOCKS5-Proxy eingerichtet hast. |
 
-### Paketstrategien auf dem Gerät
+Bei einer direkten Verbindung verarbeitet RIPDPI den Datenverkehr auf dem Gerät. Die öffentliche IP-Adresse deines Netzes bleibt erhalten. Für ein Relay öffne **Verbindung → Server hinzufügen** und füge einen Link ein, scanne einen QR-Code oder importiere eine WireGuard- oder AmneziaWG-Datei.
 
-Wendet konfigurierbare Transformationen auf Paketebene direkt auf dem Gerät an, ohne den Datenverkehr über einen Relay-Server zu leiten. Für den Kernpfad sind keine Root-Rechte erforderlich.
-
-Unterstützte Techniken: TCP-Segmentaufteilung und -Unordnung, Einschleusung gefälschter Pakete, OOB (Urgent Pointer), TLS-Record-Fragmentierung, gefälschter TLS-First-Flight, QUIC-Handshake-Variation, Variation des UDP-Längenfelds, Einfügen von IPv6-Erweiterungsheadern, Lua-definierter Rohpaketversand sowie adaptive semantische Marker, die ihre Position anhand des Live-`TCP_INFO` auflösen. Strategieketten werden aus Rust-Crates in diesem Repository erstellt, ohne externe Strategie-Binärdatei.
-
-Wenn kein Relay konfiguriert ist, verlässt der Datenverkehr das Gerät direkt – die einzigen Änderungen am Pfad sind die Mutationen auf dem Gerät.
-
-### Diagnose
-
-Prüft jedes Verbindungsziel einzeln und erzeugt eines von drei typisierten Ergebnissen:
-
-- `TRANSPARENT_WORKS` — ein geprüfter transparenter Pfad funktioniert, mit oder ohne Strategien auf dem Gerät
-- `OWNED_STACK_ONLY` – funktioniert nur über den app-eigenen TLS-Stack
-- `NO_DIRECT_SOLUTION` — im Budget dieses Laufs war keine geprüfte direkte Lösung erfolgreich; ein Relay oder einen weiteren Test erwägen
-
-Ein vermuteter Block wird separat in `transportClass` erfasst, etwa als `IP_BLOCK_SUSPECT`, `SNI_TLS_SUSPECT` oder `QUIC_BLOCK_SUSPECT`. Diese Klassen beschreiben Hinweise auf eine mögliche Ursache; sie sind keine weiteren Ergebnisvarianten und kein Nachweis einer Blockierung.
-
-Urteile werden pro Netzwerk-Fingerabdruck gespeichert und automatisch wiedergegeben, sobald dasselbe Netzwerk erneut erkannt wird. Der Diagnosebildschirm ergänzt TCP- und QUIC-Strategie-Probing aus den Suites `ripdpi-diagnostics-candidates` (quick/full-matrix), die Erkennung von DNS-Manipulationen, Empfehlungen für DoH-/DoT-/DNSCrypt-/DoQ-Resolver sowie exportierbare Diagnosearchive.
-
-### Optionales VPN-Relay
-
-Der Relay-Modus leitet Verkehr des lokalen Proxys oder der VPN an einen von Ihnen konfigurierten Server. Unterstützte Protokolle: VLESS (Reality, xHTTP), Hysteria2, TUIC v5, MASQUE, ShadowTLS v3, Trojan, AnyTLS, Shadowsocks, Mieru, SSH, NaiveProxy, Tor (Snowflake, WebTunnel, obfs4), Google Apps Script, Cloudflare Tunnel sowie Ketten mit 2–4 Hops. Die [Relay-Protokolltabelle](docs/native/README.md#relay-protocols) nennt Backend und TCP/UDP-Unterstützung jedes Protokolls.
-
-Sowohl der lokale Proxy-Modus als auch der Android-VPN-Umleitungsmodus funktionieren mit oder ohne konfiguriertes Relay.
-
-## Warum dieser Ansatz
-
-Moderne Android-Netzwerke wenden regelmäßig L7-Fingerprinting (TLS JA3/JA4, QUIC), aggressives QoS in Mobilfunk- und öffentlichen WLAN-Netzen, MTU- und ECN-Desync sowie durch Middleboxen verursachte TLS-Handshake-Abbrüche an – was dazu führt, dass einige Ziele ausfallen, während andere im selben Netzwerk einwandfrei funktionieren. Eine einzelne globale Einstellung kann nicht alle Fälle abdecken.
-
-Das Designprinzip von RIPDPI: Jedes Ziel und jedes Netzwerk separat klassifizieren, die leichteste funktionierende Lösung anwenden und sie sich merken.
-
-1. **Antwort pro Ziel, pro Netzwerk** – keine einheitliche globale Richtlinie. Die Diagnose klassifiziert jede Autorität und speichert das Urteil mit einem Netzwerk-Fingerabdruck-Hash als Schlüssel.
-2. **Den lokalen Pfad mutieren, wenn das Netzwerk das Problem ist.** Semantische Marker, adaptive Split-Platzierung, Fake-Payload-Ketten, OOB/Unordnung, randomisierte TLS-Records, QUIC-Fingerabdruck-Variation – zusammengestellt aus Rust-Crates im Repository.
-3. **Auf ein getunneltes Relay zurückgreifen, wenn der direkte Pfad beeinträchtigt ist.** Die Relay-Matrix oben unterscheidet native relay-core backends, helper subprocesses, external pluggable transports und separate VPN/tunnel profile surfaces.
-4. **Ehrliche Berichterstattung.** Urteile sind typisiert und werden angezeigt; Ergebnisse des Fehlerklassifizierers werden offengelegt, statt unterdrückt; exportierte Diagnose-Bundles entfernen Geheimnisse.
-
-## Funktionen
-
-- **Proxy-Modus**: lokaler SOCKS5-Proxy auf dem konfigurierten Localhost-Port.
-- **VPN-Modus**: leitet den Datenverkehr des Android-Geräts über `VpnService` durch eine lokale TUN-zu-SOCKS-Bridge.
-- **Profilimport**: Ein gemeinsamer Klassifikator bedient den QR-Scanner (Kamera oder gespeichertes Bild), die Zwischenablage und das Android-Teilen-Menü (Full-Variante). Er akzeptiert Proxy-URIs (`vless://`, `ss://`, `trojan://`, `hysteria2://`, `hy2://`, `anytls://`, `tuic://`, `mieru://`, `ssh://`), Abonnement-Links (`https://` sowie die Abonnement-Links `ripdpi://`, `sing-box://`, NekoBox `sn://`, Clash, v2rayNG und Hiddify), WireGuard-/AmneziaWG-`.conf`-Text, `amneziawg://`-Links und AmneziaVPN-`vpn://`-Schlüssel, auch als mehrteilige QR-Serie. **Profil hinzufügen** in den VPN-Einstellungen öffnet außerdem einen Bildschirm für Abonnement-Links und eine `.conf`-Dateiauswahl. Profile lassen sich auch als QR-Code teilen.
-- **Links für Support-Einstellungen**: `ripdpi://support-config` und verifizierte HTTPS-Support-Links können nach Bestätigung durch den Nutzer einen vom Support bereitgestellten Patch für jede gespeicherte App-Einstellung anzeigen und anwenden.
-- **Abonnements**: base64-, Clash / Clash.Meta-YAML-, sing-box-JSON- und WireGuard-INI-Abonnementformate mit automatischer Hintergrundaktualisierung, Erkennung doppelter Profile, Selector-/urltest-Gruppen und Multi-Mirror-Auslieferung.
-- **Server-Migrationsbelege**: Ein Ersatz-Abonnement kann eine exakte Zustellidentität beibehalten. Im Abonnementstatus lässt sich ein angegebener Ersatzpfad gezielt testen und ein lokaler JSON-Beleg teilen. Reality/Vision, XHTTP und Hysteria2 nutzen isolierte Kandidatenprüfungen; AmneziaWG erfordert, zuerst das importierte Ersatzprofil zu verbinden. Belege „nur empfangen“ und „getestet“ sind getrennt; keiner wird automatisch hochgeladen.
-- **Verschlüsseltes DNS**: Unterstützung für DoH-, DoT-, DNSCrypt- und DoQ-Resolver in VPN-bezogenen Pfaden.
-- **Strategie-Steuerung**: TCP-Familien für Split/Unordnung/Fake, TLS-Record-Fragmentierung und Fake-Profile, QUIC-Handshake-Variation, Variation des UDP-Längenfelds, IPv6-Erweiterungsheader, Lua-`rawsend`, schrittweise Aktivierungsfilter, IPv4-ID-Steuerung und OOB-Einschleusung.
-- **Netzwerkbezogenes Richtlinien-Gedächtnis**: validierte autoritätsspezifische Urteile, mit einem Netzwerk-Fingerabdruck verschlüsselt; werden bei erneuter Verbindung automatisch wiedergegeben.
-- **Adaptives Probing**: automatisches Strategie-Probing für erstmals gesehene Netzwerke; Hintergrund-`quick_v1`-Neuprüfung bei Netzwerkwechsel.
-- **Handover-bewusster Neustart**: dynamische Neubewertung der Richtlinien bei Übergängen zwischen WLAN, Mobilfunk und Roaming.
-- **RIPDPI Browser**: app-eigener Browser für HTTPS-Ziele, die den app-eigenen TLS-Stack erfordern; gemeinsamer `SecureHttpClient`-Pfad für von der App ausgehende Anfragen.
-- **Laufzeit-Telemetrie und Protokolle**: Proxy-Lebenszyklus, Routenentscheidungen, DNS-Failover-Ereignisse, Diagnosefortschritt und native Laufzeitereignisse – verfügbar als In-App-Verlauf und Support-Export.
-- **Optionaler Root-Helfer**: schaltet auf gerooteten Geräten Operationen mit rohen Sockets frei (FakeRst, MultiDisorder, IP-Fragmentierung, vollständiges SeqOverlap, Versand roher IPv4-/IPv6-Pakete) über einen privilegierten Helferprozess.
-
-## Laufzeitmodi
-
-### Proxy
-
-SOCKS5-Proxy auf einem konfigurierten Localhost-Port. Für Anwendungen, die Proxy-Konfiguration unterstützen. Strategie-Mutationen und Relay-Verkettung werden auf den gesamten Datenverkehr angewendet, der über den Proxy eingeht.
-
-### VPN
-
-Verwendet den Android-`VpnService`, um den Gerätedatenverkehr durch die lokale Engine von RIPDPI umzuleiten. Wenn kein Relay konfiguriert ist, wendet der VPN-Modus Mutationen auf dem Gerät an, ohne die Ausgangs-IP zu ändern. Wenn ein Relay konfiguriert ist, wird der Datenverkehr verschlüsselt an den konfigurierten Endpunkt weitergeleitet.
+- **DNS** unterstützt DoH, DoT, DNSCrypt und DoQ. Siehe [Resolver-Einstellungen](docs/specs/dns-resolver-settings.md).
+- **Relay-Profile** unterscheiden sich in ihrer Unterstützung für TCP und UDP. Siehe [unterstützte Protokolle](docs/native/README.md#relay-protocols) und [Profilimport](docs/specs/in-app-import-surfaces.md).
+- **Postquanten-Schlüsselaustausch** ist mit kompatiblen REALITY-Servern möglich. Der Client bietet das hybride Verfahren X25519 + ML-KEM-768 an und kann auf X25519 zurückgreifen. Siehe [TLS-Schlüsselaustausch](docs/specs/tls-kem-audit-contracts.md).
 
 ## Datenschutz
 
-RIPDPI erfasst Betriebsmetadaten für Diagnose und Fehlersuche: Netzwerk-Snapshots, Resolver-Status, Routing-Entscheidungen, Scan-Ergebnisse, Dienstzustand und native Laufzeitereignisse.
+RIPDPI speichert den Diagnoseverlauf auf dem Gerät. Standardmäßig zeichnet die App weder Paketinhalte noch TLS-Geheimnisse auf. Netzwerktests kontaktieren die ausgewählten Testziele. Der Betreiber eines Relays verarbeitet den Datenverkehr, den du darüber leitest.
 
-Im Normalbetrieb werden keine Pakete mitgeschnitten, keine Nutzdaten des Datenverkehrs gespeichert und keine TLS-Geheimnisse aufgezeichnet. Der erweiterte Paketmitschnitt ist ein ausdrücklich zu aktivierendes Diagnosewerkzeug: Er speichert rohe Paketbytes lokal mit begrenzter Aufbewahrung und nimmt sie nur dann in ein Archiv auf, wenn der Nutzer dieses Archiv bewusst teilt.
+- **Paketmitschnitte** erfordern eine gesonderte Zustimmung und eine aktive VPN-Verbindung. Die Originale bleiben in lokalen PCAP-Dateien. Eine um sensible Daten bereinigte Kopie kannst du getrennt vom Diagnosearchiv exportieren.
+- **Anonyme Berichte** sind standardmäßig deaktiviert. Wenn du sie aktivierst, sendet die App sie durch den aktiven Tunnel. Im WLAN kann sie Netzwerkinformationen auch direkt beim Berichtsserver deines Abonnements abfragen. Siehe [Berichtsversand](docs/specs/field-report-client.md).
 
-Die Privatsphäre des Relay-Datenverkehrs hängt vom Relay-Endpunkt und dem von Ihnen konfigurierten Profil ab.
+Beachte bei Sicherheitsproblemen die [Anleitung zur vertraulichen Meldung](SECURITY.md).
 
-Mehrstufige Relay-Ketten führen eine geordnete Liste von 2 bis 4 TCP-Hops (Eingang, optionale Zwischenstationen, Ausgang). Das gespeicherte Profilmodell, das native Wire-Schema (`chainHops`), die Telemetrie pro Hop und der Ketteneditor tragen alle die geordnete Hop-Liste; die frühere Zwei-Hop-Form `chainEntry`/`chainExit` bleibt als abwärtskompatible Spiegelung (hop[0]/hop[last]) erhalten, damit bestehende Zwei-Hop-Konfigurationen sauber migrieren. Die Grenze von 2 bis 4 wird als typisierter Validierungsfehler durchgesetzt, nicht durch stilles Abschneiden. UDP über eine Kette wird bewusst nicht unterstützt (`udpCapable=false`). Eine Kette verbessert die Anti-Korrelation nur, wenn die Hops in unterschiedlichen Vertrauensdomänen liegen; derselbe Betreiber oder dieselbe Jurisdiktion über mehrere Hops hinweg kann falsche Sicherheit vermitteln und wird in der Oberfläche als Warnung angezeigt.
+## Aus dem Quellcode bauen
 
-## Build-Voraussetzungen
+Installiere JDK 21, [Android SDK Platform 37.2 und NDK 30.0.16248370](gradle.properties), CMake 4.1.2, Python 3, `just` und `lefthook`. Verwende die [festgelegte Rust-Toolchain und die angegebenen Android-Zielplattformen](native/rust/rust-toolchain.toml).
 
-Voraussetzungen: JDK 21, Android SDK (Plattform `37.2`, CMake `4.1.2`), Android NDK `30.0.16248370`, Rust-Toolchain `1.100.0`, Android-Rust-Targets für die benötigten ABIs, [`just`](https://just.systems) (Task-Runner; die Rezepte der `justfile` spiegeln CI) und [`lefthook`](https://github.com/evilmartians/lefthook) (einmal `lefthook install` ausführen, um die Pre-Commit-Prüfungen einzurichten).
-
-Release-Builds und CI benötigen das echte gepatchte libXray-AAR; lokale Debug-Builds nutzen ohne es einen Stub (Xray-Funktionen nicht verfügbar). amd64-Go, die festgelegten Versionen von `gomobile` und `gobind` sowie `ANDROID_NDK_HOME` gemäß [libXray-Anleitung](docs/native/libxray-packaging.md#build) vorbereiten. Der Erzeuger benötigt ein neues oder leeres Verzeichnis `native/xray/artifacts/` und Zugriff auf die festgelegten Quellen. Ein geprüftes, zu den aktuellen Versionen passendes Artefaktverzeichnis lässt sich mit `-Pripdpi.prebuiltXrayAarDir=/absolute/path/to/artifacts` an Gradle übergeben; die Paketierungsprüfung bleibt aktiv.
-
-Installieren Sie die benötigten SDK-Pakete mit Android CLI 1.0+:
-
-```bash
-android sdk install platforms/android-37.2 ndk/30.0.16248370 cmake/4.1.2
+```sh
+git clone https://github.com/po4yka/RIPDPI.git
+cd RIPDPI
+just setup
+just fetch-naive-upstream
+just build
 ```
 
-Lokale Builds verwenden standardmäßig `host` (`ripdpi.localNativeAbisDefault`) — die ABI wird aus der Host-Architektur abgeleitet (z. B. `arm64-v8a` auf Apple Silicon). Für den Emulator: `./gradlew assembleDebug -Pripdpi.localNativeAbis=x86_64`.
+Die Debug-APK für GitHub liegt unter `app/build/outputs/apk/github/debug/`. Lokale Builds verwenden standardmäßig die ABI des Build-Rechners.
 
-APK-Ausgaben liegen in variantenspezifischen Verzeichnissen, zum Beispiel `app/build/outputs/apk/github/debug/`; Release-Aufgaben und -Pfade stehen in [distribution.md](docs/distribution.md).
+<details>
+<summary>Native Abhängigkeiten und Tests</summary>
 
-Lokale Debug-Builds verwenden Stub-Starter für Snowflake, obfs4, WebTunnel und den Cloudflare-Publish-Helfer. Diese Helfer können im Standard-Debug-APK keinen Verkehr übertragen. Für echte Helfer sind zusätzlich zu Rust/NDK Go und Git sowie Zugriff auf die festgelegten Repositories und Go-Module erforderlich. Die Go-Versionen stehen im [Quellmanifest](native/pluggable-transports/sources.json). Strikte Fehlerbehandlung stoppt den Build, wenn ein Helfer nicht gebaut werden kann:
+Bereite für Xray-Profile das [gepatchte libXray-AAR](docs/native/libxray-packaging.md#build) vor. Release-Builds und CI benötigen es. Lokale Debug-Builds verwenden ohne AAR einen Platzhalter.
 
-```bash
-./gradlew assembleDebug \
+Debug-Builds verwenden auch für Snowflake, obfs4, WebTunnel und das Cloudflare-Veröffentlichungswerkzeug Platzhalter statt der Startprogramme. Um diese Komponenten zu bauen, installiere Go und Git und erlaube den Zugriff auf die [festgelegten Quellversionen](native/pluggable-transports/sources.json).
+
+```sh
+./gradlew :app:assembleGithubDebug \
   -Pripdpi.pluggableTransportAssetsMode=source \
   -Pripdpi.pluggableTransportAssetsStrictFailures=true
-```
-
-## Tests
-
-```bash
 ./gradlew testDebugUnitTest :app:testGithubDebugUnitTest
 bash scripts/ci/run-rust-native-checks.sh
-bash scripts/ci/run-rust-network-e2e.sh
-./test-lab/scripts/start-lab.sh --profile emulator
-./test-lab/scripts/adb-install-debug.sh
-./test-lab/scripts/adb-run-probe-emulator.sh --mode diagnostics
-./test-lab/scripts/stop-lab.sh
-python3 -m unittest scripts.tests.test_offline_analytics_pipeline
 ```
 
-Details: [docs/testing.md](docs/testing.md)
+Siehe [Build-Leistung](docs/contributor/build-performance.md), [Tests](docs/testing.md) und [lokales Netzwerklabor](test-lab/README.md).
 
-## Designprinzip
+</details>
 
-RIPDPI strebt die Einfachheit von Linear oder Apple Notes an: ein einfacher Zweck, eine einfache Architektur, ein einfaches Design und eine einfache Implementierung. Jede Änderung dient dem Nutzer, dem Entwickler, der den Code liest, und dem Agenten, der ihn als Nächstes bearbeitet, ohne bestehendes Verhalten zu brechen. Bildschirme tragen keine Slogans oder Beschriftungen, die das Layout erklären; braucht ein Bildschirm eine, wird das Layout korrigiert. Details: [DESIGN.md](DESIGN.md#product-principle).
+## Dokumentation und Mitarbeit
 
-## Dokumentation
+- [Dokumentationsübersicht](docs/README.md) · [Architektur](docs/architecture/ARCHITECTURE.md) · [Betriebsmodi](docs/architecture/RUNTIME_MODES.md)
+- [Native Module](docs/native/README.md) · [Paketstrategien](docs/packet-strategy-runtime.md) · [JNI-Vertrag](docs/architecture/JNI_CONTRACT.md)
+- [Roadmap](ROADMAP.md) · [Design](DESIGN.md) · [Kontinuierliche Integration](https://github.com/po4yka/RIPDPI/actions/workflows/ci.yml)
 
-**Neu bei RIPDPI?** Empfohlene Lesereihenfolge:
-[Architekturübersicht](docs/architecture/ARCHITECTURE.md) →
-[Laufzeitmodi](docs/architecture/RUNTIME_MODES.md) →
-[nativer Rust-Workspace](docs/architecture/NATIVE_RUST.md) →
-[Kotlin/Rust-JNI-Vertrag](docs/architecture/JNI_CONTRACT.md) →
-[Konfigurationsverträge](docs/architecture/CONFIG_CONTRACTS.md) →
-[Leitfaden zur Funktionserweiterung](docs/architecture/FEATURE_EXTENSION_GUIDE.md).
-
-- [Native Integration und Module](docs/native/README.md)
-- [Paketstrategie-Laufzeit](docs/packet-strategy-runtime.md)
-- [Proxy-Engine und Strategie-Schnittstelle](docs/native/proxy-engine.md)
-- [TUN-zu-SOCKS-Bridge](docs/native/tunnel.md)
-- [Strategie-Pack- und TLS-Katalog-Operationen](docs/strategy-pack-operations.md)
-- [Beispiele für Relay-Profile](docs/relay-profile-examples.md)
-- [Serverkonfiguration importieren](docs/server-integration.md)
-- [Lokales Netzwerk-Testlabor](test-lab/README.md)
-- [Externe UI-Automatisierung](docs/automation/README.md)
-- [Architektur-Notizen](docs/architecture/README.md)
-- [Aufnahme und Export](play-store-screenshots/README.md)
-- [Roadmap](ROADMAP.md)
-
-## RIPDPI übersetzen
-
-Übersetzungen werden von der Community über GitHub-Pull-Requests beigetragen. Hinweise zum Hinzufügen oder Verbessern einer Sprache stehen in [docs/localization.md](docs/localization.md), Status und Prüfdaten im [Herkunftsverzeichnis](docs/localization-provenance.md). Strukturprüfungen belegen keine sprachliche Genauigkeit; Arabisch, Hindi und brasilianisches Portugiesisch warten noch auf eine Prüfung durch Muttersprachler.
+Wenn du eine Übersetzung hinzufügen oder verbessern möchtest, folge dem [Leitfaden zur Lokalisierung](docs/localization.md). Die [Übersetzungsübersicht](docs/localization-provenance.md) zeigt, welche Sprachen noch geprüft werden müssen.
 
 ## Lizenz
 
-RIPDPI steht unter einer Doppellizenz: [AGPL-3.0-only](LICENSE) oder eine kommerzielle Lizenz des Autors. Siehe [LICENSING.md](LICENSING.md). Beiträge setzen die Zustimmung zur [CLA](CLA.md) voraus.
+RIPDPI steht unter [AGPL-3.0-only](LICENSE) oder einer [kommerziellen Lizenz](LICENSING.md) zur Verfügung. Für Beiträge ist die Zustimmung zur [Lizenzvereinbarung für Mitwirkende](CLA.md) erforderlich.

@@ -1,203 +1,110 @@
+<h1 align="center"><img src="assets/readme/hero.svg" width="100%" alt="RIPDPI"></h1>
+
 <p align="center">
-  <a href="docs/screenshots/ru/feature-graphic.png"><img src="docs/screenshots/ru/feature-graphic.png" width="100%" alt="Баннер RIPDPI для Google Play"/></a>
+  <strong>Диагностика сети и управление подключением на Android</strong><br>
+  Сравнивайте время отклика, выясняйте, почему сайт не открывается, и управляйте трафиком на устройстве.
 </p>
 
 <p align="center">
-  <a href="https://github.com/po4yka/RIPDPI/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/po4yka/RIPDPI/ci.yml?style=flat-square&label=CI" alt="CI"/></a>
-  <a href="https://github.com/po4yka/RIPDPI/releases/latest"><img src="https://img.shields.io/github/v/release/po4yka/RIPDPI?style=flat-square" alt="Release"/></a>
-  <a href="LICENSING.md"><img src="https://img.shields.io/badge/license-AGPL--3.0%20%7C%20commercial-blue?style=flat-square" alt="License: AGPL-3.0 | commercial"/></a>
-  &nbsp;
-  <img src="https://img.shields.io/badge/Android-8.1%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.1+"/>
-  <img src="https://img.shields.io/badge/Kotlin-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin"/>
-  <img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust"/>
+  <a href="https://github.com/po4yka/RIPDPI/releases/latest/download/app-github-release-universal.apk"><strong>Скачать APK</strong></a> ·
+  <a href="https://github.com/po4yka/RIPDPI/releases">Все версии</a> ·
+  <a href="docs/README.md">Документация</a> ·
+  <a href="https://github.com/po4yka/RIPDPI/issues">Сообщить об ошибке</a>
 </p>
+
+<p align="center">Android 8.1+ · Root-доступ не нужен · <a href="LICENSING.md">AGPL-3.0 или коммерческая лицензия</a></p>
 
 <p align="center"><a href="README.md">English</a> | <b>Русский</b> | <a href="README-es.md">Español</a> | <a href="README-de.md">Deutsch</a> | <a href="README-fr.md">Français</a> | <a href="docs/fa/README.md">فارسی</a> | <a href="README-zh-CN.md">简体中文</a> | <a href="README-hi.md">हिन्दी</a> | <a href="README-pt-BR.md">Português (Brasil)</a></p>
 
-> [!WARNING]
-> **Проект находится в активной фазе разработки.** Добавляются новые функции, часто проводятся крупные рефакторинги для повышения качества кодовой базы. В работе активно используются coding-агенты, поэтому в ветке `main` в настоящее время **возможны breaking changes, миграции схем и частично неработающая функциональность**. Если вы столкнулись с регрессией, пожалуйста, [создайте issue](https://github.com/po4yka/RIPDPI/issues) — ваша обратная связь помогает стабилизировать проект.
-
-RIPDPI — это набор инструментов Android для диагностики и оптимизации сетевого пути. Он измеряет, почему цель не работает или деградирует, применяет настраиваемые packet-стратегии на устройстве и может подключаться через relay-серверы, которые вы контролируете. Каждая возможность работает независимо или в сочетании с другими.
-
 ## Скриншоты
 
-<p align="center">
-  <a href="docs/screenshots/ru/01-hero.png"><img src="docs/screenshots/ru/01-hero.png" width="380" alt="Управление подключением — настоящий главный экран"/></a>
-  <a href="docs/screenshots/ru/02-diagnostics.png"><img src="docs/screenshots/ru/02-diagnostics.png" width="380" alt="Диагностика сети — настоящие результаты проверки"/></a>
-</p>
+<p align="center"><a href="assets/readme/raw/status.png"><img src="assets/readme/cards/01.png" width="164" alt="Состояние подключения — пауза и отключение"></a><a href="assets/readme/raw/latency.png"><img src="assets/readme/cards/02.png" width="164" alt="Анализ сети — сравнение времени отклика DNS, TCP и QUIC"></a><a href="assets/readme/raw/filtering.png"><img src="assets/readme/cards/03.png" width="164" alt="Проверка возможных ограничений провайдера — доступность сайтов и скорость загрузки"></a><a href="assets/readme/raw/dns.png"><img src="assets/readme/cards/04.png" width="164" alt="Выбор DNS-сервера с шифрованием"></a><br>
+<a href="assets/readme/raw/adaptive.png"><img src="assets/readme/cards/05.png" width="164" alt="Адаптивный резерв — повторное подключение и сохранение рабочего маршрута"></a><a href="assets/readme/raw/server.png"><img src="assets/readme/cards/06.png" width="164" alt="Добавление сервера по ссылке, QR-коду или файлу конфигурации"></a><a href="assets/readme/raw/protocols.png"><img src="assets/readme/cards/07.png" width="164" alt="Постквантовый обмен ключами — X25519 + ML-KEM-768 на совместимых серверах REALITY"></a><a href="assets/readme/raw/source.png"><img src="assets/readme/cards/08.png" width="164" alt="Открытый исходный код на GitHub (AGPL-3.0-only)"></a></p>
 
-<p align="center">
-  <a href="docs/screenshots/ru/03-relays.png"><img src="docs/screenshots/ru/03-relays.png" width="380" alt="Выбор релея — реальные настройки"/></a>
-  <a href="docs/screenshots/ru/04-dns.png"><img src="docs/screenshots/ru/04-dns.png" width="380" alt="Шифрованный DNS — реальные настройки"/></a>
-</p>
+## С чего начать
 
-<p align="center">
-  <a href="docs/screenshots/ru/05-strategies.png"><img src="docs/screenshots/ru/05-strategies.png" width="380" alt="Стратегия пакетов — реальные элементы управления"/></a>
-  <a href="docs/screenshots/ru/06-local-tools.png"><img src="docs/screenshots/ru/06-local-tools.png" width="380" alt="Резервные копии и восстановление — реальные настройки"/></a>
-</p>
+1. Установите универсальный APK из [релизов на GitHub](https://github.com/po4yka/RIPDPI/releases/latest). Другие сборки перечислены в разделе [«Каналы распространения»](docs/distribution.md).
+2. Откройте **Диагностика → Панель** и нажмите **Проверить сеть**. Проверка сети напрямую может временно прервать активное подключение RIPDPI.
+3. Посмотрите результаты в разделе **Диагностика → Сканирование**. Чтобы сравнить сети, повторите проверку по Wi-Fi и через мобильную сеть, затем откройте раздел **«История»**.
 
-Вместо единой глобальной политики RIPDPI классифицирует каждую цель и каждую сеть отдельно, запоминает проверенные результаты и делает свои вердикты о сбоях видимыми. Начните локально; подключайте relay, только когда прямой путь восстановить нельзя.
+> **Сборки из ветки `main`** могут содержать несовместимые изменения и миграции данных. Для повседневного использования выберите опубликованный релиз.
 
-## Быстрый старт
+## Что можно проверить
 
-Функции провайдера Xray требуют AAR libXray с патчами; без него debug-сборка использует stub. См. [инструкцию libXray](docs/native/libxray-packaging.md#build).
+| Вопрос | Где искать ответ |
+| --- | --- |
+| Почему сайт медленно загружается? | В разделе **Диагностика → Сканирование** видно время отклика DNS, TCP, QUIC и отдельных сайтов. |
+| При каких условиях возникают сбои? | В разделе **Диагностика → Инструменты** можно сравнить доступность сайтов, объёмы загрузки и способы передачи данных по HTTPS. |
+| Какие настройки подходят для этой сети? | В разделе **«Подключение»** есть результаты проверки стратегий. Функция **«Адаптивный резерв»** может повторить попытку соединения и запомнить рабочий маршрут. |
+| Что изменилось с прошлой проверки? | В разделе **«История»** собраны подключения, сеансы диагностики и события. |
 
-Соберите debug APK для Android из исходного кода:
+Проверка может завершиться неудачно из-за фильтрации, ошибки сервера или временных неполадок в сети. По одному результату нельзя судить о политике провайдера.
 
-```bash
+## Режимы подключения
+
+Выберите режим в разделе **«Подключение»**. Оба режима работают без промежуточного сервера.
+
+| Режим | Какой трафик обрабатывает RIPDPI |
+| --- | --- |
+| **Всё устройство** | Android направляет трафик через локальную службу VPN. Раздельное туннелирование позволяет выбрать приложения. |
+| **Только прокси** | Только трафик приложений, в которых настроен локальный прокси SOCKS5. |
+
+При прямом подключении RIPDPI обрабатывает трафик на устройстве. Внешний IP-адрес сети сохраняется. Чтобы подключить промежуточный сервер, откройте **Подключение → Добавить сервер** и вставьте ссылку, отсканируйте QR-код или импортируйте файл WireGuard или AmneziaWG.
+
+- **DNS** поддерживает DoH, DoT, DNSCrypt и DoQ. Подробнее в [настройках DNS](docs/specs/dns-resolver-settings.md).
+- **Профили промежуточных серверов** различаются по поддержке TCP и UDP. См. [список протоколов](docs/native/README.md#relay-protocols) и [импорт профилей](docs/specs/in-app-import-surfaces.md).
+- **Постквантовый обмен ключами** доступен с совместимыми серверами REALITY. Клиент предлагает гибридный вариант X25519 + ML-KEM-768 и при необходимости может перейти на X25519. Подробнее об [обмене ключами в TLS](docs/specs/tls-kem-audit-contracts.md).
+
+## Конфиденциальность
+
+RIPDPI хранит историю диагностики на устройстве. По умолчанию приложение не записывает содержимое пакетов и секреты TLS. При проверке сети оно обращается к выбранным тестовым узлам. Оператор промежуточного сервера обрабатывает трафик, который вы направляете через него.
+
+- **Захват пакетов** требует отдельного согласия и активного VPN. Исходные данные остаются в локальных файлах PCAP. Копию без чувствительных данных можно экспортировать отдельно от архива диагностики.
+- **Анонимные отчёты** по умолчанию отключены. Если вы их включите, приложение отправит отчёты через активный туннель. При подключении по Wi-Fi оно также может напрямую запросить сведения о сети у сервера отчётов из подписки. Подробнее об [отправке отчётов](docs/specs/field-report-client.md).
+
+Об уязвимостях сообщайте [конфиденциально по инструкции](SECURITY.md).
+
+## Сборка из исходного кода
+
+Установите JDK 21, [Android SDK Platform 37.2 и NDK 30.0.16248370](gradle.properties), CMake 4.1.2, Python 3, `just` и `lefthook`. Используйте [указанную версию Rust и целевые платформы Android](native/rust/rust-toolchain.toml).
+
+```sh
 git clone https://github.com/po4yka/RIPDPI.git
 cd RIPDPI
-./gradlew assembleDebug
+just setup
+just fetch-naive-upstream
+just build
 ```
 
-Прежде чем готовить устройство или release-сборку, прочитайте [требования к сборке и пути результатов](#build-requirements).
+Отладочный APK для GitHub появится в `app/build/outputs/apk/github/debug/`. По умолчанию локальная сборка использует ABI компьютера, на котором она выполняется.
 
-## Как это работает
+<details>
+<summary>Нативные зависимости и тесты</summary>
 
-### Packet-стратегии на устройстве
+Для профилей Xray подготовьте [AAR с исправлениями libXray](docs/native/libxray-packaging.md#build). Он обязателен для релизных сборок и CI. В локальной отладочной сборке без AAR используется заглушка.
 
-Применяет настраиваемые преобразования на уровне пакетов на устройстве без маршрутизации трафика через relay-сервер. Root для основного пути не требуется.
+В отладочных сборках также используются заглушки для запуска Snowflake, obfs4, WebTunnel и утилиты публикации Cloudflare. Чтобы собрать эти компоненты, установите Go и Git и обеспечьте доступ к [зафиксированным версиям исходного кода](native/pluggable-transports/sources.json).
 
-Поддерживаемые техники: TCP-сегментация и disorder, инъекция fake-пакетов, OOB (urgent pointer), фрагментация TLS-записей, fake TLS first-flight, вариация QUIC handshake, вариация UDP length-field, вставка IPv6 extension-headers, отправка raw-пакетов через Lua и адаптивные семантические маркеры, разрешающие позицию по live `TCP_INFO`. Strategy chains собираются из Rust-крейтов этого репозитория, без внешнего strategy-бинарника.
-
-Когда relay не настроен, трафик выходит с устройства напрямую — мутации на устройстве являются единственным изменением пути.
-
-### Диагностика
-
-Сканирует каждую цель отдельно и возвращает один из трёх типизированных результатов:
-
-- `TRANSPARENT_WORKS` — проверенный прозрачный путь работает, со стратегиями на устройстве или без них
-- `OWNED_STACK_ONLY` — работает только через собственный TLS-стек приложения
-- `NO_DIRECT_SOLUTION` — за бюджет этого запуска не найдено успешного прямого решения; можно попробовать relay или другую проверку
-
-Подозрение на блокировку записывается отдельно в `transportClass`, например `IP_BLOCK_SUSPECT`, `SNI_TLS_SUSPECT` или `QUIC_BLOCK_SUSPECT`. Эти классы описывают признаки возможной причины, а не дополнительные варианты результата или доказанную блокировку.
-
-Вердикты сохраняются по network fingerprint и автоматически воспроизводятся при повторном подключении к той же сети. Экран диагностики добавляет TCP- и QUIC-strategy probing из наборов `ripdpi-diagnostics-candidates` (quick/full-matrix), детектирование вмешательства DNS, рекомендации DoH/DoT/DNSCrypt/DoQ-резолверов и экспортируемые архивы диагностики.
-
-### Опциональный VPN-relay
-
-Relay-режим направляет трафик локального прокси или VPN на настроенный вами сервер. Поддерживаемые протоколы: VLESS (Reality, xHTTP), Hysteria2, TUIC v5, MASQUE, ShadowTLS v3, Trojan, AnyTLS, Shadowsocks, Mieru, SSH, NaiveProxy, Tor (Snowflake, WebTunnel, obfs4), Google Apps Script, Cloudflare Tunnel, а также цепочки из 2–4 узлов. [Таблица relay-протоколов](docs/native/README.md#relay-protocols) показывает backend и поддержку TCP/UDP для каждого протокола.
-
-И режим локального прокси, и режим перенаправления Android VPN работают с настроенным relay или без него.
-
-## Почему такой подход
-
-Современные Android-сети регулярно применяют L7-fingerprinting (TLS JA3/JA4, QUIC), агрессивный QoS в сотовых и общедоступных Wi-Fi сетях, рассинхронизацию MTU и ECN и middlebox-induced TLS handshake aborts — из-за этого одни цели не работают, а другие в той же сети работают нормально. Один глобальный параметр не может покрыть все случаи.
-
-Принцип проектирования RIPDPI: классифицировать каждую цель и каждую сеть отдельно, применять самое лёгкое работающее исправление и запоминать его.
-
-1. **Ответ для каждой цели и каждой сети** — а не единая глобальная политика. Диагностика классифицирует каждый authority и сохраняет вердикт по хешу network fingerprint.
-2. **Мутировать локальный путь, когда проблема в сети.** Семантические маркеры, adaptive split placement, fake-payload chains, OOB/disorder, randomized TLS records, вариация QUIC-fingerprint — собираются из in-repo Rust-крейтов.
-3. **Откатываться на tunneled relay, когда прямой путь деградирован.** См. матрицу relay выше: она различает native relay-core backends, helper subprocesses, external pluggable transports и отдельные VPN/tunnel profile surfaces.
-4. **Честная отчётность.** Вердикты типизированы и отображаются; результаты failure classifier выводятся, а не подавляются; диагностические export bundles редактируют секреты.
-
-## Возможности
-
-- **Режим прокси**: локальный SOCKS5-прокси на настроенном localhost-порте.
-- **Режим VPN**: маршрутизирует трафик Android-устройства через локальный мост TUN-to-SOCKS с использованием `VpnService`.
-- **Импорт профилей**: единый классификатор обслуживает сканер QR-кодов (камера или сохранённое изображение), буфер обмена и меню «Поделиться» Android (полная версия). Он принимает proxy URI (`vless://`, `ss://`, `trojan://`, `hysteria2://`, `hy2://`, `anytls://`, `tuic://`, `mieru://`, `ssh://`), ссылки на подписку (`https://`, а также ссылки подписки `ripdpi://`, `sing-box://`, NekoBox `sn://`, Clash, v2rayNG и Hiddify), текст `.conf` WireGuard / AmneziaWG, ссылки `amneziawg://` и ключи AmneziaVPN `vpn://`, включая их серию из нескольких QR-кодов. Кнопка **Добавить профиль** в настройках VPN также открывает экран ссылки на подписку и выбор файла `.conf`. Профилями также можно поделиться через QR-код.
-- **Ссылки настроек поддержки**: `ripdpi://support-config` и проверенные HTTPS-ссылки поддержки могут показать предварительный просмотр и, после подтверждения пользователя, применить предоставленный службой поддержки патч к любой сохраняемой настройке приложения.
-- **Подписки**: форматы подписок base64, Clash / Clash.Meta YAML, sing-box JSON и WireGuard-INI с фоновым автообновлением, обнаружением дублирующихся профилей, группами selector/urltest и доставкой через несколько зеркал.
-- **Квитанции миграции сервера**: заменяющая подписка может сохранять точную идентичность доставки. В статусе подписки можно явно проверить заявленный путь замены и поделиться локальной JSON-квитанцией. Reality/Vision, XHTTP и Hysteria2 используют изолированные пробы кандидатов; для AmneziaWG сначала нужно подключить импортированный профиль замены. Квитанции «только получено» и «проверено» различаются; ни одна из них не загружается автоматически.
-- **Зашифрованный DNS**: поддержка DoH, DoT, DNSCrypt и DoQ-резолверов в путях, связанных с VPN.
-- **Управление стратегиями**: семейства TCP split/disorder/fake, фрагментация TLS-записей и fake-профили, вариация QUIC-handshake, вариация UDP length-field, IPv6 extension headers, Lua `rawsend`, per-step activation filters, контроль IPv4 ID и OOB-инъекция.
-- **Память политики по сети**: валидированные per-authority вердикты, индексированные по network fingerprint; автоматически воспроизводятся при переподключении.
-- **Адаптивное probing**: автоматическое probing стратегий для впервые увиденных сетей; фоновая `quick_v1` перепроверка при network handover.
-- **Перезапуск с учётом handover**: live-переоценка политики при переходах между Wi-Fi, сотовой связью и роумингом.
-- **RIPDPI Browser**: собственный браузер приложения для HTTPS-целей, которые требуют собственный TLS-стек; общий путь `SecureHttpClient` для запросов, инициированных приложением.
-- **Runtime-телеметрия и логи**: жизненный цикл прокси, решения о маршрутизации, события отказа DNS, прогресс диагностики и события нативного runtime — доступны как история в приложении и экспорт для поддержки.
-- **Опциональный root-режим** доступен в сборках F-Droid и GitHub. См. [особенности сборок](docs/distribution.md#root-mode-and-packet-capture).
-
-## Режимы выполнения
-
-### Прокси
-
-SOCKS5-прокси на настроенном localhost-порте. Для приложений, которые поддерживают конфигурацию прокси. Strategy-мутации и relay-chaining применяются ко всему трафику, входящему через прокси.
-
-### VPN
-
-Использует Android `VpnService` для перенаправления трафика устройства через локальный движок RIPDPI. Когда relay не настроен, режим VPN применяет мутации на устройстве без изменения egress IP. Когда relay настроен, трафик пересылается зашифрованным до настроенного endpoint.
-
-## Приватность
-
-RIPDPI записывает операционные метаданные для диагностики и устранения неполадок: снимки сети, статус резолвера, решения о маршрутизации, результаты сканирования, состояние сервиса и события нативного runtime.
-
-В обычном режиме RIPDPI не перехватывает пакеты, не сохраняет полезную нагрузку трафика и не записывает TLS-секреты. Захват пакетов доступен во всех трёх сборках. Для записи нужны отдельное согласие и активный VPN. Сохранённые захваты можно просматривать после отключения VPN. Root для записи и просмотра не нужен. Необработанные пакеты хранятся в локальных PCAP-файлах с ограничением размера и количества. Очищенный PCAP экспортируется отдельно от архива диагностики.
-
-Приватность relay-трафика зависит от endpoint relay и профиля, который вы настраиваете.
-
-Цепочки relay с несколькими прыжками содержат упорядоченный список из 2–4 TCP-прыжков (входной, необязательные промежуточные, выходной). Сохраняемая модель профиля, нативная схема передачи (`chainHops`), телеметрия по каждому прыжку и редактор цепочки — все они несут упорядоченный список прыжков, а прежняя двухпрыжковая форма `chainEntry`/`chainExit` сохраняется как обратно совместимое зеркало (hop[0]/hop[last]), поэтому существующие двухпрыжковые конфигурации мигрируют без проблем. Ограничение 2–4 обеспечивается типизированной ошибкой валидации, а не молчаливым усечением. UDP через цепочку намеренно не поддерживается (`udpCapable=false`). Цепочка улучшает защиту от корреляции только когда прыжки находятся в разных доменах доверия; использование одного оператора или юрисдикции для нескольких прыжков создаёт ложное чувство безопасности и показывается в интерфейсе как предупреждение.
-
-## Требования к сборке
-
-Требования: JDK 21, Android SDK (platform `37.2`, CMake `4.1.2`), Android NDK `30.0.16248370`, Rust toolchain `1.100.0`, Android Rust targets для нужных ABI, [`just`](https://just.systems) (task runner; рецепты `justfile` повторяют CI) и [`lefthook`](https://github.com/evilmartians/lefthook) (выполните `lefthook install` один раз, чтобы подключить pre-commit-проверки).
-
-Релизным сборкам и CI нужен настоящий libXray AAR с патчами; локальная debug-сборка без него использует stub (функции Xray недоступны). Подготовьте amd64 Go, закреплённые версии `gomobile` и `gobind`, а также `ANDROID_NDK_HOME` по [инструкции libXray](docs/native/libxray-packaging.md#build). Сборщику нужен новый или пустой каталог `native/xray/artifacts/` и доступ к закреплённым исходникам. Для повторного использования проверенного каталога артефактов, соответствующих текущим версиям, передайте Gradle `-Pripdpi.prebuiltXrayAarDir=/absolute/path/to/artifacts`. Проверка перед упаковкой сохраняется.
-
-Установите нужные пакеты SDK через Android CLI 1.0+:
-
-```bash
-android sdk install platforms/android-37.2 ndk/30.0.16248370 cmake/4.1.2
-```
-
-Локальные сборки по умолчанию используют `host` (`ripdpi.localNativeAbisDefault`) — ABI определяется по архитектуре хоста (например, `arm64-v8a` на Apple Silicon). Для эмулятора: `./gradlew assembleDebug -Pripdpi.localNativeAbis=x86_64`.
-
-APK создаются в каталогах вариантов, например `app/build/outputs/apk/github/debug/`; задачи и пути release-сборок описаны в [distribution.md](docs/distribution.md).
-
-Локальная debug-сборка использует заглушки запуска Snowflake, obfs4, WebTunnel и помощника публикации Cloudflare. В таком APK эти помощники не передают трафик. Для настоящих helper assets нужны Go и Git в дополнение к Rust/NDK выше, а также доступ к закреплённым репозиториям и модулям Go. Версии Go заданы в [манифесте исходников](native/pluggable-transports/sources.json). Включите строгую обработку ошибок, чтобы сбой сборки помощника остановил сборку:
-
-```bash
-./gradlew assembleDebug \
+```sh
+./gradlew :app:assembleGithubDebug \
   -Pripdpi.pluggableTransportAssetsMode=source \
   -Pripdpi.pluggableTransportAssetsStrictFailures=true
-```
-
-## Тестирование
-
-```bash
 ./gradlew testDebugUnitTest :app:testGithubDebugUnitTest
 bash scripts/ci/run-rust-native-checks.sh
-bash scripts/ci/run-rust-network-e2e.sh
-./test-lab/scripts/start-lab.sh --profile emulator
-./test-lab/scripts/adb-install-debug.sh
-./test-lab/scripts/adb-run-probe-emulator.sh --mode diagnostics
-./test-lab/scripts/stop-lab.sh
-python3 -m unittest scripts.tests.test_offline_analytics_pipeline
 ```
 
-Подробности: [docs/testing.md](docs/testing.md)
+См. [ускорение сборки](docs/contributor/build-performance.md), [тестирование](docs/testing.md) и [локальную сетевую лабораторию](test-lab/README.md).
 
-## Принцип дизайна
+</details>
 
-RIPDPI стремится к простоте Linear или Apple Notes: простая цель, простая архитектура, простой дизайн и простая реализация. Каждое изменение должно служить пользователю, разработчику, который читает код, и агенту, который правит его следующим, и не ломать существующее поведение. На экранах нет слоганов и подписей, объясняющих компоновку; если экрану нужна такая подпись, исправляется компоновка. Подробнее: [DESIGN.md](DESIGN.md#product-principle).
+## Документация и участие в проекте
 
-## Документация
+- [Содержание документации](docs/README.md) · [Архитектура](docs/architecture/ARCHITECTURE.md) · [Режимы работы](docs/architecture/RUNTIME_MODES.md)
+- [Нативные модули](docs/native/README.md) · [Стратегии обработки пакетов](docs/packet-strategy-runtime.md) · [Контракт JNI](docs/architecture/JNI_CONTRACT.md)
+- [Планы развития](ROADMAP.md) · [Дизайн](DESIGN.md) · [Непрерывная интеграция](https://github.com/po4yka/RIPDPI/actions/workflows/ci.yml)
 
-**Впервые в RIPDPI?** Рекомендуемый порядок чтения:
-[Обзор архитектуры](docs/architecture/ARCHITECTURE.md) →
-[режимы выполнения](docs/architecture/RUNTIME_MODES.md) →
-[нативный Rust workspace](docs/architecture/NATIVE_RUST.md) →
-[JNI-контракт Kotlin/Rust](docs/architecture/JNI_CONTRACT.md) →
-[контракты конфигурации](docs/architecture/CONFIG_CONTRACTS.md) →
-[руководство по расширению функций](docs/architecture/FEATURE_EXTENSION_GUIDE.md).
-
-- [Native-интеграция и модули](docs/native/README.md)
-- [Packet-strategy runtime](docs/packet-strategy-runtime.md)
-- [Proxy engine и strategy surface](docs/native/proxy-engine.md)
-- [Мост TUN-to-SOCKS](docs/native/tunnel.md)
-- [Эксплуатация strategy-pack и TLS catalog](docs/strategy-pack-operations.md)
-- [Примеры relay-профилей](docs/relay-profile-examples.md)
-- [Импорт конфигурации сервера](docs/server-integration.md)
-- [Локальная сетевая тестовая лаборатория](test-lab/README.md)
-- [Внешняя автоматизация UI](docs/automation/README.md)
-- [Архитектурные заметки](docs/architecture/README.md)
-- [Захват и экспорт](play-store-screenshots/README.md)
-- [Roadmap](ROADMAP.md)
-
-## Перевод RIPDPI
-
-Переводы создаются сообществом через pull request на GitHub. Инструкции по добавлению и улучшению локали находятся в [docs/localization.md](docs/localization.md), а статус и даты проверки — в [реестре происхождения переводов](docs/localization-provenance.md). Структурная проверка не подтверждает языковую точность; арабский, хинди и бразильский португальский ещё ожидают проверки носителем языка.
+Чтобы добавить или улучшить перевод, откройте [руководство по локализации](docs/localization.md). В [реестре переводов](docs/localization-provenance.md) указано, какие языки ещё требуют проверки.
 
 ## Лицензия
 
-RIPDPI распространяется по двойной лицензии: [AGPL-3.0-only](LICENSE) или коммерческая лицензия от автора. Подробности в [LICENSING.md](LICENSING.md). Для контрибьюторов действует [CLA](CLA.md).
+RIPDPI доступен по лицензии [AGPL-3.0-only](LICENSE) или [коммерческой лицензии](LICENSING.md). Для участия в разработке необходимо принять [соглашение с участником проекта](CLA.md).
