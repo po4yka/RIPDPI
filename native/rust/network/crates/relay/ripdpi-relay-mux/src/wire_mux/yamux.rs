@@ -538,10 +538,10 @@ mod tests {
     /// completed task `add-vless-mux-conformance-tests-against-xray-core` (see git history).
     #[test]
     fn upstream_yamux_fixtures_round_trip() {
-        let repo_root = golden_test_support::repo_root();
-        let upstream_tag =
-            pinned_upstream_tag(&repo_root.join("native/rust/network/crates/protocols/ripdpi-vless/SPEC_VERSION.md"));
-        let yamux_dir = repo_root.join("contract-fixtures/vless").join(upstream_tag).join("mux").join("yamux");
+        let upstream_tag = pinned_upstream_tag(
+            &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../protocols/ripdpi-vless/SPEC_VERSION.md"),
+        );
+        let yamux_dir = golden_test_support::network_fixture_path("vless").join(upstream_tag).join("mux").join("yamux");
         assert!(yamux_dir.is_dir(), "missing pinned yamux fixture dir: {yamux_dir:?}");
 
         let mut count = 0usize;

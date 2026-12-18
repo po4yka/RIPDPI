@@ -5056,6 +5056,7 @@ dependencies = [
  "boring",
  "foreign-types-shared",
  "futures",
+ "golden-test-support",
  "hex",
  "rcgen",
  "ring",

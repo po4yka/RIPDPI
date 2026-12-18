@@ -155,7 +155,7 @@ def route_for_path(path: str) -> str | None:
         return ROUTE_DOCUMENTATION
     if is_fixture_path(path):
         return ROUTE_FIXTURES
-    if {"fixture", "fixtures", "golden", "goldens"}.intersection(candidate.parts):
+    if {"fixture", "fixtures", "golden", "goldens", "contract-fixtures"}.intersection(candidate.parts):
         return None
     if path in FIXTURE_WORKFLOW_FILES:
         return ROUTE_FIXTURES

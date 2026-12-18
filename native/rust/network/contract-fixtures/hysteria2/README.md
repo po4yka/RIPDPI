@@ -7,7 +7,7 @@ Wire-format byte vectors for Hysteria 2 obfuscation paths, exercised by:
 ## Directory layout
 
 ```
-contract-fixtures/hysteria2/<upstream-tag>/salamander/<vector-name>.{bin,plain,psk}
+native/rust/network/contract-fixtures/hysteria2/<upstream-tag>/salamander/<vector-name>.{bin,plain,psk}
 ```
 
 - `<upstream-tag>` matches the pin in `native/rust/network/crates/protocols/ripdpi-hysteria2/SPEC_VERSION.md`.
@@ -28,7 +28,7 @@ cd /tmp/salamander-gen && go mod init salamandergen \
   && go mod edit -require=github.com/apernet/hysteria/extras/v2@v2.0.0 \
        -replace=github.com/apernet/hysteria/extras/v2=/tmp/hysteria/extras \
        -replace=github.com/apernet/hysteria/core/v2=/tmp/hysteria/core \
-  && go mod tidy && go run . "$OLDPWD/contract-fixtures/hysteria2/<upstream-tag>/salamander"
+  && go mod tidy && go run . "$OLDPWD/native/rust/network/contract-fixtures/hysteria2/<upstream-tag>/salamander"
 ```
 
 When the pin moves, generate into the new tag directory, remove the old one, and update `SPEC_VERSION.md`.

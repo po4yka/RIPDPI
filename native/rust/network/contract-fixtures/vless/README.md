@@ -9,7 +9,7 @@ Two fixture families are enforced differently: pinned upstream `.bin` frames are
 ## Directory layout
 
 ```
-contract-fixtures/vless/<upstream-tag>/mux/<framing>/<vector-name>.bin
+native/rust/network/contract-fixtures/vless/<upstream-tag>/mux/<framing>/<vector-name>.bin
 ```
 
 - `<upstream-tag>` matches the pin in `native/rust/network/crates/protocols/ripdpi-vless/SPEC_VERSION.md` (e.g. `v1.260206.0`).

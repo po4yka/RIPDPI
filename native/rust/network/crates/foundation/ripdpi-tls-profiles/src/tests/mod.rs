@@ -1,5 +1,5 @@
 use boring::ssl::SslVerifyMode;
-use golden_test_support::repo_root;
+use golden_test_support::network_fixture_path;
 use serde_json::Value;
 use std::fs;
 use std::io::Read;
@@ -196,7 +196,7 @@ fn profile_metadata_does_not_claim_a_measured_client_hello_size() {
 // This test supplies no external compatibility or browser parity evidence.
 #[test]
 fn phase11_fixture_metadata_is_internally_consistent() {
-    let fixture_path = repo_root().join("contract-fixtures/phase11_tls_template_acceptance.json");
+    let fixture_path = network_fixture_path("phase11_tls_template_acceptance.json");
     let fixture: Value =
         serde_json::from_str(&fs::read_to_string(fixture_path).expect("phase11 acceptance fixture")).expect("json");
 

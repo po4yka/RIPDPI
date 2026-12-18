@@ -268,8 +268,7 @@ mod tests {
 
     #[test]
     fn pinned_yamux_fixtures_match_encoder() {
-        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../../..");
-        let fixtures = root.join("contract-fixtures/vless/sing-mux-6fb501d/mux/yamux");
+        let fixtures = golden_test_support::network_fixture_path("vless/sing-mux-6fb501d/mux/yamux");
         let cases: [(&str, Vec<u8>); 8] = [
             ("session-v0-yamux.hex", encode_session_request().to_vec()),
             ("tcp-domain-example-443.hex", encode_tcp_stream_request("example.com:443").unwrap()),

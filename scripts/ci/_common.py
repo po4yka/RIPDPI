@@ -11,6 +11,8 @@ from pathlib import Path
 
 REPO_ROOT: Path = Path(__file__).resolve().parents[2]
 
+NETWORK_CONTRACT_FIXTURES: Path = Path("native/rust/network/contract-fixtures")
+
 _BLOCK_COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
 _LINE_COMMENT_RE = re.compile(r"//[^\n]*")
 

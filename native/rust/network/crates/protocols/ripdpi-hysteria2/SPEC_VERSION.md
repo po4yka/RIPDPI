@@ -22,7 +22,7 @@ Pins on the v2 release line. v1 was removed entirely per `docs/adr/0004-protocol
 
 ## Drift policy
 
-Watched weekly via `.github/workflows/upstream-spec-watch.yml`. Salamander and port-hopping are the most volatile areas; conformance fixtures live under `contract-fixtures/hysteria2/<upstream-tag>/`.
+Watched weekly via `.github/workflows/upstream-spec-watch.yml`. Salamander and port-hopping are the most volatile areas; conformance fixtures live under `native/rust/network/contract-fixtures/hysteria2/<upstream-tag>/`.
 
 ## Independent acceptance peer
 

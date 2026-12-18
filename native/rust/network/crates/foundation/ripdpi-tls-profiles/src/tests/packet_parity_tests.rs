@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::thread;
 use std::time::Duration;
 
-use golden_test_support::repo_root;
+use golden_test_support::network_fixture_path;
 use ripdpi_packets::{TlsClientHelloLayout, parse_tls_client_hello_layout};
 use serde_json::{Value, json};
 
@@ -23,7 +23,7 @@ const X25519_MLKEM768: u16 = 0x11ec;
 const SECP256R1: u16 = 0x0017;
 const SECP384R1: u16 = 0x0018;
 const SECP521R1: u16 = 0x0019;
-const CLIENT_HELLO_PACKET_FIXTURE: &str = "contract-fixtures/tls_client_hello_packet_parity.json";
+const CLIENT_HELLO_PACKET_FIXTURE: &str = "tls_client_hello_packet_parity.json";
 
 #[derive(Debug)]
 struct CapturedClientHello {
@@ -182,7 +182,7 @@ fn expected_supported_groups(profile: &str) -> &'static [u16] {
 }
 
 fn fixture_path() -> PathBuf {
-    repo_root().join(CLIENT_HELLO_PACKET_FIXTURE)
+    network_fixture_path(CLIENT_HELLO_PACKET_FIXTURE)
 }
 
 fn hex_u16(value: u16) -> String {

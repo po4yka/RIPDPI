@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO_ROOT
+from _common import NETWORK_CONTRACT_FIXTURES, REPO_ROOT
 @dataclass(frozen=True)
 class ProtocolFixtureSpec:
     name: str
@@ -21,12 +21,12 @@ class ProtocolFixtureSpec:
 PROTOCOL_FIXTURES = [
     ProtocolFixtureSpec(
         name="hysteria2",
-        fixture_dir=Path("contract-fixtures/hysteria2"),
+        fixture_dir=NETWORK_CONTRACT_FIXTURES / "hysteria2",
         spec_version=Path("native/rust/network/crates/protocols/ripdpi-hysteria2/SPEC_VERSION.md"),
     ),
     ProtocolFixtureSpec(
         name="vless",
-        fixture_dir=Path("contract-fixtures/vless"),
+        fixture_dir=NETWORK_CONTRACT_FIXTURES / "vless",
         spec_version=Path("native/rust/network/crates/protocols/ripdpi-vless/SPEC_VERSION.md"),
         local_fixture_dirs=("sing-mux-6fb501d",),
     ),

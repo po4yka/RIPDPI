@@ -16,7 +16,7 @@ The conformance tasks share one infrastructure substrate (`contract-fixtures/`, 
 ## Key decisions
 
 - **Separate from orchestration/lifecycle failure injection.** Wire conformance is a different test layer; the completed orchestration epic is retained in git history.
-- **Golden fixtures are pinned to upstream tags.** Capture reference vectors from the upstream project at a named tag and commit under `contract-fixtures/<proto>/<tag>/`, governed by `golden-bless-discipline.md`.
+- **Golden fixtures are pinned to upstream tags.** Capture reference vectors from the upstream project at a named tag and commit under `native/rust/network/contract-fixtures/<proto>/<tag>/`, governed by `golden-bless-discipline.md`.
 - **Cross-stack chain tests use the real backends over loopback**, not mocks, so a per-crate change that breaks a stacked combination fails the chain test even when per-crate tests pass.
 
 ## Scope

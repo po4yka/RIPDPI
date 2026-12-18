@@ -659,11 +659,6 @@ NETWORK_REPO_ROOT_RE = re.compile(r"\brepo_root\(\)")
 NETWORK_SOURCE_OPEN_LEAKS = frozenset(
     {
         "native/rust/network/crates/dev/golden-test-support/src/lib.rs",
-        "native/rust/network/crates/foundation/ripdpi-tls-profiles/src/tests/mod.rs",
-        "native/rust/network/crates/foundation/ripdpi-tls-profiles/src/tests/packet_parity_tests.rs",
-        "native/rust/network/crates/protocols/ripdpi-hysteria2/src/carrier/salamander.rs",
-        "native/rust/network/crates/protocols/ripdpi-vless/src/mux.rs",
-        "native/rust/network/crates/relay/ripdpi-relay-mux/src/wire_mux/yamux.rs",
     }
 )
 
@@ -686,7 +681,7 @@ def network_source_path_violations(relative_path: Path, manifest_directory: Path
 
 def network_source_violations(repo_root: Path) -> list[Violation]:
     """`NETWORK_SOURCE_OPEN_LEAKS` holds the files of the leaks that ADR 0040 "Known leaks" lists
-    (now: `contract-fixtures/`). Close the leak, then delete the entry: an entry without a finding
+    (now: the `repo_root()` helper that `golden-test-support` keeps for application crates). Close the leak, then delete the entry: an entry without a finding
     fails. Do not add an entry to hide a new read."""
     violations = []
     leaking = set()

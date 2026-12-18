@@ -123,9 +123,13 @@ pub fn repo_root() -> PathBuf {
     workspace.parent().and_then(Path::parent).unwrap_or(&workspace).to_path_buf()
 }
 
-/// Returns the path to a file inside the shared `contract-fixtures/` directory
-/// at the repository root. `RIPDPI_CONTRACT_FIXTURES_DIR` may override the
-/// fixture directory for harnesses that copy only part of the repository.
+/// Path of a file in `contract-fixtures/` of the network workspace; it does not leave that workspace.
+pub fn network_fixture_path(name: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../contract-fixtures").join(name)
+}
+
+/// Path of a file in the shared `contract-fixtures/` directory at the repository root.
+/// `RIPDPI_CONTRACT_FIXTURES_DIR` overrides it for harnesses that copy only part of the repository.
 pub fn contract_fixture_path(name: &str) -> PathBuf {
     let fixture_root = env::var_os("RIPDPI_CONTRACT_FIXTURES_DIR")
         .map_or_else(|| repo_root().join("contract-fixtures"), PathBuf::from);

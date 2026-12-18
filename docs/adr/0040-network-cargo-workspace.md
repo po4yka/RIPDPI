@@ -49,7 +49,7 @@ Change the version in the two manifests in one commit, then update the two lock 
 
 The workspace resolves and its libraries build from a copy of `native/rust/network/` alone. These items still read paths out of that directory. They are the work that remains before the extraction:
 
-- Tests in `ripdpi-tls-profiles`, `ripdpi-relay-mux`, `ripdpi-hysteria2`, and `ripdpi-vless` read `contract-fixtures/` at the repository root. Kotlin and Python gates read the same files.
+- `golden-test-support` exports `repo_root()`, `contract_fixture_path()`, and `assert_contract_fixture()`, which resolve the monorepo root. Only application crates call them, for `contract-fixtures/` at the repository root. They move to the application workspace at the extraction. Network crates read their own vectors in `native/rust/network/contract-fixtures/` through `network_fixture_path()`.
 - `.cargo/config.toml` (Android link arguments) stays in `native/rust/`. Cargo finds it from `native/rust/network` only in the monorepo. The network crates are libraries and do not need it.
 - Application crates and Gradle read `ripdpi-packets` test fixtures and `blockpage_fingerprints.csv` by path in the network directory. After an extraction these files need a published location.
 - `ripdpi-snell` is GPL-3.0-or-later and is a default member of the network workspace. An iOS consumer must not link it.

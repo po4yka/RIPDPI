@@ -11,7 +11,7 @@ class ProtocolFixtureVersionsTest(unittest.TestCase):
 
     def test_missing_pinned_tag_directory_fails(self) -> None:
         with fixture_repo() as root:
-            remove_tree(root / "contract-fixtures/hysteria2/v2")
+            remove_tree(root / "native/rust/network/contract-fixtures/hysteria2/v2")
 
             failures = check_protocol_fixture_versions(root)
 
@@ -19,8 +19,8 @@ class ProtocolFixtureVersionsTest(unittest.TestCase):
 
     def test_empty_pinned_tag_directory_fails(self) -> None:
         with fixture_repo() as root:
-            remove_tree(root / "contract-fixtures/vless/v1.260206.0")
-            (root / "contract-fixtures/vless/v1.260206.0/mux/yamux").mkdir(parents=True)
+            remove_tree(root / "native/rust/network/contract-fixtures/vless/v1.260206.0")
+            (root / "native/rust/network/contract-fixtures/vless/v1.260206.0/mux/yamux").mkdir(parents=True)
 
             failures = check_protocol_fixture_versions(root)
 
@@ -28,7 +28,7 @@ class ProtocolFixtureVersionsTest(unittest.TestCase):
 
     def test_extra_stale_tag_directory_fails(self) -> None:
         with fixture_repo() as root:
-            stale = root / "contract-fixtures/vless/v0.0.0/mux/yamux"
+            stale = root / "native/rust/network/contract-fixtures/vless/v0.0.0/mux/yamux"
             stale.mkdir(parents=True)
             (stale / "old.bin").write_bytes(b"old")
 
@@ -38,7 +38,7 @@ class ProtocolFixtureVersionsTest(unittest.TestCase):
 
     def test_declared_local_vless_fixture_directory_is_allowed(self) -> None:
         with fixture_repo() as root:
-            local = root / "contract-fixtures/vless/sing-mux-6fb501d/mux/yamux"
+            local = root / "native/rust/network/contract-fixtures/vless/sing-mux-6fb501d/mux/yamux"
             local.mkdir(parents=True)
             (local / "frame.hex").write_text("00000000", encoding="utf-8")
 
@@ -57,8 +57,8 @@ def fixture_repo():
     root = Path(temp.name)
     write_spec(root, "ripdpi-hysteria2", "v2 (latest tagged release line)")
     write_spec(root, "ripdpi-vless", "v1.260206.0")
-    write_bin(root / "contract-fixtures/hysteria2/v2/salamander/746f702d736563726574/hello.bin")
-    write_bin(root / "contract-fixtures/vless/v1.260206.0/mux/yamux/frame.bin")
+    write_bin(root / "native/rust/network/contract-fixtures/hysteria2/v2/salamander/746f702d736563726574/hello.bin")
+    write_bin(root / "native/rust/network/contract-fixtures/vless/v1.260206.0/mux/yamux/frame.bin")
 
     class FixtureRepo:
         def __enter__(self) -> Path:

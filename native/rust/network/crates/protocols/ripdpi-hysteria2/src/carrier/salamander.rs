@@ -357,14 +357,13 @@ mod tests {
     /// `contract-fixtures/hysteria2/<tag>/salamander/`. Each `<name>.bin`
     /// datagram (`salt(8) + ciphertext`) was written by the pinned
     /// upstream obfuscator from `<name>.plain` with the PSK in
-    /// `<name>.psk`; see `contract-fixtures/hysteria2/README.md`.
+    /// `<name>.psk`; see the `README.md` next to the tag directory.
     #[test]
     fn upstream_salamander_vectors_match_encode_and_decode() {
-        let repo_root = golden_test_support::repo_root();
-        let upstream_tag = pinned_upstream_tag(
-            &repo_root.join("native/rust/network/crates/protocols/ripdpi-hysteria2/SPEC_VERSION.md"),
-        );
-        let salamander_dir = repo_root.join("contract-fixtures/hysteria2").join(&upstream_tag).join("salamander");
+        let upstream_tag =
+            pinned_upstream_tag(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("SPEC_VERSION.md"));
+        let salamander_dir =
+            golden_test_support::network_fixture_path("hysteria2").join(&upstream_tag).join("salamander");
         assert!(salamander_dir.is_dir(), "missing pinned Salamander fixture dir: {salamander_dir:?}");
 
         let mut count = 0usize;

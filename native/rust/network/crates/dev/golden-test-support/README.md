@@ -5,6 +5,7 @@
 ## Boundaries
 
 - Test-support crate only; production crates should not depend on it from normal dependencies.
+- `network_fixture_path` is the one access point to `native/rust/network/contract-fixtures/`, the protocol vectors that network crates read. `contract_fixture_path` serves application crates and reads `contract-fixtures/` at the repository root.
 - Keep environment-variable and fixture-path conventions centralized here instead of duplicating them across crate tests.
 
 ## Checks
