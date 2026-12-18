@@ -1,58 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="390" viewBox="0 0 1200 390" role="img" aria-labelledby="title desc">
-  <title id="title">RIPDPI — Android network-path diagnostics and optimization</title>
-  <desc id="desc">A local Android network path is measured, diagnosed, and given the smallest working fix, with an optional encrypted relay when the direct path cannot be recovered.</desc>
-  <defs>
-    <linearGradient id="edge" x1="0" x2="1">
-      <stop offset="0" stop-color="#34D399"/>
-      <stop offset="1" stop-color="#60A5FA"/>
-    </linearGradient>
-  </defs>
-
-  <rect width="1200" height="390" rx="28" fill="#121212"/>
-  <path d="M56 80H1144M56 330H1144" stroke="#2A2A2A"/>
-
-  <g transform="translate(64 64)" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif">
-    <text fill="#A3A3A3" font-size="18" font-weight="700" letter-spacing="3">ANDROID / LOCAL-FIRST / NETWORK PATH</text>
-    <text y="77" fill="#E8E8E8" font-size="72" font-weight="750" letter-spacing="-3">RIPDPI</text>
-    <text y="117" fill="#E8E8E8" font-size="28" font-weight="600">Diagnose the path. Apply the lightest fix.</text>
-    <text y="156" fill="#A3A3A3" font-size="21">On-device packet strategies, per-connection evidence,</text>
-    <text y="184" fill="#A3A3A3" font-size="21">and optional encrypted relays you control.</text>
-
-    <g transform="translate(0 220)" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700">
-      <rect width="102" height="34" rx="17" fill="#173C35"/>
-      <circle cx="21" cy="17" r="5" fill="#34D399"/>
-      <text x="35" y="23" fill="#C8F8DF">LOCAL</text>
-      <rect x="116" width="188" height="34" rx="17" fill="#102D45"/>
-      <circle cx="137" cy="17" r="5" fill="#60A5FA"/>
-      <text x="151" y="23" fill="#CDE8FF">EVIDENCE-LED</text>
-      <rect x="318" width="228" height="34" rx="17" fill="#332913"/>
-      <circle cx="339" cy="17" r="5" fill="#FBBF24"/>
-      <text x="353" y="23" fill="#FFE6A3">NO ROOT REQUIRED</text>
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="231" viewBox="0 0 1200 231" role="img" aria-labelledby="title desc">
+  <title id="title">RIPDPI</title>
+  <desc id="desc">The RIPDPI mark and wordmark beside a packet that follows one of two network paths.</desc>
+  <rect width="1200" height="231" rx="22" fill="#101010"/>
+  <g fill="#f4f4f1" transform="translate(58 32) scale(.244) translate(-230 -168)">
+    <path d="M500.84 175.215C502.69 174.966 509.195 174.933 511.27 174.955C573.165 175.624 635.07 199.368 678.865 243.372C706.055 270.631 725.335 304.764 734.635 342.124C743.665 378.292 742.055 404.558 742.055 441.17L742.045 519.66V755.425C745.585 755.19 749.48 755.115 753.005 755.21C770.42 755.685 787.99 751.12 787.385 775.48C786.955 792.735 788.46 811.355 786.74 828.595C786.315 832.815 780.285 838.165 776.05 838.01C767.075 838.545 758.105 838.39 749.115 838.385L698.04 838.37L527.285 838.385L350.789 838.405L286.671 838.4C275.623 838.395 264.483 838.275 253.452 838.24C234.251 838.19 238.044 821.385 238.062 807.5L237.929 773.85C237.932 749.375 264.44 755.255 282.451 755.315L282.444 511.87L282.382 439.359C282.268 408.433 281.076 382.178 287.487 351.597C294.509 316.401 310.39 283.577 333.63 256.228C366.783 217.646 411.71 191.043 461.48 180.525C475.636 177.483 486.509 176.339 500.84 175.215ZM658.98 672.245C660.08 652.775 656.435 631.385 654.01 611.83L645.025 538.115C640.72 501.385 636.195 464.682 631.455 428.004C628.76 406.676 626.535 385.217 622.415 364.067C620.41 353.772 617.815 345.508 610.945 337.249C601.365 325.73 581.675 324.663 570.68 334.668C567.685 337.547 564.05 342.923 562.96 346.939C557.545 366.893 555.73 389.485 553.645 410.096C551.255 433.749 549.93 448.448 520.495 447.562C507.28 447.165 489.48 450.123 478.667 440.152C472.224 433.788 471.543 421.007 470.578 412.411C469.334 400.749 467.99 389.097 466.546 377.458C463.478 353.121 461.842 326.395 430.087 328.125C421.117 329.94 415.428 332.511 410.111 340.494C405.05 348.092 403.262 356.903 401.497 365.719C398.287 384.804 396.179 404.399 393.76 423.622L380.951 527.73L370.345 615.135C368.802 627.98 365.893 647.8 365.182 660.445C364.881 665.62 365.309 670.81 366.453 675.865C372.766 705.015 396.23 718.395 424.485 713.225C434.193 711.455 444.468 709.49 454.35 710.095C474.881 711.775 494.353 720.74 515.25 719.805C534.905 718.92 553.535 709.87 573.355 709.97C582.83 710.015 592.39 712.44 601.78 713.605C622.07 716.05 639.665 711.385 651.23 693.47C655.81 686.37 657.225 680.3 658.98 672.245Z" />
+    <path d="M585.335 353.615C587.655 353.409 590.01 353.224 592.25 354C594.635 354.827 596.27 356.643 597.305 358.894C601.885 368.843 606.685 423.97 602.56 433.935C600.545 438.805 597.185 441.109 592.47 442.925C565.77 444.355 575.655 414.851 574.86 398.062C575.425 393.635 575.01 388.14 575.74 383.772C577.45 373.469 574.36 358.799 585.335 353.615Z" />
+    <path d="M431.777 353.625C434.044 353.337 436.346 353.134 438.539 353.932C441.195 354.899 443.603 357.461 444.63 360.074C447.576 367.565 449.946 416.296 449.457 425.641C449.301 428.638 448.94 432.256 447.606 434.953C445.437 439.334 441.801 441.434 437.387 443.032C417.784 443.653 418.727 426.859 419.689 412.124C420.768 395.593 421.434 378.687 424.944 362.478C425.809 358.482 428.278 355.595 431.777 353.625Z" />
   </g>
-
-  <g transform="translate(710 72)" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, PingFang SC, sans-serif">
-    <text fill="#A3A3A3" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700" letter-spacing="2">THE DECISION LOOP</text>
-    <path d="M18 94V266" fill="none" stroke="#3A3A3A" stroke-width="3" stroke-linecap="round"/>
-    <path d="M18 94V180" fill="none" stroke="url(#edge)" stroke-width="3" stroke-linecap="round"/>
-
-    <g transform="translate(0 76)">
-      <circle cx="18" cy="18" r="18" fill="#173C35" stroke="#34D399" stroke-width="2"/>
-      <text x="12" y="24" fill="#C8F8DF" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" font-weight="700">1</text>
-      <text x="54" y="11" fill="#E8E8E8" font-size="23" font-weight="700">Measure the direct path</text>
-      <text x="54" y="37" fill="#A3A3A3" font-size="19">TCP · QUIC · DNS</text>
-    </g>
-    <g transform="translate(0 162)">
-      <circle cx="18" cy="18" r="18" fill="#102D45" stroke="#60A5FA" stroke-width="2"/>
-      <text x="12" y="24" fill="#CDE8FF" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" font-weight="700">2</text>
-      <text x="54" y="11" fill="#E8E8E8" font-size="23" font-weight="700">Classify the failure</text>
-      <text x="54" y="37" fill="#A3A3A3" font-size="19">per target, per network</text>
-    </g>
-    <g transform="translate(0 248)">
-      <circle cx="18" cy="18" r="18" fill="#332913" stroke="#FBBF24" stroke-width="2"/>
-      <text x="12" y="24" fill="#FFE6A3" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" font-weight="700">3</text>
-      <text x="54" y="11" fill="#E8E8E8" font-size="23" font-weight="700">Apply the lightest fix</text>
-      <text x="54" y="37" fill="#A3A3A3" font-size="19">local strategy → optional relay</text>
-    </g>
+  <text x="224" y="163" font-family="Helvetica Neue,Arial,sans-serif" font-size="133" font-weight="700" letter-spacing="-3" fill="#f4f4f1">RIPDPI</text>
+  <g stroke="#f4f4f1" fill="none" stroke-width="5">
+    <path d="M747 116H806Q846 116 846 77Q846 49 881 49H1110" stroke-dasharray="5 12"/>
+    <path d="M846 78V145Q846 182 884 182H1110" stroke-dasharray="5 12"/>
+    <circle cx="1124" cy="49" r="12"/>
+    <circle cx="1124" cy="182" r="12"/>
   </g>
+  <path fill="#f4f4f1" d="M701 107h18v18h-18zM979 36h26v26h-26z"/>
 </svg>

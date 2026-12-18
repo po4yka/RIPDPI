@@ -2,7 +2,7 @@
 
 The Next.js + Puppeteer renderer produces six 1080×1920 phone posters and one 1024×500 feature graphic in `en`, `ru`, `es`, `de`, `fr`, `fa`, and `zh-CN`.
 
-Final RGB PNGs are committed to `../docs/screenshots/`. Root files are exact English aliases. All nine README galleries use the posters. Unchanged Android frames remain in `public/screenshots/<locale>/` and `../docs/screenshots/ui/<locale>/` for inspection.
+Final RGB PNGs are committed to `../docs/screenshots/`. Root files are exact English aliases. The translated READMEs use the store posters. The English README uses a separate gallery in `../assets/readme/`. Unchanged Android frames remain in `public/screenshots/<locale>/` and `../docs/screenshots/ui/<locale>/` for inspection.
 
 ## Preview and export
 
