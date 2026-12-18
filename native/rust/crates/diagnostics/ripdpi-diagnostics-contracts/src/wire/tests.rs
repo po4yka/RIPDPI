@@ -22,7 +22,7 @@ use super::{
 
 #[test]
 fn diagnostics_schema_version_matches_contract_fixture() {
-    use golden_test_support::assert_contract_fixture;
+    use repo_test_support::assert_contract_fixture;
     use serde_json::json;
 
     let fixture = json!({
@@ -87,7 +87,8 @@ fn terminated_scan_serializes_typed_reason() {
 
 #[test]
 fn diagnostics_progress_field_manifest_matches_contract_fixture() {
-    use golden_test_support::{assert_contract_fixture, extract_field_paths};
+    use golden_test_support::extract_field_paths;
+    use repo_test_support::assert_contract_fixture;
 
     let progress = EngineProgressWire {
         schema_version: DIAGNOSTICS_ENGINE_SCHEMA_VERSION,
@@ -405,12 +406,12 @@ fn diagnostics_scan_report_field_manifest_matches_contract_fixture() {
     #[cfg(feature = "privileged-packets")]
     {
         let manifest = serde_json::to_string_pretty(&paths).expect("serialize field paths");
-        golden_test_support::assert_contract_fixture(FIXTURE, &manifest);
+        repo_test_support::assert_contract_fixture(FIXTURE, &manifest);
     }
     #[cfg(not(feature = "privileged-packets"))]
     {
         let fixture =
-            std::fs::read_to_string(golden_test_support::contract_fixture_path(FIXTURE)).expect("read field manifest");
+            std::fs::read_to_string(repo_test_support::contract_fixture_path(FIXTURE)).expect("read field manifest");
         let mut expected: Vec<String> = serde_json::from_str(&fixture).expect("parse field manifest");
         expected.retain(|path| !path.ends_with(".exactEmitterRequiresRoot"));
         assert_eq!(paths, expected);

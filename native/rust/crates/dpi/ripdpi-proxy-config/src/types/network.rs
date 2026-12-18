@@ -120,7 +120,8 @@ mod tests {
 
     #[test]
     fn network_snapshot_field_manifest_matches_contract_fixture() {
-        use golden_test_support::{assert_contract_fixture, extract_field_paths};
+        use golden_test_support::extract_field_paths;
+        use repo_test_support::assert_contract_fixture;
 
         let snapshot = NetworkSnapshot {
             transport: "cellular".to_string(),

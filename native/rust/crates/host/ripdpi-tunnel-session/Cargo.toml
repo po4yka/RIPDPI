@@ -30,6 +30,7 @@ tracing = { workspace = true }
 
 [dev-dependencies]
 golden-test-support = { workspace = true }
+repo-test-support = { workspace = true }
 libc = { workspace = true }
 proptest = { workspace = true }
 tempfile = "3.27"

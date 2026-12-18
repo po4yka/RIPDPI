@@ -387,6 +387,7 @@ flowchart TD
 - `native/rust/network/crates/dev/golden-test-support`
 - `native/rust/network/crates/dev/local-network-fixture`
 - `native/rust/crates/dev/native-soak-support`
+- `native/rust/crates/dev/repo-test-support`
 
 ## Runtime ELF Dependencies
 

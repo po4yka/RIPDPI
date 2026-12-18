@@ -253,7 +253,8 @@ fn tunnel_snapshot_reads_do_not_block_under_concurrent_writes() {
 
 #[test]
 fn tunnel_snapshot_field_manifest_matches_contract_fixture() {
-    use golden_test_support::{assert_contract_fixture, extract_field_paths};
+    use golden_test_support::extract_field_paths;
+    use repo_test_support::assert_contract_fixture;
 
     let dns_stats = DnsStatsSnapshot {
         dns_queries_total: 100,
@@ -391,7 +392,8 @@ fn tunnel_snapshot_field_manifest_matches_contract_fixture() {
 
 #[test]
 fn tunnel_event_field_manifest_matches_contract_fixture() {
-    use golden_test_support::{assert_contract_fixture, extract_field_paths};
+    use golden_test_support::extract_field_paths;
+    use repo_test_support::assert_contract_fixture;
 
     let event = NativeRuntimeEvent::from(ripdpi_native_log::NativeEventRecord {
         source: "tunnel".to_string(),

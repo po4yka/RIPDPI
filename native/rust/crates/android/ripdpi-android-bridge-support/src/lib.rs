@@ -336,7 +336,7 @@ mod tests {
 
     #[test]
     fn proxy_start_return_codes_match_contract_fixture() {
-        use golden_test_support::assert_contract_fixture;
+        use repo_test_support::assert_contract_fixture;
         use serde_json::json;
 
         // libc::EINVAL = 22 on all supported platforms
@@ -392,7 +392,7 @@ mod tests {
 
     #[test]
     fn error_exception_mapping_matches_contract_fixture() {
-        use golden_test_support::assert_contract_fixture;
+        use repo_test_support::assert_contract_fixture;
         use serde_json::json;
 
         // This mapping must stay in sync with the match arms in JniProxyError::throw().

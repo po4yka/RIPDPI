@@ -250,7 +250,7 @@ fn legacy_outcome_bucket(outcome: &str) -> ProbeOutcomeBucket {
 mod tests {
     use std::fs;
 
-    use golden_test_support::repo_root;
+    use repo_test_support::repo_root;
     use serde::Deserialize;
 
     use super::*;

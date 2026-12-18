@@ -6,6 +6,7 @@ members = [
     "crates/dev/feature-contract-harness",
     "crates/dev/native-soak-support",
     "crates/dev/quic-mtu-test-util",
+    "crates/dev/repo-test-support",
     "crates/dpi/ripdpi-proxy-config",
     "crates/diagnostics/ripdpi-diagnostics-candidates",
     "crates/diagnostics/ripdpi-diagnostics-classification",
@@ -100,6 +101,7 @@ golden-test-support = { path = "network/crates/dev/golden-test-support" }
 local-network-fixture = { path = "network/crates/dev/local-network-fixture" }
 native-soak-support = { path = "crates/dev/native-soak-support" }
 quic-mtu-test-util = { path = "crates/dev/quic-mtu-test-util" }
+repo-test-support = { path = "crates/dev/repo-test-support" }
 ripdpi-dns-resolver = { path = "network/crates/dns/ripdpi-dns-resolver" }
 ripdpi-dns-morph = { path = "network/crates/dns/ripdpi-dns-morph" }
 ripdpi-failure-classifier = { path = "network/crates/foundation/ripdpi-failure-classifier" }

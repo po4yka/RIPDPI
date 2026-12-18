@@ -115,6 +115,6 @@ mod tests {
             "minimumValidHandle": 1,
         });
         let actual = serde_json::to_string_pretty(&fixture).expect("serialize fixture");
-        golden_test_support::assert_contract_fixture("handle_contract.json", &actual);
+        repo_test_support::assert_contract_fixture("handle_contract.json", &actual);
     }
 }

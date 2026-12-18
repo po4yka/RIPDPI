@@ -30,6 +30,7 @@ loom = { workspace = true, optional = true }
 
 [dev-dependencies]
 golden-test-support = { workspace = true }
+repo-test-support = { workspace = true }
 local-network-fixture = { workspace = true }
 native-soak-support = { workspace = true }
 rcgen = { workspace = true }

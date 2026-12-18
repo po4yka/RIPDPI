@@ -60,7 +60,7 @@ impl FieldFailureStage {
 mod tests {
     use std::fs;
 
-    use golden_test_support::repo_root;
+    use repo_test_support::repo_root;
     use serde_json::Value;
 
     use super::*;

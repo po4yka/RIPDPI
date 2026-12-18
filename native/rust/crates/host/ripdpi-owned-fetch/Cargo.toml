@@ -31,7 +31,7 @@ webpki-roots = { workspace = true }
 [dev-dependencies]
 boring = { workspace = true }
 rcgen = { workspace = true }
-golden-test-support = { workspace = true }
+repo-test-support = { workspace = true }
 md5 = { workspace = true }
 ripdpi-packets = { workspace = true }
 sha2 = { workspace = true }

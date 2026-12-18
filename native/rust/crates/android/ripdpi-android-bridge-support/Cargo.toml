@@ -16,7 +16,7 @@ serde_json = { workspace = true }
 thiserror = { workspace = true }
 
 [dev-dependencies]
-golden-test-support = { workspace = true }
+repo-test-support = { workspace = true }
 jni = { workspace = true, features = ["invocation"] }
 
 [features]

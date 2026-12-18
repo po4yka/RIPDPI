@@ -1,4 +1,4 @@
-use golden_test_support::repo_root;
+use repo_test_support::repo_root;
 use serde_json::Value;
 
 #[test]

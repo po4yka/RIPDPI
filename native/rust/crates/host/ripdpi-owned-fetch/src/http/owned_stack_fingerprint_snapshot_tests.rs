@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use std::thread;
 use std::time::Duration;
 
-use golden_test_support::repo_root;
+use repo_test_support::repo_root;
 use ripdpi_packets::{TlsClientHelloLayout, parse_tls_client_hello_layout};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};

@@ -2,7 +2,8 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use golden_test_support::{assert_text_golden, canonicalize_json, repo_root};
+use golden_test_support::{assert_text_golden, canonicalize_json};
+use repo_test_support::repo_root;
 use ripdpi_monitor_engine::contracts::connectivity_partial_report_contract_fixture;
 use ripdpi_monitor_engine::wire::{
     DIAGNOSTICS_ENGINE_SCHEMA_VERSION, EngineProgressWire, EngineScanReportWire, EngineScanRequestWire,

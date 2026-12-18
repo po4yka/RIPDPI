@@ -1,0 +1,12 @@
+[package]
+name = "repo-test-support"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+golden-test-support = { workspace = true }

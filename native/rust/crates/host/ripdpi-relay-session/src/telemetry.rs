@@ -156,7 +156,8 @@ pub fn install_quality_observer(session: &SessionRuntime) {
 
 #[cfg(test)]
 mod tests {
-    use golden_test_support::{assert_contract_fixture, extract_field_paths};
+    use golden_test_support::extract_field_paths;
+    use repo_test_support::assert_contract_fixture;
     use ripdpi_native_log::{EventRingBuffers, EventRingLayer, NativeEventRecord, RingConfig};
     use ripdpi_relay_core::RelayTelemetry as StandardRelayTelemetry;
     use tracing_subscriber::prelude::*;

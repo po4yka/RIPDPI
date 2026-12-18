@@ -5310,6 +5310,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 
 [[package]]
+name = "repo-test-support"
+version = "0.1.0"
+dependencies = [
+ "golden-test-support",
+]
+
+[[package]]
 name = "reqwest"
 version = "0.13.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5444,9 +5451,9 @@ name = "ripdpi-android-bridge-support"
 version = "0.1.0"
 dependencies = [
  "android-support",
- "golden-test-support",
  "jni",
  "log",
+ "repo-test-support",
  "ripdpi-ffi-support",
  "serde_json",
  "thiserror 2.0.21",
@@ -5701,6 +5708,7 @@ name = "ripdpi-diagnostics-contracts"
 version = "0.1.0"
 dependencies = [
  "golden-test-support",
+ "repo-test-support",
  "ripdpi-proxy-config",
  "ripdpi-telemetry",
  "serde",
@@ -5921,8 +5929,8 @@ dependencies = [
 name = "ripdpi-ffi-support"
 version = "0.1.0"
 dependencies = [
- "golden-test-support",
  "loom",
+ "repo-test-support",
  "serde_json",
 ]
 
@@ -6056,6 +6064,7 @@ dependencies = [
  "metrics 0.25.1",
  "native-soak-support",
  "rcgen",
+ "repo-test-support",
  "ripdpi-config",
  "ripdpi-diagnostics-contracts",
  "ripdpi-failure-classifier",
@@ -6173,13 +6182,13 @@ dependencies = [
  "base64 0.23.1",
  "boring",
  "bytes",
- "golden-test-support",
  "http",
  "http-body-util",
  "hyper",
  "hyper-util",
  "md5",
  "rcgen",
+ "repo-test-support",
  "ripdpi-dns-resolver",
  "ripdpi-ffi-support",
  "ripdpi-http1-framing",
@@ -6254,6 +6263,7 @@ name = "ripdpi-proxy-config"
 version = "0.1.0"
 dependencies = [
  "golden-test-support",
+ "repo-test-support",
  "ripdpi-config",
  "ripdpi-packets",
  "serde",
@@ -6355,6 +6365,7 @@ dependencies = [
  "arc-swap",
  "golden-test-support",
  "libc",
+ "repo-test-support",
  "ripdpi-failure-classifier",
  "ripdpi-native-log",
  "ripdpi-proxy-config",
@@ -6433,6 +6444,7 @@ name = "ripdpi-relay-session"
 version = "0.1.0"
 dependencies = [
  "golden-test-support",
+ "repo-test-support",
  "ripdpi-apps-script-core",
  "ripdpi-native-log",
  "ripdpi-quality",
@@ -6721,8 +6733,8 @@ dependencies = [
 name = "ripdpi-strategy-lua"
 version = "0.1.0"
 dependencies = [
- "golden-test-support",
  "mlua",
+ "repo-test-support",
  "ripdpi-strategy-trait",
  "static_assertions",
  "thiserror 2.0.21",
@@ -6856,10 +6868,10 @@ name = "ripdpi-tunnel-android"
 version = "0.1.0"
 dependencies = [
  "android-support",
- "golden-test-support",
  "jni",
  "log",
  "nix 0.32.0",
+ "repo-test-support",
  "ripdpi-ffi-support",
  "ripdpi-flow-app-attribution",
  "ripdpi-tunnel-core",
@@ -6949,6 +6961,7 @@ dependencies = [
  "nix 0.32.0",
  "once_cell",
  "proptest",
+ "repo-test-support",
  "ripdpi-ffi-support",
  "ripdpi-native-log",
  "ripdpi-pcap",
@@ -7056,6 +7069,7 @@ dependencies = [
  "golden-test-support",
  "httparse",
  "local-network-fixture",
+ "repo-test-support",
  "ripdpi-packets",
  "ripdpi-subprocess-protect",
  "ripdpi-tls-profiles",

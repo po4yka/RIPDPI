@@ -58,7 +58,7 @@ pub(super) fn runtime_config_from_destination_policy(
 #[test]
 pub(super) fn shared_destination_routing_fixture_has_cross_language_digest() {
     let path =
-        golden_test_support::repo_root().join("core/engine/src/test/resources/fixtures/destination-routing-mixed.json");
+        repo_test_support::repo_root().join("core/engine/src/test/resources/fixtures/destination-routing-mixed.json");
     let json: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).expect("read shared fixture"))
         .expect("parse shared fixture");
     let config: ProxyUiDestinationRoutingConfig =

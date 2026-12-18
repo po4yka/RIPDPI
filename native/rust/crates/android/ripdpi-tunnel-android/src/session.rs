@@ -103,7 +103,7 @@ mod jni_tests;
 mod tests {
     #[test]
     fn tunnel_exception_messages_match_contract_fixture() {
-        use golden_test_support::assert_contract_fixture;
+        use repo_test_support::assert_contract_fixture;
         use serde_json::json;
 
         // Document every exception message thrown by the tunnel JNI layer.

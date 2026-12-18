@@ -15,7 +15,7 @@
 use ripdpi_proxy_config::{ProxyConfigPayload, parse_proxy_config_json, runtime_config_from_payload};
 
 fn fixture_path(name: &str) -> std::path::PathBuf {
-    golden_test_support::repo_root().join("core/engine/src/test/resources/fixtures").join(name)
+    repo_test_support::repo_root().join("core/engine/src/test/resources/fixtures").join(name)
 }
 
 fn read_fixture(name: &str) -> String {

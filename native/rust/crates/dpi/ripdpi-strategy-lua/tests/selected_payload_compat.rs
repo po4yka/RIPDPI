@@ -35,7 +35,7 @@ fn engine() -> LuaStrategyEngine {
 
 fn play_engine() -> LuaStrategyEngine {
     let engine = LuaStrategyEngine::new().unwrap();
-    let assets = golden_test_support::repo_root().join("app/src/play/assets/lua");
+    let assets = repo_test_support::repo_root().join("app/src/play/assets/lua");
     for name in ["zapret-lib.lua", "zapret-antidpi.lua"] {
         engine.load_script_registering_globals(assets.join(name)).unwrap();
     }

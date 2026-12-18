@@ -22,7 +22,7 @@ nix = { workspace = true }
 tracing = { workspace = true }
 
 [dev-dependencies]
-golden-test-support = { workspace = true }
+repo-test-support = { workspace = true }
 jni = { workspace = true, features = ["invocation"] }
 serde_json = { workspace = true }
 tempfile = "3.27"

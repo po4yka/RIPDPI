@@ -1,5 +1,5 @@
 {
- "total": 44227,
+ "total": 44209,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 16,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -2572,7 +2572,7 @@
   "native/rust/fuzz/fuzz_targets/mtproto_init.rs": 9,
   "native/rust/fuzz/fuzz_targets/parsers.rs": 8,
   "native/rust/fuzz/fuzz_targets/vless_response.rs": 4,
-  "native/rust/network/crates/dev/golden-test-support/src/lib.rs": 22,
+  "native/rust/network/crates/dev/golden-test-support/src/lib.rs": 4,
   "native/rust/network/crates/dev/local-network-fixture/src/lib.rs": 15,
   "native/rust/network/crates/dev/local-network-fixture/src/relay/anytls.rs": 10,
   "native/rust/network/crates/dev/local-network-fixture/src/relay/hysteria2.rs": 59,

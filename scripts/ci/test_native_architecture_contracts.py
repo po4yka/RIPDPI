@@ -5,7 +5,6 @@ from __future__ import annotations
 import sys
 import tempfile
 import unittest
-from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -434,7 +433,6 @@ ripdpi-diagnostics-dns = { workspace = true }
 
 
 class RepoCollectionTests(unittest.TestCase):
-    @mock.patch.object(sut, "NETWORK_SOURCE_OPEN_LEAKS", frozenset())
     def test_collect_violations_reads_repo_layout(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             repo_root = Path(temp_dir)
@@ -582,7 +580,7 @@ class WorkspaceSplitTests(unittest.TestCase):
         self.assertEqual(found('include_str!("../../../../../../../core/data/a.json")'), 1)
         self.assertEqual(found('include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../../../../core/a.json"))'), 1)
         self.assertEqual(found('PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../../../..")'), 1)
-        self.assertEqual(found("golden_test_support::repo_root().join(name)"), 1)
+        self.assertEqual(found("repo_test_support::repo_root().join(name)"), 1)
 
     def test_facts_that_both_workspaces_state_must_be_equal(self) -> None:
         application = {

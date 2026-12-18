@@ -656,11 +656,6 @@ def network_containment_violations(manifests: dict[Path, dict]) -> list[Violatio
 
 NETWORK_PARENT_PATH_RE = re.compile(r'(include(?:_str|_bytes)?!\(\s*|#\[path\s*=\s*)?"(/?(?:\.\./)*\.\.(?:/[^"\n]*)?)"')
 NETWORK_REPO_ROOT_RE = re.compile(r"\brepo_root\(\)")
-NETWORK_SOURCE_OPEN_LEAKS = frozenset(
-    {
-        "native/rust/network/crates/dev/golden-test-support/src/lib.rs",
-    }
-)
 
 
 def network_source_path_violations(relative_path: Path, manifest_directory: Path, source_text: str) -> list[Violation]:
@@ -680,25 +675,13 @@ def network_source_path_violations(relative_path: Path, manifest_directory: Path
 
 
 def network_source_violations(repo_root: Path) -> list[Violation]:
-    """`NETWORK_SOURCE_OPEN_LEAKS` holds the files of the leaks that ADR 0040 "Known leaks" lists
-    (now: the `repo_root()` helper that `golden-test-support` keeps for application crates). Close the leak, then delete the entry: an entry without a finding
-    fails. Do not add an entry to hide a new read."""
     violations = []
-    leaking = set()
     for manifest in crate_manifests(repo_root):
         if not manifest.is_relative_to(NETWORK_ROOT):
             continue
         for source_path in sorted((repo_root / manifest.parent).rglob("*.rs")):
             relative_path = source_path.relative_to(repo_root)
-            found = network_source_path_violations(relative_path, manifest.parent, source_path.read_text(encoding="utf-8"))
-            if found and relative_path.as_posix() in NETWORK_SOURCE_OPEN_LEAKS:
-                leaking.add(relative_path.as_posix())
-            else:
-                violations += found
-    violations += [
-        Violation(path=path, message="has no path out of the network directory; delete its NETWORK_SOURCE_OPEN_LEAKS entry")
-        for path in sorted(NETWORK_SOURCE_OPEN_LEAKS - leaking)
-    ]
+            violations += network_source_path_violations(relative_path, manifest.parent, source_path.read_text(encoding="utf-8"))
     return violations
 
 

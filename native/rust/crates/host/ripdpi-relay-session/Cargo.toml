@@ -20,5 +20,6 @@ tor = ["ripdpi-relay-core/tor"]
 
 [dev-dependencies]
 golden-test-support.workspace = true
+repo-test-support = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }

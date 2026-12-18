@@ -4,7 +4,7 @@ use std::net::{Shutdown, TcpListener, TcpStream};
 use std::thread;
 use std::time::Duration;
 
-use golden_test_support::repo_root;
+use repo_test_support::repo_root;
 use ripdpi_packets::parse_tls_client_hello_layout;
 use ripdpi_webtunnel::bridge_line::parse_bridge_line;
 use ripdpi_webtunnel::tls::build_tls_connector;

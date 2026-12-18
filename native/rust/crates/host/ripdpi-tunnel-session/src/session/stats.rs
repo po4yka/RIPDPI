@@ -43,7 +43,7 @@ pub(crate) fn icmp_ingress_packets_for_state(state: &TunnelSessionState) -> u64 
 mod tests {
     use super::*;
 
-    use golden_test_support::assert_contract_fixture;
+    use repo_test_support::assert_contract_fixture;
     use serde_json::json;
 
     /// Field names and their indices in the JNI `jlongArray` returned by `jniGetStats`.

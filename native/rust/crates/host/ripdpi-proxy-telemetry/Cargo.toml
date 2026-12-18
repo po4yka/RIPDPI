@@ -23,4 +23,5 @@ tracing = { workspace = true }
 
 [dev-dependencies]
 golden-test-support = { workspace = true }
+repo-test-support = { workspace = true }
 tracing-subscriber = { workspace = true }
