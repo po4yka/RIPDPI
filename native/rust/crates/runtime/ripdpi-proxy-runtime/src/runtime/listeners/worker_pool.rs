@@ -83,6 +83,8 @@ impl ClientWorkerPool {
                 return Err(Box::new((job, err)));
             }
         }
+        // Even an immediate EOF must be counted after admission.
+        job.state.note_client_accepted();
         state.jobs.push_back(job);
         self.shared.available.notify_one();
         Ok(())
@@ -286,7 +288,8 @@ mod tests {
     #[test]
     fn closing_pool_drops_queued_jobs_before_workers_can_start_them() {
         let pool = ClientWorkerPool::new(0).expect("zero-worker pool");
-        let state = RuntimeState::test(RuntimeConfig::default());
+        let telemetry = StdArc::new(ripdpi_proxy_telemetry::ProxyTelemetryState::new(None));
+        let state = RuntimeState::test_with_telemetry(RuntimeConfig::default(), Some(telemetry.clone()));
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("bind client pair");
         let mut peer = TcpStream::connect(listener.local_addr().expect("listener address")).expect("connect peer");
         let (queued, _) = listener.accept().expect("accept queued client");
@@ -294,8 +297,14 @@ mod tests {
         let slot = state.acquire_client_slot(1).expect("client slot");
         assert!(pool.enqueue(ClientJob { client: queued, state, slot }).is_ok(), "queue client job");
 
+        let queued = serde_json::to_value(telemetry.snapshot()).expect("queued telemetry");
+        assert_eq!(queued["activeSessions"], 1);
+        assert_eq!(queued["totalSessions"], 1);
         pool.close();
 
+        let closed = serde_json::to_value(telemetry.snapshot()).expect("closed telemetry");
+        assert_eq!(closed["activeSessions"], 0);
+        assert_eq!(closed["totalSessions"], 1);
         peer.set_read_timeout(Some(Duration::from_secs(1))).expect("set peer timeout");
         let mut byte = [0u8; 1];
         assert_eq!(peer.read(&mut byte).unwrap_or(0), 0, "queued client must be closed during shutdown");

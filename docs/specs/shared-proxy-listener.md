@@ -94,3 +94,12 @@ The listener MUST assign accepted clients to available workers or start a worker
 - **GIVEN** all other workers have long connections
 - **WHEN** a client arrives at the idle timeout
 - **THEN** the client receives service without a second arrival or the end of another connection.
+
+### Requirement: REQ-LOC06-F10 — Count admitted clients before they can finish
+
+The proxy MUST count a client once on admission to the worker pool. It MUST remove the client from the active count when processing ends or the queue closes.
+
+#### Scenario: The peer closes immediately
+
+- **WHEN** a client closes before the worker reads the first byte
+- **THEN** the total count increases by one and the active count returns to its previous value.

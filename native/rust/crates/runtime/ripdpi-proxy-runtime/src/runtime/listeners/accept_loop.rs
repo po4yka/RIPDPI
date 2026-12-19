@@ -186,7 +186,6 @@ fn accept_client(
         drop(job);
         return Ok(());
     }
-    state.note_client_accepted();
     Ok(())
 }
 
