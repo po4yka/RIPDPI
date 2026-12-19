@@ -152,8 +152,8 @@ yamux = "0.14"
 # update cannot silently swap in a vendored-BoringSSL revision that
 # renames or removes any of those symbols. See
 # docs/design/reality-boringssl-patch.md.
-boring = "=5.6.1"
-tokio-boring = "=5.6.1"
+boring = "=5.7.2"
+tokio-boring = "=5.7.2"
 webpki-roots = "1.0"
 flume = "0.12"
 crossbeam-queue = "0.3"
