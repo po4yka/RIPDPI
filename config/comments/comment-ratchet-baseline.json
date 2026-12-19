@@ -3034,7 +3034,7 @@
   "native/rust/network/crates/relay/ripdpi-relay-tls-transports/src/shadowsocks.rs": 30,
   "native/rust/network/crates/relay/ripdpi-relay-tls-transports/src/shadowsocks/tests.rs": 12,
   "native/rust/network/crates/relay/ripdpi-relay-tls-transports/src/shadowtls.rs": 5,
-  "native/rust/network/crates/relay/ripdpi-relay-tls-transports/src/snell.rs": 2,
+  "native/rust/network/crates/relay/ripdpi-relay-tls-transports/src/snell/enabled.rs": 2,
   "native/rust/network/crates/relay/ripdpi-relay-tls-transports/src/ssh.rs": 3,
   "native/rust/network/crates/relay/ripdpi-relay-tls-transports/src/tor.rs": 16,
   "native/rust/network/crates/relay/ripdpi-relay-tls-transports/src/trojan.rs": 7,

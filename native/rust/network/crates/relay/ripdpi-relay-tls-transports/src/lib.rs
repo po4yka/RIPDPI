@@ -7,6 +7,11 @@ mod protect;
 mod session_registry;
 mod shadowsocks;
 mod shadowtls;
+#[cfg(feature = "snell")]
+#[path = "snell/enabled.rs"]
+mod snell;
+#[cfg(not(feature = "snell"))]
+#[path = "snell/disabled.rs"]
 mod snell;
 mod ssh;
 #[cfg(feature = "tor")]

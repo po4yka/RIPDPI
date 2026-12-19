@@ -12,6 +12,7 @@ This crate is the adapter layer between protocol clients and `ripdpi-relay-core`
 - Shadowsocks: `ShadowsocksSessionFactory`, `ShadowsocksSession`, `ShadowsocksUdpSession`, and helper target conversion.
 - ShadowTLS: `ShadowTlsSessionFactory`, `ShadowTlsClientConfig`, and inner-relay configuration.
 - Tor: `TorRelayBackend`, `TorRelayStream`, `TorRelayTarget`, bridge/PT config DTOs, and pluggable-transport config DTOs. The `tor` cargo feature (off by default) compiles `ripdpi-tor`; without it `src/tor_disabled.rs` supplies the same types and `TorRelayBackend::from_bridge_pt_config` returns `io::ErrorKind::Unsupported` ([ADR 0038](../../../../../docs/adr/0038-tor-relay-cargo-feature.md)).
+- Snell: `SnellSessionFactory` and `SnellSession`. The `snell` cargo feature (off by default) links `ripdpi-snell` (GPL-3.0-or-later); without it `src/snell/disabled.rs` supplies the same types and `SnellSessionFactory::new` returns `io::ErrorKind::Unsupported` ([ADR 0041](../../../../../docs/adr/0041-snell-relay-cargo-feature.md)).
 - Trojan: `TrojanSessionFactory`, `TrojanSession`, `TrojanUdpSession`, and helper target conversion.
 - Mieru and SSH: TCP session factories with protected-connect adapters.
 

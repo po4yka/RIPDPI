@@ -49,11 +49,12 @@ Change the version in the two manifests in one commit, then update the two lock 
 
 ## Known leaks
 
+`ripdpi-snell` (GPL-3.0-or-later) was in this list. It is now linked only with the `snell` cargo feature, which is off by default ([ADR 0041](0041-snell-relay-cargo-feature.md)).
+
 The workspace resolves and its libraries build from a copy of `native/rust/network/` alone. These items still read paths out of that directory. They are the work that remains before the extraction:
 
 - `.cargo/config.toml` (Android link arguments) stays in `native/rust/`. Cargo finds it from `native/rust/network` only in the monorepo. The network crates are libraries and do not need it.
 - `scripts/tests/test_rust_native_task_layout.py` reads `vendor/boring-sys/build/main.rs` and asserts that the build script does not watch its BoringSSL output directory. The Gradle plugin deletes that directory, so the fact is a contract between the plugin and a vendored fork. The fork has no API or exported file that states it.
-- `ripdpi-snell` is GPL-3.0-or-later and is a default member of the network workspace. An iOS consumer must not link it.
 
 ## Alternative: move no files and add a second manifest in `native/rust/`
 

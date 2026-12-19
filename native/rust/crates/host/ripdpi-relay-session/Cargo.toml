@@ -16,6 +16,7 @@ serde.workspace = true
 serde_json.workspace = true
 
 [features]
+snell = ["ripdpi-relay-core/snell"]
 tor = ["ripdpi-relay-core/tor"]
 
 [dev-dependencies]

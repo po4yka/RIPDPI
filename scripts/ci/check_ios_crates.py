@@ -7,6 +7,10 @@ because a workspace build unifies features and hides a missing one. Cargo runs
 from native/rust/network, so rust-toolchain.toml and .cargo/config.toml apply. A listed
 name that is not a workspace member fails the check, so a rename cannot shrink
 the coverage silently.
+
+`forbidden` in the same table lists the workspace crates that an iOS build must
+not link (docs/adr/0041-snell-relay-cargo-feature.md). The check fails when the
+normal dependencies of a listed crate reach one of them for the iOS target.
 """
 
 from __future__ import annotations
@@ -36,10 +40,14 @@ def main() -> int:
         ).stdout
     )
     listed = metadata["metadata"]["ripdpi"]["ios-check"]["crates"]
+    forbidden = metadata["metadata"]["ripdpi"]["ios-check"]["forbidden"]
     members = {package["name"] for package in metadata["packages"]}
     failures = [f"{crate}: listed more than once" for crate in sorted(set(listed)) if listed.count(crate) > 1]
     if not listed:
         failures.append("the ios-check list is empty")
+    for crate in forbidden:
+        if crate not in members:
+            failures.append(f"{crate}: forbidden, but not a workspace member (renamed or removed?)")
     for crate in listed:
         if crate not in members:
             failures.append(f"{crate}: not a workspace member (renamed or removed?)")
@@ -52,6 +60,18 @@ def main() -> int:
         )
         if check.returncode != 0:
             failures.append(f"{crate}: does not compile for {TARGET}")
+        closure = subprocess.run(
+            [*CARGO, "tree", "--locked", "--manifest-path", str(MANIFEST), "-p", crate, "--target", TARGET]
+            + ["--edges", "normal", "--prefix", "none"],
+            cwd=WORKSPACE,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
+        linked = {line.split(" ", 1)[0] for line in closure.splitlines()}
+        for name in forbidden:
+            if name in linked:
+                failures.append(f"{crate}: links {name}, which an iOS build must not contain")
     for failure in failures:
         print(f"ios-check: {failure}", file=sys.stderr)
     if failures:

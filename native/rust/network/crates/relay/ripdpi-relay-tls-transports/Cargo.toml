@@ -12,7 +12,7 @@ ripdpi-relay-mux = { workspace = true }
 ripdpi-anytls = { workspace = true }
 ripdpi-shadowtls = { workspace = true }
 ripdpi-shadowsocks = { workspace = true }
-ripdpi-snell = { workspace = true }
+ripdpi-snell = { workspace = true, optional = true }
 ripdpi-tor = { workspace = true, optional = true }
 ripdpi-trojan = { workspace = true }
 ripdpi-mieru = { workspace = true }
@@ -24,6 +24,7 @@ rand = { workspace = true }
 tokio = { workspace = true, features = ["io-util", "net", "sync", "time"] }
 
 [features]
+snell = ["dep:ripdpi-snell"]
 tor = ["dep:ripdpi-tor"]
 
 [lints]

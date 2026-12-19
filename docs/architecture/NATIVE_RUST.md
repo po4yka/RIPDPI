@@ -43,6 +43,11 @@ the `native/rust/crates/` and `native/rust/network/crates/` trees.
   it. Without the feature a Tor configuration fails at backend construction
   with an `io::Error` whose source has `io::ErrorKind::Unsupported`. See
   [ADR 0038](../adr/0038-tor-relay-cargo-feature.md).
+- The same three crates link the Snell client (`ripdpi-snell`,
+  GPL-3.0-or-later) only with their `snell` cargo feature (off by default).
+  `ripdpi-relay-android` enables it. Without the feature a Snell configuration
+  fails at backend construction with `io::ErrorKind::Unsupported`. See
+  [ADR 0041](../adr/0041-snell-relay-cargo-feature.md).
 - `[workspace.metadata.ripdpi.group-dependencies]` is the one table of allowed
   dependency edges between crate groups (see [§3](#3-dependency-direction)).
   The rows of the five network groups are in `native/rust/network/Cargo.toml`;
@@ -258,7 +263,11 @@ crates of the `foundation`, `dns`, `protocols`, `wireguard`, and `relay` groups
 that compile for `aarch64-apple-ios`. `scripts/ci/check_ios_crates.py`
 (`just check-ios`, CI job `rust-ios-check`) runs `cargo check --locked` on each
 listed crate alone, with its default features. It fails when a listed crate
-does not compile or is not a workspace member. The job runs on macOS, because
+does not compile or is not a workspace member. `forbidden` in the same table
+lists the crates that an iOS build must not link (`ripdpi-snell`,
+[ADR 0041](../adr/0041-snell-relay-cargo-feature.md)); the script fails when
+`cargo tree -e normal` of a listed crate contains one. The job runs on macOS,
+because
 `ring`, `aws-lc-sys`, and `boring-sys` compile C code that needs the Apple SDK.
 
 The check proves that a crate compiles for the target. It does not link or run

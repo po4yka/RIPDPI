@@ -1701,12 +1701,23 @@ jobs:
         if: ${{ !cancelled() }}
         run: cargo check --manifest-path native/rust/network/Cargo.toml -p ripdpi-tls-profiles --locked
 
-      - name: Check relay crates (tor OFF)
+      - name: Check relay crates (tor and snell OFF)
         if: ${{ !cancelled() }}
         run: |
           cargo test --manifest-path native/rust/network/Cargo.toml -p ripdpi-relay-tls-transports --locked
           cargo check --manifest-path native/rust/network/Cargo.toml -p ripdpi-relay-core --locked
           cargo check --manifest-path native/rust/Cargo.toml -p ripdpi-relay-session --locked
+          session_tree=$(cargo tree --manifest-path native/rust/Cargo.toml --locked -e normal --prefix none -p ripdpi-relay-session)
+          android_tree=$(cargo tree --manifest-path native/rust/Cargo.toml --locked -e normal --prefix none -p ripdpi-relay-android)
+          grep -q '^ripdpi-relay-core ' <<<"$session_tree"
+          if grep -q '^ripdpi-snell ' <<<"$session_tree"; then
+            echo "::error::ripdpi-relay-session links ripdpi-snell (GPL-3.0-or-later) without the snell feature"
+            exit 1
+          fi
+          if ! grep -q '^ripdpi-snell ' <<<"$android_tree"; then
+            echo "::error::ripdpi-relay-android does not link ripdpi-snell; the Android relay library must keep the snell relay kind"
+            exit 1
+          fi
 
       - uses: ./.github/actions/upload-build-observability
         if: always()

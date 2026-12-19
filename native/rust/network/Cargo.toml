@@ -271,7 +271,6 @@ crates = [
     "ripdpi-session-limit",
     "ripdpi-shadowsocks",
     "ripdpi-shadowtls",
-    "ripdpi-snell",
     "ripdpi-socks5-core",
     "ripdpi-ssh",
     "ripdpi-subprocess-protect",
@@ -286,6 +285,7 @@ crates = [
     "ripdpi-ws-tunnel",
     "ripdpi-xhttp",
 ]
+forbidden = ["ripdpi-snell"]
 
 # A workspace that consumes these crates must repeat each entry that its lock file reaches.
 [patch.crates-io]
