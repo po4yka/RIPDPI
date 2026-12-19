@@ -179,18 +179,9 @@ fn accept_client(
         drop(client);
         return Ok(());
     };
-    if let Err(err) = worker_pool.ensure_capacity() {
-        tracing::error!("failed to provision client worker: {err}");
-        if !worker_pool.has_live_workers() {
-            state.note_client_error(&err);
-            close_rejected_client(&client);
-            drop(slot);
-            drop(client);
-            return Ok(());
-        }
-    }
-    if let Err(job) = worker_pool.enqueue(ClientJob { client, state: state.clone(), slot }) {
-        state.note_client_error(&io::Error::other("client worker pool is closed"));
+    if let Err(rejected) = worker_pool.enqueue(ClientJob { client, state: state.clone(), slot }) {
+        let (job, error) = *rejected;
+        state.note_client_error(&error);
         close_rejected_client(&job.client);
         drop(job);
         return Ok(());

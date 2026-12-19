@@ -84,3 +84,13 @@ The debug CLI MUST list Mixed, HTTP-only and Transparent in help.
 - **GIVEN** the debug client is available
 - **WHEN** the operator requests help
 - **THEN** all three listener switches and their roles are shown.
+
+### Requirement: REQ-LOC06-F9 — Keep the worker pool available during idle retirement
+
+The listener MUST assign accepted clients to available workers or start a worker within the client limit. An idle worker MUST release its capacity when it decides to retire.
+
+#### Scenario: The last idle worker retires during admission
+
+- **GIVEN** all other workers have long connections
+- **WHEN** a client arrives at the idle timeout
+- **THEN** the client receives service without a second arrival or the end of another connection.

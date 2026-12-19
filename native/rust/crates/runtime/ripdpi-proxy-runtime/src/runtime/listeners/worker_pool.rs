@@ -62,41 +62,29 @@ impl ClientWorkerPool {
             reaped_worker_panicked: AtomicBool::new(false),
         };
         for _ in 0..min_workers {
-            pool.spawn_worker()?;
+            let mut state = pool.shared.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+            pool.spawn_worker_locked(&mut state)?;
         }
         Ok(pool)
     }
 
-    pub(crate) fn enqueue(&self, job: ClientJob) -> Result<(), Box<ClientJob>> {
+    pub(crate) fn enqueue(&self, job: ClientJob) -> Result<(), Box<(ClientJob, io::Error)>> {
         let mut state = self.shared.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         if state.closed {
-            return Err(Box::new(job));
+            return Err(Box::new((job, io::Error::other("client worker pool is closed"))));
+        }
+        // Keep the idle worker from retiring between the capacity check and publication.
+        if state.idle_workers <= state.jobs.len()
+            && state.live_workers < state.max_workers
+            && let Err(err) = self.spawn_worker_locked(&mut state)
+        {
+            tracing::error!("failed to provision client worker: {err}");
+            if state.live_workers == 0 {
+                return Err(Box::new((job, err)));
+            }
         }
         state.jobs.push_back(job);
         self.shared.available.notify_one();
-        Ok(())
-    }
-
-    pub(crate) fn ensure_capacity(&self) -> io::Result<()> {
-        let should_spawn = {
-            let mut state = self.shared.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-            // Idle workers only leave the count when they pop, so jobs already queued claim them;
-            // the caller's job is next in line and needs a worker of its own beyond those.
-            if state.closed || state.idle_workers > state.jobs.len() || state.live_workers >= state.max_workers {
-                false
-            } else {
-                state.live_workers += 1;
-                true
-            }
-        };
-
-        if should_spawn && let Err(err) = self.spawn_reserved_worker() {
-            let mut state = self.shared.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-            state.live_workers = state.live_workers.saturating_sub(1);
-            self.shared.available.notify_all();
-            return Err(err);
-        }
-
         Ok(())
     }
 
@@ -170,26 +158,13 @@ impl ClientWorkerPool {
         worker_panicked
     }
 
-    fn spawn_worker(&self) -> io::Result<()> {
-        {
-            let mut state = self.shared.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-            state.live_workers += 1;
-        }
-        if let Err(err) = self.spawn_reserved_worker() {
-            let mut state = self.shared.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-            state.live_workers = state.live_workers.saturating_sub(1);
-            self.shared.available.notify_all();
-            return Err(err);
-        }
-        Ok(())
-    }
-
-    fn spawn_reserved_worker(&self) -> io::Result<()> {
+    fn spawn_worker_locked(&self, state: &mut WorkerPoolState) -> io::Result<()> {
         let shared = self.shared.clone();
         let handle = thread::Builder::new()
             .name("ripdpi-worker".into())
             .spawn(move || worker_loop(shared))
             .map_err(|err| io::Error::other(format!("failed to spawn client worker thread: {err}")))?;
+        state.live_workers += 1;
         // Reap idle-exited workers here so their handles and stacks do not pile up until shutdown.
         if self.join_finished_worker_handles() {
             self.reaped_worker_panicked.store(true, Ordering::Relaxed);
@@ -210,16 +185,27 @@ impl Drop for ClientWorkerPool {
 
 struct WorkerLifecycle {
     shared: StdArc<WorkerPoolShared>,
+    retired: bool,
 }
 
 impl WorkerLifecycle {
     fn new(shared: StdArc<WorkerPoolShared>) -> Self {
-        Self { shared }
+        Self { shared, retired: false }
+    }
+
+    fn retire_idle(&mut self, state: &mut WorkerPoolState) {
+        state.idle_workers -= 1;
+        state.live_workers -= 1;
+        self.retired = true;
+        self.shared.available.notify_all();
     }
 }
 
 impl Drop for WorkerLifecycle {
     fn drop(&mut self) {
+        if self.retired {
+            return;
+        }
         let mut state = self.shared.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         state.live_workers = state.live_workers.saturating_sub(1);
         self.shared.available.notify_all();
@@ -227,7 +213,7 @@ impl Drop for WorkerLifecycle {
 }
 
 fn worker_loop(shared: StdArc<WorkerPoolShared>) {
-    let _lifecycle = WorkerLifecycle::new(shared.clone());
+    let mut lifecycle = WorkerLifecycle::new(shared.clone());
 
     loop {
         let job = {
@@ -253,7 +239,7 @@ fn worker_loop(shared: StdArc<WorkerPoolShared>) {
                         && !state.closed
                         && state.live_workers > state.min_workers
                     {
-                        state.idle_workers = state.idle_workers.saturating_sub(1);
+                        lifecycle.retire_idle(&mut state);
                         return;
                     }
                 } else {
@@ -375,27 +361,55 @@ mod tests {
     }
 
     #[test]
-    fn ensure_capacity_spawns_when_queued_jobs_already_claim_every_idle_worker() {
+    fn enqueue_spawns_when_queued_jobs_already_claim_every_idle_worker() {
         let pool = ClientWorkerPool::new(0).expect("worker pool");
         let state = RuntimeState::test(RuntimeConfig::default());
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("bind client pair");
         let peer = TcpStream::connect(listener.local_addr().expect("listener address")).expect("connect peer");
         let (queued, _) = listener.accept().expect("accept queued client");
         let queued = ClientStream::Tcp(queued);
-        let slot = state.acquire_client_slot(1).expect("client slot");
+        let slot = state.acquire_client_slot(2).expect("client slot");
+        let next_slot = state.acquire_client_slot(2).expect("next slot");
+        let next_peer = TcpStream::connect(listener.local_addr().expect("listener address")).expect("connect next");
+        let (next, _) = listener.accept().expect("accept next client");
         {
             let mut pool_state = pool.shared.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             pool_state.max_workers = 4;
             // One worker counted idle that has not woken yet for the job already queued for it.
             pool_state.idle_workers = 1;
-            pool_state.jobs.push_back(ClientJob { client: queued, state, slot });
+            pool_state.jobs.push_back(ClientJob { client: queued, state: state.clone(), slot });
         }
 
-        pool.ensure_capacity().expect("provision worker");
+        assert!(pool.enqueue(ClientJob { client: ClientStream::Tcp(next), state, slot: next_slot }).is_ok());
+        drop(next_peer);
 
         let live = pool.shared.state.lock().unwrap_or_else(std::sync::PoisonError::into_inner).live_workers;
         assert_eq!(live, 1, "the next client must get its own worker when the idle one is already claimed");
         drop(peer);
+    }
+
+    #[test]
+    fn retiring_idle_worker_frees_capacity_before_its_thread_returns() {
+        let pool = ClientWorkerPool::new(0).expect("pool");
+        let mut retiring = WorkerLifecycle::new(pool.shared.clone());
+        {
+            let mut state = pool.shared.state.lock().expect("pool state");
+            state.max_workers = 1;
+            state.live_workers = 1;
+            state.idle_workers = 1;
+            retiring.retire_idle(&mut state);
+        }
+
+        let state = RuntimeState::test(RuntimeConfig::default());
+        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
+        let mut peer = TcpStream::connect(listener.local_addr().expect("address")).expect("connect");
+        let (client, _) = listener.accept().expect("accept");
+        let slot = state.acquire_client_slot(1).expect("slot");
+        peer.shutdown(Shutdown::Write).expect("immediate EOF");
+        assert!(pool.enqueue(ClientJob { client: ClientStream::Tcp(client), state, slot }).is_ok());
+        peer.set_read_timeout(Some(Duration::from_secs(2))).expect("read timeout");
+        assert_eq!(peer.read(&mut [0]).expect("replacement worker must handle this client"), 0);
+        drop(retiring);
     }
 
     #[test]
@@ -407,7 +421,9 @@ mod tests {
             thread::yield_now();
         }
 
-        pool.ensure_capacity().expect("provision worker");
+        let mut state = pool.shared.state.lock().expect("pool state");
+        pool.spawn_worker_locked(&mut state).expect("provision worker");
+        drop(state);
 
         assert_eq!(
             pool.workers.lock().unwrap_or_else(std::sync::PoisonError::into_inner).len(),
