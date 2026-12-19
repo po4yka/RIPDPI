@@ -6,11 +6,9 @@ import com.poyka.ripdpi.data.backup.validateBackupPrivateData
 import com.poyka.ripdpi.data.database.ProfileDatabase
 import com.poyka.ripdpi.data.database.ProfileRows
 import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
-import com.poyka.ripdpi.data.profile.xray.XrayProfileMetadataRecord
-import com.poyka.ripdpi.data.profile.xray.XrayProfileSecretRecord
-import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
-import com.poyka.ripdpi.data.secret.UnreadableCredentialException
-import com.poyka.ripdpi.data.secret.logUnreadableCredential
+import com.poyka.ripdpi.data.persistence.AwgCredentialRows
+import com.poyka.ripdpi.data.persistence.WarpProfileRows
+import com.poyka.ripdpi.data.persistence.XrayMetadataRows
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -50,56 +48,34 @@ class DefaultBackupPrivateDataStore
 internal fun ProfileRows.privateBackupSnapshot(): BackupPrivateDataV1 {
     val relayProfileSnapshot = relayProfiles.list()
     val warpProfileSnapshot = warpProfiles.loadAll()
-    val awgProfileSnapshot = awgProfiles.allProfiles()
-    val unreadableXrayIds = mutableSetOf<String>()
-    val xrayPairs = mutableListOf<Pair<XrayProfileMetadataRecord, XrayProfileSecretRecord?>>()
-    for (metadata in xrayMetadata.list()) {
-        try {
-            xrayPairs += metadata to xraySecrets.load(metadata.profileId)
-        } catch (error: UnreadableCredentialException) {
-            logUnreadableCredential(UnreadableBackupAction, error)
-            unreadableXrayIds += metadata.profileId
-        }
-    }
+    require(warpProfileSnapshot.size == records.keys(WarpProfileRows.Namespace).size)
+    val xraySnapshot = xrayMetadata.list()
+    require(xraySnapshot.size == records.keys(XrayMetadataRows.Namespace).size)
+    val awgCredentialIds = records.keys(AwgCredentialRows.Namespace)
     return BackupPrivateDataV1(
         relayProfiles = relayProfileSnapshot,
-        relayCredentials = relayProfileSnapshot.mapNotNull { exportable { relayCredentials.load(it.id) } },
+        relayCredentials = relayProfileSnapshot.mapNotNull { relayCredentials.load(it.id) },
         warpProfiles = warpProfileSnapshot,
-        warpCredentials =
-            warpCredentials.loadAll().filter { credential ->
-                warpProfileSnapshot.any {
-                    it.id ==
-                        credential.profileId
-                }
-            },
+        warpCredentials = warpProfileSnapshot.mapNotNull { warpCredentials.load(it.id) },
         warpActiveProfileId = warpProfiles.activeProfileId(),
         awgProfiles =
-            awgProfileSnapshot.map { profile ->
+            awgProfiles.allProfiles().map { profile ->
                 AwgBackupProfile(
                     id = profile.id,
                     name = profile.name,
                     requestJson = profile.requestJson,
                     updatedAt = profile.updatedAt,
-                    secrets = exportable { awgCredentials.load(profile.id) },
+                    secrets =
+                        profile.id.takeIf { it in awgCredentialIds }?.let {
+                            requireNotNull(awgCredentials.load(it))
+                        },
                 )
             },
-        xrayMetadata = xrayPairs.map { it.first },
-        xraySecrets = xrayPairs.mapNotNull { it.second },
-        xraySelection =
-            selection.xray().takeUnless { it.activeProfileId in unreadableXrayIds }
-                ?: XrayProviderSelectionRecord(),
+        xrayMetadata = xraySnapshot,
+        xraySecrets = xraySnapshot.map { requireNotNull(xraySecrets.load(it.profileId)) },
+        xraySelection = selection.xray(),
     ).also { it.validateBackupPrivateData() }
 }
-
-private fun <T : Any> exportable(load: () -> T?): T? =
-    try {
-        load()
-    } catch (error: UnreadableCredentialException) {
-        logUnreadableCredential(UnreadableBackupAction, error)
-        null
-    }
-
-private const val UnreadableBackupAction = "left out of a backup"
 
 @Module
 @InstallIn(SingletonComponent::class)

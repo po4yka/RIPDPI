@@ -37,6 +37,12 @@ The application MUST read a private backup from one database snapshot and replac
 or clear related profile state in one transaction. It MUST NOT use snapshot retry
 loops or captured rollback after-images to simulate atomic persistence.
 
+#### Scenario: A stored credential cannot be read
+
+- **WHEN** a FULL export cannot read a stored profile or its credential
+- **THEN** export MUST fail before writing the archive. It MUST preserve the live
+  data. SHARE MUST still omit private profiles without reading their credentials.
+
 #### Scenario: Restore fails
 
 - **WHEN** a restore fails before database commit

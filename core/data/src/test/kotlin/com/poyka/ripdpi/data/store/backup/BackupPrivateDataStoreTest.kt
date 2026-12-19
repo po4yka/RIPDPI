@@ -14,6 +14,7 @@ import com.poyka.ripdpi.data.profile.xray.XrayProfileMetadataRecord
 import com.poyka.ripdpi.data.profile.xray.XrayProfileSecretRecord
 import com.poyka.ripdpi.data.profile.xray.XrayProviderSelectionRecord
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.secret.UnreadableCredentialException
 import com.poyka.ripdpi.data.testing.RoomProfileFixture
 import com.poyka.ripdpi.data.testing.backupPrivateDataStore
 import com.poyka.ripdpi.data.testing.testPauseAuthority
@@ -97,7 +98,7 @@ class BackupPrivateDataStoreTest {
         }
 
     @Test
-    fun `snapshot exports readable profiles and leaves out secrets that no longer decrypt`() =
+    fun `snapshot fails if any stored profile credential cannot be decrypted`() =
         runTest {
             val stored =
                 BackupPrivateDataV1(
@@ -107,6 +108,9 @@ class BackupPrivateDataStoreTest {
                             RelayCredentialRecord(profileId = "relay-ok", vlessUuid = "uuid-ok"),
                             RelayCredentialRecord(profileId = "relay-lost", vlessUuid = "uuid-lost"),
                         ),
+                    warpProfiles = listOf(WarpProfile(id = "warp-lost")),
+                    warpCredentials =
+                        listOf(WarpCredentials(profileId = "warp-lost", deviceId = "device", accessToken = "token")),
                     awgProfiles =
                         listOf(
                             AwgBackupProfile(
@@ -134,22 +138,19 @@ class BackupPrivateDataStoreTest {
                 preparation(),
                 stored,
             )
-            fixture.beforeOpen = { namespace, id ->
-                if (id in setOf("relay-lost", "awg-lost", "xray-lost") &&
-                    namespace in setOf("relay_credentials", "awg_credentials", "xray_secrets")
-                ) {
-                    throw GeneralSecurityException("Fixture key unavailable")
+            val before = store.snapshot()
+            for (family in listOf("relay", "warp", "awg", "xray")) {
+                val credentials = if (family == "xray") "xray_secrets" else "${family}_credentials"
+                fixture.beforeOpen = { namespace, id ->
+                    if (id == "$family-lost" && namespace == credentials) {
+                        throw GeneralSecurityException("Fixture key unavailable")
+                    }
                 }
+                val failure = runCatching { store.snapshot() }.exceptionOrNull()
+                assertTrue(family, failure is UnreadableCredentialException)
             }
-
-            val snapshot = store.snapshot()
-
-            assertEquals(setOf("relay-ok", "relay-lost"), snapshot.relayProfiles.map { it.id }.toSet())
-            assertEquals(listOf("relay-ok"), snapshot.relayCredentials.map { it.profileId })
-            assertEquals(null, snapshot.awgProfiles.single().secrets)
-            assertEquals(listOf("xray-ok"), snapshot.xrayMetadata.map { it.profileId })
-            assertEquals(listOf("xray-ok"), snapshot.xraySecrets.map { it.profileId })
-            assertEquals(XrayProviderSelectionRecord(), snapshot.xraySelection)
+            fixture.beforeOpen = null
+            assertEquals(before, store.snapshot())
         }
 
     @Test
