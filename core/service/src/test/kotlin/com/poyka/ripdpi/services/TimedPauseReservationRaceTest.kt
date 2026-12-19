@@ -1,6 +1,8 @@
 package com.poyka.ripdpi.services
 
+import android.content.Intent
 import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
+import com.poyka.ripdpi.data.runtime.state.PausePhase
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.testPauseAuthority
@@ -27,6 +29,42 @@ import java.util.concurrent.atomic.AtomicInteger
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class TimedPauseReservationRaceTest {
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun `boot deadline releases broadcast once without losing a stored pause during recovery`() =
+        runTest {
+            val authority = testPauseAuthority()
+            val intent = authority.begin(Mode.Proxy, 300_000, authority.snapshotAuthority())
+            assertTrue(authority.transition(intent, PausePhase.Paused, null))
+            val stored = authority.snapshot()
+            val recovery =
+                object : ProfileMutationRecoveryAccess by testProfileRecovery() {
+                    override suspend fun recover(): Unit = kotlinx.coroutines.awaitCancellation()
+                }
+            val controller =
+                TimedPauseController(
+                    RuntimeEnvironment.getApplication(),
+                    authority,
+                    recovery,
+                    TestServiceStateStore(),
+                    LiveVpnLockdownReader(),
+                    ServiceIntentArbiter(authority),
+                )
+            var finished = 0
+            val failures = mutableListOf<Throwable>()
+            launchBoundedBootResume(
+                scope = this,
+                resume = { controller.restoreAfterBoot(Intent.ACTION_BOOT_COMPLETED) },
+                onFailure = failures::add,
+                finish = { finished++ },
+            ).join()
+
+            assertEquals(8_000L, testScheduler.currentTime)
+            assertEquals(1, finished)
+            assertTrue(failures.single() is kotlinx.coroutines.TimeoutCancellationException)
+            assertEquals(stored, authority.snapshot())
+        }
+
     @Test
     fun `pause queued behind checked Start cannot adopt its newer authority`() =
         runTest {

@@ -22,7 +22,7 @@ private const val BootResumeTimeoutMillis = 8_000L
 
 internal fun launchBoundedBootResume(
     scope: CoroutineScope,
-    timeoutMillis: Long,
+    timeoutMillis: Long = BootResumeTimeoutMillis,
     resume: suspend () -> Unit,
     onFailure: (Throwable) -> Unit,
     finish: () -> Unit,
@@ -82,7 +82,6 @@ class BootReceiver : BroadcastReceiver() {
                 val pendingResult = goAsync()
                 launchBoundedBootResume(
                     scope = applicationScope,
-                    timeoutMillis = BootResumeTimeoutMillis,
                     resume = { bootResumeCoordinator.resume(action) },
                     onFailure = { error ->
                         Logger.withTag("BootReceiver").e(error) { "boot resume failed for $action" }

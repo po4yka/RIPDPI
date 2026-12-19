@@ -119,6 +119,11 @@ The app MUST allow an active eligible connection to pause for a chosen bounded d
 - **WHEN** profile mutation recovery runs across a process interruption or legacy journal migration
 - **THEN** required typed provenance and a durable expected-generation fence protect the current intent before replay. Recovery and compensation cannot invalidate or resurrect a newer pause; unknown legacy provenance is not silently defaulted.
 
+#### Scenario: Bounded pause recovery
+
+- **WHEN** profile recovery blocks pause restoration at boot or after an app update
+- **THEN** the receiver MUST cancel the recovery wait after eight seconds and finish the broadcast once. The saved pause remains available.
+
 #### Scenario: Explicit resume after clock or boot change
 
 - **WHEN** automatic timing proof is unavailable after a clock or boot change
