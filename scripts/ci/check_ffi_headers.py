@@ -41,8 +41,9 @@ import tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO_ROOT, RUST_CRATES_ROOTS
-RUST_ROOT = REPO_ROOT / "native" / "rust"
+from _common import REPO_ROOT, RUST_CRATES_ROOTS, worktree_files
+
+CRATE_ROOTS = [root.relative_to(REPO_ROOT).as_posix() for root in RUST_CRATES_ROOTS]
 
 FORBIDDEN_FFI_CRATES = {
     "bindgen",
@@ -71,14 +72,18 @@ AUTO_GENERATED_RUST_NAMES = re.compile(
 )
 
 
+def rust_tree_files(*patterns: str) -> list[Path]:
+    return [Path(path) for path in worktree_files(REPO_ROOT, *(f":(glob){pattern}" for pattern in patterns))]
+
+
 def find_forbidden_ffi_deps() -> list[tuple[Path, str]]:
     """Scan every Cargo.toml under native/rust/ for forbidden FFI deps."""
     out: list[tuple[Path, str]] = []
-    for cargo in RUST_ROOT.rglob("Cargo.toml"):
+    for cargo in rust_tree_files("native/rust/**/Cargo.toml"):
         if "vendor" in cargo.parts:
             continue
         try:
-            with cargo.open("rb") as fh:
+            with (REPO_ROOT / cargo).open("rb") as fh:
                 data = tomllib.load(fh)
         except (OSError, tomllib.TOMLDecodeError):
             continue
@@ -86,31 +91,23 @@ def find_forbidden_ffi_deps() -> list[tuple[Path, str]]:
             deps = data.get(section, {})
             for name in deps:
                 if name in FORBIDDEN_FFI_CRATES:
-                    out.append((cargo.relative_to(REPO_ROOT), name))
+                    out.append((cargo, name))
         for target_block in data.get("target", {}).values():
             for section in ("dependencies", "dev-dependencies", "build-dependencies"):
                 deps = target_block.get(section, {})
                 for name in deps:
                     if name in FORBIDDEN_FFI_CRATES:
-                        out.append((cargo.relative_to(REPO_ROOT), name))
+                        out.append((cargo, name))
     return out
 
 
 def find_unreviewed_c_headers() -> list[Path]:
     """Scan for .h / .hpp / .hxx files outside the vendor directory."""
-    out: list[Path] = []
-    for header in RUST_ROOT.rglob("*.h"):
-        if any(d in header.parts for d in EXCLUDED_DIRS_FOR_HEADERS):
-            continue
-        if header.relative_to(REPO_ROOT).as_posix() in REVIEWED_HEADERS:
-            continue
-        out.append(header.relative_to(REPO_ROOT))
-    for ext in ("*.hpp", "*.hxx"):
-        for header in RUST_ROOT.rglob(ext):
-            if any(d in header.parts for d in EXCLUDED_DIRS_FOR_HEADERS):
-                continue
-            out.append(header.relative_to(REPO_ROOT))
-    return out
+    return [
+        header
+        for header in rust_tree_files("native/rust/**/*.h", "native/rust/**/*.hpp", "native/rust/**/*.hxx")
+        if not any(d in header.parts for d in EXCLUDED_DIRS_FOR_HEADERS) and header.as_posix() not in REVIEWED_HEADERS
+    ]
 
 
 def find_reviewed_header_drift() -> list[str]:
@@ -133,12 +130,8 @@ def find_reviewed_header_drift() -> list[str]:
 
 def find_auto_generated_rust_files() -> list[Path]:
     """Scan for Rust files with bindgen-like names."""
-    out: list[Path] = []
-    for rs in (path for root in RUST_CRATES_ROOTS for path in root.rglob("*.rs")):
-        rel = str(rs.relative_to(REPO_ROOT))
-        if AUTO_GENERATED_RUST_NAMES.search(rel):
-            out.append(rs.relative_to(REPO_ROOT))
-    return out
+    candidates = rust_tree_files(*(f"{root}/**/*.rs" for root in CRATE_ROOTS))
+    return [rs for rs in candidates if AUTO_GENERATED_RUST_NAMES.search(rs.as_posix())]
 
 
 def main() -> int:

@@ -7,6 +7,7 @@ so it resolves for direct runs from any working directory and for imports.
 from __future__ import annotations
 
 import re
+import subprocess
 from pathlib import Path
 
 REPO_ROOT: Path = Path(__file__).resolve().parents[2]
@@ -22,6 +23,22 @@ def strip_comments(text: str) -> str:
     """Remove Rust-style block and line comments (not string-literal aware)."""
     text = _BLOCK_COMMENT_RE.sub("", text)
     return _LINE_COMMENT_RE.sub("", text)
+
+
+def worktree_files(root: Path, *pathspecs: str) -> list[str]:
+    """Return the files below `root` that git tracks or would add, as sorted relative paths.
+
+    A new file counts before `git add`; a file that `.gitignore` excludes never does,
+    so local build output cannot change a gate. On a clean checkout this is `git ls-files`.
+    """
+    listed = subprocess.run(
+        ["git", "ls-files", "-co", "--exclude-standard", "-z", "--", *pathspecs],
+        cwd=root,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    return sorted(path for path in set(listed.split("\0")) if path and (root / path).is_file())
 
 
 RUST_CRATES_ROOTS: tuple[Path, ...] = (

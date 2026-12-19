@@ -360,6 +360,7 @@ jobs:
             scripts.tests.test_shipped_asset_secrets \
             scripts.tests.test_build_phase0_baseline \
             scripts.tests.test_check_comment_ratchet \
+            scripts.tests.test_check_ffi_headers \
             scripts.tests.test_check_file_loc_limits \
             scripts.tests.test_check_runtime_crate_boundaries \
             scripts.tests.test_check_structure \
