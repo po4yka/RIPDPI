@@ -6,10 +6,9 @@ fn udp_bind_random_port(addr: Option<IpAddr>) -> io::Result<Socket> {
         Ok(socket)
     } else {
         const V4_UNSPEC: SocketAddr = SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 0);
-        const V6_UNSPEC: SocketAddr = SocketAddr::new(IpAddr::V6(Ipv6Addr::UNSPECIFIED), 0);
         Socket::new(Domain::IPV6, Type::DGRAM, None)
             .and_then(|socket| socket.set_only_v6(false).map(|_| socket))
-            .and_then(|socket| socket.bind(&V6_UNSPEC.into()).map(|_| socket))
+            .and_then(|socket| bind_dual_stack_random_port(&socket).map(|_| socket))
             .or_else(|_| {
                 Socket::new(Domain::IPV4, Type::DGRAM, None)
                     .and_then(|socket| socket.bind(&V4_UNSPEC.into()).map(|_| socket))
@@ -17,6 +16,32 @@ fn udp_bind_random_port(addr: Option<IpAddr>) -> io::Result<Socket> {
     }
     .and_then(|socket| socket.set_nonblocking(true).map(|_| socket))
 }
+
+fn bind_dual_stack_random_port(socket: &Socket) -> io::Result<()> {
+    const V6_UNSPEC: SocketAddr = SocketAddr::new(IpAddr::V6(Ipv6Addr::UNSPECIFIED), 0);
+    #[cfg(target_vendor = "apple")]
+    for _ in 0..DARWIN_PORT_RESERVATION_ATTEMPTS {
+        let Ok(reservation) = Socket::new(Domain::IPV4, Type::DGRAM, None) else { break };
+        let unspecified_v4 = SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 0);
+        let Some(port) = reservation
+            .bind(&unspecified_v4.into())
+            .and_then(|()| reservation.local_addr())
+            .ok()
+            .and_then(|addr| addr.as_socket())
+            .map(|addr| addr.port())
+        else {
+            break;
+        };
+        match socket.bind(&SocketAddr::new(V6_UNSPEC.ip(), port).into()) {
+            Err(error) if error.kind() == io::ErrorKind::AddrInUse => {}
+            result => return result,
+        }
+    }
+    socket.bind(&V6_UNSPEC.into())
+}
+
+#[cfg(target_vendor = "apple")]
+const DARWIN_PORT_RESERVATION_ATTEMPTS: usize = 8;
 
 /// Handle the associate command by running a UDP proxy until the connection is done.
 /// `control_peer_ip` must come from the authenticated TCP control connection.
@@ -350,6 +375,22 @@ mod udp_peer_tests {
         let header = new_udp_header(target.local_addr().unwrap()).unwrap();
         assert_eq!(&buf[..header.len()], header.as_slice());
         assert_eq!(&buf[header.len()..size], payload.as_slice());
+    }
+
+    #[cfg(target_vendor = "apple")]
+    #[test]
+    fn dual_stack_relay_port_is_not_shared_with_an_ipv4_socket() {
+        let held: Vec<std::net::UdpSocket> = (0..1_500)
+            .map(|index| if index % 2 == 0 { Ipv4Addr::LOCALHOST } else { Ipv4Addr::UNSPECIFIED })
+            .map(|ip| std::net::UdpSocket::bind((ip, 0)).unwrap())
+            .collect();
+        let held_ports: std::collections::HashSet<u16> =
+            held.iter().map(|socket| socket.local_addr().unwrap().port()).collect();
+        for _ in 0..300 {
+            let relay = udp_bind_random_port(None).unwrap();
+            let port = relay.local_addr().unwrap().as_socket().unwrap().port();
+            assert!(!held_ports.contains(&port), "relay port {port} is already bound by an IPv4 socket");
+        }
     }
 
     #[test]
