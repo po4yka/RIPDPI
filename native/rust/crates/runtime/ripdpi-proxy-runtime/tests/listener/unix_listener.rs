@@ -1,5 +1,6 @@
 #![cfg(not(feature = "loom"))]
 
+use std::cell::Cell;
 use std::io::{self, Read, Write};
 use std::net::{Ipv4Addr, SocketAddr, TcpListener, UdpSocket};
 use std::os::fd::AsFd;
@@ -306,6 +307,7 @@ impl UdpEcho {
 struct UdpClient {
     control: UnixStream,
     datagrams: UnixDatagram,
+    passed_until_first_response: Cell<Option<UnixDatagram>>,
     nonce: udp_feedback::Nonce,
 }
 
@@ -326,9 +328,8 @@ fn open_private_udp(path: &Path) -> UdpClient {
         socket.set_recv_buffer_size(1 << 20).expect("receive buffer");
     }
     descriptor::send_fd(control.as_fd(), passed.as_fd()).expect("pass the datagram socket");
-    drop(passed);
     datagrams.set_read_timeout(Some(TIMEOUT)).expect("datagram read timeout");
-    UdpClient { control, datagrams, nonce }
+    UdpClient { control, datagrams, passed_until_first_response: Cell::new(Some(passed)), nonce }
 }
 
 fn socks5_udp_packet(target: SocketAddr, data: &[u8]) -> Vec<u8> {
@@ -351,6 +352,7 @@ impl UdpClient {
         else {
             panic!("expected a response frame");
         };
+        self.passed_until_first_response.take();
         payload[10..].to_vec()
     }
 
