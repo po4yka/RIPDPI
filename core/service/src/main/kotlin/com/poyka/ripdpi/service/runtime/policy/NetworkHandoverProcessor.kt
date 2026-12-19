@@ -146,9 +146,10 @@ internal class NetworkHandoverProcessor<TSession>(
                     }
 
                     is ProcessorCommand.Retry -> {
-                        currentAttempt?.cancel()
-                        currentAttempt =
-                            if (isCurrent(command.attempt)) launchAttempt(command.attempt) else null
+                        if (isCurrent(command.attempt)) {
+                            currentAttempt?.cancel()
+                            currentAttempt = launchAttempt(command.attempt)
+                        }
                     }
 
                     is ProcessorCommand.AttemptCompleted -> {

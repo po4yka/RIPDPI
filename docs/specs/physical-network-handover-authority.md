@@ -39,6 +39,12 @@ as well as the stored scope key without changing its ten-second duration.
 - **WHEN** the selected ready path changes transport, DNS, private DNS or MTU
 - **THEN** the monitor emits the matching transport_switch or link_refresh
 
+#### Scenario: Retry arrives after a new path change
+
+- **WHEN** a retry for an old network reaches the processor after it starts a new handover
+- **THEN** the processor MUST ignore that retry without cancelling the new handover
+- **AND** the new path can become ready without another network event
+
 #### Scenario: Probe invalidation stays separate
 
 - **WHEN** an unrelated callback advances the diagnostic probe epoch
