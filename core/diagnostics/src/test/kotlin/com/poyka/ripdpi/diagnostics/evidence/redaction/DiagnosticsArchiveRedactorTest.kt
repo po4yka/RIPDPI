@@ -403,6 +403,37 @@ class DiagnosticsArchiveRedactorTest {
     }
 
     @Test
+    fun `free text redactor masks compound secret keys and colon-adjacent ipv6`() {
+        val raw =
+            "privateKey=wg-private-secret api_key=api-secret access_token=bearer-secret " +
+                "client_secret=client-secret pbk=reality-public-key sid=reality-short-id " +
+                "uuid=vless-user-id psk=preshared-secret\n" +
+                "connect to 2001:db8::1: timeout " +
+                "Failed to connect to /2001:db8:0:0:0:0:0:1:443 udp:2001:db8::53 ipv6:2001:db8::7\n" +
+                "ssid=\"Home, Net\" rssi=-50\n" +
+                "crate::abc::def"
+
+        val redacted = redactDiagnosticsFreeText(raw)
+
+        listOf(
+            "wg-private-secret",
+            "api-secret",
+            "bearer-secret",
+            "client-secret",
+            "reality-public-key",
+            "reality-short-id",
+            "vless-user-id",
+            "preshared-secret",
+            "2001:db8",
+        ).forEach { secret ->
+            assertFalse("$secret must not appear verbatim", redacted.contains(secret))
+        }
+        assertTrue("key names stay readable", redacted.contains("privateKey=redacted"))
+        assertFalse("quoted SSID must not appear verbatim", redacted.contains("Home, Net"))
+        assertTrue("Rust paths stay readable", redacted.contains("crate::abc::def"))
+    }
+
+    @Test
     fun `standalone log redactor preserves rust namespaces`() {
         val raw = "android_support::tracing_layer rustls::client::hs"
 

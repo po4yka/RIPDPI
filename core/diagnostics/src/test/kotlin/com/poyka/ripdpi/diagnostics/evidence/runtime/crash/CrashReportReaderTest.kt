@@ -104,7 +104,11 @@ class CrashReportReaderTest {
                     "java.lang.IllegalStateException: import failed for " +
                         "vless://$secretUuid@relay.example.net:443?security=reality " +
                         "token=abc123secret from 203.0.113.7\n" +
-                        "\tat com.poyka.ripdpi.services.Foo.bar(Foo.kt:42)",
+                        "\tat com.poyka.ripdpi.services.Foo.bar(Foo.kt:42)\n" +
+                        "Caused by: java.net.UnknownHostException: " +
+                        "Unable to resolve host \"bare-relay.example.org\": No address associated with hostname\n" +
+                        "at second-relay.example.org port 443\n" +
+                        "\tat java.net.Inet6AddressImpl.lookupHostByName(Inet6AddressImpl.java:156)",
             )
 
         val (_, body) = createReader().buildShareText(report)
@@ -113,7 +117,11 @@ class CrashReportReaderTest {
         assertFalse(body.contains("relay.example.net"))
         assertFalse(body.contains("abc123secret"))
         assertFalse(body.contains("203.0.113.7"))
+        assertFalse(body.contains("bare-relay.example.org"))
+        assertFalse(body.contains("second-relay.example.org"))
         assertTrue(body.contains("at com.poyka.ripdpi.services.Foo.bar(Foo.kt:42)"))
+        assertTrue(body.contains("Caused by: java.net.UnknownHostException: Unable to resolve host"))
+        assertTrue(body.contains("at java.net.Inet6AddressImpl.lookupHostByName(Inet6AddressImpl.java:156)"))
     }
 
     @Test

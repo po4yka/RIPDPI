@@ -3,6 +3,7 @@ package com.poyka.ripdpi.diagnostics.evidence.runtime.crash
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.diagnostics.evidence.redaction.redactDiagnosticsFreeText
+import com.poyka.ripdpi.diagnostics.evidence.redaction.redactDiagnosticsStacktraceHosts
 import com.poyka.ripdpi.serialization.RipDpiJson
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -58,4 +59,6 @@ class CrashReportReader(
 private val AnySchemeUriRegex = Regex("\\b[a-z][a-z0-9+.-]*://\\S+", RegexOption.IGNORE_CASE)
 
 internal fun redactCrashText(value: String): String =
-    redactDiagnosticsFreeText(value).replace(AnySchemeUriRegex, "<uri-redacted>")
+    redactDiagnosticsStacktraceHosts(
+        redactDiagnosticsFreeText(value).replace(AnySchemeUriRegex, "<uri-redacted>"),
+    )

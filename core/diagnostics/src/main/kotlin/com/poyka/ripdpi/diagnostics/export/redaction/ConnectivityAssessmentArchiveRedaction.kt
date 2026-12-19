@@ -2,6 +2,7 @@ package com.poyka.ripdpi.diagnostics.export.redaction
 
 import com.poyka.ripdpi.diagnostics.evidence.redaction.redactDiagnosticsArchiveText
 import com.poyka.ripdpi.diagnostics.export.archiveTargetListProjection
+import com.poyka.ripdpi.diagnostics.export.redactForArchive
 import com.poyka.ripdpi.diagnostics.model.ConnectivityAssessment
 import com.poyka.ripdpi.diagnostics.model.ConnectivityEvidence
 
@@ -29,6 +30,10 @@ internal fun redactConnectivityAssessment(assessment: ConnectivityAssessment?): 
                 lastNativeErrorHeadline =
                     redactDiagnosticsArchiveText(assessment.serviceRuntimeAssessment.lastNativeErrorHeadline),
                 summary = redactDiagnosticsArchiveText(assessment.serviceRuntimeAssessment.summary),
+                proxy = assessment.serviceRuntimeAssessment.proxy?.redactForArchive(),
+                tunnel = assessment.serviceRuntimeAssessment.tunnel?.redactForArchive(),
+                relay = assessment.serviceRuntimeAssessment.relay?.redactForArchive(),
+                warp = assessment.serviceRuntimeAssessment.warp?.redactForArchive(),
             ),
         recommendedNextAction = redactDiagnosticsArchiveText(assessment.recommendedNextAction),
     )

@@ -133,7 +133,11 @@ private val PemTailRegex =
 
 private val CredentialUrlRegex = Regex("([a-z][a-z0-9+.-]*:)//[^\\s/@:]+:[^\\s/@]+@", RegexOption.IGNORE_CASE)
 
-private val SensitiveQueryRegex = Regex("(?i)\\b(token|auth|password|secret|key)=([^\\s&]+)")
+private val SensitiveQueryRegex =
+    Regex(
+        "(?i)(?<![A-Za-z0-9_.-])" +
+            "([A-Za-z0-9_.-]*?(?:token|auth|password|passwd|secret|key|psk|pbk|uuid)|sid)=([^\\s&]+)",
+    )
 
 private val BssidRegex = Regex("\\b[0-9a-fA-F]{2}(?::[0-9a-fA-F]{2}){5}\\b")
 
@@ -153,11 +157,11 @@ private val Ipv4Regex =
 
 private val Ipv6Regex =
     Regex(
-        "(?i)(?<![A-Za-z0-9_:])(?:" +
-            "(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}|" +
+        "(?i)(?<![A-Za-z0-9_])(?<!::)(?<!(?<![A-Za-z0-9_])[0-9a-f]{1,4}:)(?:" +
+            "(?:[0-9a-f]{1,4}:){7}[0-9a-f]{1,4}(?::[0-9]{1,5})?|" +
             "(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,6})?::" +
             "(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,6})?" +
-            ")(?![A-Za-z0-9_:])",
+            ")(?![A-Za-z0-9_])(?!:[0-9a-f])(?!::)",
     )
 
 private val DnsNameRegex =
@@ -166,6 +170,23 @@ private val DnsNameRegex =
             "(?:[\\p{L}\\p{N}](?:[\\p{L}\\p{N}-]{0,61}[\\p{L}\\p{N}])?[.\\u3002\\uFF0E\\uFF61])+" +
             "(?:xn--[a-z0-9-]{2,59}|[\\p{L}]{2,63})(?![\\p{L}\\p{N}_-])",
     )
+
+private val StackFrameLineRegex = Regex("^\\s*at [\\w.$<>/-]+\\(")
+
+private val DnsLabelSeparatorRegex = Regex("[.\\u3002\\uFF0E\\uFF61]")
+
+internal fun redactDiagnosticsStacktraceHosts(value: String): String =
+    value.split('\n').joinToString("\n") { line ->
+        if (StackFrameLineRegex.containsMatchIn(line)) {
+            line
+        } else {
+            line.replace(DnsNameRegex) { match ->
+                val lastLabel = match.value.split(DnsLabelSeparatorRegex).last()
+                val jvmClassName = lastLabel.first().isUpperCase() && lastLabel.any(Char::isLowerCase)
+                if (jvmClassName) match.value else "<host-redacted>"
+            }
+        }
+    }
 
 internal fun containsDiagnosticsDnsName(value: CharSequence): Boolean = DnsNameRegex.containsMatchIn(value)
 

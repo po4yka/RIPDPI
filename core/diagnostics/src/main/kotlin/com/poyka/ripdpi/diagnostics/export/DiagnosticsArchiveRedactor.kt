@@ -127,46 +127,10 @@ class DiagnosticsArchiveRedactor
                         lastAutolearnHost = archiveTargetProjection(model.service.lastAutolearnHost) ?: "unknown",
                         lastAutolearnGroup = redactDiagnosticsArchiveText(model.service.lastAutolearnGroup),
                         lastAutolearnAction = redactDiagnosticsArchiveText(model.service.lastAutolearnAction),
-                        proxy =
-                            model.service.proxy
-                                ?.copy(
-                                    listenerAddress =
-                                        model.service.proxy.listenerAddress
-                                            ?.let { "redacted" },
-                                    upstreamAddress =
-                                        model.service.proxy.upstreamAddress
-                                            ?.let { "redacted" },
-                                )?.redactForArchive(),
-                        tunnel =
-                            model.service.tunnel
-                                ?.copy(
-                                    listenerAddress =
-                                        model.service.tunnel.listenerAddress
-                                            ?.let { "redacted" },
-                                    upstreamAddress =
-                                        model.service.tunnel.upstreamAddress
-                                            ?.let { "redacted" },
-                                )?.redactForArchive(),
-                        relay =
-                            model.service.relay
-                                ?.copy(
-                                    listenerAddress =
-                                        model.service.relay.listenerAddress
-                                            ?.let { "redacted" },
-                                    upstreamAddress =
-                                        model.service.relay.upstreamAddress
-                                            ?.let { "redacted" },
-                                )?.redactForArchive(),
-                        warp =
-                            model.service.warp
-                                ?.copy(
-                                    listenerAddress =
-                                        model.service.warp.listenerAddress
-                                            ?.let { "redacted" },
-                                    upstreamAddress =
-                                        model.service.warp.upstreamAddress
-                                            ?.let { "redacted" },
-                                )?.redactForArchive(),
+                        proxy = model.service.proxy?.redactForArchive(),
+                        tunnel = model.service.tunnel?.redactForArchive(),
+                        relay = model.service.relay?.redactForArchive(),
+                        warp = model.service.warp?.redactForArchive(),
                     ),
             )
 
@@ -269,8 +233,10 @@ class DiagnosticsArchiveRedactor
         }
     }
 
-private fun RuntimeComponentSummary.redactForArchive(): RuntimeComponentSummary =
+internal fun RuntimeComponentSummary.redactForArchive(): RuntimeComponentSummary =
     copy(
+        listenerAddress = archiveTargetProjection(listenerAddress),
+        upstreamAddress = archiveTargetProjection(upstreamAddress),
         lastError = redactDiagnosticsArchiveText(lastError),
         lastFailureClass = redactDiagnosticsArchiveText(lastFailureClass),
     )
