@@ -68,3 +68,10 @@ PacketFd owner and distinguish host checks from Android acceptance.
 - **WHEN** more than one legacy physical candidate exists without selected authority
 - **THEN** the runtime retains unknown physical evidence and safe defaults
 - **AND** it does not use the application VPN as a physical-network substitute
+
+### Requirement: Cancellation during a blocking native start
+
+#### Scenario: The parent cancels a running session without a separate stop
+
+- **WHEN** a proxy, relay, WARP or AmneziaWG caller cancels its running job
+- **THEN** the adapter MUST request stop through its exclusive handle owner, wait for the native call to return and retire the handle before another start.

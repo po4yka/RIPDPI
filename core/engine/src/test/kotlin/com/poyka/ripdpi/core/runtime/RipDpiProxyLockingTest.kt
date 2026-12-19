@@ -10,8 +10,10 @@ import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -35,6 +37,35 @@ class RipDpiProxyLockingTest {
             NativeRuntimeSnapshot.serializer(),
             NativeRuntimeSnapshot(source = "proxy", state = "running", health = "healthy"),
         )
+
+    @Test
+    fun cancellingStartStopsNativeBeforeRetiringHandleAndAllowsRestart() =
+        runBlocking {
+            val started = CompletableDeferred<Long>()
+            val blocker = CompletableDeferred<Unit>()
+            val bindings =
+                FakeRipDpiProxyBindings().apply {
+                    startedSignal = started
+                    startBlocker = blocker
+                    stopCompletesStartBlocker = true
+                }
+            val proxy = RipDpiProxy(bindings)
+            val job = async { proxy.startProxy(prefs(1411)) }
+            try {
+                withTimeout(5_000) {
+                    started.await()
+                    job.cancel()
+                    job.join()
+                }
+                assertEquals(true, blocker.isCompleted)
+                assertEquals(listOf(1L), bindings.destroyedHandles)
+                bindings.createdHandle = 2L
+                assertEquals(0, proxy.startProxy(prefs(1411)))
+                assertEquals(listOf(1L, 2L), bindings.destroyedHandles)
+            } finally {
+                blocker.complete(Unit)
+            }
+        }
 
     @Test
     fun telemetryAndSnapshotUpdateOverlapWhenBindingsAllow() =

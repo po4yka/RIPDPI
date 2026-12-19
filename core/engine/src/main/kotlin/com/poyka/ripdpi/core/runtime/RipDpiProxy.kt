@@ -21,8 +21,6 @@ import com.poyka.ripdpi.serialization.RipDpiJson
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 
@@ -100,22 +98,7 @@ class RipDpiProxy : RipDpiProxyRuntime {
             }
 
             yield()
-
-            val capturedHandle = handle
-            val completionHandle =
-                currentCoroutineContext().job.invokeOnCompletion {
-                    try {
-                        if (this@RipDpiProxy.handle == capturedHandle && capturedHandle != 0L) {
-                            nativeBindings.stop(capturedHandle)
-                        }
-                    } catch (_: IllegalStateException) {
-                    }
-                }
-            return try {
-                withContext(Dispatchers.IO) { nativeBindings.start(handle) }
-            } finally {
-                completionHandle.dispose()
-            }
+            return runNativeSession({ nativeBindings.start(handle) }, ::stopProxy)
         } catch (error: Exception) {
             startupSignal.completeExceptionally(error)
             throw error

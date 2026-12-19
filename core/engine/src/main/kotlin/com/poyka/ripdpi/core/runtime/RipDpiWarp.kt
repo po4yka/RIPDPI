@@ -15,8 +15,6 @@ import com.poyka.ripdpi.serialization.RipDpiContractJson
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import kotlinx.serialization.Serializable
@@ -128,21 +126,7 @@ class RipDpiWarp(
             }
 
             yield()
-
-            val completionHandle =
-                currentCoroutineContext().job.invokeOnCompletion {
-                    try {
-                        if (handle == createdHandle && createdHandle != 0L) {
-                            nativeBindings.stop(createdHandle)
-                        }
-                    } catch (_: IllegalStateException) {
-                    }
-                }
-            return try {
-                withContext(Dispatchers.IO) { nativeBindings.start(createdHandle) }
-            } finally {
-                completionHandle.dispose()
-            }
+            return runNativeSession({ nativeBindings.start(createdHandle) }, ::stop)
         } catch (error: Exception) {
             startupSignal.completeExceptionally(error)
             throw error
