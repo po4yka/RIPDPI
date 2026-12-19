@@ -85,6 +85,22 @@ internal class ProfileSelectionRows(
         return true
     }
 
+    fun reconcileRestoredGroups(groups: List<ProxyGroup>): List<String> {
+        require(groups.mapTo(mutableSetOf(), ProxyGroup::id).size == groups.size) { "Duplicate group ID in backup" }
+        val selectors = groups.filter { it.isSelector && it.members.isNotEmpty() }
+        val ids = selectors.mapTo(mutableSetOf(), ProxyGroup::id)
+        clearChoicesOutside(ids)
+        val active = activeGroup()
+        if (active != null && active !in ids) setActiveGroup(null)
+        return selectors.mapNotNull { group ->
+            val members = mutableSetOf<String>()
+            require(group.members.all { it.groupId == group.id && members.add(it.id) }) {
+                "Invalid selector membership in backup"
+            }
+            group.id.takeIf { replaceUnavailableChoice(group) }
+        }
+    }
+
     /** A removed group keeps no member choice; the bumped revision still fences in-flight probe decisions. */
     fun clearChoicesOutside(groupIds: Set<String>) {
         records

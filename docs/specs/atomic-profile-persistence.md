@@ -43,6 +43,19 @@ loops or captured rollback after-images to simulate atomic persistence.
 - **THEN** export MUST fail before writing the archive. It MUST preserve the live
   data. SHARE MUST still omit private profiles without reading their credentials.
 
+#### Scenario: Two restored groups have the same ID
+
+- **WHEN** a backup contains a repeated group ID, even across different group types
+- **THEN** restoring groups MUST fail and preserve the existing groups and member choices.
+
+#### Scenario: A restored selector has different members
+
+- **WHEN** a restore replaces a group with the same ID
+- **THEN** it MUST keep a valid manual choice. If that member is missing, it
+  MUST select the restored default or first member as an automatic choice.
+  An empty group or a group that is no longer a selector MUST lose its active
+  status and saved choice in the same transaction.
+
 #### Scenario: Restore fails
 
 - **WHEN** a restore fails before database commit

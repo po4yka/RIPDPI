@@ -360,6 +360,72 @@ class BackupRestoreUseCaseTest {
         }
 
     @Test
+    fun `restore retains a valid manual choice and replaces a removed member with the restored default`() =
+        runTest {
+            val other = sampleProfile.copy(id = "second")
+            val group = sampleGroup.copy(isSelector = true, members = listOf(sampleProfile, other))
+            seed(groups = listOf(group))
+            fixture.selectorSelections.select(group.id, other.id)
+            val restore = fixture.backupRestoreUseCase()
+            val selection = RestoreSelection(true, false, false)
+            assertTrue(restore.restore(document(groups = listOf(group)), selection) is RestoreResult.Success)
+            val before = fixture.selectorSelections.snapshot(group.id)
+            assertEquals(other.id, before.profileId)
+            assertTrue(before.isManual)
+
+            val restored =
+                group
+                    .copy(members = listOf(other.copy(id = "first"), sampleProfile), initialMemberId = sampleProfile.id)
+            assertTrue(restore.restore(document(groups = listOf(restored)), selection) is RestoreResult.Success)
+            assertEquals(null, fixture.selectorSelections.manualReceipt(group.id))
+            fixture = fixture.reopen()
+            assertEquals(group.id, fixture.selectorActiveGroup.snapshotActiveGroupId())
+            val after = fixture.selectorSelections.snapshot(group.id)
+            assertEquals(sampleProfile.id, after.profileId)
+            assertFalse(after.isManual)
+            assertTrue(after.revision > before.revision)
+        }
+
+    @Test
+    fun `restore rejects a group id shared by a selector and a basic group without losing the manual choice`() =
+        runTest {
+            val group = sampleGroup.copy(isSelector = true, members = listOf(sampleProfile))
+            seed(groups = listOf(group))
+            fixture.selectorSelections.select(group.id, sampleProfile.id)
+            val groups = fixture.groups.list()
+            val choice = fixture.selectorSelections.snapshot(group.id)
+            assertTrue(choice.isManual)
+            val replacement = group.copy(members = listOf(sampleProfile.copy(id = "other")))
+            val result =
+                fixture.backupRestoreUseCase().restore(
+                    document(groups = listOf(replacement, sampleGroup)),
+                    RestoreSelection(true, false, false),
+                )
+            assertTrue(result is RestoreResult.Aborted)
+            fixture = fixture.reopen()
+            assertEquals(groups, fixture.groups.list())
+            assertEquals(group.id, fixture.selectorActiveGroup.snapshotActiveGroupId())
+            assertEquals(choice, fixture.selectorSelections.snapshot(group.id))
+        }
+
+    @Test
+    fun `restoring an empty selector clears its active group and member`() =
+        runTest {
+            val group = sampleGroup.copy(isSelector = true, members = listOf(sampleProfile))
+            seed(groups = listOf(group))
+            fixture.selectorSelections.select(group.id, sampleProfile.id)
+            val result =
+                fixture.backupRestoreUseCase().restore(
+                    document(groups = listOf(group.copy(members = emptyList()))),
+                    RestoreSelection(true, false, false),
+                )
+            assertTrue(result is RestoreResult.Success)
+            fixture = fixture.reopen()
+            assertEquals(null, fixture.selectorActiveGroup.snapshotActiveGroupId())
+            assertEquals(null, fixture.selectorSelections.snapshot(group.id).profileId)
+        }
+
+    @Test
     fun `legacy top-level profile is restored into its matching group`() =
         runTest {
             val result =

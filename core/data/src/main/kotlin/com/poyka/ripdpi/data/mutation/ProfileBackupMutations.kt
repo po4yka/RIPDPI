@@ -4,6 +4,7 @@ import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.backup.BackupPrivateDataV1
 import com.poyka.ripdpi.data.backup.validateBackupPrivateData
 import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
+import com.poyka.ripdpi.data.profile.selector.SelectorChoiceOrigin
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome
 import com.poyka.ripdpi.data.withNewOwnershipGeneration
 import com.poyka.ripdpi.proto.AppSettings
@@ -47,9 +48,13 @@ internal class ProfileBackupMutations(
             privateData?.validateBackupPrivateData()
             runtime.recover()
             runtime.catalog.invalidate()
+            val changedChoices = mutableSetOf<String>()
             runtime.database.withAuthority(
                 runtime.pauseAuthority,
                 afterCommit = {
+                    changedChoices.forEach { id ->
+                        runtime.activeGroup.publishCommittedChoice(id, SelectorChoiceOrigin.Reconstruction)
+                    }
                     runtime.warpRevisions.invalidateAll()
                     runtime.mutationGeneration.completed()
                 },
@@ -69,7 +74,12 @@ internal class ProfileBackupMutations(
                         runtime.pauseAuthority,
                     ).apply(PrivateBackupReplaceIntent(it, null))
                 }
-                groups?.let { rows.groups.replace(it.map(ProxyGroup::withNewOwnershipGeneration)) }
+                groups?.let {
+                    val active = rows.selection.activeGroup()
+                    rows.groups.replace(it.map(ProxyGroup::withNewOwnershipGeneration))
+                    changedChoices += rows.selection.reconcileRestoredGroups(it)
+                    if (active != null && rows.selection.activeGroup() == null) changedChoices += active
+                }
                 rules?.let {
                     rows.rules.clear()
                     rows.rules.insert(it)
