@@ -103,6 +103,21 @@ class SubscriptionAutoUpdateWorkerTest {
     }
 
     @Test
+    fun `each group waits for its own deadline without disabling periodic work`() {
+        val groups =
+            listOf(
+                subscriptionGroup("fast", autoUpdateDelayMinutes = 45L),
+                subscriptionGroup("slow", autoUpdateDelayMinutes = 360L),
+            ).map { it.copy(subscription = checkNotNull(it.subscription).copy(lastUpdated = 1_000L)) }
+
+        assertTrue(subscriptionsDueForAutoUpdate(groups, 2_700_999L).isEmpty())
+        assertEquals(45L, autoUpdateIntervalMinutes(groups, 2_700_999L))
+        assertEquals(listOf(groups.first()), subscriptionsDueForAutoUpdate(groups, 2_701_000L))
+        assertEquals(groups, subscriptionsDueForAutoUpdate(groups, 21_601_000L))
+        assertEquals(groups, subscriptionsDueForAutoUpdate(groups, 900L))
+    }
+
+    @Test
     fun `interval clamp picks the shortest configured delay`() {
         val groups =
             listOf(

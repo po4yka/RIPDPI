@@ -27,3 +27,22 @@ Automatic refresh MUST continue to skip cached terminal state and expiry. Every 
 
 - **WHEN** a manual recheck returns a terminal HTTP failure, an expired payload, or an empty 304 response
 - **THEN** the attempt fails and existing members are preserved
+
+### Requirement: REQ-SUB-INTERVAL - Schedule each subscription independently
+
+The periodic worker MUST stay scheduled at the shortest eligible interval, with a minimum of 15 minutes. Each group MUST wait for its own interval after its last attempt unless the worker must retry that group or the clock moved backwards. Manual refresh does not wait.
+
+#### Scenario: Mixed intervals
+
+- **WHEN** two subscriptions refreshed together have intervals of 45 and 360 minutes
+- **THEN** the next run at 45 minutes fetches only the first subscription
+
+#### Scenario: Retry after a partial failure
+
+- **WHEN** a batch has successful, non-retryable and retryable results
+- **THEN** only the retryable groups can refresh before their next interval. A successful fetch clears the stored retry decision.
+
+#### Scenario: Clock moves backwards
+
+- **WHEN** the clock moves backwards and the first automatic attempt returns HTTP 404
+- **THEN** the worker waits one group interval from that attempt even if the last success has a later timestamp.

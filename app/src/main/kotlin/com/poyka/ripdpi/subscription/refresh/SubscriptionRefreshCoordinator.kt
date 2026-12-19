@@ -297,7 +297,7 @@ class SubscriptionRefreshCoordinator private constructor(
                 }
 
                 is RefreshOutcome.Failure -> {
-                    if (persistFailure(group, attemptedAt, outcome)) {
+                    if (persistFailure(group, attemptedAt, outcome, manual)) {
                         SubscriptionRefreshResult.Failed(
                             outcome.failure,
                             outcome.retry,
@@ -388,6 +388,7 @@ class SubscriptionRefreshCoordinator private constructor(
                         tokenExpiresAtEpochMillis = outcome.tokenExpiresAtEpochMillis,
                         lifecycleState = SubscriptionLifecycleState.ACTIVE,
                         lastRefreshFailure = null,
+                        autoUpdateRetryPending = false,
                         mirrors = outcome.subscriptionMirrors ?: subscription.mirrors,
                         localBundleTags = outcome.localBundleTags ?: subscription.localBundleTags,
                         dnsMorph = outcome.dnsMorph,
@@ -399,6 +400,7 @@ class SubscriptionRefreshCoordinator private constructor(
         expected: ProxyGroup,
         attemptedAt: Long,
         outcome: RefreshOutcome.Failure,
+        manual: Boolean,
     ): Boolean {
         var installed = false
         repository.updateGroup(expected.id) { current ->
@@ -410,6 +412,7 @@ class SubscriptionRefreshCoordinator private constructor(
                     subscription.copy(
                         lastRefreshAttemptAtEpochMillis = attemptedAt,
                         lifecycleState = outcome.lifecycleState ?: subscription.lifecycleState,
+                        autoUpdateRetryPending = !manual && outcome.retry,
                         lastRefreshFailure =
                             subscription.lastRefreshFailure?.takeIf { it.isTerminal && !outcome.failure.isTerminal }
                                 ?: outcome.failure,

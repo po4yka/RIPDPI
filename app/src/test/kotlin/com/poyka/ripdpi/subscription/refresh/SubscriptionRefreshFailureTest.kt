@@ -3,6 +3,7 @@ package com.poyka.ripdpi.subscription.refresh
 import com.poyka.ripdpi.data.SubscriptionRefreshFailure
 import com.poyka.ripdpi.data.status.SubscriptionLifecycleState
 import com.poyka.ripdpi.data.subscription.MaxSubscriptionPayloadBytes
+import com.poyka.ripdpi.subscription.subscriptionsDueForAutoUpdate
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.SocketEffect
@@ -144,6 +145,45 @@ class SubscriptionRefreshFailureTest : SubscriptionRefreshTestSupport() {
             assertEquals(SubscriptionRefreshRunResult.RETRY, result)
             assertEquals(SubscriptionLifecycleState.ACTIVE, subscription.lifecycleState)
             assertEquals(SubscriptionRefreshFailure.UNREACHABLE, subscription.lastRefreshFailure)
+        }
+
+    @Test
+    fun `nonretryable failure after clock rollback starts a new interval`() =
+        runTest {
+            val fixture = fixture(now = 2_000L)
+            fixture.repository.updateSubscription("subscription-group") {
+                it.copy(lastUpdated = 7_200_000L, lastRefreshAttemptAtEpochMillis = 7_200_000L)
+            }
+            server.enqueue(response(404))
+
+            assertEquals(SubscriptionRefreshRunResult.SUCCESS, fixture.coordinator.refreshAll())
+            assertEquals(1, server.requestCount)
+            val groups = fixture.repository.list()
+            assertTrue(subscriptionsDueForAutoUpdate(groups, 3_601_999L).isEmpty())
+            assertEquals(groups, subscriptionsDueForAutoUpdate(groups, 3_602_000L))
+        }
+
+    @Test
+    fun `worker retry fetches only the failed retryable group and clears it on success`() =
+        runTest {
+            val fixture = fixture(now = 2_000L)
+            fixture.repository.add(subscriptionGroup("missing", 1, SubscriptionLifecycleState.ACTIVE))
+            fixture.repository.add(subscriptionGroup("busy", 2, SubscriptionLifecycleState.ACTIVE))
+            server.enqueue(response(200, trojanPayload))
+            server.enqueue(response(404))
+            server.enqueue(response(503))
+            assertEquals(SubscriptionRefreshRunResult.RETRY, fixture.coordinator.refreshAll())
+
+            server.enqueue(response(200, trojanPayload))
+            assertEquals(SubscriptionRefreshRunResult.SUCCESS, fixture.coordinator.refreshAll())
+            assertEquals(SubscriptionRefreshRunResult.SUCCESS, fixture.coordinator.refreshAll())
+            assertEquals(4, server.requestCount)
+            val groups = fixture.repository.list().associateBy { it.id }
+            assertEquals(
+                SubscriptionRefreshFailure.UNREACHABLE,
+                groups.getValue("missing").subscription?.lastRefreshFailure,
+            )
+            assertEquals(2_000L, groups.getValue("busy").subscription?.lastUpdated)
         }
 
     @Test

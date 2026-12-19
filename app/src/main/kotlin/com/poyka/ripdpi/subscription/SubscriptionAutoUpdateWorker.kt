@@ -25,7 +25,7 @@ import java.util.concurrent.TimeUnit
 const val WorkManagerMinIntervalMinutes: Long = 15L
 
 /** Long-lived subscription groups eligible for an automatic refresh pass. */
-fun subscriptionsDueForAutoUpdate(
+private fun eligibleSubscriptions(
     groups: List<ProxyGroup>,
     nowMillis: Long,
 ): List<ProxyGroup> =
@@ -39,14 +39,26 @@ fun subscriptionsDueForAutoUpdate(
             subscription.tokenExpiresAtEpochMillis?.let { nowMillis >= it } != true
     }
 
+fun subscriptionsDueForAutoUpdate(
+    groups: List<ProxyGroup>,
+    nowMillis: Long,
+): List<ProxyGroup> =
+    eligibleSubscriptions(groups, nowMillis).filter { group ->
+        val subscription = checkNotNull(group.subscription)
+        val last = subscription.lastRefreshAttemptAtEpochMillis.takeIf { it > 0L } ?: subscription.lastUpdated
+        val interval = maxOf(subscription.autoUpdateDelay, WorkManagerMinIntervalMinutes)
+        subscription.autoUpdateRetryPending || last <= 0L || nowMillis < last ||
+            nowMillis - last >= TimeUnit.MINUTES.toMillis(interval)
+    }
+
 /** Shortest configured refresh delay, clamped to WorkManager's 15-minute floor. */
 fun autoUpdateIntervalMinutes(
     groups: List<ProxyGroup>,
     nowMillis: Long,
 ): Long {
     val shortest =
-        subscriptionsDueForAutoUpdate(groups, nowMillis)
-            .mapNotNull { it.subscription?.autoUpdateDelay?.takeIf { delay -> delay > 0L } }
+        eligibleSubscriptions(groups, nowMillis)
+            .mapNotNull { it.subscription?.autoUpdateDelay }
             .minOrNull()
             ?: WorkManagerMinIntervalMinutes
     return maxOf(shortest, WorkManagerMinIntervalMinutes)
@@ -65,7 +77,7 @@ suspend fun followSubscriptionAutoUpdates(
 ) {
     fun key(current: List<ProxyGroup>): Pair<Boolean, Long> {
         val nowMillis = now()
-        return subscriptionsDueForAutoUpdate(current, nowMillis).isEmpty() to
+        return eligibleSubscriptions(current, nowMillis).isEmpty() to
             autoUpdateIntervalMinutes(current, nowMillis)
     }
     var scheduledKey = initial?.let(::key)
@@ -126,7 +138,7 @@ class SubscriptionAutoUpdateWorker
                 nowMillis: Long,
             ) {
                 val workManager = WorkManager.getInstance(context)
-                val eligible = subscriptionsDueForAutoUpdate(groups, nowMillis)
+                val eligible = eligibleSubscriptions(groups, nowMillis)
                 if (eligible.isEmpty()) {
                     Logger.withTag("subscription-auto-update").d {
                         "no auto-updating subscriptions; cancelling periodic work"

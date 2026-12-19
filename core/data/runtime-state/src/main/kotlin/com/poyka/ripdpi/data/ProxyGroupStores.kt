@@ -88,6 +88,7 @@ data class Subscription(
     val lifecycleState: SubscriptionLifecycleState = SubscriptionLifecycleState.UNKNOWN,
     val lastRefreshAttemptAtEpochMillis: Long = 0L,
     val lastRefreshFailure: SubscriptionRefreshFailure? = null,
+    val autoUpdateRetryPending: Boolean = false,
     val kind: SubscriptionKind = SubscriptionKind.LONG_LIVED,
     val consumedAt: Long? = null,
     /** Per-endpoint credentials, sealed together with the subscription blob. */
