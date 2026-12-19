@@ -57,7 +57,7 @@ internal fun LanguagePickerOptions(
         tags.firstOrNull { tag ->
             val offered = Locale.forLanguageTag(tag)
             offered.language == locale?.language &&
-                (offered.country.isEmpty() || offered.country.equals(locale.country, ignoreCase = true))
+                (offered.country.isEmpty() || offered.country.equals(locale?.country, ignoreCase = true))
         }
     Column(modifier = Modifier.fillMaxWidth()) {
         LanguageRow(

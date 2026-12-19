@@ -902,7 +902,9 @@ fn generate_bindings(config: &Config) {
         "rand.h",
         "rc4.h",
         "ripemd.h",
+        "sha.h",
         "siphash.h",
+        "slhdsa.h",
         "srtp.h",
         "trust_token.h",
     ];

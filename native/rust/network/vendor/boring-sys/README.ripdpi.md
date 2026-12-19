@@ -1,10 +1,18 @@
 # RIPDPI BoringSSL vendor notes
 
-The source is the published `boring-sys` 5.6.1 crate:
+The source is the published `boring-sys` 5.7.2 crate:
 
-- Archive: `https://static.crates.io/crates/boring-sys/boring-sys-5.6.1.crate`
-- SHA-256: `c3be6e18ffdb4eb2bed4ecafb8cea7bdce3eae02350814035ba62c560ddb959f`
-- Upstream Git revision: `bc01bd8249003637bbe5d7745fcb8502467f3a0b`.
+- Archive: `https://static.crates.io/crates/boring-sys/boring-sys-5.7.2.crate`
+- SHA-256: `2b7257387f6239f52b7eabeaf426e655f20a6e3def6e3825a55fbe2a1618e965`
+- Upstream Git revision: `4f0afb6111c5763c041156b6695165aefd254a63`.
+
+The BoringSSL sources in `deps/` are identical in 5.6.1 and 5.7.2, so the local
+BoringSSL patches carry over unchanged. `build/` keeps the 5.6.1-based local
+build script. From the 5.7.2 build script it imports only the `sha.h` and
+`slhdsa.h` bindgen headers, which `boring` 5.7.2 uses. The other 5.7.2 build
+changes (for example `BORING_BSSL_NO_LINK`, Windows support, computed Apple
+SDK names, and `BUILD_TESTING=OFF`) are not imported. On the next update, diff
+the upstream `build/` directory against the previous published crate.
 
 The local changes are:
 
@@ -25,7 +33,7 @@ The local changes are:
 
 For an update, extract the published crate, compare it with the previous
 published crate, and apply these local changes to the new source. Do not change
-only the package version. BoringSSL has no stable internal ABI. Version 5.6.1
+only the package version. BoringSSL has no stable internal ABI. Version 5.7.2
 uses `FromOpaque` in public functions to access `SSLImpl` and `SSLContext`.
 The hook still runs after ClientHello serialization and before `add_message`.
 
