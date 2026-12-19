@@ -123,6 +123,33 @@ class TimedPauseControllerTest {
             assertNull(authority.claimResume(checkNotNull(authority.snapshot()), true))
         }
 
+    @Test
+    fun `stopping a restored pause without a service clears pending cleanup`() =
+        runTest {
+            val authority =
+                com.poyka.ripdpi.data
+                    .testPauseAuthority()
+            val paused = authority.begin(Mode.Proxy, 300_000, authority.snapshotAuthority())
+            assertTrue(authority.transition(paused, PausePhase.Paused, null))
+            val controller =
+                TimedPauseController(
+                    RuntimeEnvironment.getApplication(),
+                    authority,
+                    com.poyka.ripdpi.data
+                        .testProfileRecovery(),
+                    TestServiceStateStore(),
+                    LiveVpnLockdownReader(),
+                    ServiceIntentArbiter(authority),
+                )
+
+            repeat(2) {
+                assertEquals(RuntimeStopOutcome.FullyReleased, controller.stop())
+                assertNull(authority.snapshot())
+                assertNull(controller.cleanupPending.value)
+            }
+            assertNull(authority.claimResume(paused, true))
+        }
+
     @Test fun `fully released pause retains chosen mode and explicit cancel fences old alarm`() =
         runTest {
             val authority =

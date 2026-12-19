@@ -252,8 +252,12 @@ class TimedPauseController
                 cancelAlarm(reserved.first)
                 if (!intentArbiter.isCurrent(lease)) return@withContext RuntimeStopOutcome.Superseded
                 setPauseBootEnabled(false)
-                val host = liveHost() ?: return@withContext RuntimeStopOutcome.FullyReleased
                 val pending = reserved.third
+                val host = liveHost()
+                if (host == null) {
+                    cleanupState.compareAndSet(pending, null)
+                    return@withContext RuntimeStopOutcome.FullyReleased
+                }
                 host.showPaused(pending)
                 val outcome =
                     withContext(NonCancellable) {

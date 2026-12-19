@@ -104,6 +104,11 @@ The app MUST allow an active eligible connection to pause for a chosen bounded d
 - **WHEN** the deadline arrives or the user explicitly cancels the pause
 - **THEN** cancellation atomically invalidates that intent; deadline delivery starts only a matching eligible lease, and the intent is cleared only after a positive matching applied-runtime acknowledgement. A stale callback never restarts a newer or cancelled intent, and Android-delayed or denied recovery is displayed honestly.
 
+#### Scenario: Cancel after process loss
+
+- **WHEN** the user cancels a stored pause with no service attached
+- **THEN** the screen clears the pause and pending cleanup. Another Stop has no effect. The old alarm cannot resume the connection.
+
 #### Scenario: Checked pause and cleanup
 
 - **WHEN** pause persistence or native cleanup fails
