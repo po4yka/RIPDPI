@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Report which navigation routes the Kaspresso UI journeys reach.
-
-A route counts as covered when any journey source names it as `Route.<Name>`.
-The report is informational and always exits 0.
-"""
+"""List static route references and verify critical journey outcomes from JUnit XML."""
 
 from __future__ import annotations
 
@@ -14,6 +10,30 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import REPO_ROOT as ROOT
+from validate_android_junit_results import validate
+
+CRITICAL_JOURNEYS = (
+    "settings.BackupRestoreKaspressoTest#exportedBackupHoldsTheRuleAndImportPreviewsIt",
+    "diagnostics.DiagnosticsScanProgressKaspressoTest#cancellingAScanLeavesTheProgressState",
+    "imports.SubscriptionImportKaspressoTest#linkThatIsNotASubscriptionIsRejectedAndSavesNothing",
+)
+
+
+def verify_journeys(results: Path) -> str:
+    lines = ["## Verified Kaspresso journeys", ""]
+    for journey in CRITICAL_JOURNEYS:
+        validate(
+            results / journey.split(".", 1)[0],
+            f"com.poyka.ripdpi.ui.journeys.{journey}",
+            expected_count=1,
+            expected_total_count=None,
+            minimum_total_count=None,
+            forbid_skips=True,
+        )
+        lines.append(f"- Passed `{journey}`")
+    return "\n".join(lines) + "\n"
+
+
 NAVIGATION_PATH = "kotlin/com/poyka/ripdpi/ui/navigation"
 ROUTE_FILES = (
     ROOT / "app/src/main" / NAVIGATION_PATH / "Route.kt",
@@ -41,11 +61,11 @@ def covered_routes(journey_sources: list[str], routes: list[str]) -> set[str]:
 def render(routes: list[str], covered: set[str]) -> str:
     missing = [route for route in routes if route not in covered]
     lines = [
-        "## Kaspresso route coverage",
+        "## Static Kaspresso route references",
         "",
-        f"{len(covered)} of {len(routes)} routes are reached by a journey.",
+        f"{len(covered)} of {len(routes)} routes appear in journey source. Execution is unverified.",
         "",
-        "Not covered: " + (", ".join(f"`{route}`" for route in missing) if missing else "none"),
+        "Not referenced: " + (", ".join(f"`{route}`" for route in missing) if missing else "none"),
     ]
     return "\n".join(lines) + "\n"
 
@@ -53,11 +73,18 @@ def render(routes: list[str], covered: set[str]) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--summary", type=Path, help="Append the Markdown report to this file (GITHUB_STEP_SUMMARY).")
+    parser.add_argument("--results", type=Path, help="Verify required outcomes in the per-area results directories.")
     args = parser.parse_args()
 
     routes = [route for file in ROUTE_FILES for route in leaf_routes(file.read_text(encoding="utf-8"))]
     sources = [path.read_text(encoding="utf-8") for path in sorted(JOURNEYS_DIR.rglob("*.kt"))]
     report = render(routes, covered_routes(sources, routes))
+    if args.results is not None:
+        try:
+            report += "\n" + verify_journeys(args.results)
+        except ValueError as error:
+            print(error, file=sys.stderr)
+            return 1
     print(report, end="")
     if args.summary:
         with args.summary.open("a", encoding="utf-8") as summary:

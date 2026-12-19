@@ -3118,10 +3118,6 @@ jobs:
           setup-rust: "false"
           setup-android-ndk: "false"
 
-      - name: Report Kaspresso route coverage
-        if: matrix.api == 37
-        run: python3 scripts/ci/kaspresso_route_coverage.py --summary "$GITHUB_STEP_SUMMARY"
-
       - name: Download instrumentation APK bundle
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -3172,6 +3168,12 @@ jobs:
             fi
           done
           exit "$status"
+
+      - name: Verify critical Kaspresso journeys and list route references
+        if: always()
+        run: |
+          python3 scripts/ci/kaspresso_route_coverage.py \
+            --results "$RUNNER_TEMP/android-ui-journeys-results" --summary "$GITHUB_STEP_SUMMARY"
 
       - name: Pull Kaspresso failure artifacts
         if: always()
