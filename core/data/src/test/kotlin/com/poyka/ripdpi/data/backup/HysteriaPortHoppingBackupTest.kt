@@ -37,22 +37,26 @@ class HysteriaPortHoppingBackupTest {
             ownershipGeneration = "owner",
         )
 
-    private fun document(variant: BackupVariant = BackupVariant.FULL) =
-        BackupExporter.export(
-            variant,
-            listOf(profile),
-            listOf(group),
-            emptyList(),
-            emptyMap(),
-            0L,
-            "test",
-        )
+    private fun document(
+        variant: BackupVariant = BackupVariant.FULL,
+        profiles: List<ProxyProfile> = listOf(profile),
+    ) = BackupExporter.export(
+        variant,
+        profiles,
+        listOf(group),
+        emptyList(),
+        emptyMap(),
+        0L,
+        "test",
+    )
 
     @Test
-    fun `full backup preserves hopping in profiles and group members`() {
-        val restored = BackupImporter.import(BackupSerializer.encodeToString(document()))
+    fun `full backup preserves hopping once in the group and retains separate profiles`() {
+        val separate = profile.copy(id = "separate")
+        val backup = document(profiles = listOf(profile, separate))
+        val restored = BackupImporter.import(BackupSerializer.encodeToString(backup))
         assertEquals(
-            profile,
+            separate,
             (BackupRestoreDecoder.decodeProfiles(restored).single() as ProfileDecodeResult.Decoded).profile,
         )
         assertEquals(group, restored.groups.single())
@@ -98,20 +102,20 @@ class HysteriaPortHoppingBackupTest {
                         "portHopInterval" to JsonPrimitive(interval),
                     ),
             )
-        val legacyProfile =
-            old(
-                raw
-                    .getValue("profiles")
-                    .jsonArray
-                    .single()
-                    .jsonObject,
-            )
         val rawGroup =
             raw
                 .getValue("groups")
                 .jsonArray
                 .single()
                 .jsonObject
+        val legacyProfile =
+            old(
+                rawGroup
+                    .getValue("members")
+                    .jsonArray
+                    .single()
+                    .jsonObject,
+            )
         val legacyGroup = JsonObject(rawGroup + ("members" to JsonArray(listOf(legacyProfile))))
         return JsonObject(
             raw + mapOf("profiles" to JsonArray(listOf(legacyProfile)), "groups" to JsonArray(listOf(legacyGroup))),

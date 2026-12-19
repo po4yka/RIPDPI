@@ -56,6 +56,13 @@ loops or captured rollback after-images to simulate atomic persistence.
   An empty group or a group that is no longer a selector MUST lose its active
   status and saved choice in the same transaction.
 
+#### Scenario: A group member also appears in the profile list
+
+- **WHEN** FULL export receives the same profile in a group and the profile list
+- **THEN** it MUST write that profile once, in the group. It MUST retain other
+  profiles in the top-level list. SHARE MUST remove group members and export
+  only the permitted profile fields. Restore MUST read both locations.
+
 #### Scenario: Restore fails
 
 - **WHEN** a restore fails before database commit

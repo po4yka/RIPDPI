@@ -29,7 +29,6 @@ import com.poyka.ripdpi.data.testing.testPauseAuthority
 import com.poyka.ripdpi.proto.AppSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
-import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -154,14 +153,7 @@ class BackupExportUseCaseTest {
 
             assertEquals("9.9.9", doc.appVersion)
             assertEquals(42L, doc.createdAtEpochMillis)
-            assertEquals(1, doc.profiles.size)
-            assertEquals(
-                "ss-1",
-                doc.profiles
-                    .single()
-                    .getValue("id")
-                    .jsonPrimitive.content,
-            )
+            assertTrue(doc.profiles.isEmpty())
             assertEquals(1, doc.groups.size)
             assertEquals(listOf(profile), doc.groups.single().members)
             assertEquals(1, doc.rules.size)
@@ -195,7 +187,7 @@ class BackupExportUseCaseTest {
             val full = useCase(groups = listOf(group)).gather(BackupVariant.FULL, "1.0.0", 0L)
             val share = useCase(groups = listOf(group)).gather(BackupVariant.SHARE, "1.0.0", 0L)
 
-            assertTrue("password" in full.profiles.single())
+            assertTrue(full.profiles.isEmpty())
             assertEquals(
                 "secret",
                 (

@@ -128,7 +128,7 @@ class BackupExportUseCase
                 }
             return BackupExporter.export(
                 variant = variant,
-                profiles = snapshot.groups.flatMap { it.members },
+                profiles = if (variant == BackupVariant.SHARE) snapshot.groups.flatMap { it.members } else emptyList(),
                 groups = snapshot.groups,
                 rules = snapshot.rules,
                 settings = snapshot.settings,

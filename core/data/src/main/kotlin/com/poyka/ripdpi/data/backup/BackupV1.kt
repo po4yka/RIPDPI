@@ -422,7 +422,7 @@ private val backupJson =
  * group's subscription secrets are stripped via [BackupGroupRedactor], and callers
  * must pass a SHARE-safe settings map.
  * For [BackupVariant.FULL], all fields are kept and [BackupV1.containsCredentials]
- * is set to `true`.
+ * is set to `true`. Only profiles outside the supplied group members need a top-level copy.
  */
 object BackupExporter {
     fun export(
@@ -435,8 +435,15 @@ object BackupExporter {
         appVersion: String,
         privateData: BackupPrivateDataV1? = null,
     ): BackupV1 {
+        val embedded: Set<ProxyProfile> =
+            if (variant == BackupVariant.FULL && profiles.isNotEmpty()) {
+                groups.flatMapTo(mutableSetOf()) { it.members }
+            } else {
+                emptySet()
+            }
         val profileObjects =
-            profiles.map { profile ->
+            profiles.mapNotNull { profile ->
+                if (profile in embedded) return@mapNotNull null
                 val raw = backupJson.encodeToJsonElement(ProxyProfile.serializer(), profile).jsonObject
                 val protocolKey =
                     raw["type"]?.jsonPrimitive?.content
