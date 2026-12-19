@@ -249,10 +249,12 @@ struct H2PreferringHttp1Server {
 
 impl H2PreferringHttp1Server {
     fn spawn() -> Self {
-        let certificate =
-            rcgen::generate_simple_self_signed(vec!["localhost".to_string()]).expect("self-signed certificate");
-        let cert_der = certificate.cert.der().clone();
-        let key_der = PrivateKeyDer::Pkcs8(certificate.signing_key.serialize_der().into());
+        let signing_key = rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256).expect("P-256 key");
+        let certificate = rcgen::CertificateParams::new(vec!["localhost".to_string()])
+            .and_then(|params| params.self_signed(&signing_key))
+            .expect("self-signed certificate");
+        let cert_der = certificate.der().clone();
+        let key_der = PrivateKeyDer::Pkcs8(signing_key.serialize_der().into());
         let mut config = ServerConfig::builder_with_provider(rustls::crypto::aws_lc_rs::default_provider().into())
             .with_safe_default_protocol_versions()
             .expect("aws-lc-rs provider supports default TLS versions")

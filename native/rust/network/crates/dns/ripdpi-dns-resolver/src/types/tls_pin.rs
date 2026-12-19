@@ -109,15 +109,12 @@ mod tests {
 
     #[test]
     fn pinned_certificate_requires_a_valid_handshake_signature() {
-        let certificate = rcgen::generate_simple_self_signed(vec!["localhost".into()]).unwrap();
-        let verifier = TlsPinVerifier::from_cert_sha256([sha256_array(certificate.cert.der())]);
+        let signing_key = rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256).unwrap();
+        let cert = rcgen::CertificateParams::new(vec!["localhost".into()]).unwrap().self_signed(&signing_key).unwrap();
+        let verifier = TlsPinVerifier::from_cert_sha256([sha256_array(cert.der())]);
         let random = SystemRandom::new();
-        let key = EcdsaKeyPair::from_pkcs8(
-            &ECDSA_P256_SHA256_ASN1_SIGNING,
-            &certificate.signing_key.serialize_der(),
-            &random,
-        )
-        .unwrap();
+        let key =
+            EcdsaKeyPair::from_pkcs8(&ECDSA_P256_SHA256_ASN1_SIGNING, &signing_key.serialize_der(), &random).unwrap();
         let message = b"TLS handshake transcript";
         let signature = key.sign(&random, message).unwrap();
         let mut encoded = vec![0x04, 0x03]; // ecdsa_secp256r1_sha256
@@ -127,9 +124,9 @@ mod tests {
         for tls13 in [false, true] {
             let verify = |data: &[u8]| {
                 if tls13 {
-                    verifier.verify_tls13_signature(data, certificate.cert.der(), &signed)
+                    verifier.verify_tls13_signature(data, cert.der(), &signed)
                 } else {
-                    verifier.verify_tls12_signature(data, certificate.cert.der(), &signed)
+                    verifier.verify_tls12_signature(data, cert.der(), &signed)
                 }
             };
             assert!(verify(message).is_ok());
