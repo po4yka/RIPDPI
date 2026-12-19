@@ -250,7 +250,7 @@ internal fun createDiagnosticsServices(
                                         ),
                                 )
                         },
-                    diagnosticsHomeCompositeRunService = FakeDiagnosticsHomeCompositeRunService(),
+                    diagnosticsHomeCompositeRunService = { FakeDiagnosticsHomeCompositeRunService() },
                     replayResultStore = ReplayResultStore(),
                     json = json,
                 ),

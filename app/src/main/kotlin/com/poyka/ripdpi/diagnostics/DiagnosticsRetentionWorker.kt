@@ -10,7 +10,7 @@ import androidx.work.WorkerParameters
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsHistoryRetentionStore
 import com.poyka.ripdpi.diagnostics.dpi.reach.purgeExpiredDiagnosticKeylogs
-import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveFileStore
+import com.poyka.ripdpi.diagnostics.export.DiagnosticsArchiveExporter
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import java.util.concurrent.TimeUnit
@@ -18,9 +18,11 @@ import java.util.concurrent.TimeUnit
 internal suspend fun trimDiagnosticsHistory(
     retentionDays: Int,
     retentionStore: DiagnosticsHistoryRetentionStore,
-) = retentionStore.trimOldData(retentionDays)
-
-internal suspend fun cleanupDiagnosticsPcapFiles(fileStore: DiagnosticsArchiveFileStore) = fileStore.cleanupPcapFiles()
+    archiveExporter: DiagnosticsArchiveExporter,
+) {
+    retentionStore.trimOldData(retentionDays)
+    archiveExporter.cleanupCache()
+}
 
 @HiltWorker
 class DiagnosticsRetentionWorker
@@ -30,16 +32,22 @@ class DiagnosticsRetentionWorker
         @Assisted workerParams: WorkerParameters,
         private val settingsRepository: AppSettingsRepository,
         private val retentionStore: DiagnosticsHistoryRetentionStore,
-        private val archiveFileStore: DiagnosticsArchiveFileStore,
+        private val archiveExporter: DiagnosticsArchiveExporter,
     ) : CoroutineWorker(appContext, workerParams) {
         override suspend fun doWork(): Result =
             runCatching {
                 purgeExpiredDiagnosticKeylogs(applicationContext.filesDir)
-                trimDiagnosticsHistory(settingsRepository.snapshot().diagnosticsHistoryRetentionDays, retentionStore)
-                cleanupDiagnosticsPcapFiles(archiveFileStore)
+                trimDiagnosticsHistory(
+                    settingsRepository.snapshot().diagnosticsHistoryRetentionDays,
+                    retentionStore,
+                    archiveExporter,
+                )
             }.fold(
                 onSuccess = { Result.success() },
-                onFailure = { Result.retry() },
+                onFailure = { failure ->
+                    if (failure is kotlinx.coroutines.CancellationException || failure !is Exception) throw failure
+                    Result.retry()
+                },
             )
 
         companion object {

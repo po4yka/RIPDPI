@@ -150,7 +150,7 @@ internal abstract class DiagnosticsArchiveExporterTestBase {
                                     nativeLibraries = emptyList(),
                                 )
                         },
-                    diagnosticsHomeCompositeRunService = compositeRunService,
+                    diagnosticsHomeCompositeRunService = { compositeRunService },
                     replayResultStore = ReplayResultStore(),
                     json = json,
                 ),
@@ -561,6 +561,48 @@ internal class DiagnosticsArchiveExporterTest : DiagnosticsArchiveExporterTestBa
             assertTrue(stores.exportsState.value.isEmpty())
             val archiveDir = context.cacheDir.resolve(DiagnosticsArchiveFormat.directoryName)
             assertTrue(archiveDir.listFiles().orEmpty().isEmpty())
+        }
+
+    @Test
+    fun `periodic cleanup expires archives over 72 hours and cleans captures in the same pass`() =
+        runTest {
+            val context = TestContext()
+            val stores = FakeDiagnosticsHistoryStores()
+            val capture = context.cacheDir.resolve("expired.pcap").apply { writeText("expired") }
+            val exporter =
+                createArchiveExporterForTest(
+                    stores,
+                    context,
+                    false,
+                    compositeRunService,
+                    json,
+                    cleanupCaptureStorage = { check(capture.delete()) },
+                )
+            val dir = context.cacheDir.resolve(DiagnosticsArchiveFormat.directoryName).apply { mkdirs() }
+            val files =
+                listOf(73L, 71L).map { hours ->
+                    dir.resolve("${DiagnosticsArchiveFormat.fileNamePrefix}$hours.zip").apply {
+                        writeText("archive")
+                        assertTrue(setLastModified(1_700_000_000_000L - hours * 3_600_000L))
+                    }
+                }
+            stores.exportsState.value =
+                files.map {
+                    ExportRecordEntity(
+                        id = it.name,
+                        sessionId = null,
+                        uri = it.absolutePath,
+                        fileName = it.name,
+                        createdAt = it.lastModified(),
+                    )
+                }
+
+            exporter.cleanupCache()
+
+            assertFalse(capture.exists())
+            assertFalse(files.first().exists())
+            assertTrue(files.last().exists())
+            assertEquals(listOf(files.last().absolutePath), stores.exportsState.value.map { it.uri })
         }
 
     @Test

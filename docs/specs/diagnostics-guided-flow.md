@@ -113,3 +113,11 @@ The app MUST NOT claim an IP or SNI blocking mechanism from one transport failur
 - **THEN** only that category is cleared. Exported copies outside the app remain intact.
 - **WHEN** the runtime, a scan, a capture or an export is active
 - **THEN** the app refuses deletion and permits a retry after the operation ends.
+
+### Requirement: Periodic diagnostics retention
+
+#### Scenario: An archive expires while the process stays alive
+
+- **WHEN** periodic retention runs without a new export
+- **THEN** the archive owner MUST remove ZIP files older than 72 hours and their records, reconcile prepared exports and clean packet captures under the export lock.
+- **AND** scheduled cleanup MUST work without loading the native scan engine.

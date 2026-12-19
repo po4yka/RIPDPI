@@ -160,6 +160,7 @@ internal fun createArchiveExporterForTest(
                 .toFile(),
         ),
     developerAnalyticsSource: DeveloperAnalyticsSource = NoopDeveloperAnalyticsSource,
+    cleanupCaptureStorage: suspend () -> Unit = {},
     preparedManager: com.poyka.ripdpi.diagnostics.export.prepared.DiagnosticsPreparedExportManager =
         preparedExportManagerForTest(context, stores, json),
 ): DefaultDiagnosticsArchiveExporter {
@@ -184,7 +185,7 @@ internal fun createArchiveExporterForTest(
                 fileLogWriter = fileLogWriter,
                 startupJournal = NoopStartupJournal,
                 buildInfoProvider = archiveTestBuildInfoProvider(),
-                diagnosticsHomeCompositeRunService = compositeRunService,
+                diagnosticsHomeCompositeRunService = { compositeRunService },
                 replayResultStore = ReplayResultStore(),
                 json = json,
             ),
@@ -204,6 +205,7 @@ internal fun createArchiveExporterForTest(
         fileStore =
             DiagnosticsArchiveFileStore(
                 cacheDir = context.cacheDir,
+                cleanupCaptureStorage = cleanupCaptureStorage,
                 clock = DiagnosticsArchiveClock { 1_700_000_000_000L },
             ),
         zipWriter = DiagnosticsArchiveZipWriter(),

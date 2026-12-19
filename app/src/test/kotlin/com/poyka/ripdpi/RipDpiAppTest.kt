@@ -5,11 +5,13 @@ import android.content.ComponentCallbacks2
 import android.util.Log
 import androidx.work.Data
 import androidx.work.ForegroundUpdater
+import androidx.work.ListenableWorker
 import androidx.work.ProgressUpdater
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import androidx.work.impl.utils.taskexecutor.WorkManagerTaskExecutor
 import com.poyka.ripdpi.data.runtime.ApplicationCoroutineScopeTerminator
+import com.poyka.ripdpi.data.testing.LegacyProfileKeyStore
 import com.poyka.ripdpi.diagnostics.DiagnosticsRetentionWorker
 import com.poyka.ripdpi.subscription.SubscriptionAutoUpdateWorker
 import dagger.hilt.android.internal.modules.ApplicationContextModule
@@ -20,6 +22,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -83,6 +86,12 @@ class AppWorkerFactoryTest {
                 "Diagnostics retention must have a generated Hilt binding",
                 retention is DiagnosticsRetentionWorker,
             )
+            LegacyProfileKeyStore().use {
+                assertEquals(
+                    ListenableWorker.Result.success(),
+                    runBlocking(Dispatchers.IO) { (retention as DiagnosticsRetentionWorker).doWork() },
+                )
+            }
         } finally {
             app.applicationCoroutineScopeTerminator.terminate()
         }

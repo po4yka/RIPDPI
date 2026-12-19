@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Named
+import javax.inject.Provider
 
 internal class DiagnosticsArchiveSourceLoader
     @Inject
@@ -47,7 +48,7 @@ internal class DiagnosticsArchiveSourceLoader
         private val fileLogWriter: FileLogWriter,
         private val startupJournal: StartupJournal,
         private val buildInfoProvider: DiagnosticsArchiveBuildInfoProvider,
-        private val diagnosticsHomeCompositeRunService: DiagnosticsHomeCompositeRunService,
+        private val diagnosticsHomeCompositeRunService: Provider<DiagnosticsHomeCompositeRunService>,
         private val replayResultStore: ReplayResultStore,
         @param:Named("diagnosticsJson")
         private val json: Json,
@@ -223,7 +224,7 @@ internal class DiagnosticsArchiveSourceLoader
             )
 
         internal suspend fun getCompletedHomeRun(runId: String): DiagnosticsHomeCompositeOutcome? =
-            diagnosticsHomeCompositeRunService.getCompletedRun(runId)
+            diagnosticsHomeCompositeRunService.get().getCompletedRun(runId)
     }
 
 internal fun diagnosticsArchiveCaptureFailureLogText(

@@ -351,7 +351,7 @@ class DeveloperAnalyticsAllowListTest {
                         ),
                     startupJournal = NoopStartupJournal,
                     buildInfoProvider = buildInfoProvider(),
-                    diagnosticsHomeCompositeRunService = compositeRunService,
+                    diagnosticsHomeCompositeRunService = { compositeRunService },
                     replayResultStore = ReplayResultStore(),
                     json = json,
                 ),

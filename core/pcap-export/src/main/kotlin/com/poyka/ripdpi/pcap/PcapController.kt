@@ -20,6 +20,7 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
 import java.nio.channels.Channels
+import java.nio.file.Files
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -69,6 +70,7 @@ class PcapController
 
         suspend fun cleanupCaptures(captureDir: File = captureDirectory): Unit =
             withContext(Dispatchers.IO) {
+                if (Files.notExists(captureDir.toPath())) return@withContext
                 if (PcapBridge.jniPcapListCaptures(captureDir.absolutePath, cleanupOnly = true) == null) {
                     throw IOException("Native capture storage cleanup failed")
                 }
