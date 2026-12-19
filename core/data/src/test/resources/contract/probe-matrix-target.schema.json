@@ -11,7 +11,7 @@
     "endpoint": { "type": "string", "minLength": 1 },
     "expected_xray_version": { "type": "string", "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+" },
     "expected_mtg_version": { "const": "v2.2.8" },
-    "expected_mtproto_helper_version": { "const": "gotd-v0.160.0" },
+    "expected_mtproto_helper_version": { "const": "gotd-v0.179.0" },
     "protocols": {
       "type": "object",
       "required": ["mtproto", "xhttp-vless", "xhttp-trojan", "tcp-trojan", "tls-non-443"],
