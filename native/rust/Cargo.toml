@@ -212,7 +212,7 @@ log = "0.4"
 loom = "0.7"
 metrics = "0.25"
 lru = "0.19"
-maxminddb = "0.33"
+maxminddb = "0.34"
 memmap2 = "0.9.12"
 mlua = "0.12"
 nix = { version = "0.32", features = ["net", "ioctl", "fs", "mman", "signal", "process", "uio", "zerocopy"] }
@@ -251,8 +251,8 @@ url = "2"
 # update cannot silently swap in a vendored-BoringSSL revision that
 # renames or removes any of those symbols. See
 # docs/design/reality-boringssl-patch.md.
-boring = "=5.6.1"
-tokio-boring = "=5.6.1"
+boring = "=5.7.2"
+tokio-boring = "=5.7.2"
 webpki-roots = "1.0"
 flume = "0.12"
 crossbeam-queue = "0.3"
