@@ -56,6 +56,10 @@ pre-commit:
       glob: "*.{kt,rs,toml}"
       run: python3 scripts/ci/check_architecture_health.py --staged
 
+    comment-ratchet:
+      glob: "{*.{rs,kt,kts,java,py,sh},config/comments/comment-ratchet-baseline.json}"
+      run: python3 scripts/ci/check_comment_ratchet.py
+
     structure:
       glob: "{*.{kt,rs},config/static/structure-enforced-scopes.txt,scripts/ci/check_structure.py}"
       run: python3 scripts/ci/check_structure.py --check

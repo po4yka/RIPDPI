@@ -160,5 +160,22 @@ class RenameSourcesTests(unittest.TestCase):
         self.assertEqual(sources, {"a_moved.rs": "a.rs", "b_moved.rs": "b.rs", "c_moved.rs": "c.rs"})
 
 
+class SourceListingTests(unittest.TestCase):
+    def test_a_new_file_counts_before_git_add_and_an_ignored_file_never_does(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True, capture_output=True)
+            (root / ".gitignore").write_text("build/\n")
+            (root / "build").mkdir()
+            (root / "build" / "generated.rs").write_text("// generated\nfn g() {}\n")
+            (root / "tracked.rs").write_text("fn t() {}\n")
+            subprocess.run(["git", "add", "tracked.rs"], cwd=root, check=True, capture_output=True)
+            (root / "new.rs").write_text("// note\nfn n() {}\n")
+
+            counts = sut.measure(root)
+
+        self.assertEqual(counts, {"new.rs": 1})
+
+
 if __name__ == "__main__":
     unittest.main()

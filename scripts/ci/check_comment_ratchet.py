@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Ratchet gate that bans new source comments.
 
-Every tracked source file may keep at most the comment lines recorded in
+Every source file that git tracks or would add may keep at most the comment lines recorded in
 config/comments/comment-ratchet-baseline.json. A file not in the baseline may
 have none. The baseline can only shrink: --update and --against refuse to raise
 an entry, except that the count of a removed file may move to a new file.
@@ -19,6 +19,9 @@ import sys
 import tokenize
 from collections import Counter
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _common import worktree_files
 
 ROOT = Path(__file__).resolve().parents[2]
 BASELINE_PATH = "config/comments/comment-ratchet-baseline.json"
@@ -252,25 +255,22 @@ def changed_code(root: Path, rev: str) -> list[str]:
 
 
 def list_comments(root: Path, prefix: str) -> None:
-    for path in tracked_sources(root):
+    for path in source_files(root):
         if path.startswith(prefix) and (root / path).is_file():
             text = (root / path).read_text(encoding="utf-8", errors="replace")
             for number, body in counted_lines(path, text).items():
                 print(f"{path}:{number}: {body}")
 
 
-def tracked_sources(root: Path) -> list[str]:
+def source_files(root: Path) -> list[str]:
     patterns = [f"*{suffix}" for suffix in sorted(C_LIKE | HASH)]
-    listed = git(root, "ls-files", "-z", "--", *patterns).split("\0")
-    return [p for p in listed if p and not p.startswith(EXCLUDED_PREFIXES)]
+    return [p for p in worktree_files(root, *patterns) if not p.startswith(EXCLUDED_PREFIXES)]
 
 
 def measure(root: Path) -> dict[str, int]:
     counts: dict[str, int] = {}
-    for path in tracked_sources(root):
+    for path in source_files(root):
         file = root / path
-        if not file.is_file():
-            continue
         count = count_comments(path, file.read_text(encoding="utf-8", errors="replace"))
         if count:
             counts[path] = count
@@ -376,7 +376,7 @@ def main(argv: list[str] | None = None) -> int:
     grown, shrunk = compare(current, baseline)
     if grown:
         print("New comments are banned. Delete them, or move decisions to docs/adr/ (see the delete-comment skill).")
-        print("For a renamed or split file, run --update to move the count of the removed path:")
+        print("For a renamed or split file, `git add` it and run --update to move the count of the removed path:")
         print("\n".join(f"  {line}" for line in grown))
         return 1
     if shrunk:
