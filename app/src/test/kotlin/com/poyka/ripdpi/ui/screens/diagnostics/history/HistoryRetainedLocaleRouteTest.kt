@@ -75,6 +75,7 @@ class HistoryRetainedLocaleRouteTest {
                 diagnosticsHistorySource = source,
                 historyDetailLoader = DefaultHistoryDetailLoader(source, rawSessionLoader),
                 diagnosticsBootstrapper = FakeHistoryDiagnosticsBootstrapper(),
+                dispatchers = historyDispatchers(),
                 historyUiStateFactory = HistoryUiStateFactory(core, connectionFactory, sessionMapper),
             )
         val configuration = mutableStateOf(Configuration(context.resources.configuration))

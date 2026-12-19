@@ -40,38 +40,15 @@ internal class HistoryUiStateFactory
             return { row -> coreSupport.toEventUiModel(row).matches(filter) }
         }
 
-        fun buildUiState(
-            repositorySnapshot: HistoryRepositorySnapshot,
-            selectedSection: HistorySection,
+        fun connections(
+            rows: List<DiagnosticConnectionSession>,
             connectionFilters: HistoryConnectionFilterState,
-            diagnosticsFilters: HistoryDiagnosticsFilterState,
-            eventFilters: HistoryEventFilterState,
-            detailState: HistoryDetailState,
         ): HistoryUiState {
             val connectionRows =
-                repositorySnapshot.connectionSessions.map(connectionDetailUiFactory::toConnectionRowUiModel)
+                rows.map(connectionDetailUiFactory::toConnectionRowUiModel)
             val filteredConnections = connectionRows.filter { it.matches(connectionFilters) }
-            val diagnosticsRows = repositorySnapshot.scanSessions.map(coreSupport::toSessionRowUiModel)
-            val filteredDiagnostics = diagnosticsRows.filter { it.matches(diagnosticsFilters) }
-            val eventModels = repositorySnapshot.nativeEvents.map(coreSupport::toEventUiModel)
-            val filteredEvents = eventModels.filter { it.matches(eventFilters) }
-
-            val groupedEvents = groupConsecutiveEvents(filteredEvents)
-            val matchingEventIds = filteredEvents.mapTo(hashSetOf()) { it.id }
-            val selectedConnection =
-                detailState.selectedConnectionDetail?.let(
-                    connectionDetailUiFactory::toConnectionDetail,
-                )
-            val selectedDiagnostics =
-                detailState.selectedDiagnosticsDetail?.let {
-                    diagnosticsSessionDetailUiMapper.toSessionDetailUiModel(it, showSensitiveDetails = false)
-                }
-
             return HistoryUiState(
-                selectedSection = selectedSection,
                 hasConnectionHistory = connectionRows.isNotEmpty(),
-                hasDiagnosticsHistory = diagnosticsRows.isNotEmpty(),
-                hasEventHistory = eventModels.isNotEmpty(),
                 connections =
                     HistoryConnectionsUiModel(
                         filters =
@@ -83,10 +60,45 @@ internal class HistoryUiStateFactory
                         sessions = filteredConnections.toImmutableList(),
                         modes = connectionRows.map { it.serviceMode }.distinct().toImmutableList(),
                         statuses = connectionRows.map { it.connectionState }.distinct().toImmutableList(),
-                        focusedSessionId = detailState.selectedConnectionDetail?.session?.id,
                     ),
+            )
+        }
+
+        fun scans(
+            rows: List<DiagnosticScanSession>,
+            diagnosticsFilters: HistoryDiagnosticsFilterState,
+            detailState: HistoryDetailState,
+        ): HistoryUiState {
+            val diagnosticsRows = rows.map(coreSupport::toSessionRowUiModel)
+            val filteredDiagnostics = diagnosticsRows.filter { it.matches(diagnosticsFilters) }
+            return HistoryUiState(
+                hasDiagnosticsHistory = diagnosticsRows.isNotEmpty(),
                 diagnostics =
                     diagnosticsSessions(diagnosticsFilters, diagnosticsRows, filteredDiagnostics, detailState),
+                selectedMatrixPairing =
+                    detailState.selectedDiagnosticsDetail?.let {
+                        selectiveMatrixPairing(
+                            it,
+                            rows,
+                            diagnosticsRows,
+                            detailState.matrixPair,
+                        )
+                    },
+            )
+        }
+
+        fun events(
+            rows: List<DiagnosticEvent>,
+            eventFilters: HistoryEventFilterState,
+            selectedId: String?,
+        ): HistoryUiState {
+            val eventModels = rows.map(coreSupport::toEventUiModel)
+            val filteredEvents = eventModels.filter { it.matches(eventFilters) }
+
+            val groupedEvents = groupConsecutiveEvents(filteredEvents)
+            val matchingEventIds = filteredEvents.mapTo(hashSetOf()) { it.id }
+            return HistoryUiState(
+                hasEventHistory = eventModels.isNotEmpty(),
                 events =
                     DiagnosticsEventsUiModel(
                         filters =
@@ -99,11 +111,11 @@ internal class HistoryUiStateFactory
                         events = filteredEvents.toImmutableList(),
                         availableSources = eventModels.map { it.source }.distinct().toImmutableList(),
                         availableSeverities = eventModels.map { it.severity }.distinct().toImmutableList(),
-                        focusedEventId = detailState.selectedEventId,
+                        focusedEventId = selectedId,
                     ),
                 groupedEvents = groupedEvents.toImmutableList(),
                 eventTimeline =
-                    repositorySnapshot.nativeEvents
+                    rows
                         .map { event ->
                             HistoryEventIdentityUiModel(
                                 id = event.id,
@@ -111,21 +123,51 @@ internal class HistoryUiStateFactory
                                 matchesFilters = event.id in matchingEventIds,
                             )
                         }.toImmutableList(),
+                selectedEvent = eventModels.firstOrNull { it.id == selectedId },
+            )
+        }
+
+        fun details(detailState: HistoryDetailState): HistoryUiState {
+            val selectedConnection =
+                detailState.selectedConnectionDetail?.let(
+                    connectionDetailUiFactory::toConnectionDetail,
+                )
+            val selectedDiagnostics =
+                detailState.selectedDiagnosticsDetail?.let {
+                    diagnosticsSessionDetailUiMapper.toSessionDetailUiModel(it, showSensitiveDetails = false)
+                }
+
+            return HistoryUiState(
+                connections =
+                    HistoryConnectionsUiModel(
+                        focusedSessionId = detailState.selectedConnectionDetail?.session?.id,
+                    ),
                 selectedConnectionDetail = selectedConnection,
                 selectedDiagnosticsDetail = selectedDiagnostics,
-                selectedMatrixPairing =
-                    detailState.selectedDiagnosticsDetail?.let {
-                        selectiveMatrixPairing(
-                            it,
-                            repositorySnapshot.scanSessions,
-                            diagnosticsRows,
-                            detailState.matrixPair,
-                        )
-                    },
-                selectedEvent = eventModels.firstOrNull { it.id == detailState.selectedEventId },
             )
         }
     }
+
+internal fun combineHistory(
+    connections: HistoryUiState,
+    scans: HistoryUiState,
+    events: HistoryUiState,
+    details: HistoryUiState,
+    section: HistorySection,
+): HistoryUiState =
+    events.copy(
+        selectedSection = section,
+        connections = connections.connections.copy(focusedSessionId = details.connections.focusedSessionId),
+        hasConnectionHistory = connections.hasConnectionHistory,
+        diagnostics = scans.diagnostics,
+        hasDiagnosticsHistory = scans.hasDiagnosticsHistory,
+        selectedConnectionDetail = details.selectedConnectionDetail,
+        selectedDiagnosticsDetail = details.selectedDiagnosticsDetail,
+        selectedMatrixPairing =
+            scans.selectedMatrixPairing?.takeIf {
+                scans.diagnostics.focusedSessionId == details.selectedDiagnosticsDetail?.session?.id
+            },
+    )
 
 private fun diagnosticsSessions(
     filters: HistoryDiagnosticsFilterState,

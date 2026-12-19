@@ -99,3 +99,8 @@ The app MUST require verified recovery for the same DNS question on the current 
 - **WHEN** a user searches or filters connections, diagnostic sessions or events
 - **THEN** history MUST search all retained rows in bounded pages with stable ordering for equal timestamps.
 - **AND** matching MUST include localized display labels. Clearing filters MUST restore the recent list.
+
+#### Scenario: Only the event query changes
+
+- **WHEN** the user edits an event filter with a saved scan open
+- **THEN** the app MUST keep the rendered scan detail and connection rows. History projections MUST run on the background dispatcher and update on locale changes.

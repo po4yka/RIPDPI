@@ -476,3 +476,32 @@ internal class FakeHistoryDiagnosticsDetailLoader : DiagnosticsDetailLoader {
         id: String,
     ): BypassApproachDetail = throw UnsupportedOperationException("Unused in history tests")
 }
+
+internal data class HistoryRepositorySnapshot(
+    val connectionSessions: List<DiagnosticConnectionSession> = emptyList(),
+    val scanSessions: List<DiagnosticScanSession> = emptyList(),
+    val nativeEvents: List<DiagnosticEvent> = emptyList(),
+)
+
+internal fun HistoryUiStateFactory.buildUiState(
+    repositorySnapshot: HistoryRepositorySnapshot,
+    selectedSection: HistorySection,
+    connectionFilters: HistoryConnectionFilterState,
+    diagnosticsFilters: HistoryDiagnosticsFilterState,
+    eventFilters: HistoryEventFilterState,
+    detailState: HistoryDetailState,
+): HistoryUiState =
+    combineHistory(
+        connections(repositorySnapshot.connectionSessions, connectionFilters),
+        scans(repositorySnapshot.scanSessions, diagnosticsFilters, detailState),
+        events(repositorySnapshot.nativeEvents, eventFilters, detailState.selectedEventId),
+        details(detailState),
+        selectedSection,
+    )
+
+internal fun historyDispatchers() =
+    com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers(
+        kotlinx.coroutines.Dispatchers.Main,
+        kotlinx.coroutines.Dispatchers.Main,
+        kotlinx.coroutines.Dispatchers.Main,
+    )

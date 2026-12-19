@@ -38,6 +38,29 @@ class HistoryViewModelTest {
         )
 
     @Test
+    fun `event search keeps the already rendered diagnostic detail`() =
+        runTest {
+            val loader = FakeHistoryDetailLoader().apply { diagnosticsDetails["scan-1"] = historyDiagnosticsDetail() }
+            val model =
+                HistoryViewModel(
+                    FakeDiagnosticsHistorySource(),
+                    loader,
+                    FakeHistoryDiagnosticsBootstrapper(),
+                    uiStateFactory,
+                    historyDispatchers(),
+                )
+            val collector = backgroundScope.launch { model.uiState.collect {} }
+            model.selectDiagnosticsSession("scan-1")
+            advanceUntilIdle()
+            val before = requireNotNull(model.uiState.value.selectedDiagnosticsDetail)
+            model.setEventSearch("query")
+            advanceUntilIdle()
+            assertEquals("query", model.uiState.value.events.filters.search)
+            org.junit.Assert.assertSame(before, model.uiState.value.selectedDiagnosticsDetail)
+            collector.cancel()
+        }
+
+    @Test
     fun `search finds retained matches beyond the latest page in all three sections`() =
         runTest {
             val source =
@@ -55,6 +78,7 @@ class HistoryViewModelTest {
                     FakeHistoryDetailLoader(),
                     FakeHistoryDiagnosticsBootstrapper(),
                     uiStateFactory,
+                    historyDispatchers(),
                 )
             val collector = backgroundScope.launch { model.uiState.collect {} }
             model.setConnectionSearch("NEEDLE")
@@ -102,6 +126,7 @@ class HistoryViewModelTest {
                     diagnosticsHistorySource = timeline,
                     historyDetailLoader = detailLoader,
                     diagnosticsBootstrapper = diagnosticsBootstrapper,
+                    dispatchers = historyDispatchers(),
                     historyUiStateFactory = uiStateFactory,
                 )
 
@@ -144,6 +169,7 @@ class HistoryViewModelTest {
                     diagnosticsHistorySource = FakeDiagnosticsHistorySource(),
                     historyDetailLoader = FakeHistoryDetailLoader(),
                     diagnosticsBootstrapper = FakeHistoryDiagnosticsBootstrapper(),
+                    dispatchers = historyDispatchers(),
                     historyUiStateFactory = uiStateFactory,
                 )
 
@@ -175,6 +201,7 @@ class HistoryViewModelTest {
                     diagnosticsHistorySource = timeline,
                     historyDetailLoader = detailLoader,
                     diagnosticsBootstrapper = FakeHistoryDiagnosticsBootstrapper(),
+                    dispatchers = historyDispatchers(),
                     historyUiStateFactory = uiStateFactory,
                 )
 
@@ -219,6 +246,7 @@ class HistoryViewModelTest {
                     diagnosticsHistorySource = timeline,
                     historyDetailLoader = detailLoader,
                     diagnosticsBootstrapper = FakeHistoryDiagnosticsBootstrapper(),
+                    dispatchers = historyDispatchers(),
                     historyUiStateFactory = uiStateFactory,
                 )
             val collector = backgroundScope.launch { viewModel.uiState.collect {} }

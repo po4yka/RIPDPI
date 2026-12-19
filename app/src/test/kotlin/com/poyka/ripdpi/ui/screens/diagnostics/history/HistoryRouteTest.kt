@@ -61,6 +61,7 @@ class HistoryRouteTest {
             diagnosticsHistorySource = FakeDiagnosticsHistorySource(),
             historyDetailLoader = FakeHistoryDetailLoader(),
             diagnosticsBootstrapper = diagnosticsBootstrapper,
+            dispatchers = historyDispatchers(),
             historyUiStateFactory =
                 HistoryUiStateFactory(
                     coreSupport = coreSupport,

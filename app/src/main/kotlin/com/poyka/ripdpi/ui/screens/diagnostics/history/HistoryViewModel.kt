@@ -13,8 +13,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -29,6 +31,7 @@ class HistoryViewModel
         historyDetailLoader: HistoryDetailLoader,
         private val diagnosticsBootstrapper: DiagnosticsBootstrapper,
         historyUiStateFactory: HistoryUiStateFactory,
+        dispatchers: com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers,
     ) : ViewModel() {
         private var initialized = false
         private val selectedSectionRequest = MutableStateFlow(HistorySection.Connections)
@@ -61,65 +64,59 @@ class HistoryViewModel
                 detailState = detailState,
             )
 
-        private val repositorySnapshot =
-            combine(
-                historyPages(
-                    connectionFilters,
-                    localeState,
-                    120,
-                    diagnosticsHistorySource::observeConnectionSessions,
-                    historyUiStateFactory::matchesConnection,
-                    { it.startedAt to it.id },
-                ),
-                historyPages(
-                    diagnosticsFilters,
-                    localeState,
-                    120,
-                    diagnosticsHistorySource::observeDiagnosticsSessions,
-                    historyUiStateFactory::matchesScan,
-                    { it.startedAt to it.id },
-                ),
-                historyPages(
-                    eventFilters,
-                    localeState,
-                    250,
-                    diagnosticsHistorySource::observeNativeEvents,
-                    historyUiStateFactory::matchesEvent,
-                    { it.createdAt to it.id },
-                ),
-            ) { connectionSessions, scanSessions, nativeEvents ->
-                HistoryRepositorySnapshot(
-                    connectionSessions = connectionSessions,
-                    scanSessions = scanSessions,
-                    nativeEvents = nativeEvents,
-                )
+        private val connections =
+            historyPages(
+                connectionFilters,
+                localeState,
+                120,
+                diagnosticsHistorySource::observeConnectionSessions,
+                historyUiStateFactory::matchesConnection,
+                { it.startedAt to it.id },
+            ).map { (filters, rows) -> historyUiStateFactory.connections(rows, filters) }
+
+        private val scans =
+            historyPages(
+                diagnosticsFilters,
+                localeState,
+                120,
+                diagnosticsHistorySource::observeDiagnosticsSessions,
+                historyUiStateFactory::matchesScan,
+                { it.startedAt to it.id },
+            ).combine(
+                detailState
+                    .map {
+                        HistoryDetailState(
+                            selectedDiagnosticsDetail = it.selectedDiagnosticsDetail,
+                            matrixPair = it.matrixPair,
+                        )
+                    }.distinctUntilChanged(),
+            ) { (filters, rows), detail ->
+                historyUiStateFactory.scans(rows, filters, detail)
             }
 
-        val uiState: StateFlow<HistoryUiState> =
-            combine(
-                repositorySnapshot,
-                selectedSectionRequest,
-                connectionFilters,
-                diagnosticsFilters,
+        private val events =
+            historyPages(
                 eventFilters,
-                detailState,
-                refreshing,
                 localeState,
-            ) { values ->
-                historyUiStateFactory
-                    .buildUiState(
-                        repositorySnapshot = values[0] as HistoryRepositorySnapshot,
-                        selectedSection = values[1] as HistorySection,
-                        connectionFilters = values[2] as HistoryConnectionFilterState,
-                        diagnosticsFilters = values[3] as HistoryDiagnosticsFilterState,
-                        eventFilters = values[4] as HistoryEventFilterState,
-                        detailState = values[5] as HistoryDetailState,
-                    ).copy(isRefreshing = values[6] as Boolean)
-            }.stateIn(
-                scope = viewModelScope,
-                started = SharingStarted.WhileSubscribed(5_000),
-                initialValue = HistoryUiState(isLoading = true),
-            )
+                250,
+                diagnosticsHistorySource::observeNativeEvents,
+                historyUiStateFactory::matchesEvent,
+                { it.createdAt to it.id },
+            ).combine(detailState.map { it.selectedEventId }.distinctUntilChanged()) { (filters, rows), id ->
+                historyUiStateFactory.events(rows, filters, id)
+            }
+
+        private val details = combine(detailState, localeState) { detail, _ -> historyUiStateFactory.details(detail) }
+
+        val uiState: StateFlow<HistoryUiState> =
+            combine(connections, scans, events, details, selectedSectionRequest, ::combineHistory)
+                .combine(refreshing) { state, active -> state.copy(isRefreshing = active) }
+                .flowOn(dispatchers.default)
+                .stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(5_000),
+                    initialValue = HistoryUiState(isLoading = true),
+                )
 
         fun onLocaleChanged(localeTags: String) {
             localeState.value = localeTags
@@ -208,10 +205,10 @@ private fun <T, F> historyPages(
     observe: (Int, Long?, String?) -> Flow<List<T>>,
     predicate: (F) -> ((T) -> Boolean)?,
     key: (T) -> Pair<Long, String>,
-): Flow<List<T>> =
-    combine(filters, locale) { current, _ -> predicate(current) }.flatMapLatest { matches ->
+): Flow<Pair<F, List<T>>> =
+    combine(filters, locale) { current, _ -> current to predicate(current) }.flatMapLatest { (filter, matches) ->
         observe(size, null, null).conflate().map { recent ->
-            if (matches == null || recent.size < size) return@map recent
+            if (matches == null || recent.size < size) return@map filter to recent
             val rows = recent.toMutableList()
             var cursor = key(recent.last())
             do {
@@ -220,6 +217,6 @@ private fun <T, F> historyPages(
                 if (page.isEmpty()) break
                 cursor = key(page.last())
             } while (page.size == size)
-            rows
+            filter to rows
         }
     }
