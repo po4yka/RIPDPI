@@ -298,8 +298,9 @@ release-preflight tag window_start started_at:
 ci: task-check lint lint-rust test test-rust ci-gates
 
 # Run the offline source gates that CI runs but lefthook does not (about 3 minutes;
-# the Rust API snapshot check takes most of it). verify_jni_readiness_mapping.py
-# stays CI-only because it needs a release R8 mapping.
+# the Rust API snapshot check takes most of it), then the CI Rust lint script when
+# CI would run its rust-lint job for the changes since origin/main.
+# verify_jni_readiness_mapping.py stays CI-only because it needs a release R8 mapping.
 [group('ci')]
 ci-gates:
     python3 scripts/ci/check_architecture_health.py --check
@@ -317,6 +318,7 @@ ci-gates:
     bash scripts/ci/check-locale-parity.sh
     bash scripts/ci/check-translation-export.sh
     python3 scripts/ci/check_rust_api_snapshots.py
+    python3 scripts/ci/rust_lint_gate.py
 
 # Check that the crates in [workspace.metadata.ripdpi.ios-check] compile for iOS.
 # Needs macOS with Xcode and `rustup target add aarch64-apple-ios`.

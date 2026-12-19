@@ -7,6 +7,8 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")"/../.. && pwd)"
 manifests=("$repo_root/native/rust/Cargo.toml" "$repo_root/native/rust/network/Cargo.toml")
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$repo_root/native/rust/target}"
+pinned_toolchain="$(python3 -c 'import sys,tomllib; print(tomllib.load(open(sys.argv[1],"rb"))["toolchain"]["channel"])' "$repo_root/native/rust/rust-toolchain.toml")"
+export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-$pinned_toolchain}"
 
 echo "==> rustfmt"
 for manifest in "${manifests[@]}"; do

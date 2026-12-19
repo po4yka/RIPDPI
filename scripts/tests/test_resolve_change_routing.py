@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
+import tempfile
 import textwrap
+import tomllib
 import unittest
 from pathlib import Path
 
@@ -20,6 +23,7 @@ from scripts.ci.resolve_change_routing import (
     is_documentation_only,
     routing_outputs,
 )
+from scripts.ci.rust_lint_gate import changed_paths, lint_needed
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -518,6 +522,60 @@ class ResolveChangeRoutingTest(unittest.TestCase):
         self.assertIn('required_success.add("kotlin-coverage")', aggregate)
         self.assertIn('required_success.add("rust-coverage")', aggregate)
         self.assertIn('"nightly-kotlin-coverage", "nightly-rust-coverage"', aggregate)
+
+
+class RustLintGateTest(unittest.TestCase):
+    def test_lint_runs_for_every_route_on_which_ci_runs_rust_lint(self) -> None:
+        self.assertTrue(lint_needed(["native/rust/crates/host/demo/src/lib.rs"]))
+        self.assertTrue(lint_needed(["scripts/ci/check_ffi_headers.py"]))
+        self.assertTrue(lint_needed(["app/src/main/kotlin/A.kt", "native/rust/Cargo.toml"]))
+        self.assertTrue(lint_needed([]))
+        self.assertFalse(lint_needed(["app/src/main/kotlin/A.kt"]))
+        self.assertFalse(lint_needed(["docs/README.md"]))
+
+    def test_changed_paths_cover_commits_edits_and_new_files_since_origin_main(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args: str) -> None:
+                subprocess.run(["git", *args], cwd=root, check=True, capture_output=True)
+
+            git("init", "-q")
+            git("config", "user.email", "gate@example.invalid")
+            git("config", "user.name", "gate")
+            (root / ".gitignore").write_text("build/\n")
+            for name in ("committed.rs", "edited.rs", "same.rs"):
+                (root / name).write_text("fn a() {}\n")
+            git("add", ".")
+            git("commit", "-q", "-m", "base")
+            without_base = changed_paths(root)
+            git("update-ref", "refs/remotes/origin/main", "HEAD")
+            (root / "committed.rs").write_text("fn b() {}\n")
+            git("commit", "-q", "-am", "change")
+            (root / "edited.rs").write_text("fn c() {}\n")
+            (root / "new.rs").write_text("fn d() {}\n")
+            (root / "build").mkdir()
+            (root / "build" / "out.rs").write_text("fn e() {}\n")
+
+            paths = changed_paths(root)
+
+        self.assertEqual(without_base, [])
+        self.assertEqual(sorted(paths), ["committed.rs", "edited.rs", "new.rs"])
+
+    def test_lint_script_takes_the_toolchain_from_the_repository_pin(self) -> None:
+        pin = tomllib.loads((ROOT / "native/rust/rust-toolchain.toml").read_text(encoding="utf-8"))["toolchain"]["channel"]
+        with tempfile.TemporaryDirectory() as tmp:
+            cargo = Path(tmp) / "cargo"
+            cargo.write_text('#!/bin/sh\necho "toolchain=$RUSTUP_TOOLCHAIN"\nexit 1\n')
+            cargo.chmod(0o755)
+            env = {k: v for k, v in os.environ.items() if k != "RUSTUP_TOOLCHAIN"}
+            env["PATH"] = f"{tmp}{os.pathsep}{env['PATH']}"
+            run = subprocess.run(
+                ["bash", str(ROOT / "scripts/ci/run-rust-lint.sh")], env=env, capture_output=True, text=True
+            )
+
+        self.assertEqual(run.returncode, 1)
+        self.assertIn(f"toolchain={pin}\n", run.stdout)
 
 
 if __name__ == "__main__":
