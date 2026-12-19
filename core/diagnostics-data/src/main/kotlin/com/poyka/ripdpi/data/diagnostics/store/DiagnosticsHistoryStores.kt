@@ -69,7 +69,11 @@ interface DiagnosticsProfileCatalog {
 }
 
 interface DiagnosticsScanRecordStore {
-    fun observeRecentScanSessions(limit: Int = 50): Flow<List<ScanSessionEntity>>
+    fun observeRecentScanSessions(
+        limit: Int = 50,
+        beforeTime: Long? = null,
+        beforeId: String? = null,
+    ): Flow<List<ScanSessionEntity>>
 
     fun observeLatestStrategyProbeSession(): Flow<ScanSessionEntity?>
 
@@ -158,7 +162,11 @@ interface DiagnosticsArtifactObservationStore {
 }
 
 interface DiagnosticsNativeArtifactReadStore {
-    fun observeNativeEvents(limit: Int = 250): Flow<List<NativeSessionEventEntity>>
+    fun observeNativeEvents(
+        limit: Int = 250,
+        beforeTime: Long? = null,
+        beforeId: String? = null,
+    ): Flow<List<NativeSessionEventEntity>>
 
     fun observeWarningNativeEvents(limit: Int): Flow<List<NativeSessionEventEntity>>
 
@@ -361,7 +369,11 @@ interface DiagnosticsDurableStateWriteStore : DiagnosticsDurableStateReadStore {
 interface DiagnosticsDurableStateStore : DiagnosticsDurableStateWriteStore
 
 interface BypassUsageHistoryStore {
-    fun observeBypassUsageSessions(limit: Int = 100): Flow<List<BypassUsageSessionEntity>>
+    fun observeBypassUsageSessions(
+        limit: Int = 100,
+        beforeTime: Long? = null,
+        beforeId: String? = null,
+    ): Flow<List<BypassUsageSessionEntity>>
 
     suspend fun getBypassUsageSession(sessionId: String): BypassUsageSessionEntity?
 
@@ -479,8 +491,11 @@ class RoomDiagnosticsScanRecordStore
         private val db: DiagnosticsDatabase,
         private val dao: DiagnosticsDao,
     ) : DiagnosticsScanRecordStore {
-        override fun observeRecentScanSessions(limit: Int): Flow<List<ScanSessionEntity>> =
-            dao.observeRecentScanSessions(limit)
+        override fun observeRecentScanSessions(
+            limit: Int,
+            beforeTime: Long?,
+            beforeId: String?,
+        ): Flow<List<ScanSessionEntity>> = dao.observeRecentScanSessions(limit, beforeTime, beforeId)
 
         override fun observeLatestStrategyProbeSession(): Flow<ScanSessionEntity?> =
             dao.observeLatestStrategyProbeSession()
@@ -599,8 +614,11 @@ class RoomBypassUsageHistoryStore
     constructor(
         private val dao: DiagnosticsDao,
     ) : BypassUsageHistoryStore {
-        override fun observeBypassUsageSessions(limit: Int): Flow<List<BypassUsageSessionEntity>> =
-            dao.observeBypassUsageSessions(limit)
+        override fun observeBypassUsageSessions(
+            limit: Int,
+            beforeTime: Long?,
+            beforeId: String?,
+        ): Flow<List<BypassUsageSessionEntity>> = dao.observeBypassUsageSessions(limit, beforeTime, beforeId)
 
         override suspend fun getBypassUsageSession(sessionId: String): BypassUsageSessionEntity? =
             dao.getBypassUsageSession(sessionId)

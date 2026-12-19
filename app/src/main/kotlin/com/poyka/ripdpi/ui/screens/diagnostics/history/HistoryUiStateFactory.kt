@@ -1,5 +1,8 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.history
 
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticConnectionSession
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticEvent
+import com.poyka.ripdpi.diagnostics.domain.DiagnosticScanSession
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiCoreSupport
 import com.poyka.ripdpi.ui.feature.diagnostics.matchesQuery
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsEventFiltersUiModel
@@ -22,6 +25,21 @@ internal class HistoryUiStateFactory
         private val connectionDetailUiFactory: HistoryConnectionDetailUiFactory,
         private val diagnosticsSessionDetailUiMapper: DiagnosticsSessionDetailUiMapper,
     ) {
+        fun matchesConnection(filter: HistoryConnectionFilterState): ((DiagnosticConnectionSession) -> Boolean)? {
+            if (filter.modeFilter == null && filter.statusFilter == null && filter.search.isBlank()) return null
+            return { row -> connectionDetailUiFactory.toConnectionRowUiModel(row).matches(filter) }
+        }
+
+        fun matchesScan(filter: HistoryDiagnosticsFilterState): ((DiagnosticScanSession) -> Boolean)? {
+            if (filter.pathModeFilter == null && filter.statusFilter == null && filter.search.isBlank()) return null
+            return { row -> coreSupport.toSessionRowUiModel(row).matches(filter) }
+        }
+
+        fun matchesEvent(filter: HistoryEventFilterState): ((DiagnosticEvent) -> Boolean)? {
+            if (filter.sourceFilter == null && filter.severityFilter == null && filter.search.isBlank()) return null
+            return { row -> coreSupport.toEventUiModel(row).matches(filter) }
+        }
+
         fun buildUiState(
             repositorySnapshot: HistoryRepositorySnapshot,
             selectedSection: HistorySection,

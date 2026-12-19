@@ -128,9 +128,9 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.emitAll
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
@@ -184,6 +184,18 @@ internal class TestContext(
 
     override fun getNoBackupFilesDir(): File = File(testCacheDir, "no-backup").apply { mkdirs() }
 }
+
+private fun <T> List<T>.historyPage(
+    limit: Int,
+    beforeTime: Long?,
+    beforeId: String?,
+    time: (T) -> Long,
+    id: (T) -> String,
+): List<T> =
+    filter { row ->
+        beforeTime == null || time(row) < beforeTime ||
+            (time(row) == beforeTime && beforeId != null && id(row) < beforeId)
+    }.sortedWith(compareByDescending(time).thenByDescending(id)).take(limit)
 
 internal class FakeDiagnosticsHistoryStores :
     DiagnosticsProfileCatalog,
@@ -245,11 +257,15 @@ internal class FakeDiagnosticsHistoryStores :
 
     override fun observeProfiles(): Flow<List<DiagnosticProfileEntity>> = profilesState
 
-    override fun observeRecentScanSessions(limit: Int): Flow<List<ScanSessionEntity>> =
+    override fun observeRecentScanSessions(
+        limit: Int,
+        beforeTime: Long?,
+        beforeId: String?,
+    ): Flow<List<ScanSessionEntity>> =
         sessionsState.map { sessions ->
             sessions
                 .filter { session -> session.launchOrigin != DiagnosticsHomeDetectionLaunchOriginStorageValue }
-                .take(limit)
+                .historyPage(limit, beforeTime, beforeId, ScanSessionEntity::startedAt, ScanSessionEntity::id)
         }
 
     override suspend fun getLatestCompletedScanSession(): ScanSessionEntity? =
@@ -340,7 +356,14 @@ internal class FakeDiagnosticsHistoryStores :
         }
     }
 
-    override fun observeNativeEvents(limit: Int): Flow<List<NativeSessionEventEntity>> = nativeEventsState
+    override fun observeNativeEvents(
+        limit: Int,
+        beforeTime: Long?,
+        beforeId: String?,
+    ): Flow<List<NativeSessionEventEntity>> =
+        nativeEventsState.map { items ->
+            items.historyPage(limit, beforeTime, beforeId, { it.createdAt }) { it.id }
+        }
 
     override fun observeWarningNativeEvents(limit: Int) = nativeEventsState.map { it.warningEvents(limit) }
 
@@ -442,15 +465,15 @@ internal class FakeDiagnosticsHistoryStores :
 
     override fun observeExportRecords(limit: Int): Flow<List<ExportRecordEntity>> = exportsState
 
-    override fun observeBypassUsageSessions(limit: Int): Flow<List<BypassUsageSessionEntity>> =
-        flow {
-            usageSessionsCollectorCount.incrementAndGet()
-            try {
-                emitAll(usageSessionsState)
-            } finally {
-                usageSessionsCollectorCount.decrementAndGet()
-            }
-        }
+    override fun observeBypassUsageSessions(
+        limit: Int,
+        beforeTime: Long?,
+        beforeId: String?,
+    ): Flow<List<BypassUsageSessionEntity>> =
+        usageSessionsState
+            .map { rows -> rows.historyPage(limit, beforeTime, beforeId, { it.startedAt }) { it.id } }
+            .onStart { usageSessionsCollectorCount.incrementAndGet() }
+            .onCompletion { usageSessionsCollectorCount.decrementAndGet() }
 
     override fun observeRememberedNetworkPolicies(limit: Int): Flow<List<RememberedNetworkPolicyEntity>> =
         rememberedPoliciesState

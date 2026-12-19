@@ -38,6 +38,55 @@ class HistoryViewModelTest {
         )
 
     @Test
+    fun `search finds retained matches beyond the latest page in all three sections`() =
+        runTest {
+            val source =
+                FakeDiagnosticsHistorySource().apply {
+                    connectionSessions.value = List(240) { historyConnectionSession(id = "c$it") } +
+                        historyConnectionSession(id = "older", failureMessage = "needle")
+                    diagnosticsSessions.value = List(120) { historyScanSession(id = "s$it") } +
+                        historyScanSession(id = "older", summary = "needle")
+                    nativeEvents.value = List(250) { historyEvent(id = "e$it") } +
+                        historyEvent(id = "older", message = "needle")
+                }
+            val model =
+                HistoryViewModel(
+                    source,
+                    FakeHistoryDetailLoader(),
+                    FakeHistoryDiagnosticsBootstrapper(),
+                    uiStateFactory,
+                )
+            val collector = backgroundScope.launch { model.uiState.collect {} }
+            model.setConnectionSearch("NEEDLE")
+            model.setDiagnosticsSearch("needle")
+            model.setEventSearch("needle")
+            advanceUntilIdle()
+            val result = model.uiState.value
+            assertEquals(
+                "older",
+                result.connections.sessions
+                    .single()
+                    .id,
+            )
+            assertEquals(
+                "older",
+                result.diagnostics.sessions
+                    .single()
+                    .id,
+            )
+            assertEquals(
+                "older",
+                result.events.events
+                    .single()
+                    .id,
+            )
+            model.clearEventFilters()
+            advanceUntilIdle()
+            assertEquals(250, model.uiState.value.events.events.size)
+            collector.cancel()
+        }
+
+    @Test
     fun `initializer runs once and timeline emissions rebuild ui state`() =
         runTest {
             val timeline =

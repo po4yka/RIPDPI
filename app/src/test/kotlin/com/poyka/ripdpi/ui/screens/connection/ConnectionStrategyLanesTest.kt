@@ -606,13 +606,25 @@ internal class FakeDiagnosticsHistorySource(
     latestStrategyTest: DiagnosticScanSession? = null,
     private val latestStrategyTestFlow: Flow<DiagnosticScanSession?> = flowOf(latestStrategyTest),
 ) : DiagnosticsHistorySource {
-    override fun observeConnectionSessions(limit: Int): Flow<List<DiagnosticConnectionSession>> = flowOf(emptyList())
+    override fun observeConnectionSessions(
+        limit: Int,
+        beforeTime: Long?,
+        beforeId: String?,
+    ): Flow<List<DiagnosticConnectionSession>> = flowOf(emptyList())
 
-    override fun observeDiagnosticsSessions(limit: Int): Flow<List<DiagnosticScanSession>> = flowOf(emptyList())
+    override fun observeDiagnosticsSessions(
+        limit: Int,
+        beforeTime: Long?,
+        beforeId: String?,
+    ): Flow<List<DiagnosticScanSession>> = flowOf(emptyList())
 
     override fun observeLatestStrategyTest(): Flow<DiagnosticScanSession?> = latestStrategyTestFlow
 
-    override fun observeNativeEvents(limit: Int): Flow<List<DiagnosticEvent>> = flowOf(emptyList())
+    override fun observeNativeEvents(
+        limit: Int,
+        beforeTime: Long?,
+        beforeId: String?,
+    ): Flow<List<DiagnosticEvent>> = flowOf(emptyList())
 
     override suspend fun loadConnectionDetail(sessionId: String): DiagnosticConnectionDetail? = null
 }

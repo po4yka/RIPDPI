@@ -31,8 +31,14 @@ class DiagnosticsReportDecodeDispatcherTest {
             val readThreads = Collections.synchronizedList(mutableListOf<String>())
             val recordingStore =
                 object : DiagnosticsScanRecordStore by stores {
-                    override fun observeRecentScanSessions(limit: Int): Flow<List<ScanSessionEntity>> =
-                        stores.observeRecentScanSessions(limit).onEach { readThreads += Thread.currentThread().name }
+                    override fun observeRecentScanSessions(
+                        limit: Int,
+                        beforeTime: Long?,
+                        beforeId: String?,
+                    ): Flow<List<ScanSessionEntity>> =
+                        stores.observeRecentScanSessions(limit, beforeTime, beforeId).onEach {
+                            readThreads += Thread.currentThread().name
+                        }
                 }
             val scope = CoroutineScope(SupervisorJob() + uiDispatcher)
             val timeline =

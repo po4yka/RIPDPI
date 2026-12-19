@@ -42,14 +42,22 @@ class DefaultDiagnosticsHistorySource
         private val artifactReadStore: DiagnosticsArtifactReadStore,
         private val mapper: DiagnosticsBoundaryMapper,
     ) : DiagnosticsHistorySource {
-        override fun observeConnectionSessions(limit: Int): Flow<List<DiagnosticConnectionSession>> =
-            bypassUsageHistoryStore.observeBypassUsageSessions(limit).map { sessions ->
+        override fun observeConnectionSessions(
+            limit: Int,
+            beforeTime: Long?,
+            beforeId: String?,
+        ): Flow<List<DiagnosticConnectionSession>> =
+            bypassUsageHistoryStore.observeBypassUsageSessions(limit, beforeTime, beforeId).map { sessions ->
                 sessions.map(mapper::toDiagnosticConnectionSession)
             }
 
-        override fun observeDiagnosticsSessions(limit: Int): Flow<List<DiagnosticScanSession>> =
+        override fun observeDiagnosticsSessions(
+            limit: Int,
+            beforeTime: Long?,
+            beforeId: String?,
+        ): Flow<List<DiagnosticScanSession>> =
             scanRecordStore
-                .observeRecentScanSessions(limit)
+                .observeRecentScanSessions(limit, beforeTime, beforeId)
                 .map { sessions -> sessions.map(mapper::toDiagnosticScanSession) }
                 .flowOn(Dispatchers.Default)
 
@@ -59,8 +67,12 @@ class DefaultDiagnosticsHistorySource
                 .map { session -> session?.let(mapper::toDiagnosticScanSession) }
                 .flowOn(Dispatchers.Default)
 
-        override fun observeNativeEvents(limit: Int): Flow<List<DiagnosticEvent>> =
-            artifactReadStore.observeNativeEvents(limit).map { events ->
+        override fun observeNativeEvents(
+            limit: Int,
+            beforeTime: Long?,
+            beforeId: String?,
+        ): Flow<List<DiagnosticEvent>> =
+            artifactReadStore.observeNativeEvents(limit, beforeTime, beforeId).map { events ->
                 events.map(mapper::toDiagnosticEvent)
             }
 

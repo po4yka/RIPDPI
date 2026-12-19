@@ -107,13 +107,25 @@ interface DiagnosticsTimelineSource {
 }
 
 interface DiagnosticsHistorySource {
-    fun observeConnectionSessions(limit: Int = 120): Flow<List<DiagnosticConnectionSession>>
+    fun observeConnectionSessions(
+        limit: Int = 120,
+        beforeTime: Long? = null,
+        beforeId: String? = null,
+    ): Flow<List<DiagnosticConnectionSession>>
 
-    fun observeDiagnosticsSessions(limit: Int = 120): Flow<List<DiagnosticScanSession>>
+    fun observeDiagnosticsSessions(
+        limit: Int = 120,
+        beforeTime: Long? = null,
+        beforeId: String? = null,
+    ): Flow<List<DiagnosticScanSession>>
 
     fun observeLatestStrategyTest(): Flow<DiagnosticScanSession?>
 
-    fun observeNativeEvents(limit: Int = 250): Flow<List<DiagnosticEvent>>
+    fun observeNativeEvents(
+        limit: Int = 250,
+        beforeTime: Long? = null,
+        beforeId: String? = null,
+    ): Flow<List<DiagnosticEvent>>
 
     suspend fun loadConnectionDetail(sessionId: String): DiagnosticConnectionDetail?
 }

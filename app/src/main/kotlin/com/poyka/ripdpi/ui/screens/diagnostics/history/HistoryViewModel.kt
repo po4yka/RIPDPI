@@ -7,10 +7,15 @@ import com.poyka.ripdpi.diagnostics.DiagnosticsHistorySource
 import com.poyka.ripdpi.ui.screens.diagnostics.state.actions.loadSessionDetail
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -58,9 +63,30 @@ class HistoryViewModel
 
         private val repositorySnapshot =
             combine(
-                diagnosticsHistorySource.observeConnectionSessions(),
-                diagnosticsHistorySource.observeDiagnosticsSessions(),
-                diagnosticsHistorySource.observeNativeEvents(),
+                historyPages(
+                    connectionFilters,
+                    localeState,
+                    120,
+                    diagnosticsHistorySource::observeConnectionSessions,
+                    historyUiStateFactory::matchesConnection,
+                    { it.startedAt to it.id },
+                ),
+                historyPages(
+                    diagnosticsFilters,
+                    localeState,
+                    120,
+                    diagnosticsHistorySource::observeDiagnosticsSessions,
+                    historyUiStateFactory::matchesScan,
+                    { it.startedAt to it.id },
+                ),
+                historyPages(
+                    eventFilters,
+                    localeState,
+                    250,
+                    diagnosticsHistorySource::observeNativeEvents,
+                    historyUiStateFactory::matchesEvent,
+                    { it.createdAt to it.id },
+                ),
             ) { connectionSessions, scanSessions, nativeEvents ->
                 HistoryRepositorySnapshot(
                     connectionSessions = connectionSessions,
@@ -171,5 +197,29 @@ class HistoryViewModel
 
         private companion object {
             const val REFRESH_SETTLE_DELAY_MS = 300L
+        }
+    }
+
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+private fun <T, F> historyPages(
+    filters: StateFlow<F>,
+    locale: StateFlow<String>,
+    size: Int,
+    observe: (Int, Long?, String?) -> Flow<List<T>>,
+    predicate: (F) -> ((T) -> Boolean)?,
+    key: (T) -> Pair<Long, String>,
+): Flow<List<T>> =
+    combine(filters, locale) { current, _ -> predicate(current) }.flatMapLatest { matches ->
+        observe(size, null, null).conflate().map { recent ->
+            if (matches == null || recent.size < size) return@map recent
+            val rows = recent.toMutableList()
+            var cursor = key(recent.last())
+            do {
+                val page = observe(size, cursor.first, cursor.second).first()
+                page.filterTo(rows, matches)
+                if (page.isEmpty()) break
+                cursor = key(page.last())
+            } while (page.size == size)
+            rows
         }
     }

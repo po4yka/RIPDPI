@@ -55,7 +55,11 @@ private class ArtifactObservationReadStore(
             limit = limit,
         )
 
-    override fun observeNativeEvents(limit: Int): Flow<List<NativeSessionEventEntity>> = dao.observeNativeEvents(limit)
+    override fun observeNativeEvents(
+        limit: Int,
+        beforeTime: Long?,
+        beforeId: String?,
+    ): Flow<List<NativeSessionEventEntity>> = dao.observeNativeEvents(limit, beforeTime, beforeId)
 
     override fun observeWarningNativeEvents(limit: Int): Flow<List<NativeSessionEventEntity>> =
         dao.observeWarningNativeEvents(limit)

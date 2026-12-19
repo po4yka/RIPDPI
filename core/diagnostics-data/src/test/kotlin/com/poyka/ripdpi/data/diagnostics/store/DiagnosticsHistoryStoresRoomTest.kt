@@ -89,7 +89,18 @@ abstract class DiagnosticsRoomStoreTestBase {
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
-class DiagnosticsHistoryStoresRoomTest : DiagnosticsRoomStoreTestBase() {
+class DiagnosticsEventQueriesRoomTest : DiagnosticsRoomStoreTestBase() {
+    @Test
+    fun `event cursor survives insertion between pages with tied timestamps`() =
+        runTest {
+            val store = RoomDiagnosticsArtifactStore(db, dao)
+            listOf("a", "b", "c").forEach { store.insertNativeSessionEvent(nativeEvent(it, null, createdAt = 10L)) }
+            val first = store.observeNativeEvents(2).first()
+            store.insertNativeSessionEvent(nativeEvent("new", null, createdAt = 11L))
+            val next = store.observeNativeEvents(2, first.last().createdAt, first.last().id).first()
+            assertEquals(listOf("c", "b", "a"), (first + next).map { it.id })
+        }
+
     @Test
     fun `warning event queries filter before limit and preserve session scope`() =
         runTest {
@@ -118,7 +129,11 @@ class DiagnosticsHistoryStoresRoomTest : DiagnosticsRoomStoreTestBase() {
                 store.observeWarningNativeEvents(limit = 2).first().map { it.id },
             )
         }
+}
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class DiagnosticsHistoryStoresRoomTest : DiagnosticsRoomStoreTestBase() {
     @Test
     fun `profile catalog observes stored profiles and pack versions`() =
         runTest {

@@ -91,3 +91,11 @@ The app MUST require verified recovery for the same DNS question on the current 
 
 - **WHEN** the user selects the export with SNI
 - **THEN** the app MUST sign the canonical server name and the measurement together in a separate context document. The deployment export retains schema v2.
+
+### Requirement: Search retained history
+
+#### Scenario: A match is older than the recent list
+
+- **WHEN** a user searches or filters connections, diagnostic sessions or events
+- **THEN** history MUST search all retained rows in bounded pages with stable ordering for equal timestamps.
+- **AND** matching MUST include localized display labels. Clearing filters MUST restore the recent list.

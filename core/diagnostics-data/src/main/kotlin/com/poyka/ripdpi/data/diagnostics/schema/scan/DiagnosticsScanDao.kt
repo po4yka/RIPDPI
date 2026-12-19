@@ -9,11 +9,16 @@ import kotlinx.coroutines.flow.Flow
 interface DiagnosticsScanDao : DiagnosticsProbeResultDao {
     @Query(
         ScanSessionProjection + """
-        WHERE launchOrigin IS NULL OR launchOrigin != 'home_detection_local'
-        ORDER BY startedAt DESC LIMIT :limit
+        WHERE (launchOrigin IS NULL OR launchOrigin != 'home_detection_local')
+          AND (:beforeTime IS NULL OR startedAt < :beforeTime OR (startedAt = :beforeTime AND id < :beforeId))
+        ORDER BY startedAt DESC, id DESC LIMIT :limit
         """,
     )
-    fun observeRecentScanSessions(limit: Int = 50): Flow<List<ScanSessionEntity>>
+    fun observeRecentScanSessions(
+        limit: Int = 50,
+        beforeTime: Long? = null,
+        beforeId: String? = null,
+    ): Flow<List<ScanSessionEntity>>
 
     @Query(
         ScanSessionProjection + """

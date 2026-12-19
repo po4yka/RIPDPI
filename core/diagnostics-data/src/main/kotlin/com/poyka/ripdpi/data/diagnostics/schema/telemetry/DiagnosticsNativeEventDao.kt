@@ -15,8 +15,18 @@ interface DiagnosticsNativeEventDao :
     DiagnosticsNativeEventWriteDao
 
 interface DiagnosticsNativeEventReadDao {
-    @Query("SELECT * FROM native_session_events ORDER BY createdAt DESC LIMIT :limit")
-    fun observeNativeEvents(limit: Int = 250): Flow<List<NativeSessionEventEntity>>
+    @Query(
+        """
+        SELECT * FROM native_session_events
+        WHERE (:beforeTime IS NULL OR createdAt < :beforeTime OR (createdAt = :beforeTime AND id < :beforeId))
+        ORDER BY createdAt DESC, id DESC LIMIT :limit
+        """,
+    )
+    fun observeNativeEvents(
+        limit: Int = 250,
+        beforeTime: Long? = null,
+        beforeId: String? = null,
+    ): Flow<List<NativeSessionEventEntity>>
 
     @Query(
         """

@@ -427,15 +427,25 @@ class StubInstrumentedDiagnosticsResolverActions : DiagnosticsResolverActions {
 }
 
 class StubInstrumentedDiagnosticsHistorySource : DiagnosticsHistorySource {
-    override fun observeConnectionSessions(limit: Int): Flow<List<DiagnosticConnectionSession>> =
-        MutableStateFlow(emptyList())
+    override fun observeConnectionSessions(
+        limit: Int,
+        beforeTime: Long?,
+        beforeId: String?,
+    ): Flow<List<DiagnosticConnectionSession>> = MutableStateFlow(emptyList())
 
-    override fun observeDiagnosticsSessions(limit: Int): Flow<List<DiagnosticScanSession>> =
-        MutableStateFlow(emptyList())
+    override fun observeDiagnosticsSessions(
+        limit: Int,
+        beforeTime: Long?,
+        beforeId: String?,
+    ): Flow<List<DiagnosticScanSession>> = MutableStateFlow(emptyList())
 
     override fun observeLatestStrategyTest(): Flow<DiagnosticScanSession?> = MutableStateFlow(null)
 
-    override fun observeNativeEvents(limit: Int): Flow<List<DiagnosticEvent>> = MutableStateFlow(emptyList())
+    override fun observeNativeEvents(
+        limit: Int,
+        beforeTime: Long?,
+        beforeId: String?,
+    ): Flow<List<DiagnosticEvent>> = MutableStateFlow(emptyList())
 
     override suspend fun loadConnectionDetail(sessionId: String): DiagnosticConnectionDetail? = null
 }

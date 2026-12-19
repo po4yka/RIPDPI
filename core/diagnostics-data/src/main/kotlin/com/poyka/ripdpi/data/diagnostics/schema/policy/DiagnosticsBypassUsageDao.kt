@@ -8,8 +8,18 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface DiagnosticsBypassUsageDao {
-    @Query("SELECT * FROM bypass_usage_sessions ORDER BY startedAt DESC LIMIT :limit")
-    fun observeBypassUsageSessions(limit: Int = 100): Flow<List<BypassUsageSessionEntity>>
+    @Query(
+        """
+        SELECT * FROM bypass_usage_sessions
+        WHERE (:beforeTime IS NULL OR startedAt < :beforeTime OR (startedAt = :beforeTime AND id < :beforeId))
+        ORDER BY startedAt DESC, id DESC LIMIT :limit
+        """,
+    )
+    fun observeBypassUsageSessions(
+        limit: Int = 100,
+        beforeTime: Long? = null,
+        beforeId: String? = null,
+    ): Flow<List<BypassUsageSessionEntity>>
 
     @Query("SELECT * FROM bypass_usage_sessions WHERE id = :sessionId LIMIT 1")
     suspend fun getBypassUsageSession(sessionId: String): BypassUsageSessionEntity?

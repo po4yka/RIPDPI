@@ -359,8 +359,14 @@ class DebugAutomationControllerTest {
         private val sessions = MutableStateFlow<List<ScanSessionEntity>>(emptyList())
         private val probeResults = mutableMapOf<String, List<ProbeResultEntity>>()
 
-        override fun observeRecentScanSessions(limit: Int): Flow<List<ScanSessionEntity>> =
-            sessions.map { values -> values.take(limit) }
+        override fun observeRecentScanSessions(
+            limit: Int,
+            beforeTime: Long?,
+            beforeId: String?,
+        ): Flow<List<ScanSessionEntity>> =
+            sessions.map { values ->
+                values.drop(if (beforeId == null) 0 else values.indexOfFirst { it.id == beforeId } + 1).take(limit)
+            }
 
         override fun observeLatestStrategyProbeSession(): Flow<ScanSessionEntity?> =
             sessions.map { values -> values.firstOrNull { it.reportJson?.contains("strategyProbeReport") == true } }

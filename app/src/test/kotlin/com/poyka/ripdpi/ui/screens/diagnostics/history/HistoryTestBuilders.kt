@@ -44,6 +44,7 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 internal fun testHistorySessionDetailUiMapper(
     core: DiagnosticsUiCoreSupport = testDiagnosticsUiCoreSupport(),
@@ -390,13 +391,34 @@ internal class FakeDiagnosticsHistorySource : DiagnosticsHistorySource {
     var connectionDetailLoads = 0
         private set
 
-    override fun observeConnectionSessions(limit: Int): Flow<List<DiagnosticConnectionSession>> = connectionSessions
+    override fun observeConnectionSessions(
+        limit: Int,
+        beforeTime: Long?,
+        beforeId: String?,
+    ): Flow<List<DiagnosticConnectionSession>> =
+        connectionSessions.map { items ->
+            items.drop(if (beforeId == null) 0 else items.indexOfFirst { it.id == beforeId } + 1).take(limit)
+        }
 
-    override fun observeDiagnosticsSessions(limit: Int): Flow<List<DiagnosticScanSession>> = diagnosticsSessions
+    override fun observeDiagnosticsSessions(
+        limit: Int,
+        beforeTime: Long?,
+        beforeId: String?,
+    ): Flow<List<DiagnosticScanSession>> =
+        diagnosticsSessions.map { items ->
+            items.drop(if (beforeId == null) 0 else items.indexOfFirst { it.id == beforeId } + 1).take(limit)
+        }
 
     override fun observeLatestStrategyTest(): Flow<DiagnosticScanSession?> = flowOf(null)
 
-    override fun observeNativeEvents(limit: Int): Flow<List<DiagnosticEvent>> = nativeEvents
+    override fun observeNativeEvents(
+        limit: Int,
+        beforeTime: Long?,
+        beforeId: String?,
+    ): Flow<List<DiagnosticEvent>> =
+        nativeEvents.map { items ->
+            items.drop(if (beforeId == null) 0 else items.indexOfFirst { it.id == beforeId } + 1).take(limit)
+        }
 
     override suspend fun loadConnectionDetail(sessionId: String): DiagnosticConnectionDetail? {
         connectionDetailLoads++
