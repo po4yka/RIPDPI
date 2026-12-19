@@ -895,7 +895,7 @@ private class Fixture(
     val persistence: com.poyka.ripdpi.data.testing.RoomProfileFixture =
         com.poyka.ripdpi.data.testing
             .RoomProfileFixture(disk, authority),
-) : AutoCloseable {
+) {
     val selector = persistence.selectorActiveGroup
     val stores = persistence.stores
     val settings = persistence.settings
@@ -1318,12 +1318,14 @@ private class Fixture(
             .profiles
             .single { it.reference == Reference }
 
-    override fun close() {
+    suspend fun close() {
         if (closed) return
         closed = true
         failStop = false
         disk.failAuthorityCommit = false
+        val viewModelJob = checkNotNull(vm.viewModelScope.coroutineContext[Job])
         viewModels.clear()
+        withContext(Dispatchers.Default) { withTimeout(10_000) { viewModelJob.join() } }
         val manager = disk.getSystemService(ConnectivityManager::class.java)
         callbacks.forEach {
             it.onLost(physical)
