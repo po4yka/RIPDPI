@@ -466,6 +466,29 @@ mod tests {
     }
 
     #[test]
+    fn concurrent_starts_keep_passive_events_on_the_admitted_scan() {
+        let session = MonitorSession::with_platform_bridge(Arc::new(RecordingPlatformBridge::default()));
+        let ready = std::sync::Barrier::new(2);
+        let results = thread::scope(|scope| {
+            let starts = ["first", "second"].map(|id| {
+                let session = &session;
+                let ready = &ready;
+                scope.spawn(move || {
+                    ready.wait();
+                    (id, session.start_scan(id.to_string(), request_wire()))
+                })
+            });
+            starts.map(|start| start.join().expect("join start"))
+        });
+        let admitted: Vec<_> = results.iter().filter(|(_, result)| result.is_ok()).collect();
+        assert_eq!(admitted.len(), 1, "{results:?}");
+        let payload = session.poll_passive_events_json().expect("poll events").expect("event payload");
+        let events: Vec<NativeSessionEvent> = serde_json::from_str(&payload).expect("decode events");
+        session.destroy();
+        assert_eq!(events[0].message, admitted[0].0);
+    }
+
+    #[test]
     fn rejected_start_does_not_reset_active_scan_cancellation() {
         let session = MonitorSession::new();
         session.cancel.store(true, Ordering::Release);

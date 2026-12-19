@@ -51,18 +51,16 @@ impl MonitorSession {
     ) -> Result<(), String> {
         let request = ValidatedScanRequest::try_from(request)?;
         let native_log_level = parse_native_log_level(request.as_wire().native_log_level.as_deref())?;
+        let scan_deadline =
+            Instant::now() + Duration::from_millis(request.as_wire().scan_deadline_ms.unwrap_or(360_000));
+        let log_context = request.as_wire().log_context.clone();
+        let mut start_guard = StartInProgressGuard::new();
         {
             let mut worker_guard = self.worker.lock().map_err(|_| "monitor worker poisoned".to_string())?;
             super::super::worker::join_finished_worker_locked(&mut worker_guard);
             if worker_guard.is_some() {
                 return Err("diagnostics scan already running".to_string());
             }
-        }
-        let scan_deadline =
-            Instant::now() + Duration::from_millis(request.as_wire().scan_deadline_ms.unwrap_or(360_000));
-        let log_context = request.as_wire().log_context.clone();
-        let mut start_guard = StartInProgressGuard::new();
-        {
             let mut active_session_id =
                 self.active_session_id.lock().map_err(|_| "monitor session id poisoned".to_string())?;
             let mut scan_control = self.scan_control.lock().map_err(|_| "monitor scan control poisoned".to_string())?;
@@ -103,10 +101,6 @@ impl MonitorSession {
             native_log_level,
         );
         let mut worker_guard = self.worker.lock().map_err(|_| "monitor worker poisoned".to_string())?;
-        super::super::worker::join_finished_worker_locked(&mut worker_guard);
-        if worker_guard.is_some() {
-            return Err("diagnostics scan already running".to_string());
-        }
         let worker = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             spawn_worker(self.shared.clone(), self.cancel.clone(), session_id, domain_request, worker_config)
         }))

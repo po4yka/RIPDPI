@@ -24,3 +24,12 @@ The implementation MUST keep an active scan admission slot from primary completi
 
 - **WHEN** re-probe startup fails or is canceled
 - **THEN** the primary bridge is cleaned and no stale admission slot remains
+
+### Requirement: REQ-DGN-1790433094681403-002 — Preserve the admitted native scan
+
+A native diagnostics session MUST accept at most one concurrent start. A rejected start MUST preserve the active scan identifier, deadline, progress, cancellation state and unread report.
+
+#### Scenario: Two callers start scans on one handle
+
+- **WHEN** two callers start scans with different identifiers on the same idle handle
+- **THEN** one start succeeds and passive events retain the identifier of the admitted scan.
