@@ -22,6 +22,8 @@ class RipDpiRelay(
     private val nativeBindings: RipDpiRelayBindings,
 ) : RipDpiRelayRuntime {
     private companion object {
+        private const val InvalidConfiguration = -1L
+        private const val UnsupportedSchema = -2L
         private const val ReadyPollIntervalMs = 50L
     }
 
@@ -50,8 +52,8 @@ class RipDpiRelay(
                             }
                         when {
                             result > 0L -> result.also { handle = it }
-                            result == -1L -> throw NativeError.InvalidConfiguration("relay")
-                            result == -2L -> throw NativeError.UnsupportedSchema("relay")
+                            result == InvalidConfiguration -> throw NativeError.InvalidConfiguration("relay")
+                            result == UnsupportedSchema -> throw NativeError.UnsupportedSchema("relay")
                             else -> throw NativeError.SessionCreationFailed("relay")
                         }
                     }
