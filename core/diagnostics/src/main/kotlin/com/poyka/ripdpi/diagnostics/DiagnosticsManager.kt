@@ -288,6 +288,12 @@ abstract class DiagnosticsStorageModule {
     @IntoSet
     abstract fun bindProbeResultCacheTrimmable(cache: DefaultProbeResultCache): TrimmableCache
 
+    @Binds
+    @Singleton
+    internal abstract fun bindDiagnosticsArchiveExporter(
+        exporter: DefaultDiagnosticsArchiveExporter,
+    ): DiagnosticsArchiveExporter
+
     companion object {
         @Provides
         @Singleton
@@ -362,12 +368,6 @@ abstract class DiagnosticsManagerModule {
     @Binds
     @Singleton
     abstract fun bindLastExitInspector(inspector: DefaultLastExitInspector): LastExitInspector
-
-    @Binds
-    @Singleton
-    internal abstract fun bindDiagnosticsArchiveExporter(
-        exporter: DefaultDiagnosticsArchiveExporter,
-    ): DiagnosticsArchiveExporter
 
     @Binds
     @Singleton
