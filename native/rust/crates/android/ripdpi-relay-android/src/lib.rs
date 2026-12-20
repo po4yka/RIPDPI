@@ -9,7 +9,7 @@
 //! ## Handle lifecycle
 //! `jniCreate` -> `jniStart` -> `jniStop` -> `jniDestroy`, per session.
 //! `jniCreate` registers a session and returns an opaque `jlong` registry key
-//! (`0` on failure). `jniStart` builds a Tokio runtime and **blocks for the
+//! (positive on success, negative on a configuration error, zero on internal failure). `jniStart` builds a Tokio runtime and **blocks for the
 //! whole relay lifetime**, returning `0` (clean exit), `1` (unknown handle) or
 //! `2` (runtime error). `jniStop` signals the blocked `jniStart` to unwind.
 //! `jniDestroy` removes the session from the registry.

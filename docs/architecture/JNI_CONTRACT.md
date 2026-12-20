@@ -161,7 +161,10 @@ never a raw pointer.
   `AtomicU64 next` (starts at `1`) + `Mutex<HashMap<u64, Arc<T>>>`. `insert`
   returns a handle, keeping it inside positive `i64` range; `get` clones the
   `Arc`; `remove` retires it.
-- **`0` is the "no handle" sentinel.** `jniCreate` returns `0` on failure.
+- **Only positive values are relay handles.** Relay `jniCreate` returns
+  `-1` for invalid configuration data and `-2` for an unsupported schema version.
+  JNI failures and contained panics return `0`. The caller must reject all
+  nonpositive values before it registers a listener or starts the session.
   Kotlin treats `0L` as failure (`RipDpiProxy.startProxy` /
   `Tun2SocksTunnel.start` throw `NativeError.SessionCreationFailed`). Rust-side
   `to_handle(jlong) -> Option<u64>` (`ripdpi-android-bridge-support` and
@@ -305,7 +308,7 @@ Two error channels exist; pick one deliberately per method.
    `"{user}: {detail}"` in debug builds and just `user` in release — internal
    detail is **stripped in release builds**.
 
-2. **Return a sentinel value.** `jniCreate` → `0`; `jniStart` → non-zero
+2. **Return a sentinel value.** `jniCreate` → `0` (or a negative relay code from §4); `jniStart` → non-zero
    `errno`-style code (`proxy_start_codes.json`: `success = 0`,
    `fallbackError = 22` = `EINVAL`, `positive_errno` semantics);
    `jboolean` predicates → `JNI_FALSE`. Telemetry/poll methods return a JSON

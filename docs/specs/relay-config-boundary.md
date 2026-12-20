@@ -38,6 +38,12 @@ The implementation MUST require native relay schema 10 before JNI session dispat
 - **WHEN** a JNI relay payload omits schemaVersion or carries a retired or future version
 - **THEN** no relay session or listener is created
 
+#### Scenario: Preserve the reason for a rejected session
+
+- **WHEN** the relay decoder rejects invalid data or a valid version number other than the supported version
+- **THEN** the caller receives `InvalidConfiguration` or `UnsupportedSchema`, respectively
+- **AND** internal failures produce `SessionCreationFailed` without exposing input values or reserving a session
+
 ### Requirement: REQ-RLY-1794335295387247-004 — Reject unknown Reality transports
 
 The implementation MUST reject a raw Reality transport other than reality_tcp or xhttp before it publishes readiness. Supported flow and UDP behavior MUST stay unchanged.

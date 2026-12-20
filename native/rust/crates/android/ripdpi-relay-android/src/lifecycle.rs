@@ -18,7 +18,7 @@ use tracing::Instrument;
 
 use crate::registry::{insert_session, remove_session, session_from_handle};
 use ripdpi_relay_session::{
-    IDLE_TELEMETRY_JSON, create_session, install_quality_observer, serialize_runtime_telemetry,
+    IDLE_TELEMETRY_JSON, RelayCreateError, create_session, install_quality_observer, serialize_runtime_telemetry,
 };
 
 /// `JNI_OnLoad` body: mask `SIGPIPE`, install Android logging and the panic
@@ -30,16 +30,23 @@ pub(crate) fn jni_on_load_entry() -> jint {
     version
 }
 
+pub(crate) fn create_error_code(error: RelayCreateError) -> jlong {
+    match error {
+        RelayCreateError::InvalidConfiguration => -1,
+        RelayCreateError::UnsupportedSchema => -2,
+    }
+}
+
 /// `jniCreate`: parse `config_json`, build a relay session and register it.
-/// Returns the new opaque handle, or `0` if the config is invalid or session
-/// construction fails — no Java exception is thrown.
+/// Only positive values are session handles. Zero is reserved for JNI or panic failures.
 pub(crate) fn relay_create_entry(mut env: EnvUnowned<'_>, config_json: JString) -> jlong {
     match env
         .with_env(move |env| -> jni::errors::Result<jlong> {
             let config_json: String = config_json.mutf8_chars(env)?.to_str().into_owned();
             let protector = std::sync::Arc::new(ripdpi_protect_registry::RegisteredProtector);
-            let Some(session) = create_session(&config_json, Some(protector)) else {
-                return Ok(0);
+            let session = match create_session(&config_json, Some(protector)) {
+                Ok(session) => session,
+                Err(error) => return Ok(create_error_code(error)),
             };
 
             install_quality_observer(&session);

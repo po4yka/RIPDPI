@@ -4,6 +4,7 @@ import com.poyka.ripdpi.core.codec.NativeProxyConfig
 import com.poyka.ripdpi.core.codec.NativeProxyConfigSchemaVersion
 import com.poyka.ripdpi.core.runtime.RipDpiRelay
 import com.poyka.ripdpi.core.runtime.Tun2SocksTunnel
+import com.poyka.ripdpi.data.status.NativeError
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -180,9 +181,29 @@ class NativeConfigSchemaVersionTest {
                         )
                     }.exceptionOrNull()
 
-                assertTrue(error is IllegalArgumentException)
+                assertTrue(error is NativeError.UnsupportedSchema)
                 assertEquals(null, bindings.lastCreatePayload)
             }
+        }
+
+    @Test
+    fun `relay failures preserve the reason without reserving a session`() =
+        runTest {
+            val bindings = FakeRipDpiRelayBindings()
+            val relay = RipDpiRelay(bindings)
+            for ((result, reason) in listOf(
+                -1L to NativeError.InvalidConfiguration::class.java,
+                -2L to NativeError.UnsupportedSchema::class.java,
+                -3L to NativeError.SessionCreationFailed::class.java,
+                0L to NativeError.SessionCreationFailed::class.java,
+            )) {
+                bindings.createdHandle = result
+                val error = runCatching { relay.start(sampleRelayConfig()) }.exceptionOrNull()
+                assertEquals(reason, error?.javaClass)
+                assertTrue(runCatching { relay.awaitReady() }.exceptionOrNull() is NativeError.NotRunning)
+            }
+            bindings.createdHandle = 1L
+            assertEquals(0, relay.start(sampleRelayConfig()))
         }
 
     @Test

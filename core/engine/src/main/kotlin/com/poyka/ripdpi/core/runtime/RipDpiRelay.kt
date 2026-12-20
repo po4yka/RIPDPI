@@ -34,9 +34,7 @@ class RipDpiRelay(
     @Suppress("TooGenericExceptionCaught")
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     override suspend fun start(config: ResolvedRipDpiRelayConfig): Int {
-        require(config.schemaVersion == RelayNativeConfigSchemaVersion) {
-            "Unsupported relay native config schema version: ${config.schemaVersion}"
-        }
+        if (config.schemaVersion != RelayNativeConfigSchemaVersion) throw NativeError.UnsupportedSchema("relay")
         val startupSignal = CompletableDeferred<Unit>()
         val createdHandle =
             reservations.withExclusive {
@@ -45,16 +43,18 @@ class RipDpiRelay(
                 }
                 readinessSignal = startupSignal
                 try {
-                    val newHandle =
-                        withContext(NonCancellable) {
+                    withContext(NonCancellable) {
+                        val result =
                             withContext(Dispatchers.IO) {
                                 nativeBindings.create(relayJson.encodeToString(config))
-                            }.also { if (it != 0L) handle = it }
+                            }
+                        when {
+                            result > 0L -> result.also { handle = it }
+                            result == -1L -> throw NativeError.InvalidConfiguration("relay")
+                            result == -2L -> throw NativeError.UnsupportedSchema("relay")
+                            else -> throw NativeError.SessionCreationFailed("relay")
                         }
-                    if (newHandle == 0L) {
-                        throw NativeError.SessionCreationFailed("relay")
                     }
-                    newHandle
                 } catch (error: Exception) {
                     readinessSignal = null
                     startupSignal.completeExceptionally(error)

@@ -1,5 +1,5 @@
 {
- "total": 44187,
+ "total": 44186,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 16,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -1699,7 +1699,7 @@
   "native/rust/crates/android/ripdpi-android/src/lib.rs": 19,
   "native/rust/crates/android/ripdpi-relay-android/src/kotlin_contract_tests.rs": 1,
   "native/rust/crates/android/ripdpi-relay-android/src/lib.rs": 40,
-  "native/rust/crates/android/ripdpi-relay-android/src/lifecycle.rs": 37,
+  "native/rust/crates/android/ripdpi-relay-android/src/lifecycle.rs": 36,
   "native/rust/crates/android/ripdpi-relay-android/src/readiness.rs": 31,
   "native/rust/crates/android/ripdpi-relay-android/src/registry.rs": 1,
   "native/rust/crates/android/ripdpi-relay-android/src/ssh_probe.rs": 8,

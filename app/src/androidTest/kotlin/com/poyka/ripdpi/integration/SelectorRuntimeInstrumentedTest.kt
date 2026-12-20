@@ -667,7 +667,7 @@ internal class ObservedNativeRelayBindings(
     fun assertRetiredSince(previousHandles: Set<Long>) {
         val created = handles.filterNot(previousHandles::contains)
         assertTrue("A real native session must have been created", created.isNotEmpty())
-        assertTrue("Native JNI must accept the candidate configuration", created.all { it != 0L })
+        assertTrue("Native JNI must accept the candidate configuration", created.all { it > 0L })
         val unknownHandleTelemetry = native.pollTelemetry(0L)
         assertNotNull(unknownHandleTelemetry)
         created.forEach { handle ->

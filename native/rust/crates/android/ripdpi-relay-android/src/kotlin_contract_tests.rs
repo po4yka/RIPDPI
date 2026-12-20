@@ -15,7 +15,8 @@ fn kotlin_relay_payloads_reach_the_native_session_decoder() {
         let name = case["name"].as_str().expect("case name");
         let payload = case["payload"].as_str().expect("original Kotlin payload bytes");
         let expected = case["accepted"].as_bool().expect("expected admission");
-        assert_eq!(expected, create_session(payload, None).is_some(), "native decoder admission for {name}");
+        let result = create_session(payload, None);
+        assert_eq!(expected, result.is_ok(), "native decoder admission for {name}");
         if expected {
             let wire: serde_json::Value = serde_json::from_str(payload).expect("Kotlin payload object");
             if wire["kind"] != "google_apps_script" {
@@ -32,6 +33,8 @@ fn kotlin_relay_payloads_reach_the_native_session_decoder() {
             }
             accepted += 1;
         } else {
+            let code = if name.ends_with("-missing") { -1 } else { -2 };
+            assert_eq!(result.err().map(crate::lifecycle::create_error_code), Some(code), "JNI rejection for {name}");
             rejected += 1;
         }
     }

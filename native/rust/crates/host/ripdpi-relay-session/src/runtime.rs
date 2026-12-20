@@ -49,17 +49,29 @@ struct RelayConfigEnvelope {
     kind: String,
 }
 
-pub fn create_session(config_json: &str, protector: Option<Arc<dyn ProtectCallback>>) -> Option<SessionRuntime> {
-    let envelope: RelayConfigEnvelope = serde_json::from_str(config_json).ok()?;
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RelayCreateError {
+    InvalidConfiguration,
+    UnsupportedSchema,
+}
+
+pub fn create_session(
+    config_json: &str,
+    protector: Option<Arc<dyn ProtectCallback>>,
+) -> Result<SessionRuntime, RelayCreateError> {
+    let envelope: RelayConfigEnvelope =
+        serde_json::from_str(config_json).map_err(|_| RelayCreateError::InvalidConfiguration)?;
     if envelope.schema_version != SUPPORTED_NATIVE_CONFIG_SCHEMA_VERSION {
-        return None;
+        return Err(RelayCreateError::UnsupportedSchema);
     }
     if envelope.kind == "google_apps_script" {
-        let config = AppsScriptRuntimeConfig::from_json(config_json).ok()?;
-        Some(SessionRuntime::AppsScript(AppsScriptRelayRuntime::new(config)))
+        let config =
+            AppsScriptRuntimeConfig::from_json(config_json).map_err(|_| RelayCreateError::InvalidConfiguration)?;
+        Ok(SessionRuntime::AppsScript(AppsScriptRelayRuntime::new(config)))
     } else {
-        let config = serde_json::from_str::<ResolvedRelayRuntimeConfig>(config_json).ok()?;
-        Some(SessionRuntime::Standard(match protector {
+        let config = serde_json::from_str::<ResolvedRelayRuntimeConfig>(config_json)
+            .map_err(|_| RelayCreateError::InvalidConfiguration)?;
+        Ok(SessionRuntime::Standard(match protector {
             Some(protector) => StandardRelayRuntime::with_socket_protector(config, protector),
             None => StandardRelayRuntime::new(config),
         }))
@@ -97,8 +109,8 @@ mod tests {
 
     #[test]
     fn current_schema_dispatches_standard_and_apps_script_sessions() {
-        assert!(matches!(create_session(&config("trojan").to_string(), None), Some(SessionRuntime::Standard(_))));
-        assert!(matches!(create_session(&apps_script_config().to_string(), None), Some(SessionRuntime::AppsScript(_))));
+        assert!(matches!(create_session(&config("trojan").to_string(), None), Ok(SessionRuntime::Standard(_))));
+        assert!(matches!(create_session(&apps_script_config().to_string(), None), Ok(SessionRuntime::AppsScript(_))));
     }
 
     #[test]
@@ -106,19 +118,34 @@ mod tests {
         for payload in [config("trojan"), apps_script_config()] {
             let mut missing = payload.clone();
             missing.as_object_mut().expect("object").remove("schemaVersion");
-            assert!(create_session(&missing.to_string(), None).is_none(), "missing schema must fail");
+            assert!(matches!(create_session(&missing.to_string(), None), Err(RelayCreateError::InvalidConfiguration)));
             for schema in [json!(9), json!(11), json!(-1), json!(10.5), json!("10"), Value::Null] {
                 let mut invalid = payload.clone();
-                invalid["schemaVersion"] = schema;
-                assert!(create_session(&invalid.to_string(), None).is_none(), "invalid schema must fail");
+                invalid["schemaVersion"] = schema.clone();
+                let expected = if schema.is_u64() {
+                    RelayCreateError::UnsupportedSchema
+                } else {
+                    RelayCreateError::InvalidConfiguration
+                };
+                assert_eq!(create_session(&invalid.to_string(), None).err(), Some(expected));
             }
+        }
+    }
+
+    #[test]
+    fn invalid_bodies_do_not_expose_payload_details() {
+        for payload in [config("trojan"), apps_script_config()] {
+            let mut invalid = payload;
+            invalid["serverPort"] = json!("secret");
+            invalid["appsScriptScriptIds"] = json!(42);
+            assert!(matches!(create_session(&invalid.to_string(), None), Err(RelayCreateError::InvalidConfiguration)));
         }
     }
 
     #[test]
     fn current_apps_script_schema_keeps_supported_aliases() {
         let payload = json!({"schemaVersion": 10, "kind": "google_apps_script", "script_ids": ["schema-fixture"], "auth_key": "schema-fixture-auth"});
-        assert!(matches!(create_session(&payload.to_string(), None), Some(SessionRuntime::AppsScript(_))));
+        assert!(matches!(create_session(&payload.to_string(), None), Ok(SessionRuntime::AppsScript(_))));
     }
 
     #[test]
@@ -127,7 +154,7 @@ mod tests {
             r#"{"schemaVersion":9,"schemaVersion":10,"kind":"google_apps_script","scriptIds":["schema-fixture"],"authKey":"schema-fixture-auth"}"#,
             r#"{"schemaVersion":10,"kind":"trojan","kind":"google_apps_script","scriptIds":["schema-fixture"],"authKey":"schema-fixture-auth"}"#,
         ] {
-            assert!(create_session(payload, None).is_none(), "duplicate envelope field must fail");
+            assert!(matches!(create_session(payload, None), Err(RelayCreateError::InvalidConfiguration)));
         }
     }
 }

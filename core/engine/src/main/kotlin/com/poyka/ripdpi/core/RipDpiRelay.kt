@@ -30,7 +30,7 @@ import javax.inject.Inject
  *
  * ## Error mapping
  * The relay bindings report failure purely through return values, **not** Java
- * exceptions: [create] returns `0`, and [start] returns `0` (clean exit), `1`
+ * exceptions. [create] returns a nonpositive value on failure, and [start] returns `0` (clean exit), `1`
  * (unknown handle) or `2` (runtime/transport error). A contained Rust panic is
  * absorbed by the FFI boundary and surfaces as the same sentinel (`0` handle /
  * non-zero code / `null` telemetry).
@@ -44,7 +44,7 @@ import javax.inject.Inject
  * containment) and §7 (error mapping).
  */
 interface RipDpiRelayBindings {
-    /** Creates a relay session from [configJson]; returns its handle, or `0` on failure. */
+    /** Returns a positive handle, -1 for invalid data, -2 for an unsupported schema, or 0 for an internal failure. */
     fun create(configJson: String): Long
 
     /**
