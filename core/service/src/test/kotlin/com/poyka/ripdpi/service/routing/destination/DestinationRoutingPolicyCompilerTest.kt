@@ -194,14 +194,14 @@ class DestinationRoutingPolicyCompilerTest {
                 .parseToJsonElement(RipDpiProxyUIPreferences(destinationRouting = policy).toNativeConfigJson())
                 .jsonObject
                 .getValue("destinationRouting")
+        val fixture =
+            repoRoot().resolve(
+                "external/android-libraries/core/engine/src/test/resources/fixtures/destination-routing-mixed.json",
+            )
         val fixtureSection =
             Json
-                .parseToJsonElement(
-                    File(
-                        repoRoot(),
-                        "external/android-libraries/core/engine/src/test/resources/fixtures/destination-routing-mixed.json",
-                    ).readText(),
-                ).jsonObject
+                .parseToJsonElement(fixture.readText())
+                .jsonObject
                 .getValue("destinationRouting")
 
         assertEquals("e7ed9f9ec8688b89eea6f22a7ae6e93e7f441a903b9f9de96d387700c122bee7", policy.canonicalDigest)
