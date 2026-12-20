@@ -519,6 +519,9 @@ dev = ["foundation", "dns", "protocols", "wireguard", "relay", "dpi", "platform"
 [patch.crates-io]
 paste = { path = "network/vendor/paste" }
 tor-dirmgr = { path = "network/vendor/tor-dirmgr" }
+tor-key-forge = { path = "network/vendor/tor-key-forge" }
+tor-keymgr = { path = "network/vendor/tor-keymgr" }
+tor-llcrypto = { path = "network/vendor/tor-llcrypto" }
 tor-ptmgr = { path = "network/vendor/tor-ptmgr" }
 h3 = { path = "network/vendor/h3" }
 quinn-proto = { path = "network/vendor/quinn-proto" }
