@@ -72,8 +72,8 @@ auto-generated Mermaid graph at
 > **Note:** This table reflects the current `settings.gradle.kts`. The split
 > between `:core:data:model` and `:core:data:settings` is **schema vs.
 > persistence**:
-> - `:core:data:model` owns the protobuf schemas (`app_settings.proto`,
->   `geosite.proto`) and immutable domain/wire types (`AppStatus`,
+> - `:core:data:model` compiles `app_settings.proto` and the GeoSite schema from
+>   `ripdpi-geo`. It owns immutable domain/wire types (`AppStatus`,
 >   `NativeError`, `RuntimeTelemetry`, `StrategyChainModel`, …).
 > - `:core:data:settings` owns the `AppSettingsRepository` contract,
 >   `AppSettingsJson*` mappers/snapshots, and runtime override stores

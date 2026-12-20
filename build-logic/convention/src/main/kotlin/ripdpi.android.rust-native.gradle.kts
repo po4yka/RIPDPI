@@ -1670,7 +1670,6 @@ fun rustWorkspaceCrateSources() =
             exclude("**/.git/**")
         },
         rustNetworkWorkspaceDir.resolve("Cargo.toml"),
-        rootProject.layout.projectDirectory.file("core/data/model/src/main/proto/geosite.proto"),
     )
 val generatedJniLibsDir = layout.buildDirectory.dir("generated/jniLibs")
 val generatedNativeSymbolsDir = layout.buildDirectory.dir("generated/nativeSymbols")

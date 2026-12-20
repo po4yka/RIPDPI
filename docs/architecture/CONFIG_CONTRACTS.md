@@ -36,7 +36,8 @@ Rust deserialization → RuntimeConfig
 
 | Contract | Owner file(s) |
 |----------|---------------|
-| Protobuf settings schema | `core/data/model/src/main/proto/app_settings.proto`, `geosite.proto` |
+| Protobuf settings schema | `core/data/model/src/main/proto/app_settings.proto` |
+| GeoSite schema for Rust and Android | `native/rust/crates/runtime/ripdpi-geo/proto/geosite.proto` |
 | Protobuf ↔ Kotlin model | `core/data/model/src/main/kotlin/com/poyka/ripdpi/data/StrategyChain{Protobuf,Model,Parser,Validation,Dsl}.kt`; defaults in `core/data/settings/.../DefaultStrategyChains.kt` |
 | Native config JSON | `core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiProxyJsonCodec.kt` + the seven `core/engine/.../core/codec/*SectionCodec.kt` |
 | Settings → native mappers | `core/engine/.../core/NativeProxy{Desync,Quic,Relay,Runtime,Warp}PreferencesMapper.kt` |
