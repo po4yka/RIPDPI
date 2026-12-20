@@ -1,8 +1,8 @@
-use crate::strategy_evolver::StrategyEvolver;
+use crate::strategy_evolver::{StrategyEvolver, StrategyExperiment};
 
 impl StrategyEvolver {
     pub(in crate::strategy_evolver) fn expired_experiment_age_ms(&self, now_ms: u64) -> Option<u64> {
-        self.expired_experiment_age(self.current_experiment_started_ms?, now_ms)
+        self.current_experiment.as_ref()?.expired_age(now_ms, self.experiment_ttl_ms)
     }
 
     pub(in crate::strategy_evolver) fn drop_expired_experiment(&mut self, now_ms: u64) {
@@ -11,14 +11,19 @@ impl StrategyEvolver {
         };
 
         let dropped = self.current_experiment.take();
-        self.current_experiment_context = None;
-        self.current_experiment_family = None;
-        self.current_experiment_started_ms = None;
         tracing::debug!(
-            combo = ?dropped,
+            combo = ?dropped.map(|attempt| attempt.combo),
             elapsed_ms,
             ttl_ms = self.experiment_ttl_ms,
             "strategy evolution dropped experiment due to TTL expiry",
         );
+    }
+
+    pub fn experiment_expired(&self, experiment: &StrategyExperiment) -> bool {
+        experiment.expired_age(self.monotonic_now_ms(), self.experiment_ttl_ms).is_some()
+    }
+
+    pub fn note_experiment_answered(&self, experiment: &mut StrategyExperiment) {
+        experiment.note_answered(self.monotonic_now_ms());
     }
 }

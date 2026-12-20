@@ -9,6 +9,11 @@ use ripdpi_failure_classifier::FailureClass;
 use super::selection::{combo_matches_bucket, pilot_combo_for_bucket};
 use super::*;
 
+fn seed_experiment(evolver: &mut StrategyEvolver, combo: StrategyCombo) {
+    evolver.current_experiment =
+        Some(StrategyExperiment::new(combo, evolver.current_learning_context.clone(), evolver.monotonic_now_ms()));
+}
+
 #[test]
 fn evolver_rng_seed_varies_between_instances() {
     // L3 regression: the seed was a predictable wall-clock product; it must
@@ -141,8 +146,8 @@ fn evolver_explores_with_epsilon_one() {
     let mut seen = std::collections::HashSet::new();
     for _ in 0..50 {
         e.suggest_hints();
-        if let Some(ref combo) = e.current_experiment {
-            seen.insert(combo.clone());
+        if let Some(ref attempt) = e.current_experiment {
+            seen.insert(attempt.combo.clone());
         }
         // Clear experiment to allow next suggestion.
         e.current_experiment = None;
@@ -157,7 +162,7 @@ fn evolver_records_failure_class() {
     e.combos.insert(StrategyCombo::default_combo(), ComboStats::new());
     e.suggest_hints();
 
-    let experiment = e.current_experiment.clone().expect("should have an experiment");
+    let experiment = e.current_experiment.as_ref().expect("should have an experiment").combo.clone();
     e.record_failure(FailureClass::TcpReset);
 
     let stats = e.combos.get(&experiment).expect("stats should exist");
@@ -178,7 +183,7 @@ fn strategy_execution_failure_does_not_penalize_learning_state() {
     });
     e.suggest_hints();
 
-    let experiment = e.current_experiment.clone().expect("should have an experiment");
+    let experiment = e.current_experiment.as_ref().expect("should have an experiment").combo.clone();
     e.record_failure(FailureClass::StrategyExecutionFailure);
 
     assert!(!e.combos.contains_key(&experiment), "emitter failures must not create or update combo stats");
@@ -197,7 +202,7 @@ fn evolver_respects_max_combos_limit() {
     // Insert 5 distinct combos via direct manipulation.
     for i in 0..5 {
         let combo = combo_from_pool(i);
-        e.current_experiment = Some(combo);
+        seed_experiment(&mut e, combo);
         e.record_success(100);
     }
 
@@ -633,7 +638,7 @@ fn evicted_niche_winner_is_not_selected() {
     let state = &evolver.contexts[&context];
     assert!(!state.combos.contains_key(&old));
     assert_ne!(state.niche_winners.get(&context.target_bucket), Some(&old));
-    assert_eq!(evolver.select_next_combo(), new);
+    assert_eq!(evolver.select_next_combo(evolver.monotonic_now_ms()), new);
 }
 
 #[test]
@@ -648,7 +653,7 @@ fn selection_ignores_niche_without_stats() {
     state.combos.insert(live.clone(), ComboStats::new());
     state.niche_winners.insert(context.target_bucket, stale);
 
-    assert_eq!(evolver.select_next_combo(), live);
+    assert_eq!(evolver.select_next_combo(evolver.monotonic_now_ms()), live);
 }
 
 #[test]
@@ -697,7 +702,7 @@ fn combo_pool_entries_are_unique() {
 fn select_next_combo_returns_default_when_no_history() {
     let mut e = StrategyEvolver::new(true, 0.0);
     assert!(e.combos.is_empty());
-    let combo = e.select_next_combo();
+    let combo = e.select_next_combo(e.monotonic_now_ms());
     assert_eq!(combo, StrategyCombo::default_combo());
 }
 
@@ -727,7 +732,7 @@ fn ucb1_prefers_untried_combos() {
         },
     );
 
-    let selected = e.select_next_combo();
+    let selected = e.select_next_combo(e.monotonic_now_ms());
     assert_eq!(selected, untried, "UCB1 should prefer untried combo (score = f64::MAX)");
 }
 
@@ -909,7 +914,7 @@ fn capability_skipped_does_not_update_bandit_arms() {
     let combo = StrategyCombo::default_combo();
     session_a.combos.insert(combo.clone(), ComboStats::new());
 
-    session_a.current_experiment = Some(combo.clone());
+    seed_experiment(&mut session_a, combo.clone());
     session_a.record_success(50);
 
     let stats_a = session_a.combos.get(&combo).expect("stats_a must exist");
@@ -920,11 +925,11 @@ fn capability_skipped_does_not_update_bandit_arms() {
     session_b.combos.insert(combo.clone(), ComboStats::new());
 
     for _ in 0..3 {
-        session_b.current_experiment = Some(combo.clone());
+        seed_experiment(&mut session_b, combo.clone());
         session_b.record_failure(FailureClass::CapabilitySkipped);
     }
 
-    session_b.current_experiment = Some(combo.clone());
+    seed_experiment(&mut session_b, combo.clone());
     session_b.record_success(50);
 
     let stats_b = session_b.combos.get(&combo).expect("stats_b must exist");
@@ -981,9 +986,7 @@ fn contextual_bandit_keeps_niche_winner_per_bucket() {
         alpn_class: LearningAlpnClass::H2Http11,
         ..LearningContext::default()
     });
-    evolver.current_experiment = Some(tls_combo.clone());
-    evolver.current_experiment_context = Some(evolver.current_learning_context.clone());
-    evolver.current_experiment_family = Some(tls_combo.family());
+    seed_experiment(&mut evolver, tls_combo.clone());
     evolver.record_success(50);
 
     evolver.set_learning_context(LearningContext {
@@ -992,9 +995,7 @@ fn contextual_bandit_keeps_niche_winner_per_bucket() {
         alpn_class: LearningAlpnClass::H3,
         ..LearningContext::default()
     });
-    evolver.current_experiment = Some(quic_combo.clone());
-    evolver.current_experiment_context = Some(evolver.current_learning_context.clone());
-    evolver.current_experiment_family = Some(quic_combo.family());
+    seed_experiment(&mut evolver, quic_combo.clone());
     evolver.record_success(50);
 
     let tls_state = evolver
@@ -1032,7 +1033,7 @@ fn ech_bucket_pilot_prefers_ech_offset_combo() {
         ..LearningContext::default()
     });
 
-    let combo = evolver.select_next_combo();
+    let combo = evolver.select_next_combo(evolver.monotonic_now_ms());
     assert_eq!(combo.split_offset_base, Some(OffsetBase::EchExt));
 }
 
@@ -1175,12 +1176,11 @@ fn experiment_ttl_drops_stale_pending_experiment_without_recording() {
     evolver.experiment_ttl_ms = 30_000;
     evolver.set_test_clock_ms(0);
     let _hints = evolver.suggest_hints().expect("first roll");
-    let pending_before = evolver.current_experiment.clone();
-    assert!(pending_before.is_some());
+    assert!(evolver.current_experiment.is_some());
 
     evolver.set_test_clock_ms(29_999);
     let _ = evolver.peek_hints().or_else(|| evolver.suggest_hints()).expect("pending runtime hints");
-    assert_eq!(evolver.current_experiment_started_ms, Some(0));
+    assert_eq!(evolver.current_experiment.as_ref().map(|attempt| attempt.started_ms), Some(0));
 
     evolver.set_test_clock_ms(30_000);
     let _hints_after = evolver.peek_hints().or_else(|| evolver.suggest_hints()).expect("post-TTL runtime hints");
@@ -1188,7 +1188,7 @@ fn experiment_ttl_drops_stale_pending_experiment_without_recording() {
     assert!(evolver.combos.is_empty(), "TTL expiry must not record stats, got {} combo(s)", evolver.combos.len());
     // A new experiment was rolled.
     assert!(evolver.current_experiment.is_some());
-    assert_eq!(evolver.current_experiment_started_ms, Some(30_000));
+    assert_eq!(evolver.current_experiment.as_ref().map(|attempt| attempt.started_ms), Some(30_000));
 }
 
 #[test]
@@ -1197,12 +1197,16 @@ fn experiment_ttl_zero_disables_drop() {
     evolver.experiment_ttl_ms = 0;
     evolver.set_test_clock_ms(0);
     let _ = evolver.suggest_hints().expect("first roll");
-    let pending = evolver.current_experiment.clone();
+    let pending = evolver.current_experiment.as_ref().map(|attempt| attempt.combo.clone());
 
     evolver.set_test_clock_ms(10_000_000);
     let _ = evolver.peek_hints().or_else(|| evolver.suggest_hints()).expect("still rolling");
-    assert_eq!(evolver.current_experiment, pending, "TTL=0 must not drop the pending experiment");
-    assert_eq!(evolver.current_experiment_started_ms, Some(0));
+    assert_eq!(
+        evolver.current_experiment.as_ref().map(|attempt| &attempt.combo),
+        pending.as_ref(),
+        "TTL=0 must not drop the pending experiment"
+    );
+    assert_eq!(evolver.current_experiment.as_ref().map(|attempt| attempt.started_ms), Some(0));
 }
 
 #[test]
@@ -1470,38 +1474,42 @@ fn local_stats(attempts: u32, successes: u32) -> ComboStats {
 fn selection_is_unchanged_without_shared_priors() {
     let (mut evolver, winner, candidate) = tls_evolver_with_local_winner(local_stats(3, 1));
     for _ in 0..20 {
-        assert_eq!(evolver.select_next_combo(), winner);
+        assert_eq!(evolver.select_next_combo(evolver.monotonic_now_ms()), winner);
     }
     // Priors that name neither the base nor any candidate arm change nothing.
     let unrelated = StrategyCombo { fake_ttl: Some(77), ..StrategyCombo::default_combo() };
     let _priors = ThreadPriors::set(&[(&unrelated, 40.0, 2.0)]);
-    assert_eq!(evolver.select_next_combo(), winner);
+    assert_eq!(evolver.select_next_combo(evolver.monotonic_now_ms()), winner);
     // Control: the same evolver does switch once a prior names the candidate,
     // so the checks above would fail if the no-priors guard were ignored.
     let _priors = ThreadPriors::set(&[(&candidate, 40.0, 2.0)]);
-    assert_eq!(evolver.select_next_combo(), candidate);
+    assert_eq!(evolver.select_next_combo(evolver.monotonic_now_ms()), candidate);
 }
 
 #[test]
 fn strong_prior_wins_when_no_field_data() {
     let (mut evolver, winner, candidate) = tls_evolver_with_local_winner(local_stats(3, 1));
     let _priors = ThreadPriors::set(&[(&candidate, 40.0, 2.0)]);
-    assert_ne!(evolver.select_next_combo(), winner);
-    assert_eq!(evolver.select_next_combo(), candidate);
+    assert_ne!(evolver.select_next_combo(evolver.monotonic_now_ms()), winner);
+    assert_eq!(evolver.select_next_combo(evolver.monotonic_now_ms()), candidate);
 }
 
 #[test]
 fn contrary_field_data_beats_strong_prior() {
     let (mut evolver, winner, candidate) = tls_evolver_with_local_winner(local_stats(20, 20));
     let _priors = ThreadPriors::set(&[(&candidate, 40.0, 2.0)]);
-    assert_eq!(evolver.select_next_combo(), winner, "a perfect local record must outrank an unobserved prior");
+    assert_eq!(
+        evolver.select_next_combo(evolver.monotonic_now_ms()),
+        winner,
+        "a perfect local record must outrank an unobserved prior"
+    );
 
     // The prior arm collected its own bad field data: it must lose too.
     let (mut evolver, winner, candidate) = tls_evolver_with_local_winner(local_stats(3, 1));
     let context = evolver.current_learning_context.clone();
     evolver.contexts.get_mut(&context).expect("context").combos.insert(candidate.clone(), local_stats(30, 3));
     let _priors = ThreadPriors::set(&[(&candidate, 40.0, 2.0)]);
-    assert_eq!(evolver.select_next_combo(), winner);
+    assert_eq!(evolver.select_next_combo(evolver.monotonic_now_ms()), winner);
 }
 
 #[test]
@@ -1511,14 +1519,14 @@ fn cooled_and_frozen_prior_arms_are_skipped() {
 
     evolver.combos.insert(candidate.clone(), ComboStats { cooldown_until_ms: Some(10_000), ..ComboStats::new() });
     evolver.set_test_clock_ms(100);
-    assert_eq!(evolver.select_next_combo(), winner, "cooling arm must be skipped");
+    assert_eq!(evolver.select_next_combo(evolver.monotonic_now_ms()), winner, "cooling arm must be skipped");
 
     evolver.combos.insert(candidate.clone(), local_stats(5, 5));
     evolver.max_arm_attempts = 5;
-    assert_eq!(evolver.select_next_combo(), winner, "frozen arm must be skipped");
+    assert_eq!(evolver.select_next_combo(evolver.monotonic_now_ms()), winner, "frozen arm must be skipped");
 
     evolver.max_arm_attempts = u32::MAX;
-    assert_eq!(evolver.select_next_combo(), candidate);
+    assert_eq!(evolver.select_next_combo(evolver.monotonic_now_ms()), candidate);
 }
 
 #[test]
@@ -1527,7 +1535,7 @@ fn prior_for_wrong_bucket_arm_is_ignored() {
     let quic = pilot_combo_for_bucket(LearningTargetBucket::Quic);
     assert!(!combo_matches_bucket(&quic, LearningTargetBucket::Tls));
     let _priors = ThreadPriors::set(&[(&quic, 40.0, 1.0)]);
-    assert_eq!(evolver.select_next_combo(), winner);
+    assert_eq!(evolver.select_next_combo(evolver.monotonic_now_ms()), winner);
 }
 
 #[test]
@@ -1540,12 +1548,13 @@ fn pilot_and_explore_paths_ignore_priors() {
     fresh.current_learning_context =
         LearningContext { target_bucket: LearningTargetBucket::Tls, ..LearningContext::default() };
     fresh.combos.insert(StrategyCombo::default_combo(), local_stats(1, 1));
-    assert_eq!(fresh.select_next_combo(), pilot_combo_for_bucket(LearningTargetBucket::Tls));
+    assert_eq!(fresh.select_next_combo(fresh.monotonic_now_ms()), pilot_combo_for_bucket(LearningTargetBucket::Tls));
 
     // Explore: epsilon 1.0 stays random over the pool instead of locking onto the prior arm.
     let (mut explorer, _, _) = tls_evolver_with_local_winner(local_stats(3, 1));
     explorer.explore_epsilon = 1.0;
-    let picks: std::collections::HashSet<StrategyCombo> = (0..200).map(|_| explorer.select_next_combo()).collect();
+    let picks: std::collections::HashSet<StrategyCombo> =
+        (0..200).map(|_| explorer.select_next_combo(explorer.monotonic_now_ms())).collect();
     assert!(picks.len() > 1, "exploration must remain random, got {picks:?}");
 }
 
@@ -1577,9 +1586,17 @@ fn signed_extreme_prior_keeps_mean_and_local_weight_cap() {
     let prior = applied.priors[&hash];
     let _priors = ThreadPriors::set(&[(&candidate, prior.alpha, prior.beta)]);
 
-    assert_eq!(evolver.select_next_combo(), candidate, "a symmetric prior must beat one success in three attempts");
+    assert_eq!(
+        evolver.select_next_combo(evolver.monotonic_now_ms()),
+        candidate,
+        "a symmetric prior must beat one success in three attempts"
+    );
 
     let context = evolver.current_learning_context.clone();
     evolver.contexts.get_mut(&context).expect("context").combos.insert(candidate, local_stats(8, 0));
-    assert_eq!(evolver.select_next_combo(), winner, "eight local failures must outweigh the capped symmetric prior");
+    assert_eq!(
+        evolver.select_next_combo(evolver.monotonic_now_ms()),
+        winner,
+        "eight local failures must outweigh the capped symmetric prior"
+    );
 }

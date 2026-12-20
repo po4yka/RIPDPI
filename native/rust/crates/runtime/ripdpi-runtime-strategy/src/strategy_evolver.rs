@@ -118,10 +118,7 @@ pub(crate) const DEFAULT_COOLDOWN_MS: u64 = 300_000;
 pub struct StrategyEvolver {
     combos: HashMap<StrategyCombo, ComboStats>,
     contexts: HashMap<LearningContext, ContextBanditState>,
-    current_experiment: Option<StrategyCombo>,
-    current_experiment_context: Option<LearningContext>,
-    current_experiment_family: Option<StrategyFamily>,
-    current_experiment_started_ms: Option<u64>,
+    current_experiment: Option<StrategyExperiment>,
     current_learning_context: LearningContext,
     explore_epsilon: f64,
     pub max_combos: usize,

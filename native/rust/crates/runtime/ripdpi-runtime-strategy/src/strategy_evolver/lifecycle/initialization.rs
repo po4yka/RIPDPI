@@ -17,9 +17,6 @@ impl StrategyEvolver {
             combos: HashMap::new(),
             contexts: HashMap::new(),
             current_experiment: None,
-            current_experiment_context: None,
-            current_experiment_family: None,
-            current_experiment_started_ms: None,
             current_learning_context: LearningContext::default(),
             explore_epsilon,
             max_combos: 64,
@@ -63,20 +60,11 @@ impl StrategyEvolver {
             return;
         }
         self.current_learning_context = context;
-        self.clear_pending_experiment();
+        self.current_experiment = None;
     }
 
     pub fn current_learning_context(&self) -> &LearningContext {
         &self.current_learning_context
-    }
-}
-
-impl StrategyEvolver {
-    pub(in crate::strategy_evolver) fn clear_pending_experiment(&mut self) {
-        self.current_experiment = None;
-        self.current_experiment_context = None;
-        self.current_experiment_family = None;
-        self.current_experiment_started_ms = None;
     }
 }
 

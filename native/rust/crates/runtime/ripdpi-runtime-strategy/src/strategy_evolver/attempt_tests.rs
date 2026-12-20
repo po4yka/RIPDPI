@@ -100,3 +100,15 @@ fn success_after_generic_continuation_trains_only_the_initial_protocol_context()
         assert_eq!(attempts(&generic), 0);
     }
 }
+
+#[test]
+fn an_owned_attempt_never_leaves_a_pending_serial_reward() {
+    let mut evolver = StrategyEvolver::new(true, 0.0);
+    assert!(evolver.suggest_hints().is_some());
+    let attempt = evolver.start_experiment(LearningContext::default()).expect("owned attempt");
+    assert!(evolver.peek_hints().is_none());
+    evolver.record_success(20);
+    assert_eq!(evolver.combos_tested(), 0);
+    evolver.record_experiment_success(attempt, 20);
+    assert_eq!(evolver.combos_tested(), 1);
+}

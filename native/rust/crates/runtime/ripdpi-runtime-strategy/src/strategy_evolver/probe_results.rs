@@ -105,7 +105,7 @@ impl StrategyEvolver {
         // statistics; an empty or fully filtered batch must not discard an
         // in-flight experiment that has not recorded feedback yet.
         if any_applied {
-            self.clear_pending_probe_selection();
+            self.current_experiment = None;
         }
     }
 
@@ -162,7 +162,7 @@ impl StrategyEvolver {
             self.seed_context_prior(&context, &combo, stats);
             loaded += 1;
         }
-        self.clear_pending_probe_selection();
+        self.current_experiment = None;
         Ok(loaded)
     }
 
@@ -202,13 +202,6 @@ impl StrategyEvolver {
         let family_stats = state.families.entry(combo.family()).or_default();
         family_stats.attempts = family_stats.attempts.saturating_add(stats.attempts);
         family_stats.total_reward += combo_fitness_at(combo, &stats, now_ms, self.decay_half_life_ms);
-    }
-
-    fn clear_pending_probe_selection(&mut self) {
-        self.current_experiment = None;
-        self.current_experiment_context = None;
-        self.current_experiment_family = None;
-        self.current_experiment_started_ms = None;
     }
 }
 

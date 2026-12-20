@@ -12,7 +12,7 @@ impl StrategyEvolutionResolver {
         // while a response from its earlier send can still arrive.
         if let Some(attempt) = existing {
             let experiment = self.pending.get(&attempt)?;
-            if !same_observation_context(experiment.context(), context) {
+            if !experiment.matches_continuation(context) {
                 self.pending.remove(&attempt);
                 return None;
             }
@@ -60,17 +60,4 @@ impl StrategyEvolutionResolver {
     pub(crate) fn discard(&mut self, attempt: EvolutionAttempt) {
         self.pending.remove(&attempt);
     }
-}
-
-// The first send owns protocol classification. Continuation bytes can lose their
-// TLS/QUIC header, but cannot change the network, capabilities, or transport.
-fn same_observation_context(owned: &LearningContext, mut current: LearningContext) -> bool {
-    if (owned.transport == LearningTransportKind::Tcp) != (current.transport == LearningTransportKind::Tcp) {
-        return false;
-    }
-    current.target_bucket = owned.target_bucket;
-    current.alpn_class = owned.alpn_class;
-    current.ech_capable = owned.ech_capable;
-    current.transport = owned.transport;
-    current == *owned
 }

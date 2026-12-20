@@ -1,3 +1,5 @@
+mod rng;
+
 use std::collections::HashMap;
 
 use ripdpi_config::{OffsetBase, QuicFakeProfile};
@@ -19,7 +21,7 @@ impl StrategyEvolver {
     /// field data takes over as it accumulates. `base` is replaced only by a
     /// strictly better prior-backed arm; with no priors loaded it is returned
     /// untouched.
-    fn apply_shared_prior_overlay(&self, base: StrategyCombo) -> StrategyCombo {
+    fn apply_shared_prior_overlay(&self, base: StrategyCombo, now_ms: u64) -> StrategyCombo {
         let context = &self.current_learning_context;
         let bucket = context.target_bucket;
         let priors = shared_priors_for_candidates(&base, bucket);
@@ -29,7 +31,6 @@ impl StrategyEvolver {
         let Some(state) = self.contexts.get(context) else {
             return base;
         };
-        let now_ms = self.monotonic_now_ms();
         let blended = |combo: &StrategyCombo| {
             blended_success_mean(priors.get(&combo.canonical_hash()), state.combos.get(combo))
                 .unwrap_or(UNKNOWN_ARM_MEAN)
@@ -58,19 +59,18 @@ impl StrategyEvolver {
         best
     }
 
-    pub(super) fn select_next_combo(&mut self) -> StrategyCombo {
-        let (combo, exploit) = self.select_next_combo_base();
-        if exploit { self.apply_shared_prior_overlay(combo) } else { combo }
+    pub(super) fn select_next_combo(&mut self, now_ms: u64) -> StrategyCombo {
+        let (combo, exploit) = self.select_next_combo_base(now_ms);
+        if exploit { self.apply_shared_prior_overlay(combo, now_ms) } else { combo }
     }
 
     /// Epsilon-greedy + UCB1 selection. The flag is `true` only for the
     /// exploit paths (niche winner, family-best), the only ones a verified
     /// shared prior may override.
-    fn select_next_combo_base(&mut self) -> (StrategyCombo, bool) {
+    fn select_next_combo_base(&mut self, now_ms: u64) -> (StrategyCombo, bool) {
         let context = self.current_learning_context.clone();
         let bucket = context.target_bucket;
         let bucket_piloted = self.contexts.get(&context).is_some_and(|state| state.piloted_buckets.contains(&bucket));
-        let now_ms = self.monotonic_now_ms();
         let half_life = self.decay_half_life_ms;
 
         if self.combos.is_empty() {

@@ -6,7 +6,7 @@ use crate::strategy_evolver::{StrategyEvolver, StrategyExperiment};
 impl StrategyEvolver {
     /// Record successful connection with observed latency.
     pub fn record_success(&mut self, latency_ms: u64) {
-        let Some(experiment) = self.take_experiment() else {
+        let Some(experiment) = self.current_experiment.take() else {
             return;
         };
         self.record_experiment_success(experiment, latency_ms);
@@ -44,12 +44,7 @@ impl StrategyEvolver {
     /// never emitted successfully, so they must not affect arm counts or
     /// reward estimates.
     pub fn record_failure(&mut self, class: FailureClass) {
-        if matches!(class, FailureClass::CapabilitySkipped | FailureClass::StrategyExecutionFailure) {
-            self.clear_pending_experiment();
-            return;
-        }
-
-        let Some(experiment) = self.take_experiment() else {
+        let Some(experiment) = self.current_experiment.take() else {
             return;
         };
         self.record_experiment_failure(experiment, class);
