@@ -5,6 +5,15 @@ native/rust/crates/dpi
 native/rust/crates/helpers
 native/rust/crates/host
 native/rust/crates/platform
+native/rust/crates/runtime/ripdpi-geo
+native/rust/crates/runtime/ripdpi-proxy-runtime-desync-adapter
+native/rust/crates/runtime/ripdpi-runtime-adaptive
+native/rust/crates/runtime/ripdpi-runtime-decision-ports
+native/rust/crates/runtime/ripdpi-runtime-policy
+native/rust/crates/runtime/ripdpi-runtime-services
+native/rust/crates/runtime/ripdpi-runtime-strategy
+native/rust/crates/runtime/ripdpi-telemetry
+native/rust/crates/runtime/ripdpi-ws-bootstrap
 native/rust/crates/tunnel
 native/rust/network/crates/dev
 native/rust/network/crates/dns
