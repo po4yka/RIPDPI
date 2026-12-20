@@ -11,9 +11,7 @@ class ServiceTelemetryTest {
         val telemetry =
             deriveRuntimeFieldTelemetry(
                 telemetryNetworkFingerprintHash = "network-1",
-                winningTcpStrategyFamily = null,
-                winningQuicStrategyFamily = null,
-                winningDnsStrategyFamily = null,
+                winningFamilies = null,
                 proxyTelemetry =
                     NativeRuntimeSnapshot(
                         source = "proxy",
@@ -41,9 +39,7 @@ class ServiceTelemetryTest {
         val telemetry =
             deriveRuntimeFieldTelemetry(
                 telemetryNetworkFingerprintHash = "network-1",
-                winningTcpStrategyFamily = null,
-                winningQuicStrategyFamily = null,
-                winningDnsStrategyFamily = null,
+                winningFamilies = null,
                 proxyTelemetry =
                     NativeRuntimeSnapshot(
                         source = "proxy",

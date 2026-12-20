@@ -14,6 +14,7 @@ import com.poyka.ripdpi.data.status.RuntimeFieldTelemetry
 import com.poyka.ripdpi.data.status.RuntimeTelemetryStatus
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.data.status.deriveRuntimeFieldTelemetry
+import com.poyka.ripdpi.data.status.winningFamilies
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -464,9 +465,7 @@ class DefaultServiceStateStore
                                     if (reason != null) {
                                         deriveRuntimeFieldTelemetry(
                                             telemetryNetworkFingerprintHash = null,
-                                            winningTcpStrategyFamily = null,
-                                            winningQuicStrategyFamily = null,
-                                            winningDnsStrategyFamily = null,
+                                            winningFamilies = null,
                                             proxyTelemetry = resetTelemetry.proxyTelemetry,
                                             relayTelemetry = resetTelemetry.relayTelemetry,
                                             warpTelemetry = resetTelemetry.warpTelemetry,
@@ -514,12 +513,7 @@ class DefaultServiceStateStore
                                 deriveRuntimeFieldTelemetry(
                                     telemetryNetworkFingerprintHash =
                                         currentTelemetry.runtimeFieldTelemetry.telemetryNetworkFingerprintHash,
-                                    winningTcpStrategyFamily =
-                                        currentTelemetry.runtimeFieldTelemetry.winningTcpStrategyFamily,
-                                    winningQuicStrategyFamily =
-                                        currentTelemetry.runtimeFieldTelemetry.winningQuicStrategyFamily,
-                                    winningDnsStrategyFamily =
-                                        currentTelemetry.runtimeFieldTelemetry.winningDnsStrategyFamily,
+                                    winningFamilies = currentTelemetry.runtimeFieldTelemetry.winningFamilies,
                                     proxyTelemetry = currentTelemetry.proxyTelemetry,
                                     relayTelemetry = currentTelemetry.relayTelemetry,
                                     warpTelemetry = currentTelemetry.warpTelemetry,

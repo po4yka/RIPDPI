@@ -56,37 +56,40 @@ internal class RuntimeTelemetryProjection(
         val effectiveAwgTelemetry =
             awgTelemetry
                 ?: statusSnapshot(newStatus, source = "awg", currentTelemetry.awgTelemetry)
-        val (winningTcpStrategyFamily, winningQuicStrategyFamily, winningDnsStrategyFamily) =
-            currentWinningFamilies(activePolicy, currentTelemetry.runtimeFieldTelemetry)
 
+        val selection = runtimeExperimentSelectionProvider.current()
+        val proxySnapshot = selection.enrich(proxyTelemetry)
+        val relaySnapshot = selection.enrich(effectiveRelayTelemetry)
+        val warpSnapshot = selection.enrich(effectiveWarpTelemetry)
+        val tunnelSnapshot = selection.enrich(tunnelTelemetry)
         return ServiceTelemetrySnapshot(
             mode = mode,
             status = currentTelemetry.status,
             tunnelStats = tunnelStatsFor(proxyTelemetry, tunnelTelemetry),
-            proxyTelemetry = enrichRuntimeSnapshot(proxyTelemetry),
+            proxyTelemetry = proxySnapshot,
             proxyTelemetryStatus = proxyTelemetryStatusFor(newStatus, currentTelemetry, telemetryStatuses.proxy),
-            relayTelemetry = enrichRuntimeSnapshot(effectiveRelayTelemetry),
+            relayTelemetry = relaySnapshot,
             relayTelemetryStatus =
                 telemetryStatusFor(
                     newStatus,
                     currentTelemetry.relayTelemetryStatus,
                     telemetryStatuses.relay,
                 ),
-            warpTelemetry = enrichRuntimeSnapshot(effectiveWarpTelemetry),
+            warpTelemetry = warpSnapshot,
             warpTelemetryStatus =
                 telemetryStatusFor(
                     newStatus,
                     currentTelemetry.warpTelemetryStatus,
                     telemetryStatuses.warp,
                 ),
-            awgTelemetry = enrichRuntimeSnapshot(effectiveAwgTelemetry),
+            awgTelemetry = selection.enrich(effectiveAwgTelemetry),
             awgTelemetryStatus =
                 telemetryStatusFor(
                     newStatus,
                     currentTelemetry.awgTelemetryStatus,
                     telemetryStatuses.awg,
                 ),
-            tunnelTelemetry = enrichRuntimeSnapshot(tunnelTelemetry),
+            tunnelTelemetry = tunnelSnapshot,
             tunnelTelemetryStatus =
                 telemetryStatusFor(
                     newStatus,
@@ -98,13 +101,11 @@ internal class RuntimeTelemetryProjection(
                 deriveRuntimeFieldTelemetry(
                     telemetryNetworkFingerprintHash =
                         currentTelemetryFingerprintHash(currentTelemetry.runtimeFieldTelemetry),
-                    winningTcpStrategyFamily = winningTcpStrategyFamily,
-                    winningQuicStrategyFamily = winningQuicStrategyFamily,
-                    winningDnsStrategyFamily = winningDnsStrategyFamily,
-                    proxyTelemetry = enrichRuntimeSnapshot(proxyTelemetry),
-                    relayTelemetry = enrichRuntimeSnapshot(effectiveRelayTelemetry),
-                    warpTelemetry = enrichRuntimeSnapshot(effectiveWarpTelemetry),
-                    tunnelTelemetry = enrichRuntimeSnapshot(tunnelTelemetry),
+                    winningFamilies = activePolicy.winningFamilies(currentTelemetry.runtimeFieldTelemetry),
+                    proxyTelemetry = proxySnapshot,
+                    relayTelemetry = relaySnapshot,
+                    warpTelemetry = warpSnapshot,
+                    tunnelTelemetry = tunnelSnapshot,
                     tunnelRecoveryRetryCount = tunnelRecoveryRetryCount,
                     failureReason = failureReason,
                     failureAtMillis = currentTelemetry.lastFailureAt,
@@ -140,35 +141,36 @@ internal class RuntimeTelemetryProjection(
                 tunnelTelemetry,
                 consumePendingNetworkHandoverClass,
             )
-        val (winningTcpStrategyFamily, winningQuicStrategyFamily, winningDnsStrategyFamily) =
-            currentWinningFamilies(activePolicy, currentTelemetry.runtimeFieldTelemetry)
 
+        val selection = runtimeExperimentSelectionProvider.current()
+        val proxySnapshot = selection.enrich(proxyTelemetry)
+        val relaySnapshot = selection.enrich(relayTelemetry)
+        val warpSnapshot = selection.enrich(warpTelemetry)
+        val tunnelSnapshot = selection.enrich(enrichedTunnelTelemetry)
         return ServiceTelemetrySnapshot(
             mode = mode,
             status = AppStatus.Running,
             tunnelStats = tunnelStatsFor(proxyTelemetry, enrichedTunnelTelemetry),
-            proxyTelemetry = enrichRuntimeSnapshot(proxyTelemetry),
+            proxyTelemetry = proxySnapshot,
             proxyTelemetryStatus = proxyTelemetryStatus,
-            relayTelemetry = enrichRuntimeSnapshot(relayTelemetry),
+            relayTelemetry = relaySnapshot,
             relayTelemetryStatus = relayTelemetryStatus,
-            warpTelemetry = enrichRuntimeSnapshot(warpTelemetry),
+            warpTelemetry = warpSnapshot,
             warpTelemetryStatus = warpTelemetryStatus,
-            awgTelemetry = enrichRuntimeSnapshot(awgTelemetry),
+            awgTelemetry = selection.enrich(awgTelemetry),
             awgTelemetryStatus = awgTelemetryStatus,
-            tunnelTelemetry = enrichRuntimeSnapshot(enrichedTunnelTelemetry),
+            tunnelTelemetry = tunnelSnapshot,
             tunnelTelemetryStatus = tunnelTelemetryStatus,
             networkHandoverState = currentNetworkHandoverState(),
             runtimeFieldTelemetry =
                 deriveRuntimeFieldTelemetry(
                     telemetryNetworkFingerprintHash =
                         currentTelemetryFingerprintHash(currentTelemetry.runtimeFieldTelemetry),
-                    winningTcpStrategyFamily = winningTcpStrategyFamily,
-                    winningQuicStrategyFamily = winningQuicStrategyFamily,
-                    winningDnsStrategyFamily = winningDnsStrategyFamily,
-                    proxyTelemetry = enrichRuntimeSnapshot(proxyTelemetry),
-                    relayTelemetry = enrichRuntimeSnapshot(relayTelemetry),
-                    warpTelemetry = enrichRuntimeSnapshot(warpTelemetry),
-                    tunnelTelemetry = enrichRuntimeSnapshot(enrichedTunnelTelemetry),
+                    winningFamilies = activePolicy.winningFamilies(currentTelemetry.runtimeFieldTelemetry),
+                    proxyTelemetry = proxySnapshot,
+                    relayTelemetry = relaySnapshot,
+                    warpTelemetry = warpSnapshot,
+                    tunnelTelemetry = tunnelSnapshot,
                     tunnelRecoveryRetryCount = tunnelRecoveryRetryCount,
                     failureReason = failureReason,
                     failureAtMillis = currentTelemetry.lastFailureAt,
@@ -182,26 +184,6 @@ internal class RuntimeTelemetryProjection(
                     enrichedTunnelTelemetry.capturedAt,
                 ),
         )
-    }
-
-    private fun currentWinningFamilies(
-        activePolicy: ActiveConnectionPolicy?,
-        fallback: RuntimeFieldTelemetry,
-    ): Triple<String?, String?, String?> {
-        val policy = activePolicy?.policy
-        return if (policy != null) {
-            Triple(
-                policy.winningTcpStrategyFamily,
-                policy.winningQuicStrategyFamily,
-                policy.winningDnsStrategyFamily,
-            )
-        } else {
-            Triple(
-                fallback.winningTcpStrategyFamily,
-                fallback.winningQuicStrategyFamily,
-                fallback.winningDnsStrategyFamily,
-            )
-        }
     }
 
     private fun statusSnapshot(
@@ -228,9 +210,9 @@ internal class RuntimeTelemetryProjection(
             }
         }
 
-    private fun currentTelemetryFingerprintHash(fallback: RuntimeFieldTelemetry): String? =
+    private fun currentTelemetryFingerprintHash(previous: RuntimeFieldTelemetry): String? =
         telemetryFingerprintHasher.hash(networkFingerprintProvider.capture())
-            ?: fallback.telemetryNetworkFingerprintHash
+            ?: previous.telemetryNetworkFingerprintHash
 
     private fun proxyTelemetryStatusFor(
         newStatus: ServiceStatus,
@@ -255,18 +237,6 @@ internal class RuntimeTelemetryProjection(
     ): NativeRuntimeSnapshot {
         val classification = consumePendingNetworkHandoverClass() ?: return snapshot
         return snapshot.copy(networkHandoverClass = classification)
-    }
-
-    private fun enrichRuntimeSnapshot(snapshot: NativeRuntimeSnapshot): NativeRuntimeSnapshot {
-        val selection = runtimeExperimentSelectionProvider.current()
-        return snapshot.copy(
-            strategyPackId = snapshot.strategyPackId ?: selection.strategyPackId,
-            strategyPackVersion = snapshot.strategyPackVersion ?: selection.strategyPackVersion,
-            tlsProfileId = snapshot.tlsProfileId ?: selection.tlsProfileId,
-            tlsProfileCatalogVersion = snapshot.tlsProfileCatalogVersion ?: selection.tlsProfileCatalogVersion,
-            morphPolicyId = snapshot.morphPolicyId ?: selection.morphPolicyId,
-            quicMigrationStatus = snapshot.quicMigrationStatus ?: com.poyka.ripdpi.data.QuicMigrationStatusNotAttempted,
-        )
     }
 
     private fun tunnelStatsFor(

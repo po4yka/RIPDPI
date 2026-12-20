@@ -75,12 +75,19 @@ data class RuntimeFieldTelemetry(
         get() = proxyRouteRetryCount + tunnelRecoveryRetryCount
 }
 
+data class WinningFamilies(
+    val tcp: String?,
+    val quic: String?,
+    val dns: String?,
+)
+
+val RuntimeFieldTelemetry.winningFamilies: WinningFamilies
+    get() = WinningFamilies(winningTcpStrategyFamily, winningQuicStrategyFamily, winningDnsStrategyFamily)
+
 @Suppress("LongMethod")
 fun deriveRuntimeFieldTelemetry(
     telemetryNetworkFingerprintHash: String?,
-    winningTcpStrategyFamily: String?,
-    winningQuicStrategyFamily: String?,
-    winningDnsStrategyFamily: String?,
+    winningFamilies: WinningFamilies?,
     proxyTelemetry: NativeRuntimeSnapshot,
     relayTelemetry: NativeRuntimeSnapshot,
     warpTelemetry: NativeRuntimeSnapshot,
@@ -156,9 +163,9 @@ fun deriveRuntimeFieldTelemetry(
         RuntimeFieldTelemetry(
             failureClass = failureClass,
             telemetryNetworkFingerprintHash = telemetryNetworkFingerprintHash,
-            winningTcpStrategyFamily = winningTcpStrategyFamily?.trim()?.takeIf { it.isNotEmpty() },
-            winningQuicStrategyFamily = winningQuicStrategyFamily?.trim()?.takeIf { it.isNotEmpty() },
-            winningDnsStrategyFamily = winningDnsStrategyFamily?.trim()?.takeIf { it.isNotEmpty() },
+            winningTcpStrategyFamily = winningFamilies?.tcp?.trim()?.takeIf { it.isNotEmpty() },
+            winningQuicStrategyFamily = winningFamilies?.quic?.trim()?.takeIf { it.isNotEmpty() },
+            winningDnsStrategyFamily = winningFamilies?.dns?.trim()?.takeIf { it.isNotEmpty() },
             strategyPackId = runtimeStrategyPackId,
             strategyPackVersion = runtimeStrategyPackVersion,
             tlsProfileId = runtimeTlsProfileId,

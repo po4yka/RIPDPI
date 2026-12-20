@@ -345,7 +345,11 @@ class ServiceStatusReporterTest {
     @Test
     fun telemetryReportAppliesPendingHandoverClassAndWinningFamilies() {
         val store = TestServiceStateStore()
-        val reporter = testReporter(store = store, mode = Mode.VPN, sender = Sender.VPN, now = 123L)
+        var generation = 0
+        val reporter =
+            testReporter(store = store, mode = Mode.VPN, sender = Sender.VPN, now = 123L) {
+                RuntimeExperimentSelection(strategyPackId = "pack-${++generation}")
+            }
         val policy =
             com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicy(
                 mode = Mode.VPN,
@@ -397,7 +401,11 @@ class ServiceStatusReporterTest {
             com.poyka.ripdpi.data.NetworkHandoverStates.Revalidated,
             store.telemetry.value.networkHandoverState,
         )
-        assertEquals("tcp-family", store.telemetry.value.runtimeFieldTelemetry.winningTcpStrategyFamily)
+        val snapshot = store.telemetry.value
+        assertEquals("pack-1", snapshot.proxyTelemetry.strategyPackId)
+        assertEquals(snapshot.proxyTelemetry.strategyPackId, snapshot.tunnelTelemetry.strategyPackId)
+        assertEquals(snapshot.proxyTelemetry.strategyPackId, snapshot.relayTelemetry.strategyPackId)
+        assertEquals("tcp-family", snapshot.runtimeFieldTelemetry.winningTcpStrategyFamily)
         assertEquals(4L, store.telemetry.value.runtimeFieldTelemetry.tunnelRecoveryRetryCount)
     }
 
@@ -484,6 +492,7 @@ class ServiceStatusReporterTest {
         mode: Mode,
         sender: Sender,
         now: Long,
+        selection: () -> RuntimeExperimentSelection = { RuntimeExperimentSelection() },
     ): ServiceStatusReporter =
         ServiceStatusReporter(
             mode = mode,
@@ -493,7 +502,7 @@ class ServiceStatusReporterTest {
             telemetryFingerprintHasher = TestTelemetryFingerprintHasher(hashValue = "fp-hash"),
             runtimeExperimentSelectionProvider =
                 object : RuntimeExperimentSelectionProvider {
-                    override fun current(): RuntimeExperimentSelection = RuntimeExperimentSelection()
+                    override fun current(): RuntimeExperimentSelection = selection()
                 },
             clock = TestServiceClock(now = now),
         )
