@@ -52,7 +52,8 @@ auto-generated Mermaid graph at
 |--------|------|
 | `:app` | Jetpack Compose UI (Material 3), navigation, ViewModels |
 | `:core:service` | Android VPN + proxy foreground services; relay orchestration, DNS failover, connection-policy resolution, root-helper lifecycle, subprocess relay supervision |
-| `:core:engine` | Rust native libraries + JNI bridge; Kotlin↔native config codecs; data dependencies: `:core:data:settings`, `:core:data:catalog`, `:core:data:runtime-state` (not the `:core:data` aggregator) |
+| `:core:engine` | Kotlin JNI bridges, runtime adapters and configuration codecs. It depends on `:core:data:settings`, `:core:data:catalog` and `:core:data:runtime-state`. |
+| `:core:engine-native` | Runtime AAR with the JNI libraries, helper binaries and Lua assets for the selected edition. |
 | `:core:engine-api` | Kotlin interfaces, native runtime DTOs, and schema-versioned wire contracts shared without exposing the JNI implementation; data dependencies: `:core:data:model` (`api`) and `:core:data:settings` |
 | `:core:pcap-export` | Explicit opt-in PCAP capture controller, reader, and export support |
 | `:core:diagnostics` | Active diagnostics, passive telemetry collection, diagnostics UI logic |
@@ -92,7 +93,7 @@ classpath. Native-crate dependency direction is enforced separately by
 ## 4. Native Rust artifact map
 
 The Rust workspace is at [`native/rust/`](../../native/rust/Cargo.toml).
-[`:core:engine`](../../core/engine/build.gradle.kts)
+[`:core:engine-native`](../../core/engine-native/build.gradle.kts)
 builds it via the `ripdpi.android.rust-native` convention plugin: **five** JNI
 `.so` libraries, three managed Rust helper binaries, and pluggable-transport
 assets are packaged into the APK. See
@@ -143,11 +144,12 @@ flowchart TD
     App[":app<br/>Compose UI and ViewModels"] --> Service[":core:service<br/>lifecycle, policy, relay composition"]
     Service --> Api[":core:engine-api<br/>runtime interfaces and wire DTOs"]
     Service --> Engine[":core:engine<br/>Kotlin JNI bridges"]
-    Engine --> Proxy["libripdpi.so<br/>proxy and diagnostics"]
-    Engine --> Tunnel["libripdpi-tunnel.so<br/>TUN-to-SOCKS"]
-    Engine --> Relay["libripdpi-relay.so<br/>relay transports"]
-    Engine --> Warp["libripdpi-warp.so<br/>WARP"]
-    Engine --> Awg["libripdpi-amneziawg.so<br/>AmneziaWG"]
+    Engine -. runtimeOnly .-> Native[":core:engine-native"]
+    Native --> Proxy["libripdpi.so<br/>proxy and diagnostics"]
+    Native --> Tunnel["libripdpi-tunnel.so<br/>TUN-to-SOCKS"]
+    Native --> Relay["libripdpi-relay.so<br/>relay transports"]
+    Native --> Warp["libripdpi-warp.so<br/>WARP"]
+    Native --> Awg["libripdpi-amneziawg.so<br/>AmneziaWG"]
 ```
 
 - **VPN socket protection invariant** — every non-loopback outbound socket the

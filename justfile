@@ -45,7 +45,7 @@ build-release:
 # Build Rust native .so libraries for Android
 [group('build')]
 build-native:
-    ./gradlew :core:engine:buildRustNativeLibs
+    ./gradlew :core:engine-native:buildRustNativeLibs
 
 # Build desktop CLI proxy binary
 [group('build')]

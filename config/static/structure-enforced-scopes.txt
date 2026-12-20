@@ -9,6 +9,7 @@ core/diagnostics
 core/diagnostics-data
 core/engine
 core/engine-api
+core/engine-native
 core/pcap-export
 core/service
 native/rust/crates/android

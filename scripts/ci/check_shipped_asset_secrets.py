@@ -51,7 +51,8 @@ def is_test_source_set(name: str) -> bool:
 def iter_asset_files(repo_root: Path) -> list[Path]:
     """Return repo-relative files under shipped Android asset directories."""
     asset_files: list[Path] = []
-    for assets_dir in repo_root.glob("**/src/*/assets"):
+    strategy_assets = repo_root / "native/rust/crates/dpi/ripdpi-strategy-config/assets"
+    for assets_dir in (*repo_root.glob("**/src/*/assets"), strategy_assets):
         relative_dir = assets_dir.relative_to(repo_root)
         # Hidden directories hold nested checkouts (`.worktrees/*`) and tool state.
         if any(part.startswith(".") or part == "build" for part in relative_dir.parts):

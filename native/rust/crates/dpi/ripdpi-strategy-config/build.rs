@@ -1,16 +1,11 @@
-use std::env;
 use std::fmt::Write as _;
 use std::fs;
 use std::path::PathBuf;
 
 fn main() -> std::io::Result<()> {
-    println!("cargo:rerun-if-env-changed=RIPDPI_REPO_ROOT");
-    let root = env::var_os("RIPDPI_REPO_ROOT")
-        .map_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../../.."), PathBuf::from);
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("assets");
     let mut catalog = String::new();
-    for (edition, directory) in
-        [("STANDARD", "app/src/play/assets/lua"), ("EXTENDED", "core/engine/src/main/assets/lua")]
-    {
+    for (edition, directory) in [("STANDARD", "standard/lua"), ("EXTENDED", "extended/lua")] {
         for (kind, file) in [("LIB", "zapret-lib.lua"), ("ANTIDPI", "zapret-antidpi.lua")] {
             let path = root.join(directory).join(file);
             println!("cargo:rerun-if-changed={}", path.display());
@@ -29,6 +24,6 @@ fn main() -> std::io::Result<()> {
             writeln!(catalog, "const {edition}_{kind}: &[&str] = &{names:?};").expect("writing to a String");
         }
     }
-    let out = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo build directory"));
+    let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("Cargo build directory"));
     fs::write(out.join("stock_functions.rs"), catalog)
 }

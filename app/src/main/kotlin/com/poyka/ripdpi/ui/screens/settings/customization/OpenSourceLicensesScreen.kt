@@ -41,7 +41,7 @@ internal data class LicenseNotice(
     val text: String,
 )
 
-// Packaged by :core:engine's buildNfqws2 task from native/zapret2/licenses.
+// Packaged by :core:engine-native's buildNfqws2 task from native/zapret2/licenses.
 private const val NativeNoticeAssetDir = "zapret2/licenses"
 
 private const val PackageNoticeAssetDir = "notices"

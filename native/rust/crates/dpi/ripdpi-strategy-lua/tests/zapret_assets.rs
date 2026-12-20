@@ -9,7 +9,7 @@ use ripdpi_strategy_trait::{
 };
 
 fn lua_asset(name: &str) -> PathBuf {
-    repo_test_support::repo_root().join("core/engine/src/main/assets/lua").join(name)
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ripdpi-strategy-config/assets/extended/lua").join(name)
 }
 
 #[test]

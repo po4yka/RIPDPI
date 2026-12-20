@@ -48,10 +48,10 @@ echo "==> Engine wrapper baseline"
     ./gradlew \
     :core:engine:testExtendedDebugUnitTest \
     --tests 'com.poyka.ripdpi.core.NativeWrapperBaselineCaptureTest' \
-    -x :core:engine:buildRustNativeLibs \
-    -x :core:engine:buildRustCloudflareOrigin \
-    -x :core:engine:buildRustNaiveProxy \
-    -x :core:engine:buildRustRootHelper
+    -x :core:engine-native:buildRustNativeLibs \
+    -x :core:engine-native:buildRustCloudflareOrigin \
+    -x :core:engine-native:buildRustNaiveProxy \
+    -x :core:engine-native:buildRustRootHelper
 )
 
 echo "==> Android builds for packaged native size baselines"

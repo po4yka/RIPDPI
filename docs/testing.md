@@ -161,13 +161,13 @@ Focused native commands for the current policy/runtime surface:
 (cd native/rust && cargo test -p ripdpi-masque -p ripdpi-relay-core -p ripdpi-xhttp -p ripdpi-naiveproxy -p ripdpi-cloudflare-origin -p ripdpi-trojan -p ripdpi-anytls -p ripdpi-shadowsocks -p ripdpi-tor)
 ./gradlew :core:engine:testDebugUnitTest \
   --tests com.poyka.ripdpi.core.NativeTelemetryGoldenTest \
-  -x :core:engine:buildRustNativeLibs
+  -x :core:engine-native:buildRustNativeLibs
 ./gradlew :core:service:testDebugUnitTest \
   --tests com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisorTest \
-  -x :core:engine:buildRustCloudflareOrigin \
-  -x :core:engine:buildRustNativeLibs \
-  -x :core:engine:buildRustNaiveProxy \
-  -x :core:engine:buildRustRootHelper
+  -x :core:engine-native:buildRustCloudflareOrigin \
+  -x :core:engine-native:buildRustNativeLibs \
+  -x :core:engine-native:buildRustNaiveProxy \
+  -x :core:engine-native:buildRustRootHelper
 ```
 
 ## Native performance and size guardrails

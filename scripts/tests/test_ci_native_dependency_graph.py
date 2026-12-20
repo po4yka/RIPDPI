@@ -28,6 +28,20 @@ def job_source(name: str) -> str:
 
 
 class NativeDependencyGraphTest(unittest.TestCase):
+    def test_only_the_runtime_aar_packages_native_code(self) -> None:
+        builds = {
+            path.parent.relative_to(ROOT).as_posix(): path.read_text(encoding="utf-8")
+            for path in [ROOT / "app/build.gradle.kts", *(ROOT / "core").glob("**/build.gradle.kts")]
+        }
+        owners = {name for name, build in builds.items() if 'id("ripdpi.android.rust-native")' in build}
+        self.assertEqual(owners, {"core/engine-native"})
+        consumers = {
+            (name, configuration)
+            for name, build in builds.items()
+            for configuration in re.findall(r'(\w+)\(project\(":core:engine-native"\)\)', build)
+        }
+        self.assertEqual(consumers, {("core/engine", "runtimeOnly")})
+
     def test_artifact_consumers_require_successful_producers(self) -> None:
         for name in ("xray-linked-unit-tests", "build-android-debug", "release-verification",
                      "android-instrumentation-apks", "android-instrumented-tests",
@@ -127,7 +141,7 @@ class NativeDependencyGraphTest(unittest.TestCase):
         source = (ROOT / ".github/workflows/jni-symbol-diff.yml").read_text()
         self.assertIn("rust-targets: aarch64-linux-android", source)
         self.assertIn(
-            ":core:engine:buildRustNativeLibs -Pripdpi.nativeAbisOverride=arm64-v8a", source
+            ":core:engine-native:buildRustNativeLibs -Pripdpi.nativeAbisOverride=arm64-v8a", source
         )
 
     def test_android_setup_selects_the_declared_minor_platform(self) -> None:
@@ -424,7 +438,7 @@ class NativeDependencyGraphTest(unittest.TestCase):
         x86_64 = job_source("rust-native-x86_64")
         for producer in (packaging, x86_64):
             for target_dir in ("rust-native-libs", "rust-play-native-libs"):
-                self.assertIn(f"native/rust -> ../../core/engine/build/intermediates/{target_dir}", producer)
+                self.assertIn(f"native/rust -> ../../core/engine-native/build/intermediates/{target_dir}", producer)
         self.assertIn(
             "rust-cache-shared-key: rust-android-${{ matrix.abi.name }}",
             packaging,
@@ -529,7 +543,7 @@ class NativeDependencyGraphTest(unittest.TestCase):
                 for output_dir, executable in expected_assets:
                     expected_call = (
                         "stage_asset \\\n"
-                        f'            "core/engine/build/generated/{output_dir}/bin/{abi}" \\\n'
+                        f'            "core/engine-native/build/generated/{output_dir}/bin/{abi}" \\\n'
                         f'            "{executable}" "$assets_dir"'
                     )
                     self.assertIn(expected_call, source)
@@ -571,7 +585,7 @@ class NativeDependencyGraphTest(unittest.TestCase):
 
     def test_pt_producer_is_source_only_and_consumers_bind_manifest_digest(self) -> None:
         producer = job_source("pluggable-transport-assets")
-        self.assertIn(":core:engine:buildPluggableTransportAssets", producer)
+        self.assertIn(":core:engine-native:buildPluggableTransportAssets", producer)
         self.assertIn("-Pripdpi.pluggableTransportAssetsMode=source", producer)
         self.assertIn("-Pripdpi.pluggableTransportAssetsStrictFailures=true", producer)
         self.assertIn("github.event.schedule == '11 4 * * 4'", producer)

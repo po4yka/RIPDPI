@@ -6734,7 +6734,6 @@ name = "ripdpi-strategy-lua"
 version = "0.1.0"
 dependencies = [
  "mlua",
- "repo-test-support",
  "ripdpi-strategy-trait",
  "static_assertions",
  "thiserror 2.0.21",

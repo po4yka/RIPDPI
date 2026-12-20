@@ -126,7 +126,7 @@ jobs:
 
       - name: Build source-pinned pluggable transport assets
         run: >-
-          ./gradlew :core:engine:buildPluggableTransportAssets
+          ./gradlew :core:engine-native:buildPluggableTransportAssets
           -Pripdpi.pluggableTransportAssetsMode=source
           -Pripdpi.pluggableTransportAssetsStrictFailures=true
 
@@ -134,7 +134,7 @@ jobs:
         id: digest
         run: |
           set -euo pipefail
-          source_root="core/engine/build/generated/pluggableTransportAssets"
+          source_root="core/engine-native/build/generated/pluggableTransportAssets"
           stage_root="$RUNNER_TEMP/pluggable-transport-assets"
           test -f "$source_root/metadata/pluggable-transports.json"
           mkdir -p "$stage_root"
@@ -461,8 +461,8 @@ jobs:
           readelf="$ANDROID_SDK_ROOT/ndk/$ndk_version/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
           test -x "$readelf"
           python3 scripts/ci/package_native_symbols.py \
-            --symbols-dir core/engine/build/generated/nativeSymbols \
-            --stripped-libs-dir core/engine/build/generated/jniLibs \
+            --symbols-dir core/engine-native/build/generated/nativeSymbols \
+            --stripped-libs-dir core/engine-native/build/generated/jniLibs \
             --output-dir "$RUNNER_TEMP/release-native-symbols" \
             --readelf "$readelf"
 

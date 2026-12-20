@@ -155,7 +155,6 @@ ripdpi-android-diagnostics-adapter = { path = "crates/android/ripdpi-android-dia
 ripdpi-android-platform-adapter = { path = "crates/android/ripdpi-android-platform-adapter" }
 ripdpi-android-vpn-protect-adapter = { path = "crates/android/ripdpi-android-vpn-protect-adapter" }
 ripdpi-relay-core = { path = "network/crates/relay/ripdpi-relay-core" }
-ripdpi-apps-script-core = { path = "network/crates/protocols/ripdpi-apps-script-core" }
 ripdpi-warp-core = { path = "network/crates/wireguard/ripdpi-warp-core" }
 ripdpi-warp-provisioning = { path = "network/crates/wireguard/ripdpi-warp-provisioning" }
 ripdpi-packets = { path = "network/crates/foundation/ripdpi-packets" }

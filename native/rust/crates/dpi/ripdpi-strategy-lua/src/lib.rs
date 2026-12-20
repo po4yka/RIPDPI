@@ -931,7 +931,7 @@ mod enabled {
         fn socket_executes_bundled_multisplit_and_complete_tcpseg() {
             let engine = LuaStrategyEngine::new().unwrap();
             let assets =
-                std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../../core/engine/src/main/assets/lua");
+                std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ripdpi-strategy-config/assets/extended/lua");
             engine.load_script_registering_globals(assets.join("zapret-lib.lua")).unwrap();
             engine.load_script_registering_globals(assets.join("zapret-antidpi.lua")).unwrap();
             engine.load_bytes_registering_globals("wrappers.lua", br#"

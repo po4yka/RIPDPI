@@ -30,7 +30,7 @@ Commits before the license change were released under the BSD 3-Clause License. 
 
 ## Third-party components
 
-Bundled third-party code keeps its own license. Its notices stay in the files or directories that contain it, for example `native/rust/network/vendor/`, `native/rust/network/crates/foundation/ripdpi-socks5-core/LICENSE`, and `core/engine/src/main/assets/lua/LICENSE.zapret2.txt`.
+Bundled third-party code keeps its own license. Its notices stay in the files or directories that contain it, for example `native/rust/network/vendor/`, `native/rust/network/crates/foundation/ripdpi-socks5-core/LICENSE`, and `native/rust/crates/dpi/ripdpi-strategy-config/assets/shared/lua/LICENSE.zapret2.txt`.
 
 Parts of the native desync engine are derived from [byedpi](https://github.com/hufrea/byedpi), Copyright (c) 2024 hufrea, under the MIT License. This includes the command-line option set and constants in `native/rust/crates/dpi/ripdpi-config` and the default fake TLS ClientHello in `native/rust/network/crates/foundation/ripdpi-packets`. The license text is in [LICENSES/byedpi-MIT.txt](LICENSES/byedpi-MIT.txt).
 

@@ -28,7 +28,7 @@ class MeasureNativeAbiParallelismTest(unittest.TestCase):
     def test_gradle_command_targets_full_abi_native_task(self) -> None:
         command = gradle_command(2, cpu_budget=6)
 
-        self.assertIn(":core:engine:buildRustNativeLibs", command)
+        self.assertIn(":core:engine-native:buildRustNativeLibs", command)
         self.assertIn(f"-Pripdpi.localNativeAbis={FULL_ABIS}", command)
         self.assertIn("-Pripdpi.nativeAbiParallelism=2", command)
         self.assertIn("-Pripdpi.nativeCpuBudget=6", command)

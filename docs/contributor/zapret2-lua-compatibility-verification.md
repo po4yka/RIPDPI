@@ -46,8 +46,8 @@ cd ../..
 ./gradlew -Pripdpi.skipNativeBuild=true :core:service:testExtendedDebugUnitTest \
   :core:engine:testExtendedDebugUnitTest :core:service:detekt :core:engine:detekt \
   :core:service:ktlintCheck :core:engine:ktlintCheck
-./gradlew :core:engine:buildRustNativeLibs :core:engine:buildRustRootHelper \
-  :core:engine:buildNfqws2
+./gradlew :core:engine-native:buildRustNativeLibs :core:engine-native:buildRustRootHelper \
+  :core:engine-native:buildNfqws2
 python3 scripts/ci/check_architecture_health.py
 cargo +1.98.1 metadata --manifest-path native/rust/Cargo.toml --locked --offline
 python3 native/zapret2/tests/test_source_lock.py

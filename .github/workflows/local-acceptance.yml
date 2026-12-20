@@ -155,7 +155,7 @@ jobs:
           abis: x86_64
       - name: Build source-pinned pluggable transports
         run: >-
-          ./gradlew :core:engine:buildPluggableTransportAssets
+          ./gradlew :core:engine-native:buildPluggableTransportAssets
           -Pripdpi.nativeAbisOverride=x86_64
           -Pripdpi.pluggableTransportAssetsMode=source
           -Pripdpi.pluggableTransportAssetsStrictFailures=true

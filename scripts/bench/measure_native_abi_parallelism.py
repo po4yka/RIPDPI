@@ -23,7 +23,7 @@ RSS_SAMPLE_INTERVAL_SECONDS = 0.2
 def gradle_command(parallelism: int, cpu_budget: int | None = None) -> list[str]:
     command = [
         str(ROOT / "gradlew"),
-        ":core:engine:buildRustNativeLibs",
+        ":core:engine-native:buildRustNativeLibs",
         "--no-daemon",
         "--no-build-cache",
         "--no-configuration-cache",
@@ -38,7 +38,7 @@ def gradle_command(parallelism: int, cpu_budget: int | None = None) -> list[str]
 def clean_command() -> list[str]:
     return [
         str(ROOT / "gradlew"),
-        ":core:engine:clean",
+        ":core:engine-native:clean",
         "--no-daemon",
         "--no-configuration-cache",
     ]

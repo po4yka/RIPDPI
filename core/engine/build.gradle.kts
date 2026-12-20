@@ -11,7 +11,6 @@ plugins {
     id("ripdpi.android.hilt")
     id("ripdpi.android.quality")
     id("ripdpi.android.serialization")
-    id("ripdpi.android.rust-native")
 }
 
 // Real libXray is required for packaging. Native-less validation may compile the explicit stub.
@@ -165,6 +164,7 @@ if (providers.gradleProperty("ripdpi.exportRelayWire").orNull == "true") {
 
 dependencies {
     api(project(":core:engine-api"))
+    runtimeOnly(project(":core:engine-native"))
     implementation(project(":core:data:catalog"))
     implementation(project(":core:data:runtime-state"))
     implementation(project(":core:data:settings"))

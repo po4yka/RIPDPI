@@ -11,8 +11,8 @@ import org.gradle.api.GradleException
 import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
-import org.gradle.api.file.FileSystemOperations
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
@@ -38,13 +38,13 @@ abstract class VerifyEngineBoundaryClasspathTask : DefaultTask() {
     abstract val forbiddenArtifacts: ConfigurableFileCollection
 
     @get:Input
-    abstract val forbiddenProjectPath: Property<String>
+    abstract val forbiddenProjectPaths: ListProperty<String>
 
     @TaskAction
     fun verify() {
         if (!forbiddenArtifacts.isEmpty) {
             throw GradleException(
-                "${forbiddenProjectPath.get()} must not appear on :app compile classpaths.",
+                "${forbiddenProjectPaths.get()} must not appear on :app compile classpaths.",
             )
         }
     }
@@ -241,27 +241,6 @@ abstract class CopyRustNoticesTask : DefaultTask() {
         }
     }
 }
-
-abstract class StageRuntimeFilesTask
-    @Inject
-    constructor(
-        private val fileSystemOperations: FileSystemOperations,
-    ) : DefaultTask() {
-        @get:InputFiles
-        @get:PathSensitive(PathSensitivity.RELATIVE)
-        abstract val inputDirectories: ConfigurableFileCollection
-
-        @get:OutputDirectory
-        abstract val outputDir: DirectoryProperty
-
-        @TaskAction
-        fun stage() {
-            fileSystemOperations.sync {
-                from(inputDirectories)
-                into(outputDir)
-            }
-        }
-    }
 
 abstract class WriteReleaseIdentityManifestTask : DefaultTask() {
     @get:Input
@@ -712,8 +691,9 @@ dependencies {
 
 tasks.register<VerifyEngineBoundaryClasspathTask>("verifyEngineBoundaryClasspath") {
     group = "verification"
-    description = "Fails if :core:engine leaks onto :app compile classpaths."
-    forbiddenProjectPath.set(":core:engine")
+    description = "Fails if engine implementations leak onto :app compile classpaths."
+    val engineProjects = listOf(":core:engine", ":core:engine-native")
+    forbiddenProjectPaths.set(engineProjects)
 
     configurations
         .matching { configuration ->
@@ -728,7 +708,7 @@ tasks.register<VerifyEngineBoundaryClasspathTask>("verifyEngineBoundaryClasspath
                     .artifactView {
                         componentFilter { componentId ->
                             val projectId = componentId as? ProjectComponentIdentifier
-                            projectId?.projectPath == ":core:engine"
+                            projectId?.projectPath in engineProjects
                         }
                     }.files,
             )
@@ -807,59 +787,6 @@ aboutLibraries {
 
 // A native-less validation build ships no Rust code, so it needs no Rust notices.
 val nativeLessValidation = providers.gradleProperty("ripdpi.skipNativeBuild").orNull == "true"
-
-val extendedRuntimeAssets =
-    configurations.create("extendedRuntimeAssets") {
-        isCanBeConsumed = false
-        isCanBeResolved = true
-    }
-
-dependencies {
-    add(
-        extendedRuntimeAssets.name,
-        project(path = ":core:engine", configuration = "extendedRuntimeAssetsElements"),
-    )
-}
-
-fun runtimeJniLibraries(edition: String) =
-    configurations.create("${edition}JniLibs") {
-        isCanBeConsumed = false
-        isCanBeResolved = true
-        dependencies.add(
-            project.dependencies.project(
-                mapOf(
-                    "path" to ":core:engine",
-                    "configuration" to "${edition}JniLibsElements",
-                ),
-            ),
-        )
-    }
-
-val extendedJniLibraries = runtimeJniLibraries("extended")
-val playJniLibraries = runtimeJniLibraries("play")
-
-extensions.configure<ApplicationAndroidComponentsExtension> {
-    onVariants(selector().all()) { variant ->
-        val distribution = variant.productFlavors.toMap().getValue("distribution")
-        if (!nativeLessValidation) {
-            val jniLibraries = if (distribution in extendedDistributions) extendedJniLibraries else playJniLibraries
-            val stageJniLibs =
-                tasks.register<StageRuntimeFilesTask>(variant.computeTaskName("stage", "RuntimeJniLibs")) {
-                    inputDirectories.from(jniLibraries)
-                }
-            variant.sources.jniLibs?.addGeneratedSourceDirectory(stageJniLibs, StageRuntimeFilesTask::outputDir)
-        }
-        if (!nativeLessValidation && distribution in extendedDistributions) {
-            val stageAssets =
-                tasks.register<StageRuntimeFilesTask>(
-                    variant.computeTaskName("stage", "ExtendedRuntimeAssets"),
-                ) {
-                    inputDirectories.from(extendedRuntimeAssets)
-                }
-            variant.sources.assets?.addGeneratedSourceDirectory(stageAssets, StageRuntimeFilesTask::outputDir)
-        }
-    }
-}
 
 val generateRustNotices =
     tasks.register<GenerateRustNoticesTask>("generateRustNotices") {

@@ -568,9 +568,13 @@ mod tests {
         let scripts = Scripts::new("function write(d) return 'custom' end");
         let lib = scripts.0.join("zapret-lib.lua");
         let strategy = scripts.0.join("zapret-antidpi.lua");
-        std::fs::write(&lib, include_bytes!("../../../../../../app/src/play/assets/lua/zapret-lib.lua")).unwrap();
-        std::fs::write(&strategy, include_bytes!("../../../../../../app/src/play/assets/lua/zapret-antidpi.lua"))
+        std::fs::write(&lib, include_bytes!("../../../dpi/ripdpi-strategy-config/assets/standard/lua/zapret-lib.lua"))
             .unwrap();
+        std::fs::write(
+            &strategy,
+            include_bytes!("../../../dpi/ripdpi-strategy-config/assets/standard/lua/zapret-antidpi.lua"),
+        )
+        .unwrap();
         let stock_rule = |id, function| {
             rule(id, function, "drop", "").replace("candidate.lua", "zapret-lib.lua, zapret-antidpi.lua")
         };

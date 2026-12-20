@@ -1,4 +1,5 @@
 import com.android.build.api.dsl.LibraryExtension
+import com.android.build.api.variant.LibraryAndroidComponentsExtension
 import com.poyka.ripdpi.buildlogic.SharedPriorsKey
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
@@ -34,6 +35,27 @@ import java.util.HexFormat
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 import javax.inject.Inject
+
+abstract class StageRuntimeFilesTask
+    @Inject
+    constructor(
+        private val fileSystemOperations: FileSystemOperations,
+    ) : DefaultTask() {
+        @get:InputFiles
+        @get:PathSensitive(PathSensitivity.RELATIVE)
+        abstract val inputDirectories: ConfigurableFileCollection
+
+        @get:OutputDirectory
+        abstract val outputDir: DirectoryProperty
+
+        @TaskAction
+        fun stage() {
+            fileSystemOperations.sync {
+                from(inputDirectories)
+                into(outputDir)
+            }
+        }
+    }
 
 data class RustNativeArtifact(
     val packageName: String,
@@ -1702,11 +1724,6 @@ val rustCloudflareOriginArtifactSpecs =
         "ripdpi-cloudflare-origin|ripdpi-cloudflare-origin|ripdpi-cloudflare-origin",
     )
 
-extensions.configure<LibraryExtension> {
-    sourceSets["main"].jniLibs.directories.add(generatedHelperExecutableJniLibsDir.get().asFile.absolutePath)
-    sourceSets["main"].assets.directories.add(generatedPtMetadataAssetsDir.get().asFile.absolutePath)
-}
-
 val buildNfqws2 =
     tasks.register<Nfqws2BuildTask>("buildNfqws2") {
         group = "build"
@@ -1747,9 +1764,6 @@ fun registerAppNativeBuild(
     group = "build"
     description = "Builds Rust native libraries into Gradle-managed jniLibs outputs."
 
-    for (directory in listOf("app/src/play/assets/lua", "core/engine/src/main/assets/lua")) {
-        nativeSources.from(rootProject.fileTree(directory) { include("zapret-lib.lua", "zapret-antidpi.lua") })
-    }
     nativeSources.from(rustWorkspaceManifestFile)
     nativeSources.from(
         listOf("Cargo.lock", "rust-toolchain.toml")
@@ -1807,18 +1821,6 @@ fun registerAppNativeBuild(
 val buildRustNativeLibs = registerAppNativeBuild("buildRustNativeLibs", extendedEdition = true)
 val buildPlayRustNativeLibs = registerAppNativeBuild("buildPlayRustNativeLibs", extendedEdition = false)
 
-configurations.create("extendedJniLibsElements") {
-    isCanBeConsumed = true
-    isCanBeResolved = false
-    outgoing.artifact(buildRustNativeLibs.flatMap { it.outputDir }) { builtBy(buildRustNativeLibs) }
-}
-
-configurations.create("playJniLibsElements") {
-    isCanBeConsumed = true
-    isCanBeResolved = false
-    outgoing.artifact(buildPlayRustNativeLibs.flatMap { it.outputDir }) { builtBy(buildPlayRustNativeLibs) }
-}
-
 val buildRustRootHelper =
     tasks.register<BuildRustNativeLibsTask>("buildRustRootHelper") {
         group = "build"
@@ -1872,13 +1874,6 @@ val buildRustRootHelper =
             ?.takeIf(String::isNotBlank)
             ?.let { prebuiltSourceDir.set(file(it)) }
     }
-
-configurations.create("extendedRuntimeAssetsElements") {
-    isCanBeConsumed = true
-    isCanBeResolved = false
-    outgoing.artifact(generatedRootHelperAssetsDir) { builtBy(buildRustRootHelper) }
-    outgoing.artifact(generatedNfqws2AssetsDir) { builtBy(buildNfqws2) }
-}
 
 val buildRustNaiveProxy =
     tasks.register<BuildRustNativeLibsTask>("buildRustNaiveProxy") {
@@ -2039,6 +2034,36 @@ val stageHelperExecutableJniLibs =
 
 val skipNativeBuildWiring = shouldSkipNativeBuild()
 if (!skipNativeBuildWiring) {
+    extensions.configure<LibraryExtension> {
+        sourceSets["main"].jniLibs.directories.add(generatedHelperExecutableJniLibsDir.get().asFile.absolutePath)
+        sourceSets["main"].assets.directories.add(generatedPtMetadataAssetsDir.get().asFile.absolutePath)
+    }
+
+    extensions.configure<LibraryAndroidComponentsExtension> {
+        onVariants(selector().all()) { variant ->
+            val edition = variant.productFlavors.toMap().getValue("runtimeEdition")
+            val nativeBuild =
+                when (edition) {
+                    "standard" -> buildPlayRustNativeLibs
+                    "extended" -> buildRustNativeLibs
+                    else -> error("Unknown runtime edition $edition")
+                }
+            val stageJniLibs =
+                tasks.register<StageRuntimeFilesTask>(variant.computeTaskName("stage", "RuntimeJniLibs")) {
+                    inputDirectories.from(nativeBuild.flatMap { it.outputDir })
+                }
+            variant.sources.jniLibs?.addGeneratedSourceDirectory(stageJniLibs, StageRuntimeFilesTask::outputDir)
+            if (edition == "extended") {
+                val stageAssets =
+                    tasks.register<StageRuntimeFilesTask>(variant.computeTaskName("stage", "ExtendedRuntimeAssets")) {
+                        inputDirectories.from(generatedRootHelperAssetsDir).builtBy(buildRustRootHelper)
+                        inputDirectories.from(buildNfqws2.flatMap { it.outputDir })
+                    }
+                variant.sources.assets?.addGeneratedSourceDirectory(stageAssets, StageRuntimeFilesTask::outputDir)
+            }
+        }
+    }
+
     tasks.configureEach {
         if (
             name.matches(Regex("^merge.+JniLibFolders$")) ||

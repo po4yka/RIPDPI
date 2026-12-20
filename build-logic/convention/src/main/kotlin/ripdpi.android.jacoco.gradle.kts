@@ -28,9 +28,17 @@ val jacocoExcludes =
 
 val coverageVariantName =
     when (project.path) {
-        ":app" -> "githubDebug"
-        ":core:service", ":core:engine", ":core:data:model", ":core:diagnostics" -> "extendedDebug"
-        else -> "debug"
+        ":app" -> {
+            "githubDebug"
+        }
+
+        ":core:service", ":core:engine", ":core:engine-native", ":core:data:model", ":core:diagnostics" -> {
+            "extendedDebug"
+        }
+
+        else -> {
+            "debug"
+        }
     }
 val coverageSources =
     buildList {

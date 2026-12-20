@@ -15,7 +15,7 @@ fn engine() -> LuaStrategyEngine {
             "zapret-lib.lua",
             include_bytes!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../../../../core/engine/src/main/assets/lua/zapret-lib.lua"
+                "/../ripdpi-strategy-config/assets/extended/lua/zapret-lib.lua"
             ))
             .as_slice(),
         ),
@@ -23,7 +23,7 @@ fn engine() -> LuaStrategyEngine {
             "zapret-antidpi.lua",
             include_bytes!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../../../../core/engine/src/main/assets/lua/zapret-antidpi.lua"
+                "/../ripdpi-strategy-config/assets/extended/lua/zapret-antidpi.lua"
             ))
             .as_slice(),
         ),
@@ -35,7 +35,7 @@ fn engine() -> LuaStrategyEngine {
 
 fn play_engine() -> LuaStrategyEngine {
     let engine = LuaStrategyEngine::new().unwrap();
-    let assets = repo_test_support::repo_root().join("app/src/play/assets/lua");
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ripdpi-strategy-config/assets/standard/lua");
     for name in ["zapret-lib.lua", "zapret-antidpi.lua"] {
         engine.load_script_registering_globals(assets.join(name)).unwrap();
     }

@@ -27,6 +27,7 @@ graph LR
     :core:diagnostics-data["diagnostics-data"]
     :core:detection["detection"]
     :core:diagnostics["diagnostics"]
+    :core:engine-native["engine-native"]
   end
   subgraph :core:data
     :core:data:settings["settings"]
@@ -55,7 +56,6 @@ graph LR
   :core:diagnostics-data --> :quality:detekt-rules
   :core:diagnostics-data --> :core:data
   :app --> :quality:detekt-rules
-  :app --> :core:engine
   :app --> :core:data
   :app --> :core:detection
   :app --> :core:diagnostics
@@ -69,6 +69,7 @@ graph LR
   :core:data --> :quality:detekt-rules
   :core:data:catalog --> :core:data:model
   :core:data:catalog --> :quality:detekt-rules
+  :core:engine-native --> :quality:detekt-rules
   :core:diagnostics --> :quality:detekt-rules
   :core:diagnostics --> :core:data
   :core:diagnostics --> :core:detection
@@ -80,6 +81,7 @@ graph LR
   :core:engine --> :core:data:catalog
   :core:engine --> :core:data:runtime-state
   :core:engine --> :core:data:settings
+  :core:engine --> :core:engine-native
   :core:data:model --> :quality:detekt-rules
   :core:data:runtime-state --> :core:data:model
   :core:data:runtime-state --> :core:data:catalog
@@ -108,6 +110,7 @@ class :app android-application
 class :core:detection android-library
 class :core:diagnostics android-library
 class :core:data:runtime-state android-library
+class :core:engine-native android-library
 class :xray-protos java-library
 
 ```

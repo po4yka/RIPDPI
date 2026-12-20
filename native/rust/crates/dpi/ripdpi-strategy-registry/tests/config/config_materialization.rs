@@ -318,8 +318,7 @@ fn ipv6_tcp_packet() -> Vec<u8> {
 #[cfg(feature = "lua-strategies")]
 #[test]
 fn bundled_editor_config_executes_in_fresh_socket_registry() {
-    let assets =
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../../core/engine/src/main/assets/lua");
+    let assets = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ripdpi-strategy-config/assets/extended/lua");
     let yaml = "version: 1\nstrategies:\n  - id: lua:http_domcase\n    steps:\n      - type: lua\n        function: http_domcase\n        script_paths: [zapret-lib.lua, zapret-antidpi.lua]\n";
     let config = parse_yaml_str(yaml, assets).unwrap();
     let registry = StrategyRegistry::from_loaded_socket_config(&config, true, false).unwrap();

@@ -153,7 +153,7 @@ abstract class VerifyAppEngineBoundaryTask : DefaultTask() {
     @TaskAction
     fun verify() {
         val rootDir = repoRoot.get().asFile
-        val directEngineDependencyPattern = Regex("""project\(":core:engine"\)|projects\.core\.engine""")
+        val directEngineDependencyPattern = Regex("""project\(":core:engine(?:-native)?"\)|projects\.core\.engine""")
         val allowedDependencyConfigurations =
             setOf(
                 "androidTestImplementation",
@@ -178,7 +178,7 @@ abstract class VerifyAppEngineBoundaryTask : DefaultTask() {
                 }
         if (directEngineDependencyViolations.isNotEmpty()) {
             throw GradleException(
-                ":app must not declare a direct production or unit-test dependency on :core:engine:\n" +
+                ":app has a direct dependency on :core:engine or :core:engine-native:\n" +
                     directEngineDependencyViolations.joinToString(separator = "\n"),
             )
         }
@@ -230,7 +230,7 @@ val lintTaskPaths =
                 listOf(":app:lintGithubDebug")
             }
 
-            ":core:service", ":core:engine", ":core:data:model", ":core:diagnostics" -> {
+            ":core:service", ":core:engine", ":core:engine-native", ":core:data:model", ":core:diagnostics" -> {
                 listOf("$modulePath:lintStandardDebug", "$modulePath:lintExtendedDebug")
             }
 
@@ -246,9 +246,17 @@ fun moduleBuildDir(modulePath: String) = layout.projectDirectory.dir(moduleRelat
 
 fun coverageVariantName(modulePath: String): String =
     when (modulePath) {
-        ":app" -> "githubDebug"
-        ":core:service", ":core:engine", ":core:data:model", ":core:diagnostics" -> "extendedDebug"
-        else -> "debug"
+        ":app" -> {
+            "githubDebug"
+        }
+
+        ":core:service", ":core:engine", ":core:engine-native", ":core:data:model", ":core:diagnostics" -> {
+            "extendedDebug"
+        }
+
+        else -> {
+            "debug"
+        }
     }
 
 fun coverageVariantTaskSuffix(modulePath: String): String =

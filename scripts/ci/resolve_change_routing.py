@@ -57,6 +57,7 @@ RELEASE_BUILD_LOGIC_PREFIXES: Final = (
     ".github/actions/setup-android-rust/",
     "build-logic/",
     "core/engine/",
+    "core/engine-native/",
     "gradle/",
     "quality/release-gates/",
 )

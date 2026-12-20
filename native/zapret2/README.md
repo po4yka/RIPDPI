@@ -32,13 +32,13 @@ Requirements: Python 3.12+, make, patch, and Android NDK `30.0.16248370`.
 The minimum Android API is 27. Both 64-bit binaries use 16 KiB ELF page alignment.
 
 ```sh
-./gradlew :core:engine:buildNfqws2 \
+./gradlew :core:engine-native:buildNfqws2 \
   -Pripdpi.nativeAbisOverride=armeabi-v7a,arm64-v8a,x86,x86_64
 ```
 
 The task uses the shared native ABI policy. CI and release builds include all
 four ABIs. Local debug builds use the configured native ABI selection.
-It writes `core/engine/build/generated/nfqws2Assets/`:
+It writes `core/engine-native/build/generated/nfqws2Assets/`:
 
 - `bin/<abi>/nfqws2` and its source/toolchain/binary hash record.
 - `zapret2/lua/`, `zapret2/files/`, and `zapret2/licenses/`.

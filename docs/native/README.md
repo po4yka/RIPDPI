@@ -256,7 +256,7 @@ See [proxy-engine.md](proxy-engine.md) for the proxy-specific details and [../pa
 
 ## Build Integration
 
-- `core/engine/build.gradle.kts` applies `ripdpi.android.rust-native`, which registers `:core:engine:buildRustNativeLibs`.
+- `core/engine-native/build.gradle.kts` applies `ripdpi.android.rust-native`, which registers `:core:engine-native:buildRustNativeLibs`.
 - `build-logic/convention/src/main/kotlin/ripdpi.android.rust-native.gradle.kts` cross-compiles the `native/rust` workspace with Cargo plus the Android NDK linker toolchain.
 - `native/rust/.cargo/config.toml` holds the 16 KiB page-size linker flags per Android target.
 - The Android build targets these ABIs: `armeabi-v7a`, `arm64-v8a`, `x86`, `x86_64`.

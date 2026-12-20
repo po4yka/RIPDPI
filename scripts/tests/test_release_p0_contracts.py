@@ -49,7 +49,7 @@ class ReleaseP0ContractsTest(unittest.TestCase):
         producer = job(source, "pluggable-transport-assets")
 
         self.assertIn("needs: [pluggable-transport-assets, xray-native]", signing)
-        self.assertIn(":core:engine:buildPluggableTransportAssets", producer)
+        self.assertIn(":core:engine-native:buildPluggableTransportAssets", producer)
         self.assertIn("-Pripdpi.pluggableTransportAssetsMode=source", producer)
         self.assertIn("-Pripdpi.pluggableTransportAssetsStrictFailures=true", producer)
         self.assertIn("manifest_sha256", producer)

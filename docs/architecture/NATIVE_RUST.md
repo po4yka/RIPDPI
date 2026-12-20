@@ -84,14 +84,20 @@ Ten crates are artifact roots: nine Android-packaged artifacts plus the desktop-
 convention plugin
 ([`build-logic/.../ripdpi.android.rust-native.gradle.kts`](../../build-logic/convention/src/main/kotlin/ripdpi.android.rust-native.gradle.kts)).
 
+`:core:engine` uses `:core:engine-native` at runtime. The standard AAR uses
+`buildPlayRustNativeLibs`. The extended AAR uses `buildRustNativeLibs` and
+includes the root helper and nfqws2. Both variants package their own Lua
+files from `native/rust/crates/dpi/ripdpi-strategy-config/assets`.
+The table shows the extended tasks.
+
 | Artifact | Crate (root) | Kind | Built by | Packaged as |
 |----------|--------------|------|----------|-------------|
-| `libripdpi.so` | `ripdpi-android` | `cdylib` | `:core:engine:buildRustNativeLibs` | `jniLibs/<abi>/` |
-| `libripdpi-relay.so` | `ripdpi-relay-android` | `cdylib` | `:core:engine:buildRustNativeLibs` | `jniLibs/<abi>/` |
-| `libripdpi-warp.so` | `ripdpi-warp-android` | `cdylib` | `:core:engine:buildRustNativeLibs` | `jniLibs/<abi>/` |
-| `libripdpi-amneziawg.so` | `ripdpi-amneziawg-android` | `cdylib` | `:core:engine:buildRustNativeLibs` | `jniLibs/<abi>/` |
-| `libripdpi-tunnel.so` | `ripdpi-tunnel-android` | `cdylib` | `:core:engine:buildRustNativeLibs` | `jniLibs/<abi>/` |
-| `ripdpi-root-helper` | `ripdpi-root-helper` | `bin` | `:core:engine:buildRustRootHelper` | F-Droid and GitHub APK assets (`rootHelperAssets/bin/<abi>/`) — run via `su` |
+| `libripdpi.so` | `ripdpi-android` | `cdylib` | `:core:engine-native:buildRustNativeLibs` | `jniLibs/<abi>/` |
+| `libripdpi-relay.so` | `ripdpi-relay-android` | `cdylib` | `:core:engine-native:buildRustNativeLibs` | `jniLibs/<abi>/` |
+| `libripdpi-warp.so` | `ripdpi-warp-android` | `cdylib` | `:core:engine-native:buildRustNativeLibs` | `jniLibs/<abi>/` |
+| `libripdpi-amneziawg.so` | `ripdpi-amneziawg-android` | `cdylib` | `:core:engine-native:buildRustNativeLibs` | `jniLibs/<abi>/` |
+| `libripdpi-tunnel.so` | `ripdpi-tunnel-android` | `cdylib` | `:core:engine-native:buildRustNativeLibs` | `jniLibs/<abi>/` |
+| `ripdpi-root-helper` | `ripdpi-root-helper` | `bin` | `:core:engine-native:buildRustRootHelper` | F-Droid and GitHub APK assets (`rootHelperAssets/bin/<abi>/`) — run via `su` |
 | `ripdpi-naiveproxy` | `ripdpi-naiveproxy` | `bin` (`src/main.rs`) | NaiveProxy artifact task | jniLibs as `libripdpi-naiveproxy.so`, extracted at install and run from `nativeLibraryDir` as a subprocess helper |
 | `ripdpi-cloudflare-origin` | `ripdpi-cloudflare-origin` | `bin` | Cloudflare-origin artifact task | jniLibs as `libripdpi-cloudflare-origin.so`, extracted at install and run from `nativeLibraryDir` as a subprocess helper |
 | `ripdpi-webtunnel` | `ripdpi-webtunnel` | `bin` (`src/main.rs`) | Pluggable-transport asset task | jniLibs as `lib<upstreamBinary>.so` (name from `pluggable-transports.json`), run from `nativeLibraryDir` as a Tor PT managed-client helper |

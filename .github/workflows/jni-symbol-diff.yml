@@ -40,7 +40,7 @@ jobs:
           cargo --version
 
       - name: Build native library (arm64-v8a release)
-        run: ./gradlew :core:engine:buildRustNativeLibs -Pripdpi.nativeAbisOverride=arm64-v8a
+        run: ./gradlew :core:engine-native:buildRustNativeLibs -Pripdpi.nativeAbisOverride=arm64-v8a
 
       - name: Locate native libraries (arm64-v8a)
         id: locate
