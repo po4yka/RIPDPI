@@ -10,6 +10,7 @@ import com.poyka.ripdpi.platform.hasExtendedPacketControls
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.security.BiometricCapabilityChecker
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
+import com.poyka.ripdpi.ui.feature.settings.SettingsRuntimeInputs
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
 import com.poyka.ripdpi.ui.feature.settings.toUiState
 import kotlinx.coroutines.CancellationException
@@ -177,14 +178,15 @@ internal class SettingsUiStateAssembler
 
         internal fun buildUiState(snapshot: SettingsUiStateAssemblySnapshot): SettingsUiState =
             snapshot.settings.toUiState(
-                serviceStatus = snapshot.serviceTelemetry.status,
-                proxyTelemetry = snapshot.serviceTelemetry.proxyTelemetry,
-                serviceTelemetry = snapshot.serviceTelemetry,
-                hostAutolearnStorePresent = snapshot.hostAutolearnStorePresent,
-                rememberedNetworkCount = snapshot.rememberedNetworkCount,
-                runtimeOverrideRememberedPolicy = snapshot.rememberedNetworkCount > 0,
+                runtime =
+                    SettingsRuntimeInputs(
+                        service = snapshot.serviceTelemetry,
+                        catalog = snapshot.routingProtectionSnapshot,
+                        hostAutolearnStorePresent = snapshot.hostAutolearnStorePresent,
+                        rememberedNetworkCount = snapshot.rememberedNetworkCount,
+                        runtimeOverrideRememberedPolicy = snapshot.rememberedNetworkCount > 0,
+                    ),
                 biometricAvailability = snapshot.biometricAvailability,
-                routingProtectionSnapshot = snapshot.routingProtectionSnapshot,
                 suggestedWarpAmneziaPresetId =
                     snapshot.warpSuggestion
                         ?.preset

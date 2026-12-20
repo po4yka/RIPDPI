@@ -5,8 +5,8 @@ import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.dns.canonicalDefaultEncryptedDnsSettings
 import com.poyka.ripdpi.data.status.AppStatus
-import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
 import com.poyka.ripdpi.ui.feature.settings.AdaptiveFallbackUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsRuntimeInputs
 import com.poyka.ripdpi.ui.feature.settings.dns.DnsUiState
 import com.poyka.ripdpi.ui.feature.settings.toUiState
 import com.poyka.ripdpi.ui.screens.settings.options.defaultValue
@@ -47,15 +47,41 @@ class SettingsUiModelsTest {
     }
 
     @Test
+    fun `traffic policy keeps preset selection when full tunnel overrides it`() {
+        val settings =
+            AppSettingsSerializer.defaultValue
+                .toBuilder()
+                .setFullTunnelMode(true)
+                .setExcludeRussianAppsEnabled(true)
+                .clearAppRoutingEnabledPresetIds()
+                .addAllAppRoutingEnabledPresetIds(listOf("custom"))
+                .build()
+
+        val policy = settings.toUiState().trafficPolicy
+        assertTrue(policy.fullTunnelMode)
+        assertEquals(listOf("custom"), policy.enabledPresetIds)
+        assertFalse(policy.excludeRussianAppsEnabled)
+
+        val fallback =
+            settings
+                .toBuilder()
+                .clearAppRoutingEnabledPresetIds()
+                .build()
+                .toUiState()
+                .trafficPolicy
+        assertTrue(fallback.excludeRussianAppsEnabled)
+    }
+
+    @Test
     fun `routing protection suggests dht mitigation when split routing is active`() {
         val state =
             AppSettingsSerializer.defaultValue
                 .toBuilder()
                 .setAntiCorrelationEnabled(true)
                 .build()
-                .toUiState(routingProtectionSnapshot = RoutingProtectionCatalogSnapshot())
+                .toUiState()
 
-        assertTrue(state.routingProtection.suggestions.any { it.id == "dht_mitigation" })
+        assertTrue(state.trafficPolicy.suggestions.any { it.id == "dht_mitigation" })
     }
 
     @Test
@@ -68,13 +94,19 @@ class SettingsUiModelsTest {
 
         val exactState =
             AppSettingsSerializer.defaultValue.toUiState(
-                proxyTelemetry = proxyTelemetry,
-                runtimeOverrideRememberedPolicy = true,
+                runtime =
+                    SettingsRuntimeInputs(
+                        service = ServiceTelemetrySnapshot(proxyTelemetry = proxyTelemetry),
+                        runtimeOverrideRememberedPolicy = true,
+                    ),
             )
         val inferredState =
             AppSettingsSerializer.defaultValue.toUiState(
-                proxyTelemetry = proxyTelemetry,
-                runtimeOverrideRememberedPolicy = false,
+                runtime =
+                    SettingsRuntimeInputs(
+                        service = ServiceTelemetrySnapshot(proxyTelemetry = proxyTelemetry),
+                        runtimeOverrideRememberedPolicy = false,
+                    ),
             )
 
         assertTrue(exactState.adaptiveFallback.runtimeOverrideRememberedPolicy)
@@ -85,40 +117,44 @@ class SettingsUiModelsTest {
     fun `routing protection uses runtime pressure for dht suggestion`() {
         val state =
             AppSettingsSerializer.defaultValue.toUiState(
-                serviceTelemetry =
-                    ServiceTelemetrySnapshot(
-                        status = AppStatus.Running,
-                        relayTelemetry =
-                            NativeRuntimeSnapshot(
-                                source = "relay",
-                                lastFailureClass = "tls_alert",
+                runtime =
+                    SettingsRuntimeInputs(
+                        service =
+                            ServiceTelemetrySnapshot(
+                                status = AppStatus.Running,
+                                relayTelemetry =
+                                    NativeRuntimeSnapshot(
+                                        source = "relay",
+                                        lastFailureClass = "tls_alert",
+                                    ),
                             ),
                     ),
-                routingProtectionSnapshot = RoutingProtectionCatalogSnapshot(),
             )
 
-        assertTrue(state.routingProtection.suggestions.any { it.id == "dht_mitigation" })
+        assertTrue(state.trafficPolicy.suggestions.any { it.id == "dht_mitigation" })
     }
 
     @Test
     fun `routing protection prefers explicit dht correlation reason`() {
         val state =
             AppSettingsSerializer.defaultValue.toUiState(
-                serviceTelemetry =
-                    ServiceTelemetrySnapshot(
-                        status = AppStatus.Running,
-                        runtimeFieldTelemetry =
-                            com.poyka.ripdpi.data.status.RuntimeFieldTelemetry(
-                                dhtTriggerCorrelationActive = true,
-                                dhtTriggerCorrelationReason =
-                                    "Recent UDP traffic to 134.195.198.23:6881 was followed " +
-                                        "by tls_interference on relay, WARP, or TLS control-plane paths.",
+                runtime =
+                    SettingsRuntimeInputs(
+                        service =
+                            ServiceTelemetrySnapshot(
+                                status = AppStatus.Running,
+                                runtimeFieldTelemetry =
+                                    com.poyka.ripdpi.data.status.RuntimeFieldTelemetry(
+                                        dhtTriggerCorrelationActive = true,
+                                        dhtTriggerCorrelationReason =
+                                            "Recent UDP traffic to 134.195.198.23:6881 was followed " +
+                                                "by tls_interference on relay, WARP, or TLS control-plane paths.",
+                                    ),
                             ),
                     ),
-                routingProtectionSnapshot = RoutingProtectionCatalogSnapshot(),
             )
 
-        val suggestion = state.routingProtection.suggestions.first { it.id == "dht_mitigation" }
+        val suggestion = state.trafficPolicy.suggestions.first { it.id == "dht_mitigation" }
         assertTrue(suggestion.body.contains("134.195.198.23:6881"))
     }
 }

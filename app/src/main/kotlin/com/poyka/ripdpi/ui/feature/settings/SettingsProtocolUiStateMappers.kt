@@ -1,6 +1,5 @@
 package com.poyka.ripdpi.ui.feature.settings
 
-import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.strategy.DefaultEntropyPaddingMax
 import com.poyka.ripdpi.data.strategy.DefaultEntropyPaddingTargetPermil
 import com.poyka.ripdpi.data.strategy.DefaultEvolutionCooldownAfterFailures
@@ -60,10 +59,8 @@ internal fun AppSettings.buildHttpParserUiState(): HttpParserUiState =
         httpHostTab = httpHostTab,
     )
 
-internal fun AppSettings.buildAdaptiveFallbackUiState(
-    proxyTelemetry: NativeRuntimeSnapshot,
-    runtimeOverrideRememberedPolicy: Boolean,
-): AdaptiveFallbackUiState {
+internal fun AppSettings.buildAdaptiveFallbackUiState(runtime: SettingsRuntimeInputs): AdaptiveFallbackUiState {
+    val proxyTelemetry = runtime.service.proxyTelemetry
     val adaptive = toAdaptiveFallbackSettingsModel()
     return AdaptiveFallbackUiState(
         enabled = adaptive.enabled,
@@ -75,7 +72,8 @@ internal fun AppSettings.buildAdaptiveFallbackUiState(
         cacheTtlSeconds = adaptive.cacheTtlSeconds,
         cachePrefixV4 = adaptive.cachePrefixV4,
         runtimeOverrideActive = proxyTelemetry.adaptiveOverrideActive,
-        runtimeOverrideRememberedPolicy = proxyTelemetry.adaptiveOverrideActive && runtimeOverrideRememberedPolicy,
+        runtimeOverrideRememberedPolicy =
+            proxyTelemetry.adaptiveOverrideActive && runtime.runtimeOverrideRememberedPolicy,
         runtimeRouteGroup = proxyTelemetry.lastRouteGroup,
         runtimeTriggerMask = proxyTelemetry.adaptiveTriggerMask,
         runtimeLastTrigger = proxyTelemetry.adaptiveLastTrigger,

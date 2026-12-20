@@ -52,7 +52,7 @@ internal fun LazyListScope.routingProtectionSection(
                 AdvancedDropdownSetting(
                     title = stringResource(R.string.routing_protection_policy_title),
                     description = stringResource(R.string.routing_protection_policy_body),
-                    value = uiState.routingProtection.policyMode,
+                    value = uiState.trafficPolicy.policyMode,
                     enabled = sectionEnabled,
                     options = policyOptions,
                     setting = AdvancedOptionSetting.AppRoutingPolicyMode,
@@ -62,30 +62,30 @@ internal fun LazyListScope.routingProtectionSection(
                 SettingsRow(
                     title = stringResource(R.string.routing_protection_anti_correlation_title),
                     subtitle = stringResource(R.string.routing_protection_anti_correlation_body),
-                    checked = uiState.routingProtection.antiCorrelationEnabled,
-                    enabled = sectionEnabled && !uiState.fullTunnelMode,
+                    checked = uiState.trafficPolicy.antiCorrelationEnabled,
+                    enabled = sectionEnabled && !uiState.trafficPolicy.fullTunnelMode,
                     onCheckedChange = onAntiCorrelationEnabledChanged,
                     showDivider = true,
                 )
                 AdvancedDropdownSetting(
                     title = stringResource(R.string.routing_protection_dht_title),
                     description = stringResource(R.string.routing_protection_dht_body),
-                    value = uiState.routingProtection.dhtMitigationMode,
-                    enabled = sectionEnabled && !uiState.fullTunnelMode,
+                    value = uiState.trafficPolicy.dhtMitigationMode,
+                    enabled = sectionEnabled && !uiState.trafficPolicy.fullTunnelMode,
                     options = dhtOptions,
                     setting = AdvancedOptionSetting.DhtMitigationMode,
                     onSelected = { _, value -> onDhtMitigationModeSelected(value) },
-                    showDivider = uiState.routingProtection.presets.isNotEmpty(),
+                    showDivider = uiState.trafficPolicy.presets.isNotEmpty(),
                 )
-                uiState.routingProtection.presets.forEachIndexed { index, sourcePreset ->
+                uiState.trafficPolicy.presets.forEachIndexed { index, sourcePreset ->
                     val preset = presenter.preset(sourcePreset)
                     SettingsRow(
                         title = preset.title,
                         subtitle = routingProtectionPresetSubtitle(preset.fixCoverage, preset.detectionMethod),
                         checked = preset.enabled,
-                        enabled = sectionEnabled && !uiState.fullTunnelMode,
+                        enabled = sectionEnabled && !uiState.trafficPolicy.fullTunnelMode,
                         onCheckedChange = { enabled -> onAppRoutingPresetEnabledChanged(preset.id, enabled) },
-                        showDivider = index != uiState.routingProtection.presets.lastIndex,
+                        showDivider = index != uiState.trafficPolicy.presets.lastIndex,
                     )
                     if (preset.matchedPackages.isNotEmpty()) {
                         Text(
@@ -162,13 +162,13 @@ private fun RoutingProtectionSummaryCard(
             RipDpiPanelHeader(title = stringResource(R.string.routing_protection_summary_title))
             Text(
                 text =
-                    if (uiState.fullTunnelMode) {
+                    if (uiState.trafficPolicy.fullTunnelMode) {
                         stringResource(R.string.routing_protection_full_tunnel_active)
                     } else {
                         stringResource(
                             R.string.routing_protection_summary_body,
-                            uiState.routingProtection.detectedAppCount,
-                            uiState.routingProtection.enabledPresetCount,
+                            uiState.trafficPolicy.detectedAppCount,
+                            uiState.trafficPolicy.enabledPresetCount,
                         )
                     },
                 style = type.secondaryBody,
@@ -179,7 +179,7 @@ private fun RoutingProtectionSummaryCard(
                 style = type.caption,
                 color = colors.mutedForeground,
             )
-            uiState.routingProtection.suggestions.forEach { sourceSuggestion ->
+            uiState.trafficPolicy.suggestions.forEach { sourceSuggestion ->
                 val suggestion = presenter.suggestion(sourceSuggestion)
                 Text(
                     text =

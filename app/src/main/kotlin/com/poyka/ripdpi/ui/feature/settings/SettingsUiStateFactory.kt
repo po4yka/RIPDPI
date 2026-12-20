@@ -1,30 +1,17 @@
 package com.poyka.ripdpi.ui.feature.settings
 
 import com.poyka.ripdpi.data.AppSettingsSerializer
-import com.poyka.ripdpi.data.NativeRuntimeSnapshot
-import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.dns.activeDnsSettings
-import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
-import com.poyka.ripdpi.data.status.blocksTrafficOnEngineFailure
-import com.poyka.ripdpi.data.strategy.DefaultAppRoutingRussianPresetId
-import com.poyka.ripdpi.data.strategy.effectiveAppRoutingEnabledPresetIds
 import com.poyka.ripdpi.diagnostics.model.network.SystemPrivateDnsStatus
 import com.poyka.ripdpi.platform.launcher.LauncherIconManager
 import com.poyka.ripdpi.platform.rawPacketOperationsEnabled
 import com.poyka.ripdpi.proto.AppSettings
-import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
 
 internal fun AppSettings.toUiState(
     isHydrated: Boolean = true,
-    serviceStatus: AppStatus = AppStatus.Halted,
-    proxyTelemetry: NativeRuntimeSnapshot = NativeRuntimeSnapshot.idle(source = "proxy"),
-    serviceTelemetry: ServiceTelemetrySnapshot = ServiceTelemetrySnapshot(),
-    hostAutolearnStorePresent: Boolean = false,
-    rememberedNetworkCount: Int = 0,
-    runtimeOverrideRememberedPolicy: Boolean = false,
+    runtime: SettingsRuntimeInputs = SettingsRuntimeInputs(),
     biometricAvailability: Int = androidx.biometric.BiometricManager.BIOMETRIC_SUCCESS,
-    routingProtectionSnapshot: RoutingProtectionCatalogSnapshot = RoutingProtectionCatalogSnapshot(),
     suggestedWarpAmneziaPresetId: String = "",
     suggestedWarpAmneziaPresetLabel: String = "",
     seqovlSupported: Boolean = false,
@@ -61,16 +48,11 @@ internal fun AppSettings.toUiState(
         quic = buildQuicUiState(),
         detectionResistance = buildDetectionResistanceUiState(),
         warp = buildWarpUiState(suggestedWarpAmneziaPresetId, suggestedWarpAmneziaPresetLabel),
-        routingProtection = buildRoutingProtectionUiState(routingProtectionSnapshot, serviceTelemetry),
-        autolearn = buildAutolearnUiState(proxyTelemetry, hostAutolearnStorePresent, rememberedNetworkCount),
-        adaptiveFallback = buildAdaptiveFallbackUiState(proxyTelemetry, runtimeOverrideRememberedPolicy),
+        trafficPolicy = buildTrafficPolicyUiState(runtime),
+        autolearn = buildAutolearnUiState(runtime),
+        adaptiveFallback = buildAdaptiveFallbackUiState(runtime),
         httpParser = buildHttpParserUiState(),
         onboardingComplete = onboardingComplete,
-        webrtcProtectionEnabled = webrtcProtectionEnabled,
-        excludeRussianAppsEnabled =
-            effectiveAppRoutingEnabledPresetIds().contains(DefaultAppRoutingRussianPresetId),
-        fullTunnelMode = fullTunnelMode,
-        blockTrafficOnEngineFailure = blocksTrafficOnEngineFailure(),
         startOnBootEnabled = startOnBoot,
         biometricEnabled = biometricEnabled,
         biometricAvailability = biometricAvailability,
@@ -89,8 +71,8 @@ internal fun AppSettings.toUiState(
         pcapCaptureEnabled = pcapCaptureEnabled,
         rawPacketOperationsEnabled = rawPacketOperationsEnabled(),
         communityApiUrl = communityApiUrl,
-        serviceStatus = serviceStatus,
-        activeMode = serviceTelemetry.mode,
+        serviceStatus = runtime.service.status,
+        activeMode = runtime.service.mode,
         isVpn = isVpn,
         selectedMode = if (isVpn) Mode.VPN else Mode.Proxy,
         useCmdSettings = enableCmdSettings,

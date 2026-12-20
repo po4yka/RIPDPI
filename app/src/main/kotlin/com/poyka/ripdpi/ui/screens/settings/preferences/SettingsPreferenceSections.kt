@@ -229,7 +229,7 @@ private fun SecurityToggleRows(
     SettingsRow(
         title = stringResource(R.string.settings_webrtc_title),
         subtitle = stringResource(R.string.settings_webrtc_body),
-        checked = uiState.webrtcProtectionEnabled,
+        checked = uiState.trafficPolicy.webrtcProtectionEnabled,
         onCheckedChange = actions.onWebRtcProtectionChanged,
         showDivider = true,
         testTag = RipDpiTestTags.SettingsWebRtcProtection,
@@ -238,7 +238,7 @@ private fun SecurityToggleRows(
         SettingsRow(
             title = stringResource(R.string.settings_engine_failure_block_title),
             subtitle = stringResource(R.string.settings_engine_failure_block_body),
-            checked = uiState.blockTrafficOnEngineFailure,
+            checked = uiState.trafficPolicy.blockTrafficOnEngineFailure,
             onCheckedChange = actions.onBlockTrafficOnEngineFailureChanged,
             showDivider = true,
             testTag = RipDpiTestTags.SettingsBlockTrafficOnEngineFailure,
@@ -286,15 +286,15 @@ private fun FullTunnelExclusionsRows(
         title = stringResource(R.string.settings_exclude_russian_apps_title),
         subtitle =
             stringResource(
-                if (uiState.fullTunnelMode) {
+                if (uiState.trafficPolicy.fullTunnelMode) {
                     R.string.settings_exclude_russian_apps_full_tunnel_body
                 } else {
                     R.string.settings_exclude_russian_apps_body
                 },
             ),
-        checked = uiState.excludeRussianAppsEnabled,
+        checked = uiState.trafficPolicy.excludeRussianAppsEnabled,
         onCheckedChange = actions.onExcludeRussianAppsChanged,
-        enabled = !uiState.fullTunnelMode,
+        enabled = !uiState.trafficPolicy.fullTunnelMode,
         showDivider = true,
         testTag = RipDpiTestTags.SettingsExcludeRussianApps,
     )
@@ -302,12 +302,12 @@ private fun FullTunnelExclusionsRows(
         SettingsRow(
             title = stringResource(R.string.settings_full_tunnel_title),
             subtitle = stringResource(R.string.settings_full_tunnel_body),
-            checked = uiState.fullTunnelMode,
+            checked = uiState.trafficPolicy.fullTunnelMode,
             onCheckedChange = actions.onFullTunnelModeChanged,
-            showDivider = !uiState.fullTunnelMode,
+            showDivider = !uiState.trafficPolicy.fullTunnelMode,
         )
         FullTunnelHelperFooter(
-            visible = uiState.fullTunnelMode,
+            visible = uiState.trafficPolicy.fullTunnelMode,
             textRes = R.string.settings_full_tunnel_helper,
         )
     }

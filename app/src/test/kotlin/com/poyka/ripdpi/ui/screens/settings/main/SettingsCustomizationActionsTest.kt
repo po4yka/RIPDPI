@@ -61,7 +61,7 @@ class SettingsCustomizationActionsTest {
                 harness.repository
                     .snapshot()
                     .toUiState()
-                    .blockTrafficOnEngineFailure,
+                    .trafficPolicy.blockTrafficOnEngineFailure,
             )
 
             harness.actions.setBlockTrafficOnEngineFailure(false)
@@ -74,7 +74,7 @@ class SettingsCustomizationActionsTest {
                 harness.repository
                     .snapshot()
                     .toUiState()
-                    .blockTrafficOnEngineFailure,
+                    .trafficPolicy.blockTrafficOnEngineFailure,
             )
 
             harness.actions.setBlockTrafficOnEngineFailure(true)
@@ -83,7 +83,7 @@ class SettingsCustomizationActionsTest {
                 harness.repository
                     .snapshot()
                     .toUiState()
-                    .blockTrafficOnEngineFailure,
+                    .trafficPolicy.blockTrafficOnEngineFailure,
             )
         }
 

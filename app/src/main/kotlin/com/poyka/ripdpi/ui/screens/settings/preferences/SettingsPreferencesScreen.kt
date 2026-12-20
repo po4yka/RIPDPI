@@ -24,6 +24,7 @@ import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiSettingsScaffold
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.TrafficPolicyUiState
 import com.poyka.ripdpi.ui.feature.settings.dns.DnsUiState
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
@@ -261,7 +262,7 @@ private fun previewSettingsScreen() {
             uiState =
                 SettingsUiState(
                     dns = DnsUiState(dnsIp = "1.1.1.1"),
-                    webrtcProtectionEnabled = true,
+                    trafficPolicy = TrafficPolicyUiState(webrtcProtectionEnabled = true),
                     biometricEnabled = true,
                 ),
             actions = previewActions(),
@@ -279,7 +280,7 @@ private fun previewSettingsScreenDark() {
                 SettingsUiState(
                     appTheme = "dark",
                     dns = DnsUiState(dnsIp = "9.9.9.9"),
-                    webrtcProtectionEnabled = true,
+                    trafficPolicy = TrafficPolicyUiState(webrtcProtectionEnabled = true),
                     biometricEnabled = true,
                     backupPinHash = "preview_pin_set",
                 ),

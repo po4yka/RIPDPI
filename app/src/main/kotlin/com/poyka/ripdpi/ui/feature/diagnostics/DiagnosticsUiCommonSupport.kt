@@ -1,5 +1,3 @@
-@file:Suppress("TooManyFunctions")
-
 package com.poyka.ripdpi.ui.feature.diagnostics
 
 import com.poyka.ripdpi.R
@@ -458,8 +456,6 @@ internal fun DiagnosticsUiFactorySupport.parsePathMode(value: String) = core.par
 internal fun DiagnosticsUiFactorySupport.formatTimestamp(timestamp: Long): String = core.formatTimestamp(timestamp)
 
 internal fun DiagnosticsUiFactorySupport.formatBytes(bytes: Long): String = core.formatBytes(bytes)
-
-internal fun DiagnosticsUiFactorySupport.formatBps(bps: Long): String = core.formatBps(bps)
 
 internal fun DiagnosticsUiFactorySupport.formatDurationMs(durationMs: Long): String = core.formatDurationMs(durationMs)
 

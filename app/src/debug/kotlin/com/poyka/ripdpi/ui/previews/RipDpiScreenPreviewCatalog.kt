@@ -29,6 +29,7 @@ import com.poyka.ripdpi.ui.feature.home.StatusMode
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingInfoPageCount
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingUiState
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.TrafficPolicyUiState
 import com.poyka.ripdpi.ui.feature.settings.dns.DnsUiState
 import com.poyka.ripdpi.ui.screens.diagnostics.DiagnosticsScreen
 import com.poyka.ripdpi.ui.screens.diagnostics.state.toScreenUiState
@@ -158,7 +159,7 @@ internal fun RipDpiSettingsMediumPreviewScene(themePreference: String = "light")
                     dns = DnsUiState(dnsIp = "1.1.1.1"),
                     biometricEnabled = true,
                     backupPinHash = "preview_pin_set",
-                    webrtcProtectionEnabled = true,
+                    trafficPolicy = TrafficPolicyUiState(webrtcProtectionEnabled = true),
                     themedAppIconEnabled = true,
                 ),
             actions = settingsPreviewActions(),
@@ -195,7 +196,7 @@ internal fun RipDpiSettingsDarkPreviewScene() {
                     dns = DnsUiState(dnsIp = "1.1.1.1"),
                     biometricEnabled = true,
                     backupPinHash = "preview_pin_set",
-                    webrtcProtectionEnabled = true,
+                    trafficPolicy = TrafficPolicyUiState(webrtcProtectionEnabled = true),
                     themedAppIconEnabled = true,
                 ),
             actions = settingsPreviewActions(),

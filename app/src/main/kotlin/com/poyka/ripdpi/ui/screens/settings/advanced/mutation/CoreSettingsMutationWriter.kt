@@ -41,7 +41,7 @@ internal class CoreSettingsMutationWriter(
         enabled: Boolean,
         uiState: SettingsUiState,
     ) {
-        val updatedPresetIds = uiState.routingProtection.enabledPresetIds.toMutableSet()
+        val updatedPresetIds = uiState.trafficPolicy.enabledPresetIds.toMutableSet()
         if (enabled) {
             updatedPresetIds += presetId
         } else {

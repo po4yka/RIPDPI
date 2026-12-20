@@ -26,6 +26,7 @@ import com.poyka.ripdpi.platform.permissions.PermissionItemUiState
 import com.poyka.ripdpi.platform.permissions.PermissionKind
 import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.TrafficPolicyUiState
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
@@ -280,7 +281,7 @@ class SettingsPreferencesScreenTest {
         composeRule.setContent {
             RipDpiTheme {
                 SettingsScreen(
-                    uiState = SettingsUiState(excludeRussianAppsEnabled = true, fullTunnelMode = true),
+                    uiState = SettingsUiState(trafficPolicy = TrafficPolicyUiState(fullTunnelMode = true)),
                     actions = testActions(),
                     permissionSummary = PermissionSummaryUiState(),
                 )
@@ -304,7 +305,7 @@ class SettingsPreferencesScreenTest {
         composeRule.setContent {
             RipDpiTheme {
                 SettingsScreen(
-                    uiState = SettingsUiState(excludeRussianAppsEnabled = true, fullTunnelMode = false),
+                    uiState = SettingsUiState(trafficPolicy = TrafficPolicyUiState(fullTunnelMode = false)),
                     actions = testActions(),
                     permissionSummary = PermissionSummaryUiState(),
                 )

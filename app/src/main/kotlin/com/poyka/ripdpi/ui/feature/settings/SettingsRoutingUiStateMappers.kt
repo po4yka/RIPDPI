@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.ui.feature.settings
 
-import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
+import com.poyka.ripdpi.data.status.blocksTrafficOnEngineFailure
 import com.poyka.ripdpi.data.strategy.DhtMitigationModeOff
 import com.poyka.ripdpi.data.strategy.effectiveAppRoutingEnabledPresetIds
 import com.poyka.ripdpi.data.strategy.normalizeAppRoutingPolicyMode
@@ -12,12 +12,17 @@ import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
 import kotlinx.collections.immutable.toImmutableList
 
-internal fun AppSettings.buildAutolearnUiState(
-    proxyTelemetry: NativeRuntimeSnapshot,
-    hostAutolearnStorePresent: Boolean,
-    rememberedNetworkCount: Int,
-): HostAutolearnUiState =
-    HostAutolearnUiState(
+internal data class SettingsRuntimeInputs(
+    val service: ServiceTelemetrySnapshot = ServiceTelemetrySnapshot(),
+    val catalog: RoutingProtectionCatalogSnapshot = RoutingProtectionCatalogSnapshot(),
+    val hostAutolearnStorePresent: Boolean = false,
+    val rememberedNetworkCount: Int = 0,
+    val runtimeOverrideRememberedPolicy: Boolean = false,
+)
+
+internal fun AppSettings.buildAutolearnUiState(runtime: SettingsRuntimeInputs): HostAutolearnUiState {
+    val proxyTelemetry = runtime.service.proxyTelemetry
+    return HostAutolearnUiState(
         hostAutolearnEnabled = hostAutolearnEnabled,
         hostAutolearnPenaltyTtlHours = normalizeHostAutolearnPenaltyTtlHours(hostAutolearnPenaltyTtlHours),
         hostAutolearnMaxHosts = normalizeHostAutolearnMaxHosts(hostAutolearnMaxHosts),
@@ -26,9 +31,9 @@ internal fun AppSettings.buildAutolearnUiState(
         wsTunnelAllowInsecureSni = wsTunnelAllowInsecureSni,
         wsTunnelWorkerUrl = wsTunnelWorkerUrl,
         wsTunnelWorkerCredentialRef = wsTunnelWorkerCredentialRef,
-        rememberedNetworkCount = rememberedNetworkCount,
+        rememberedNetworkCount = runtime.rememberedNetworkCount,
         hostAutolearnRuntimeEnabled = proxyTelemetry.autolearnEnabled,
-        hostAutolearnStorePresent = hostAutolearnStorePresent,
+        hostAutolearnStorePresent = runtime.hostAutolearnStorePresent,
         hostAutolearnLearnedHostCount = proxyTelemetry.learnedHostCount,
         hostAutolearnPenalizedHostCount = proxyTelemetry.penalizedHostCount,
         hostAutolearnBlockedHostCount = proxyTelemetry.blockedHostCount,
@@ -38,11 +43,10 @@ internal fun AppSettings.buildAutolearnUiState(
         hostAutolearnLastGroup = proxyTelemetry.lastAutolearnGroup,
         hostAutolearnLastAction = proxyTelemetry.lastAutolearnAction,
     )
+}
 
-internal fun AppSettings.buildRoutingProtectionUiState(
-    snapshot: RoutingProtectionCatalogSnapshot,
-    serviceTelemetry: ServiceTelemetrySnapshot,
-): RoutingProtectionUiState {
+internal fun AppSettings.buildTrafficPolicyUiState(runtime: SettingsRuntimeInputs): TrafficPolicyUiState {
+    val snapshot = runtime.catalog
     val enabledPresetIds = effectiveAppRoutingEnabledPresetIds().toSet()
     val presets =
         snapshot.presets.map { preset ->
@@ -58,13 +62,15 @@ internal fun AppSettings.buildRoutingProtectionUiState(
                 confirmedDetectorCount = confirmedCount,
             )
         }
-    val suggestions = buildRoutingProtectionSuggestions(presets, snapshot, serviceTelemetry)
-    return RoutingProtectionUiState(
+    val suggestions = buildRoutingProtectionSuggestions(presets, snapshot, runtime.service)
+    return TrafficPolicyUiState(
         policyMode = normalizeAppRoutingPolicyMode(appRoutingPolicyMode),
         enabledPresetIds = enabledPresetIds.toList().sorted().toImmutableList(),
         antiCorrelationEnabled = antiCorrelationEnabled,
         dhtMitigationMode = normalizeDhtMitigationMode(dhtMitigationMode),
         fullTunnelMode = fullTunnelMode,
+        webrtcProtectionEnabled = webrtcProtectionEnabled,
+        blockTrafficOnEngineFailure = blocksTrafficOnEngineFailure(),
         presets = presets.toImmutableList(),
         detectedApps =
             snapshot.detectedApps

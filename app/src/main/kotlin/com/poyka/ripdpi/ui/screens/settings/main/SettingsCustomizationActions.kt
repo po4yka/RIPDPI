@@ -60,7 +60,7 @@ internal class SettingsCustomizationActions(
             key = "excludeRussianAppsEnabled",
             value = enabled.toString(),
         ) {
-            val updatedPresetIds = currentUiState().routingProtection.enabledPresetIds.toMutableSet()
+            val updatedPresetIds = currentUiState().trafficPolicy.enabledPresetIds.toMutableSet()
             if (enabled) {
                 updatedPresetIds += DefaultAppRoutingRussianPresetId
             } else {

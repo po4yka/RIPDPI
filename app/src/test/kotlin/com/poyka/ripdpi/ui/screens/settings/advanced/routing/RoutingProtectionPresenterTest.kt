@@ -6,10 +6,10 @@ import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.status.FailureClass
 import com.poyka.ripdpi.data.status.RuntimeFieldTelemetry
-import com.poyka.ripdpi.service.routing.app.RoutingProtectionCatalogSnapshot
 import com.poyka.ripdpi.ui.feature.settings.RoutingProtectionPresetUiState
 import com.poyka.ripdpi.ui.feature.settings.RoutingProtectionSuggestionUiState
-import com.poyka.ripdpi.ui.feature.settings.buildRoutingProtectionUiState
+import com.poyka.ripdpi.ui.feature.settings.SettingsRuntimeInputs
+import com.poyka.ripdpi.ui.feature.settings.buildTrafficPolicyUiState
 import com.poyka.ripdpi.ui.screens.settings.options.defaultValue
 import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
@@ -98,7 +98,7 @@ class RoutingProtectionPresenterTest {
             )
         val source =
             settings
-                .buildRoutingProtectionUiState(RoutingProtectionCatalogSnapshot(), telemetry)
+                .buildTrafficPolicyUiState(SettingsRuntimeInputs(service = telemetry))
                 .suggestions
                 .single { it.id == "dht_mitigation" }
         val localized = presenter.suggestion(source)

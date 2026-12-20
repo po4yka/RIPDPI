@@ -3,6 +3,7 @@ package com.poyka.ripdpi.ui.feature.settings
 import androidx.compose.runtime.Stable
 import com.poyka.ripdpi.data.status.FailureClass
 import com.poyka.ripdpi.data.strategy.AppRoutingPolicyModePrompt
+import com.poyka.ripdpi.data.strategy.DefaultAppRoutingRussianPresetId
 import com.poyka.ripdpi.data.strategy.DefaultHostAutolearnMaxHosts
 import com.poyka.ripdpi.data.strategy.DefaultHostAutolearnPenaltyTtlHours
 import com.poyka.ripdpi.data.strategy.DhtMitigationModeOff
@@ -139,16 +140,21 @@ data class RoutingProtectionSuggestionUiState(
 )
 
 @Stable
-data class RoutingProtectionUiState(
+data class TrafficPolicyUiState(
     val policyMode: String = AppRoutingPolicyModePrompt,
-    val enabledPresetIds: ImmutableList<String> = persistentListOf(),
+    val enabledPresetIds: ImmutableList<String> = persistentListOf(DefaultAppRoutingRussianPresetId),
     val antiCorrelationEnabled: Boolean = false,
     val dhtMitigationMode: String = DhtMitigationModeOff,
     val fullTunnelMode: Boolean = false,
+    val webrtcProtectionEnabled: Boolean = false,
+    val blockTrafficOnEngineFailure: Boolean = true,
     val presets: ImmutableList<RoutingProtectionPresetUiState> = persistentListOf(),
     val detectedApps: ImmutableList<RoutingProtectionDetectedAppUiState> = persistentListOf(),
     val suggestions: ImmutableList<RoutingProtectionSuggestionUiState> = persistentListOf(),
 ) {
+    val excludeRussianAppsEnabled: Boolean
+        get() = DefaultAppRoutingRussianPresetId in enabledPresetIds
+
     val detectedAppCount: Int
         get() = detectedApps.size
 

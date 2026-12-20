@@ -2,6 +2,7 @@ package com.poyka.ripdpi.ui.feature.settings
 
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
+import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.DnsProviderCustom
 import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDnsCrypt
@@ -162,7 +163,7 @@ class SettingsUiStateTest {
         assertFalse(state.canResetActivationWindow)
         assertFalse(state.desync.hasStepActivationFilters)
         assertEquals(0, state.desync.stepActivationFilterCount)
-        assertFalse(state.webrtcProtectionEnabled)
+        assertFalse(state.trafficPolicy.webrtcProtectionEnabled)
         assertFalse(state.biometricEnabled)
         assertEquals("", state.backupPinHash)
         assertFalse(state.hasBackupPin)
@@ -1573,18 +1574,24 @@ class SettingsUiStateTest {
     fun `host autolearn runtime state is reflected in ui state`() {
         val state =
             defaults.toUiState(
-                serviceStatus = AppStatus.Running,
-                proxyTelemetry =
-                    NativeRuntimeSnapshot(
-                        source = "proxy",
-                        autolearnEnabled = true,
-                        learnedHostCount = 7,
-                        penalizedHostCount = 2,
-                        lastAutolearnHost = "example.org",
-                        lastAutolearnGroup = 3,
-                        lastAutolearnAction = "host_promoted",
+                runtime =
+                    SettingsRuntimeInputs(
+                        service =
+                            ServiceTelemetrySnapshot(
+                                status = AppStatus.Running,
+                                proxyTelemetry =
+                                    NativeRuntimeSnapshot(
+                                        source = "proxy",
+                                        autolearnEnabled = true,
+                                        learnedHostCount = 7,
+                                        penalizedHostCount = 2,
+                                        lastAutolearnHost = "example.org",
+                                        lastAutolearnGroup = 3,
+                                        lastAutolearnAction = "host_promoted",
+                                    ),
+                            ),
+                        hostAutolearnStorePresent = true,
                     ),
-                hostAutolearnStorePresent = true,
             )
 
         assertTrue(state.isServiceRunning)
@@ -1601,20 +1608,26 @@ class SettingsUiStateTest {
     fun `host autolearn blocked runtime state is reflected in ui state`() {
         val state =
             defaults.toUiState(
-                serviceStatus = AppStatus.Running,
-                proxyTelemetry =
-                    NativeRuntimeSnapshot(
-                        source = "proxy",
-                        autolearnEnabled = true,
-                        learnedHostCount = 7,
-                        penalizedHostCount = 2,
-                        blockedHostCount = 1,
-                        lastBlockSignal = "tcp_reset",
-                        lastBlockProvider = "rkn",
-                        lastAutolearnHost = "blocked.example",
-                        lastAutolearnAction = "host_blocked",
+                runtime =
+                    SettingsRuntimeInputs(
+                        service =
+                            ServiceTelemetrySnapshot(
+                                status = AppStatus.Running,
+                                proxyTelemetry =
+                                    NativeRuntimeSnapshot(
+                                        source = "proxy",
+                                        autolearnEnabled = true,
+                                        learnedHostCount = 7,
+                                        penalizedHostCount = 2,
+                                        blockedHostCount = 1,
+                                        lastBlockSignal = "tcp_reset",
+                                        lastBlockProvider = "rkn",
+                                        lastAutolearnHost = "blocked.example",
+                                        lastAutolearnAction = "host_blocked",
+                                    ),
+                            ),
+                        hostAutolearnStorePresent = true,
                     ),
-                hostAutolearnStorePresent = true,
             )
 
         assertEquals(1, state.autolearn.hostAutolearnBlockedHostCount)
@@ -1788,7 +1801,7 @@ class SettingsUiStateTest {
                 .setEnableCmdSettings(true)
                 .build()
 
-        val state = settings.toUiState(hostAutolearnStorePresent = true)
+        val state = settings.toUiState(runtime = SettingsRuntimeInputs(hostAutolearnStorePresent = true))
 
         assertFalse(state.canForgetLearnedHosts)
     }
