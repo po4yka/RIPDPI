@@ -323,7 +323,7 @@ class AndroidStringResolverLocaleTest {
         )
         val deadlineMillis = 48_600_000L
         val pausedNotification =
-            Class.forName("com.poyka.ripdpi.services.PausedNotificationKt").getDeclaredMethod(
+            Class.forName("com.poyka.ripdpi.services.PausePlatformKt").getDeclaredMethod(
                 "pausedNotification",
                 Context::class.java,
                 com.poyka.ripdpi.data.runtime.state.PauseIntent::class.java,

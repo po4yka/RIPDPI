@@ -26,6 +26,7 @@ import com.poyka.ripdpi.platform.permissions.PermissionCoordinator
 import com.poyka.ripdpi.platform.permissions.PermissionSnapshot
 import com.poyka.ripdpi.platform.permissions.PermissionStatus
 import com.poyka.ripdpi.proto.AppSettings
+import com.poyka.ripdpi.services.AndroidPausePlatform
 import com.poyka.ripdpi.startup.AppStartupReadiness
 import com.poyka.ripdpi.startup.AppStartupReadinessState
 import com.poyka.ripdpi.startup.ReadyAppStartupReadiness
@@ -816,7 +817,7 @@ private fun rememberPauseViewModelForTest(onCreated: () -> Unit = {}): StatusPau
                     .DefaultServiceStateStore()
             val controller =
                 com.poyka.ripdpi.services.TimedPauseController(
-                    RuntimeEnvironment.getApplication(),
+                    AndroidPausePlatform(RuntimeEnvironment.getApplication()),
                     authority,
                     com.poyka.ripdpi.testsupport
                         .TestBackupMutationCoordinator(),

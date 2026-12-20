@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.services
 
+import android.content.Intent
 import com.poyka.ripdpi.data.runtime.PauseAuthorityPersistence
 import com.poyka.ripdpi.data.runtime.PauseClock
 import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
@@ -8,8 +9,13 @@ import com.poyka.ripdpi.data.runtime.state.PauseClockReading
 import com.poyka.ripdpi.data.runtime.state.PausePhase
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.testPauseAuthority
+import com.poyka.ripdpi.data.testProfileRecovery
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopOutcome
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
+import com.poyka.ripdpi.service.lifecycle.controller.bootRecoveryStartAction
+import com.poyka.ripdpi.service.lifecycle.controller.durableIntentGenerationExtra
+import com.poyka.ripdpi.service.lifecycle.controller.packageReplacedRecoveryStartAction
 import com.poyka.ripdpi.service.testsupport.TestServiceStateStore
 import com.poyka.ripdpi.service.vpn.killswitch.LiveVpnLockdownReader
 import kotlinx.coroutines.async
@@ -25,11 +31,56 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class TimedPauseControllerTest {
+    @Test
+    fun `a missing shell is restored for the paused mode with the original token and recovery generation`() =
+        runTest {
+            val app = RuntimeEnvironment.getApplication()
+            val targets = listOf(Mode.Proxy to RipDpiProxyService::class, Mode.VPN to RipDpiVpnService::class)
+            for ((mode, service) in targets) {
+                val authority = testPauseAuthority()
+                val intent = authority.begin(mode, 300_000, authority.snapshotAuthority())
+                assertTrue(authority.transition(intent, PausePhase.Paused, null))
+                val controller =
+                    TimedPauseController(
+                        AndroidPausePlatform(app),
+                        authority,
+                        testProfileRecovery(),
+                        TestServiceStateStore(),
+                        LiveVpnLockdownReader(),
+                        ServiceIntentArbiter(authority),
+                    )
+                controller.restoreAfterBoot("invalid")
+                assertNull(shadowOf(app).nextStartedService)
+
+                controller.resumeNow()
+                val manual = checkNotNull(shadowOf(app).nextStartedService)
+                assertEquals(service.java.name, manual.component?.className)
+                assertEquals("com.poyka.ripdpi.pause.RESTORE", manual.action)
+                assertEquals(listOf(intent.generation.toString(), intent.token), manual.data?.pathSegments)
+                assertFalse(manual.hasExtra(durableIntentGenerationExtra))
+
+                val broadcasts =
+                    listOf(
+                        Intent.ACTION_BOOT_COMPLETED to bootRecoveryStartAction,
+                        Intent.ACTION_MY_PACKAGE_REPLACED to packageReplacedRecoveryStartAction,
+                    )
+                for ((action, recovery) in broadcasts) {
+                    controller.restoreAfterBoot(action)
+                    val command = checkNotNull(shadowOf(app).nextStartedService)
+                    assertEquals(service.java.name, command.component?.className)
+                    assertEquals(recovery, command.action)
+                    assertEquals(manual.data, command.data)
+                    assertEquals(intent.generation, command.getLongExtra(durableIntentGenerationExtra, -1L))
+                }
+            }
+        }
+
     @Test fun `failed checked pause persistence keeps original runtime and never releases resources`() =
         runTest {
             var fail = false
@@ -54,7 +105,7 @@ class TimedPauseControllerTest {
             val state = TestServiceStateStore(initialStatus = AppStatus.Running to Mode.Proxy)
             val controller =
                 TimedPauseController(
-                    RuntimeEnvironment.getApplication(),
+                    AndroidPausePlatform(RuntimeEnvironment.getApplication()),
                     authority,
                     com.poyka.ripdpi.data
                         .testProfileRecovery(),
@@ -93,7 +144,7 @@ class TimedPauseControllerTest {
             val state = TestServiceStateStore(initialStatus = AppStatus.Running to Mode.Proxy)
             val controller =
                 TimedPauseController(
-                    RuntimeEnvironment.getApplication(),
+                    AndroidPausePlatform(RuntimeEnvironment.getApplication()),
                     authority,
                     com.poyka.ripdpi.data
                         .testProfileRecovery(),
@@ -133,7 +184,7 @@ class TimedPauseControllerTest {
             assertTrue(authority.transition(paused, PausePhase.Paused, null))
             val controller =
                 TimedPauseController(
-                    RuntimeEnvironment.getApplication(),
+                    AndroidPausePlatform(RuntimeEnvironment.getApplication()),
                     authority,
                     com.poyka.ripdpi.data
                         .testProfileRecovery(),
@@ -158,7 +209,7 @@ class TimedPauseControllerTest {
             val state = TestServiceStateStore(initialStatus = AppStatus.Running to Mode.Proxy)
             val controller =
                 TimedPauseController(
-                    RuntimeEnvironment.getApplication(),
+                    AndroidPausePlatform(RuntimeEnvironment.getApplication()),
                     authority,
                     com.poyka.ripdpi.data
                         .testProfileRecovery(),
@@ -209,7 +260,7 @@ class TimedPauseControllerTest {
             val state = TestServiceStateStore(initialStatus = AppStatus.Running to Mode.Proxy)
             val controller =
                 TimedPauseController(
-                    RuntimeEnvironment.getApplication(),
+                    AndroidPausePlatform(RuntimeEnvironment.getApplication()),
                     authority,
                     com.poyka.ripdpi.data
                         .testProfileRecovery(),
@@ -271,7 +322,7 @@ class TimedPauseControllerTest {
             val state = TestServiceStateStore(initialStatus = AppStatus.Running to Mode.Proxy)
             val controller =
                 TimedPauseController(
-                    RuntimeEnvironment.getApplication(),
+                    AndroidPausePlatform(RuntimeEnvironment.getApplication()),
                     authority,
                     com.poyka.ripdpi.data
                         .testProfileRecovery(),
@@ -323,7 +374,7 @@ class TimedPauseControllerTest {
             val arbiter = ServiceIntentArbiter(authority)
             val controller =
                 TimedPauseController(
-                    RuntimeEnvironment.getApplication(),
+                    AndroidPausePlatform(RuntimeEnvironment.getApplication()),
                     authority,
                     com.poyka.ripdpi.data
                         .testProfileRecovery(),
@@ -414,7 +465,7 @@ class TimedPauseControllerTest {
                 }
             val controller =
                 TimedPauseController(
-                    RuntimeEnvironment.getApplication(),
+                    AndroidPausePlatform(RuntimeEnvironment.getApplication()),
                     authority,
                     recovery,
                     TestServiceStateStore(),
@@ -440,10 +491,10 @@ class TimedPauseControllerTest {
             val command =
                 org.robolectric.Shadows
                     .shadowOf(
-                        TimedPauseController.pendingIntent(
+                        pausePendingIntent(
                             RuntimeEnvironment.getApplication(),
                             old,
-                            TimedPauseController.PauseStopAction,
+                            PauseStopAction,
                         ),
                     ).savedIntent
             val delivered = async { controller.receive(command) }
@@ -465,7 +516,7 @@ class TimedPauseControllerTest {
             check(authority.transition(old, PausePhase.Paused, null))
             val controller =
                 TimedPauseController(
-                    RuntimeEnvironment.getApplication(),
+                    AndroidPausePlatform(RuntimeEnvironment.getApplication()),
                     authority,
                     com.poyka.ripdpi.data
                         .testProfileRecovery(),
@@ -489,10 +540,10 @@ class TimedPauseControllerTest {
             val command =
                 org.robolectric.Shadows
                     .shadowOf(
-                        TimedPauseController.pendingIntent(
+                        pausePendingIntent(
                             RuntimeEnvironment.getApplication(),
                             old,
-                            TimedPauseController.PauseResumeAction,
+                            PauseResumeAction,
                         ),
                     ).savedIntent
             val mutex =
@@ -540,7 +591,7 @@ class TimedPauseControllerTest {
                 }
             val controller =
                 TimedPauseController(
-                    RuntimeEnvironment.getApplication(),
+                    AndroidPausePlatform(RuntimeEnvironment.getApplication()),
                     authority,
                     recovery,
                     TestServiceStateStore(),

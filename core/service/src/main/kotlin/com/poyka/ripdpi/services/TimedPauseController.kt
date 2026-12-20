@@ -1,17 +1,6 @@
 package com.poyka.ripdpi.services
 
-import android.app.ActivityManager
-import android.app.AlarmManager
-import android.app.ApplicationExitInfo
-import android.app.PendingIntent
-import android.content.BroadcastReceiver
-import android.content.Context
 import android.content.Intent
-import android.net.Uri
-import android.net.VpnService
-import android.os.Build
-import android.os.SystemClock
-import androidx.core.content.ContextCompat
 import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
@@ -25,14 +14,9 @@ import com.poyka.ripdpi.service.lifecycle.command.RuntimeCommandStartAuthority
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopOutcome
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceDispatchLease
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
-import com.poyka.ripdpi.service.lifecycle.controller.bootRecoveryStartAction
-import com.poyka.ripdpi.service.lifecycle.controller.durableIntentGenerationExtra
 import com.poyka.ripdpi.service.lifecycle.controller.isServiceRecoveryStartAction
-import com.poyka.ripdpi.service.lifecycle.controller.packageReplacedRecoveryStartAction
 import com.poyka.ripdpi.service.vpn.killswitch.AndroidHardKillSwitchStatus
 import com.poyka.ripdpi.service.vpn.killswitch.LiveVpnLockdownReader
-import dagger.hilt.android.AndroidEntryPoint
-import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -53,7 +37,7 @@ import javax.inject.Singleton
 class TimedPauseController
     @Inject
     constructor(
-        @ApplicationContext private val context: Context,
+        private val platform: PausePlatform,
         private val authority: PauseIntentAuthority,
         private val recovery: ProfileMutationRecoveryAccess,
         private val stateStore: ServiceStateStore,
@@ -86,11 +70,11 @@ class TimedPauseController
                                 val old = previous
                                 previous = state?.pause
                                 if (old != null && state?.pause == null && state?.generation != old.generation) {
-                                    cancelAlarm(old)
+                                    platform.cancelAlarm(old)
                                     if (authority.snapshot() == null &&
                                         authority.reference().generation == state?.generation
                                     ) {
-                                        setPauseBootEnabled(false)
+                                        platform.setBootEnabled(false)
                                         host.discardIdleShell(old)
                                     }
                                 }
@@ -134,7 +118,7 @@ class TimedPauseController
                             }
                         }
                     if (!authority.isCurrent(intent)) return@withLock
-                    setPauseBootEnabled(true)
+                    platform.setBootEnabled(true)
                     // Persistence is now proved. ViewModel cancellation cannot abandon
                     // partially released native ownership.
                     withContext(NonCancellable) {
@@ -180,25 +164,18 @@ class TimedPauseController
             if (host != null) {
                 resume(host, intent, true)
             } else {
-                val service =
-                    if (Mode.fromString(intent.mode) ==
-                        Mode.VPN
-                    ) {
-                        RipDpiVpnService::class.java
-                    } else {
-                        RipDpiProxyService::class.java
-                    }
-                try {
-                    ContextCompat.startForegroundService(
-                        context,
-                        Intent(context, service).apply {
-                            action = PauseRestoreAction
-                            data = pauseIdentity(intent)
-                        },
-                    )
-                } catch (_: IllegalStateException) {
-                    authority.transition(intent, PausePhase.Deferred, PauseFailure.BackgroundRestricted)
-                }
+                startPausedService(intent, PauseStart.UserResume)
+            }
+        }
+
+        private fun startPausedService(
+            intent: PauseIntent,
+            reason: PauseStart,
+        ) {
+            try {
+                platform.startPausedService(intent, reason)
+            } catch (_: IllegalStateException) {
+                authority.transition(intent, PausePhase.Deferred, PauseFailure.BackgroundRestricted)
             }
         }
 
@@ -249,9 +226,9 @@ class TimedPauseController
                 val lease =
                     intentArbiter.dispatchExplicit(reserved.second)
                         ?: return@withContext RuntimeStopOutcome.Superseded
-                cancelAlarm(reserved.first)
+                platform.cancelAlarm(reserved.first)
                 if (!intentArbiter.isCurrent(lease)) return@withContext RuntimeStopOutcome.Superseded
-                setPauseBootEnabled(false)
+                platform.setBootEnabled(false)
                 val pending = reserved.third
                 val host = liveHost()
                 if (host == null) {
@@ -339,17 +316,11 @@ class TimedPauseController
                         val current = authority.snapshot() ?: return@withLock
                         val remaining = authority.remainingMillis(current)
                         when {
-                            command?.action == PauseRestoreAction && command.data ==
-                                pauseIdentity(
-                                    current,
-                                )
-                            -> {
+                            command?.action == PauseRestoreAction && command.data == pauseIdentity(current) -> {
                                 resumeLocked(host, current, true)
                             }
 
-                            wasUserStopped(
-                                current,
-                            ) -> {
+                            platform.wasUserStopped(current) -> {
                                 authority.transition(current, PausePhase.Deferred, PauseFailure.UserStopped)
                             }
 
@@ -417,9 +388,9 @@ class TimedPauseController
             val mode = Mode.fromString(intent.mode)
             val failure =
                 when {
-                    wasUserStopped(intent) && !immediate -> PauseFailure.UserStopped
+                    platform.wasUserStopped(intent) && !immediate -> PauseFailure.UserStopped
 
-                    mode == Mode.VPN && VpnService.prepare(context) != null -> PauseFailure.ConsentRequired
+                    mode == Mode.VPN && platform.vpnConsentRequired() -> PauseFailure.ConsentRequired
 
                     mode == Mode.VPN &&
                         lockdown.read().status != AndroidHardKillSwitchStatus.NOT_ENABLED -> PauseFailure.Lockdown
@@ -431,7 +402,7 @@ class TimedPauseController
                 authority.transition(intent, PausePhase.Deferred, failure)
             } else if (activation != null) {
                 authority.snapshot()?.let(host.showPaused)
-                cancelAlarm(intent)
+                platform.cancelAlarm(intent)
                 try {
                     kotlinx.coroutines.coroutineScope {
                         val ownerJob = kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]
@@ -467,120 +438,38 @@ class TimedPauseController
                     authority.transition(intent, PausePhase.Deferred, PauseFailure.RuntimeRejected)
                 }
             }
-            authority.snapshot()?.let(host.showPaused) ?: setPauseBootEnabled(false)
+            authority.snapshot()?.let(host.showPaused) ?: platform.setBootEnabled(false)
         }
 
         internal suspend fun restoreAfterBoot(action: String?) {
-            if (action != Intent.ACTION_BOOT_COMPLETED && action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+            val reason =
+                when (action) {
+                    Intent.ACTION_BOOT_COMPLETED -> PauseStart.Boot
+                    Intent.ACTION_MY_PACKAGE_REPLACED -> PauseStart.PackageReplaced
+                    else -> return
+                }
             recovery.recover()
             val intent = authority.snapshot()
             when {
                 intent == null -> {
-                    setPauseBootEnabled(false)
+                    platform.setBootEnabled(false)
                 }
 
-                wasUserStopped(intent) -> {
+                platform.wasUserStopped(intent) -> {
                     authority.transition(intent, PausePhase.Deferred, PauseFailure.UserStopped)
                 }
 
                 else -> {
-                    val service =
-                        if (Mode.fromString(intent.mode) ==
-                            Mode.VPN
-                        ) {
-                            RipDpiVpnService::class.java
-                        } else {
-                            RipDpiProxyService::class.java
-                        }
-                    try {
-                        ContextCompat.startForegroundService(
-                            context,
-                            Intent(context, service).apply {
-                                this.action =
-                                    if (action ==
-                                        Intent.ACTION_BOOT_COMPLETED
-                                    ) {
-                                        bootRecoveryStartAction
-                                    } else {
-                                        packageReplacedRecoveryStartAction
-                                    }
-                                data = pauseIdentity(intent)
-                                putExtra(durableIntentGenerationExtra, intent.generation)
-                            },
-                        )
-                    } catch (_: IllegalStateException) {
-                        authority.transition(intent, PausePhase.Deferred, PauseFailure.BackgroundRestricted)
-                    }
+                    startPausedService(intent, reason)
                 }
             }
         }
 
-        private fun setPauseBootEnabled(enabled: Boolean) {
-            context.packageManager.setComponentEnabledSetting(
-                android.content.ComponentName(context, PauseBootReceiver::class.java),
-                if (enabled) {
-                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                } else {
-                    android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                },
-                android.content.pm.PackageManager.DONT_KILL_APP,
-            )
-        }
-
         private fun schedule(intent: PauseIntent) {
-            val remaining = authority.remainingMillis(intent) ?: return
-            context.getSystemService(AlarmManager::class.java).setAndAllowWhileIdle(
-                AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                Math.addExact(SystemClock.elapsedRealtime(), remaining),
-                pendingIntent(context, intent, PauseAlarmAction),
-            )
+            authority.remainingMillis(intent)?.let { platform.schedule(intent, it) }
         }
-
-        private fun cancelAlarm(intent: PauseIntent) {
-            context.getSystemService(AlarmManager::class.java).cancel(pendingIntent(context, intent, PauseAlarmAction))
-        }
-
-        private fun wasUserStopped(intent: PauseIntent): Boolean =
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
-                context
-                    .getSystemService(
-                        ActivityManager::class.java,
-                    ).getHistoricalProcessExitReasons(context.packageName, 0, RecentProcessExitLimit)
-                    .any {
-                        it.timestamp >= intent.createdWallMillis &&
-                            it.reason == ApplicationExitInfo.REASON_USER_REQUESTED
-                    }
 
         private fun liveHost(): PausedServiceHost? = synchronized(ownersLock) { owner }
-
-        companion object {
-            private const val RecentProcessExitLimit = 8
-            internal const val PauseRestoreAction = "com.poyka.ripdpi.pause.RESTORE"
-            internal const val PauseResumeAction = "com.poyka.ripdpi.pause.RESUME"
-            internal const val PauseStopAction = "com.poyka.ripdpi.pause.STOP"
-            internal const val PauseAlarmAction = "com.poyka.ripdpi.pause.DEADLINE"
-
-            internal fun pauseIdentity(intent: PauseIntent): Uri =
-                Uri
-                    .Builder()
-                    .scheme("ripdpi-pause")
-                    .authority("local")
-                    .appendPath(intent.generation.toString())
-                    .appendPath(intent.token)
-                    .build()
-
-            internal fun pendingIntent(
-                context: Context,
-                intent: PauseIntent,
-                action: String,
-            ): PendingIntent =
-                PendingIntent.getBroadcast(
-                    context,
-                    0,
-                    Intent(context, PauseDeadlineReceiver::class.java).setAction(action).setData(pauseIdentity(intent)),
-                    PendingIntent.FLAG_IMMUTABLE,
-                )
-        }
     }
 
 /** This host exists independently from native session graphs. */
@@ -594,26 +483,3 @@ internal class PausedServiceHost(
     val stopShell: suspend (ServiceDispatchLease) -> RuntimeStopOutcome,
     val discardIdleShell: suspend (PauseIntent) -> Unit,
 )
-
-@AndroidEntryPoint
-class PauseDeadlineReceiver : BroadcastReceiver() {
-    @Inject lateinit var controller: TimedPauseController
-
-    override fun onReceive(
-        context: Context,
-        intent: Intent,
-    ) {
-        val pending = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                runCatching { controller.receive(intent) }.onFailure { failure ->
-                    if (failure !is Exception || failure is CancellationException) throw failure
-                    co.touchlab.kermit.Logger
-                        .e { "Pause deadline handling failed: ${failure::class.java.simpleName}" }
-                }
-            } finally {
-                pending.finish()
-            }
-        }
-    }
-}

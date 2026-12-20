@@ -648,7 +648,7 @@ class RipDpiVpnService :
                     }
                 }
 
-                action == TimedPauseController.PauseRestoreAction ||
+                action == PauseRestoreAction ||
                     (isUserServiceStopAction(action) && !activeSessionAttached) -> {
                     discardIdleStart(startId)
                 }

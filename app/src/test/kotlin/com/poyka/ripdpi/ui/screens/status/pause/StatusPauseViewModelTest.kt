@@ -21,6 +21,7 @@ import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
 import com.poyka.ripdpi.service.vpn.killswitch.LiveVpnLockdownReader
+import com.poyka.ripdpi.services.AndroidPausePlatform
 import com.poyka.ripdpi.services.TimedPauseController
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.coroutines.CancellationException
@@ -267,7 +268,7 @@ class StatusPauseViewModelTest {
         val viewModel =
             StatusPauseViewModel(
                 TimedPauseController(
-                    context,
+                    AndroidPausePlatform(context),
                     authority,
                     recovery,
                     stateStore,

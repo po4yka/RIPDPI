@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.services
 
+import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.net.VpnService
@@ -31,6 +32,13 @@ import com.poyka.ripdpi.service.lifecycle.controller.transportFailoverTargetProf
 import com.poyka.ripdpi.service.lifecycle.controller.vpnStartGenerationExtra
 import com.poyka.ripdpi.service.relay.model.TransportFailoverTarget
 import java.util.Optional
+
+internal val Mode.serviceClass: Class<out Service>
+    get() =
+        when (this) {
+            Mode.VPN -> RipDpiVpnService::class.java
+            Mode.Proxy -> RipDpiProxyService::class.java
+        }
 
 internal class PreparedServiceUserCommands(
     private val dispatch: ServiceControllerDispatch,
@@ -186,7 +194,7 @@ internal class ServiceControllerDispatch(
             Mode.VPN -> {
                 Logger.i(tag = LogTags.SERVICE) { "Starting VPN" }
                 val intent =
-                    Intent(context, RipDpiVpnService::class.java).apply {
+                    Intent(context, mode.serviceClass).apply {
                         this.action = action
                         stampExplicitIntent(action, dispatchLease)
                         expectedDurableReference?.let { putExtra(durableIntentGenerationExtra, it.generation) }
@@ -214,7 +222,7 @@ internal class ServiceControllerDispatch(
             Mode.Proxy -> {
                 Logger.i(tag = LogTags.SERVICE) { "Starting proxy" }
                 val intent =
-                    Intent(context, RipDpiProxyService::class.java).apply {
+                    Intent(context, mode.serviceClass).apply {
                         this.action = action
                         stampExplicitIntent(action, dispatchLease)
                         expectedDurableReference?.let { putExtra(durableIntentGenerationExtra, it.generation) }
@@ -268,35 +276,17 @@ internal class ServiceControllerDispatch(
             }
             return
         }
+        Logger.i(tag = LogTags.SERVICE) { if (currentMode == Mode.VPN) "Stopping VPN" else "Stopping proxy" }
         val intent =
-            when (currentMode) {
-                Mode.VPN -> {
-                    Logger.i(tag = LogTags.SERVICE) { "Stopping VPN" }
-                    Intent(context, RipDpiVpnService::class.java).apply {
-                        this.action = action
-                        stampRuntimeStop(expectedSnapshot)
-                        stampExplicitIntent(action, lease)
-                        putExtra(durableIntentGenerationExtra, reference.generation)
-                        putExtra(
-                            explicitUserIntentGenerationExtra,
-                            lease?.processGeneration ?: serviceIntentArbiter.captureExplicitUserIntentGeneration(),
-                        )
-                    }
-                }
-
-                Mode.Proxy -> {
-                    Logger.i(tag = LogTags.SERVICE) { "Stopping proxy" }
-                    Intent(context, RipDpiProxyService::class.java).apply {
-                        this.action = action
-                        stampRuntimeStop(expectedSnapshot)
-                        stampExplicitIntent(action, lease)
-                        putExtra(durableIntentGenerationExtra, reference.generation)
-                        putExtra(
-                            explicitUserIntentGenerationExtra,
-                            lease?.processGeneration ?: serviceIntentArbiter.captureExplicitUserIntentGeneration(),
-                        )
-                    }
-                }
+            Intent(context, currentMode.serviceClass).apply {
+                this.action = action
+                stampRuntimeStop(expectedSnapshot)
+                stampExplicitIntent(action, lease)
+                putExtra(durableIntentGenerationExtra, reference.generation)
+                putExtra(
+                    explicitUserIntentGenerationExtra,
+                    lease?.processGeneration ?: serviceIntentArbiter.captureExplicitUserIntentGeneration(),
+                )
             }
         try {
             foregroundServiceStarter.startForegroundService(context, intent)
@@ -308,7 +298,7 @@ internal class ServiceControllerDispatch(
 }
 
 internal fun createStickyRecoveryCommand(
-    context: android.content.Context,
+    service: Service,
     authority: PauseIntentAuthority,
     arbiter: ServiceIntentArbiter,
     mode: Mode,
@@ -319,8 +309,7 @@ internal fun createStickyRecoveryCommand(
     val policyStart = if (alwaysOn && recovery == null) authority.authorizeBootPolicyStart(mode, expected) else null
     val receipt = recovery ?: policyStart ?: return null
     return arbiter.dispatchExplicit(receipt)?.let { lease ->
-        val service = if (mode == Mode.VPN) RipDpiVpnService::class.java else RipDpiProxyService::class.java
-        Intent(context, service).apply {
+        Intent(service, service.javaClass).apply {
             action = if (recovery != null) processDeathRecoveryStartAction else android.net.VpnService.SERVICE_INTERFACE
             stampRuntimeActivation(receipt)
             putExtra(durableIntentGenerationExtra, receipt.authority.generation)

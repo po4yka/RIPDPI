@@ -33,6 +33,7 @@ import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.platform.permissions.PermissionCoordinator
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.platform.network.NetworkCondition
+import com.poyka.ripdpi.services.AndroidPausePlatform
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.ui.feature.connection.xray.NoExternalProviders
 import com.poyka.ripdpi.ui.screens.diagnostics.state.SilentNetworkHandoverMonitor
@@ -159,7 +160,7 @@ class StatusRouteTest {
                 .DefaultServiceStateStore()
         val controller =
             com.poyka.ripdpi.services.TimedPauseController(
-                RuntimeEnvironment.getApplication(),
+                AndroidPausePlatform(RuntimeEnvironment.getApplication()),
                 authority,
                 com.poyka.ripdpi.testsupport
                     .TestBackupMutationCoordinator(),

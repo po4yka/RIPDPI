@@ -5,7 +5,10 @@ import android.content.Context
 import android.content.Intent
 import com.poyka.ripdpi.data.runtime.ApplicationIoScope
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** Enabled for a pending pause independently from the user's standing start-on-boot preference. */
@@ -33,5 +36,28 @@ class PauseBootReceiver : BroadcastReceiver() {
             },
             finish = pending::finish,
         )
+    }
+}
+
+@AndroidEntryPoint
+class PauseDeadlineReceiver : BroadcastReceiver() {
+    @Inject lateinit var controller: TimedPauseController
+
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
+        val pending = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                runCatching { controller.receive(intent) }.onFailure { failure ->
+                    if (failure !is Exception || failure is CancellationException) throw failure
+                    co.touchlab.kermit.Logger
+                        .e { "Pause deadline handling failed: ${failure::class.java.simpleName}" }
+                }
+            } finally {
+                pending.finish()
+            }
+        }
     }
 }

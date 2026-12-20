@@ -51,6 +51,7 @@ import com.poyka.ripdpi.service.vpn.killswitch.LiveVpnLockdownReader
 import com.poyka.ripdpi.service.vpn.killswitch.SharedPreferencesAndroidHardKillSwitchStateStore
 import com.poyka.ripdpi.service.vpn.route.VpnRouteLifecycleReceiptStore
 import com.poyka.ripdpi.service.vpn.route.VpnRouteObservationAuthority
+import com.poyka.ripdpi.services.AndroidPausePlatform
 import com.poyka.ripdpi.services.RipDpiProxyService
 import com.poyka.ripdpi.services.RipDpiVpnService
 import com.poyka.ripdpi.services.TimedPauseController
@@ -322,7 +323,7 @@ internal class PausedServiceReconstructionFixture(
         AndroidRuntimeEvidenceReporter(DefaultDeviceRuntimeEvidenceStore(), AndroidRuntimeEvidenceClock { 1_000 })
     val pause =
         TimedPauseController(
-            RuntimeEnvironment.getApplication(),
+            AndroidPausePlatform(RuntimeEnvironment.getApplication()),
             authority,
             recovery,
             state,

@@ -14,23 +14,24 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class StickyRecoveryCommandTest {
-    private val context = RuntimeEnvironment.getApplication()
+    private val service = Robolectric.buildService(RipDpiVpnService::class.java).get()
 
     @Test
     fun `always-on start after a user stop starts the stored profile`() {
         val authority = testPauseAuthority().apply { reserveStop() }
 
         val command =
-            createStickyRecoveryCommand(context, authority, ServiceIntentArbiter(authority), Mode.VPN, alwaysOn = true)
+            createStickyRecoveryCommand(service, authority, ServiceIntentArbiter(authority), Mode.VPN, alwaysOn = true)
 
         assertNotNull(command)
+        assertEquals(RipDpiVpnService::class.java.name, command?.component?.className)
         assertEquals(VpnService.SERVICE_INTERFACE, command?.action)
         assertNotNull(command.capturedRuntimeActivation(authority, Mode.VPN))
         val durable = authority.snapshotAuthority()
@@ -42,7 +43,7 @@ class StickyRecoveryCommandTest {
     fun `sticky restart after a user stop stays stopped`() {
         val authority = testPauseAuthority().apply { reserveStop() }
 
-        val command = createStickyRecoveryCommand(context, authority, ServiceIntentArbiter(authority), Mode.VPN)
+        val command = createStickyRecoveryCommand(service, authority, ServiceIntentArbiter(authority), Mode.VPN)
 
         assertNull(command)
         assertEquals(DesiredRuntimeState.Stopped, authority.snapshotAuthority().desired)
@@ -54,7 +55,7 @@ class StickyRecoveryCommandTest {
         authority.begin(Mode.VPN, 300_000, authority.snapshotAuthority())
 
         val command =
-            createStickyRecoveryCommand(context, authority, ServiceIntentArbiter(authority), Mode.VPN, alwaysOn = true)
+            createStickyRecoveryCommand(service, authority, ServiceIntentArbiter(authority), Mode.VPN, alwaysOn = true)
 
         assertNull(command)
         assertNotNull(authority.snapshot())

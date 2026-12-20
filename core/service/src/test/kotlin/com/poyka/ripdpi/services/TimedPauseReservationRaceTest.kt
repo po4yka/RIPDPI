@@ -43,7 +43,7 @@ class TimedPauseReservationRaceTest {
                 }
             val controller =
                 TimedPauseController(
-                    RuntimeEnvironment.getApplication(),
+                    AndroidPausePlatform(RuntimeEnvironment.getApplication()),
                     authority,
                     recovery,
                     TestServiceStateStore(),
@@ -86,7 +86,7 @@ class TimedPauseReservationRaceTest {
             var teardowns = 0
             val controller =
                 TimedPauseController(
-                    RuntimeEnvironment.getApplication(),
+                    AndroidPausePlatform(RuntimeEnvironment.getApplication()),
                     authority,
                     recovery,
                     state,
@@ -155,7 +155,7 @@ class TimedPauseReservationRaceTest {
             var teardowns = 0
             val controller =
                 TimedPauseController(
-                    RuntimeEnvironment.getApplication(),
+                    AndroidPausePlatform(RuntimeEnvironment.getApplication()),
                     authority,
                     recovery,
                     state,
