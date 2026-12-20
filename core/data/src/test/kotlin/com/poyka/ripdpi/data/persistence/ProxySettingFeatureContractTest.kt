@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.data
+package com.poyka.ripdpi.data.persistence
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json

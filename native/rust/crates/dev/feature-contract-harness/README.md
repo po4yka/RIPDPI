@@ -80,7 +80,7 @@ message names the file + marker and prints the full checklist.
 The same manifests power Kotlin contract tests for the two cross-language
 families:
 
-- `core/data/model/src/test/.../contract/ProxySettingFeatureContractTest.kt`
+- `core/data/src/test/kotlin/com/poyka/ripdpi/data/persistence/ProxySettingFeatureContractTest.kt`
 - `core/service/src/test/.../contract/RelayKindFeatureContractTest.kt`
 
 Both walk up from the test's working directory to find `settings.gradle.kts`,

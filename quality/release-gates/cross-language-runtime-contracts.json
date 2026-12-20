@@ -107,7 +107,7 @@
         "core/data/settings/src/main/kotlin/com/poyka/ripdpi/data/AppSettingsSerializer.kt",
         "core/data/settings/src/test/kotlin/com/poyka/ripdpi/data/AppSettingsSerializerUnknownFieldTest.kt",
         "core/data/src/test/kotlin/com/poyka/ripdpi/data/AppSettingsJsonTest.kt",
-        "core/data/model/src/test/kotlin/com/poyka/ripdpi/data/ProxySettingFeatureContractTest.kt",
+        "core/data/src/test/kotlin/com/poyka/ripdpi/data/persistence/ProxySettingFeatureContractTest.kt",
         "native/rust/crates/dev/feature-contract-harness/tests/proxy_setting.rs"
       ],
       "fixturePaths": [
@@ -126,8 +126,8 @@
         },
         {
           "id": "kotlin-proxy-setting-feature-contract",
-          "path": "core/data/model/src/test/kotlin/com/poyka/ripdpi/data/ProxySettingFeatureContractTest.kt",
-          "command": "./gradlew :core:data:model:testExtendedDebugUnitTest --tests 'com.poyka.ripdpi.data.ProxySettingFeatureContractTest'"
+          "path": "core/data/src/test/kotlin/com/poyka/ripdpi/data/persistence/ProxySettingFeatureContractTest.kt",
+          "command": "./gradlew :core:data:testDebugUnitTest --tests 'com.poyka.ripdpi.data.persistence.ProxySettingFeatureContractTest'"
         },
         {
           "id": "rust-proxy-setting-feature-contract",

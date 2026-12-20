@@ -633,7 +633,7 @@ The manifest schema and authoring workflow live in the crate's
 
 ```sh
 cargo test --locked --manifest-path native/rust/Cargo.toml -p feature-contract-harness
-./gradlew :core:data:model:test --tests 'ProxySettingFeatureContractTest'
+./gradlew :core:data:testDebugUnitTest --tests 'com.poyka.ripdpi.data.persistence.ProxySettingFeatureContractTest'
 ./gradlew :core:service:test --tests 'RelayKindFeatureContractTest'
 ```
 
