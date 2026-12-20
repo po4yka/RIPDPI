@@ -320,7 +320,7 @@ ci-gates:
     python3 scripts/ci/check_rust_api_snapshots.py
     python3 scripts/ci/rust_lint_gate.py
 
-# Check that the crates in [workspace.metadata.ripdpi.ios-check] compile for iOS.
+# Check every network group for iOS with default features.
 # Needs macOS with Xcode and `rustup target add aarch64-apple-ios`.
 [group('ci')]
 check-ios:

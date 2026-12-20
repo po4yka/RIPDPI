@@ -58,8 +58,8 @@ FORBIDDEN_FFI_CRATES = {
 EXCLUDED_DIRS_FOR_HEADERS = {"vendor", "target"}
 
 REVIEWED_HEADERS = {
-    "native/rust/crates/host/ripdpi-ios-proof/include/ripdpi_ios_proof.h": (
-        "native/rust/crates/host/ripdpi-ios-proof/src/lib.rs"
+    "native/rust/crates/apple/ripdpi-ios-proof/include/ripdpi_ios_proof.h": (
+        "native/rust/crates/apple/ripdpi-ios-proof/src/lib.rs"
     ),
 }
 

@@ -128,10 +128,8 @@ First-level composition of each artifact root (direct internal dependencies):
 
 ## 2. Crate groups
 
-Each crate is in one group. The group is the directory of the crate:
-`native/rust/crates/<group>/<crate>`. No other file records the group of a
-crate, so a crate changes group only when its directory moves. To see the
-crates of a group, list its directory.
+Each workspace uses the directory `crates/<group>/<crate>` to assign a crate
+to a group. A crate changes group only when its directory moves.
 
 | Group | Holds |
 |-------|-------|
@@ -145,7 +143,9 @@ crates of a group, list its directory.
 | `runtime` | The runtime API and decision ports, policy, the proxy runtime and its adapters, telemetry |
 | `tunnel` | The TUN-to-SOCKS tunnel, its configuration, interception, and the TUN driver port |
 | `diagnostics` | Diagnostics contracts, probe lanes, the runner, and the monitor engine |
-| `host` | Composition for a host application that is not JNI |
+| `ffi` | Shared handles, panic boundaries and native error payloads |
+| `host` | Session composition and services for the host application |
+| `apple` | The iOS static library, C header and Swift link test |
 | `android` | The JNI adapters and the `cdylib` roots |
 | `helpers` | Helper executables that run as subprocesses |
 | `dev` | Test support, fixtures, benchmarks, and the desktop CLI |
@@ -164,11 +164,14 @@ what a crate can depend on.
 
 ## 3. Dependency direction
 
-One table holds the allowed edges between groups:
-`[workspace.metadata.ripdpi.group-dependencies]` in
-[`native/rust/Cargo.toml`](../../native/rust/Cargo.toml). Each row names a group
-and the other groups that its crates can depend on. The rows are in order: a
-row lists only groups above it, so no cycle between groups is possible.
+The two manifests define the allowed edges in
+`[workspace.metadata.ripdpi.group-dependencies]`. Each row lists the groups
+that a crate in that group can use as direct production dependencies.
+
+The `apple` group can depend on `foundation`, `protocols` and `ffi`. The `ffi`
+group has no production dependencies on other groups. Both `android` and
+`host` can use `ffi`. Only `dev` can depend on `apple`.
+See [ADR 0042](../adr/0042-apple-ffi-groups.md).
 
 Rules:
 
@@ -259,23 +262,18 @@ group of a crate from its directory, so the script has no list of crate names.
 
 ### Crates that must compile for iOS
 
-`[workspace.metadata.ripdpi.ios-check]` in `native/rust/network/Cargo.toml` lists the
-crates of the `foundation`, `dns`, `protocols`, `wireguard`, and `relay` groups
-that compile for `aarch64-apple-ios`. `scripts/ci/check_ios_crates.py`
-(`just check-ios`, CI job `rust-ios-check`) runs `cargo check --locked` on each
-listed crate alone, with its default features. It fails when a listed crate
-does not compile or is not a workspace member. `forbidden` in the same table
-lists the crates that an iOS build must not link (`ripdpi-snell`,
-[ADR 0041](../adr/0041-snell-relay-cargo-feature.md)); the script fails when
-`cargo tree -e normal` of a listed crate contains one. The job runs on macOS,
-because
-`ring`, `aws-lc-sys`, and `boring-sys` compile C code that needs the Apple SDK.
+`just check-ios` reads the network group names from
+`[workspace.metadata.ripdpi.group-dependencies]` in `native/rust/network/Cargo.toml`.
+It runs `cargo check --locked` for each member of those groups separately,
+with default features and target `aarch64-apple-ios`. A new network crate
+enters this check when it joins the workspace.
 
-The check proves that a crate compiles for the target. It does not link or run
-anything, and it does not cover the simulator targets.
+The `ios-check.forbidden` list excludes `ripdpi-snell` ([ADR 0041](../adr/0041-snell-relay-cargo-feature.md)).
+The check fails if an excluded name is stale or if a normal dependency
+pulls in an excluded crate, JNI or Android support. The CI job runs on
+macOS because the C libraries need the Apple SDK. This check covers
+compilation for devices. The proof below also tests linking and execution.
 
-To add a crate, make `cargo check --locked -p <crate> --target
-aarch64-apple-ios` pass (from `native/rust/`), then add the name to the list.
 `ripdpi-tor` compiles for iOS only with the `[patch.crates-io] sysinfo` entry:
 Arti's `tor-memquota` needs `sysinfo` 0.38.4, which does not compile for iOS,
 so `native/rust/network/vendor/sysinfo` carries that release with the upstream iOS fix.
@@ -283,7 +281,7 @@ See [ADR 0039](../adr/0039-vendored-sysinfo-for-ios.md).
 
 ### iOS link and run proof
 
-`ripdpi-ios-proof` (`native/rust/crates/host/ripdpi-ios-proof`) is a `staticlib` with a hand-written C ABI over the `ripdpi-trojan` TCP client. It proves that the network crates and the vendored BoringSSL link for iOS and complete a TLS connection there. It is in the `host` group because it composes network crates for a host that is not JNI. It is a proof and not the API of an iOS application; it is not an Android artifact.
+`ripdpi-ios-proof` (`native/rust/crates/apple/ripdpi-ios-proof`) is a `staticlib` with a hand-written C ABI over the `ripdpi-trojan` TCP client. It proves that the network crates and the vendored BoringSSL link for iOS and complete a TLS connection there. The `apple` group keeps this test library separate from the Android build. The C ABI only serves the link test.
 
 `just ios-proof` (`scripts/native/ios-proof.sh`) is the one command. It builds the library for `aarch64-apple-ios-sim` and `aarch64-apple-ios`, packages `swift/build/RipdpiIosProofFFI.xcframework`, links the XCTest bundle for a device (link only, unsigned), starts the Trojan loopback of `local-network-fixture` on the Mac, and runs the XCTest target of the Swift package on an existing iPhone simulator. The test opens a Trojan session over TLS to the loopback of the Mac, sends a payload, and compares the echo; a second test checks that an untrusted certificate fails the handshake. `RIPDPI_IOS_SIMULATOR=<UDID>` selects the simulator; the script does not create or erase a device.
 

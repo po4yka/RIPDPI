@@ -1,17 +1,5 @@
 #!/usr/bin/env python3
-"""Check that every crate listed for iOS still compiles for an iOS target.
-
-The list is `[workspace.metadata.ripdpi.ios-check] crates` in
-native/rust/network/Cargo.toml. Each crate is checked alone with its default features,
-because a workspace build unifies features and hides a missing one. Cargo runs
-from native/rust/network, so rust-toolchain.toml and .cargo/config.toml apply. A listed
-name that is not a workspace member fails the check, so a rename cannot shrink
-the coverage silently.
-
-`forbidden` in the same table lists the workspace crates that an iOS build must
-not link (docs/adr/0041-snell-relay-cargo-feature.md). The check fails when the
-normal dependencies of a listed crate reach one of them for the iOS target.
-"""
+"""Compile each network crate separately so feature unification cannot hide missing dependencies."""
 
 from __future__ import annotations
 
@@ -22,11 +10,23 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import REPO_ROOT
+from check_native_architecture_contracts import is_android_jni_dependency
 
 WORKSPACE = REPO_ROOT / "native" / "rust" / "network"
 MANIFEST = WORKSPACE / "Cargo.toml"
 CARGO = ["bash", str(REPO_ROOT / "scripts" / "ci" / "cargo-guarded.sh"), "cargo"]
 TARGET = "aarch64-apple-ios"
+
+
+def network_crates(metadata: dict) -> set[str]:
+    groups = metadata["metadata"]["ripdpi"]["group-dependencies"]
+    crates = Path(metadata["workspace_root"]) / "crates"
+    result = set()
+    for package in metadata["packages"]:
+        manifest = Path(package["manifest_path"])
+        if manifest.is_relative_to(crates) and manifest.parent.parent.name in groups:
+            result.add(package["name"])
+    return result
 
 
 def main() -> int:
@@ -39,19 +39,13 @@ def main() -> int:
             text=True,
         ).stdout
     )
-    listed = metadata["metadata"]["ripdpi"]["ios-check"]["crates"]
-    forbidden = metadata["metadata"]["ripdpi"]["ios-check"]["forbidden"]
-    members = {package["name"] for package in metadata["packages"]}
-    failures = [f"{crate}: listed more than once" for crate in sorted(set(listed)) if listed.count(crate) > 1]
+    members = network_crates(metadata)
+    forbidden = set(metadata["metadata"]["ripdpi"]["ios-check"]["forbidden"])
+    listed = sorted(members - forbidden)
+    failures = [f"{crate}: forbidden, but not a network crate" for crate in sorted(forbidden - members)]
     if not listed:
-        failures.append("the ios-check list is empty")
-    for crate in forbidden:
-        if crate not in members:
-            failures.append(f"{crate}: forbidden, but not a workspace member (renamed or removed?)")
+        failures.append("no network crates to check")
     for crate in listed:
-        if crate not in members:
-            failures.append(f"{crate}: not a workspace member (renamed or removed?)")
-            continue
         print(f"==> {crate} ({TARGET})", flush=True)
         check = subprocess.run(
             [*CARGO, "check", "--locked", "--manifest-path", str(MANIFEST), "-p", crate, "--target", TARGET],
@@ -69,17 +63,12 @@ def main() -> int:
             text=True,
         ).stdout
         linked = {line.split(" ", 1)[0] for line in closure.splitlines()}
-        for name in forbidden:
-            if name in linked:
+        for name in sorted(linked):
+            if name in forbidden or is_android_jni_dependency(name):
                 failures.append(f"{crate}: links {name}, which an iOS build must not contain")
     for failure in failures:
         print(f"ios-check: {failure}", file=sys.stderr)
     if failures:
-        print(
-            "ios-check: fix the crate, or remove it from [workspace.metadata.ripdpi.ios-check] "
-            f"in {MANIFEST.relative_to(REPO_ROOT)} when iOS no longer needs it.",
-            file=sys.stderr,
-        )
         return 1
     print(f"ios-check: {len(listed)} crates compile for {TARGET}")
     return 0

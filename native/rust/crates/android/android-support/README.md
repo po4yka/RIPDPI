@@ -6,7 +6,7 @@
 
 - Used only by Android/JNI adapter crates and artifact roots.
 - Must not be pulled into JNI-free runtime, relay, diagnostics, strategy, or protocol crates.
-- Host-neutral primitives live in `host`: `ripdpi-ffi-support` (panic boundary, handle registry) and `ripdpi-native-log` (event rings, tracing layer, log levels).
+- The `ffi` group supplies panic boundaries and handles through `ripdpi-ffi-support`. The `host` group supplies event rings, tracing and log levels through `ripdpi-native-log`.
 
 ## Checks
 

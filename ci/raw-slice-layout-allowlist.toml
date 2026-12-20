@@ -108,7 +108,7 @@ owner = "vless-team"
 review_date = "2026-11-17"
 
 [[entries]]
-file = "native/rust/crates/host/ripdpi-ios-proof/src/lib.rs"
+file = "native/rust/crates/apple/ripdpi-ios-proof/src/lib.rs"
 pattern = "from_raw_parts"
 line = 180
 reason = "Views the caller's write buffer at the C ABI entry point `ripdpi_trojan_write`."
@@ -140,7 +140,7 @@ owner = "host-ffi"
 review_date = "2027-06-17"
 
 [[entries]]
-file = "native/rust/crates/host/ripdpi-ios-proof/src/lib.rs"
+file = "native/rust/crates/apple/ripdpi-ios-proof/src/lib.rs"
 pattern = "from_raw_parts_mut"
 line = 207
 reason = "Views the caller's read buffer at the C ABI entry point `ripdpi_trojan_read_exact`."

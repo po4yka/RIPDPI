@@ -9,6 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import check_ios_crates
 import check_native_architecture_contracts as sut
 
 
@@ -193,6 +194,10 @@ class GroupEdgeTests(unittest.TestCase):
         for group in network:
             self.assertLessEqual(set(table[group]), network, group)
         self.assertEqual([group for group, row in table.items() if "dev" in row and group != "dev"], [])
+        self.assertEqual(table["ffi"], [])
+        self.assertEqual(set(table["apple"]), {"foundation", "protocols", "ffi"})
+        self.assertEqual({group for group, row in table.items() if "apple" in row}, {"dev"})
+        self.assertEqual({group for group, row in table.items() if "ffi" in row}, {"host", "android", "apple", "dev"})
 
     def _violations(
         self,
@@ -541,6 +546,20 @@ version = "0.1.0"
 class WorkspaceSplitTests(unittest.TestCase):
     NETWORK = {"patch": {"crates-io": {"h3": {"path": "vendor/h3"}, "paste": {"path": "vendor/paste"}}}}
     LOCK = {"package": [{"name": "h3", "version": "0.0.9"}, {"name": "serde", "version": "1.0.0"}]}
+
+    def test_ios_coverage_follows_network_groups_and_excludes_tools(self) -> None:
+        metadata = {
+            "workspace_root": "/network",
+            "metadata": {"ripdpi": {"group-dependencies": {"relay": [], "new": ["relay"]}}},
+            "packages": [
+                {"name": name, "manifest_path": f"/network/{path}/{name}/Cargo.toml"}
+                for name, path in [
+                    ("session", "crates/relay"), ("new-engine", "crates/new"),
+                    ("test-tools", "crates/dev"), ("events", "crates/host"), ("fork", "vendor/relay"),
+                ]
+            ],
+        }
+        self.assertEqual(check_ios_crates.network_crates(metadata), {"session", "new-engine"})
 
     def _patch(self, manifest: Path, patch: dict[str, str]) -> list[str]:
         consumer = {"patch": {"crates-io": {name: {"path": path} for name, path in patch.items()}}}

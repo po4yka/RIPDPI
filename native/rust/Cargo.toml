@@ -27,8 +27,8 @@ members = [
     "crates/runtime/ripdpi-proxy-runtime-adapter",
     "crates/runtime/ripdpi-proxy-runtime",
     "crates/host/ripdpi-quality",
-    "crates/host/ripdpi-ffi-support",
-    "crates/host/ripdpi-ios-proof",
+    "crates/ffi/ripdpi-ffi-support",
+    "crates/apple/ripdpi-ios-proof",
     "crates/host/ripdpi-owned-fetch",
     "crates/host/ripdpi-tunnel-session",
     "crates/host/ripdpi-relay-telemetry",
@@ -128,7 +128,7 @@ ripdpi-proxy-runtime-adapter = { path = "crates/runtime/ripdpi-proxy-runtime-ada
 ripdpi-proxy-runtime = { path = "crates/runtime/ripdpi-proxy-runtime", default-features = false }
 ripdpi-quality = { path = "crates/host/ripdpi-quality" }
 ripdpi-native-log = { path = "network/crates/host/ripdpi-native-log" }
-ripdpi-ffi-support = { path = "crates/host/ripdpi-ffi-support" }
+ripdpi-ffi-support = { path = "crates/ffi/ripdpi-ffi-support" }
 ripdpi-owned-fetch = { path = "crates/host/ripdpi-owned-fetch" }
 ripdpi-tunnel-session = { path = "crates/host/ripdpi-tunnel-session" }
 ripdpi-relay-session = { path = "network/crates/relay/ripdpi-relay-session" }
@@ -510,10 +510,12 @@ dpi = ["foundation", "platform"]
 runtime = ["foundation", "dns", "dpi", "platform"]
 tunnel = ["foundation", "dns", "dpi", "platform", "runtime"]
 diagnostics = ["foundation", "dns", "dpi", "platform", "runtime"]
-host = ["foundation", "dns", "protocols", "wireguard", "relay", "dpi", "platform", "runtime", "tunnel", "diagnostics"]
-android = ["foundation", "dns", "protocols", "wireguard", "relay", "dpi", "platform", "runtime", "tunnel", "diagnostics", "host"]
+ffi = []
+host = ["foundation", "dns", "protocols", "wireguard", "relay", "dpi", "platform", "runtime", "tunnel", "diagnostics", "ffi"]
+android = ["foundation", "dns", "protocols", "wireguard", "relay", "dpi", "platform", "runtime", "tunnel", "diagnostics", "host", "ffi"]
+apple = ["foundation", "protocols", "ffi"]
 helpers = ["foundation", "protocols", "platform"]
-dev = ["foundation", "dns", "protocols", "wireguard", "relay", "dpi", "platform", "runtime", "tunnel", "diagnostics", "host", "android", "helpers"]
+dev = ["foundation", "dns", "protocols", "wireguard", "relay", "dpi", "platform", "runtime", "tunnel", "diagnostics", "host", "android", "helpers", "ffi", "apple"]
 
 [patch.crates-io]
 paste = { path = "network/vendor/paste" }

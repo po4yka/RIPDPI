@@ -342,7 +342,7 @@ review_date = "2026-11-15"
 # § "Compile-fail enforcement".
 # ---------------------------------------------------------------------------
 [[entries]]
-file = "native/rust/crates/host/ripdpi-ffi-support/src/handles.rs"
+file = "native/rust/crates/ffi/ripdpi-ffi-support/src/handles.rs"
 pattern = "raw usize handle in public fn"
 reason = "HandleRegistry::get/remove(&self, handle: u64) — integer keys into a Mutex<HashMap>"
 preconditions = "Handle is an index, not a pointer; `Option::None` returned for unknown keys; insert monotonically allocates new IDs"
@@ -650,7 +650,7 @@ owner = "vless"
 review_date = "2026-11-15"
 
 [[entries]]
-file = "native/rust/crates/host/ripdpi-ios-proof/src/lib.rs"
+file = "native/rust/crates/apple/ripdpi-ios-proof/src/lib.rs"
 pattern = 'extern "C" fn'
 reason = "The hand-written C ABI of the iOS link-and-run proof; the header is `include/ripdpi_ios_proof.h`"
 preconditions = "The C or Swift caller upholds the `# Safety` section of each `unsafe extern \"C\" fn`: valid NUL-terminated strings, valid buffers of the passed length, writable out pointers. A session is a `u64` id, never a pointer"
@@ -659,7 +659,7 @@ owner = "host-ffi"
 review_date = "2027-06-17"
 
 [[entries]]
-file = "native/rust/crates/host/ripdpi-ios-proof/src/lib.rs"
+file = "native/rust/crates/apple/ripdpi-ios-proof/src/lib.rs"
 pattern = "CStr::from_ptr"
 reason = "`owned_string` reads a C string argument of `ripdpi_trojan_connect` and copies it into a `String` at once"
 preconditions = "The pointer is non-null and names a NUL-terminated string that stays valid and unchanged for the call (FFI caller contract in the `# Safety` section of `ripdpi_trojan_connect`)"
@@ -668,7 +668,7 @@ owner = "host-ffi"
 review_date = "2027-06-17"
 
 [[entries]]
-file = "native/rust/crates/host/ripdpi-ios-proof/src/lib.rs"
+file = "native/rust/crates/apple/ripdpi-ios-proof/src/lib.rs"
 pattern = "slice::from_raw_parts"
 reason = "`ripdpi_trojan_write` and `ripdpi_trojan_read_exact` view the caller's byte buffer for the length of one blocking call"
 preconditions = "The pointer names `len` bytes (initialized; exclusive for the read) that stay valid for the call (FFI caller contract in each `# Safety` section). `u8` has alignment 1"
@@ -677,7 +677,7 @@ owner = "host-ffi"
 review_date = "2027-06-17"
 
 [[entries]]
-file = "native/rust/crates/host/ripdpi-ios-proof/src/lib.rs"
+file = "native/rust/crates/apple/ripdpi-ios-proof/src/lib.rs"
 pattern = "CString::from_raw"
 reason = "`ripdpi_string_free` takes back an error message that `finish` released with `CString::into_raw`"
 preconditions = "The pointer is null or a value this library wrote to an `out_error`, freed at most once (FFI caller contract in the `# Safety` section of `ripdpi_string_free`)"

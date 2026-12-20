@@ -70,7 +70,6 @@ ripdpi-native-log = { path = "crates/host/ripdpi-native-log" }
 ripdpi-ws-transport-port = { path = "crates/foundation/ripdpi-ws-transport-port" }
 ripdpi-native-protect = { path = "crates/foundation/ripdpi-native-protect" }
 ripdpi-relay-core = { path = "crates/relay/ripdpi-relay-core" }
-ripdpi-relay-session = { path = "crates/relay/ripdpi-relay-session" }
 ripdpi-apps-script-core = { path = "crates/protocols/ripdpi-apps-script-core" }
 ripdpi-tor = { path = "crates/protocols/ripdpi-tor" }
 ripdpi-relay-tls-transports = { path = "crates/relay/ripdpi-relay-tls-transports" }
@@ -249,48 +248,7 @@ protocols = ["foundation", "dns"]
 wireguard = ["foundation"]
 relay = ["foundation", "protocols"]
 
-# The crates that must compile for iOS. scripts/ci/check_ios_crates.py
-# (`just check-ios`, CI job rust-ios-check) checks each one alone for
-# aarch64-apple-ios. docs/architecture/NATIVE_RUST.md says how to add a crate.
 [workspace.metadata.ripdpi.ios-check]
-crates = [
-    "ripdpi-anytls",
-    "ripdpi-apps-script-core",
-    "ripdpi-dns-morph",
-    "ripdpi-dns-resolver",
-    "ripdpi-ech-dns",
-    "ripdpi-failure-classifier",
-    "ripdpi-http1-framing",
-    "ripdpi-hysteria2",
-    "ripdpi-ipfrag",
-    "ripdpi-masque",
-    "ripdpi-mieru",
-    "ripdpi-native-protect",
-    "ripdpi-network-time",
-    "ripdpi-packets",
-    "ripdpi-relay-core",
-    "ripdpi-relay-session",
-    "ripdpi-relay-mux",
-    "ripdpi-relay-tls-transports",
-    "ripdpi-session",
-    "ripdpi-session-limit",
-    "ripdpi-shadowsocks",
-    "ripdpi-shadowtls",
-    "ripdpi-socks5-core",
-    "ripdpi-ssh",
-    "ripdpi-subprocess-protect",
-    "ripdpi-tls-profiles",
-    "ripdpi-tor",
-    "ripdpi-trojan",
-    "ripdpi-tuic",
-    "ripdpi-vless",
-    "ripdpi-warp-core",
-    "ripdpi-warp-provisioning",
-    "ripdpi-wireguard-ws",
-    "ripdpi-ws-transport-port",
-    "ripdpi-ws-tunnel",
-    "ripdpi-xhttp",
-]
 forbidden = ["ripdpi-snell"]
 
 # A workspace that consumes these crates must repeat each entry that its lock file reaches.

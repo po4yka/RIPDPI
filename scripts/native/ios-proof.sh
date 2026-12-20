@@ -3,7 +3,7 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 workspace="${repo_root}/native/rust"
-crate="${workspace}/crates/host/ripdpi-ios-proof"
+crate="${workspace}/crates/apple/ripdpi-ios-proof"
 package="${crate}/swift"
 build="${package}/build"
 target_dir="${CARGO_TARGET_DIR:-${workspace}/target}"
