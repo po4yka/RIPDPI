@@ -17,9 +17,10 @@ import subprocess
 import sys
 import zipfile
 
-from source_captures import PACKAGE, ROOT, VARIANT
+from source_captures import ANDROID_LIBRARIES, PACKAGE, ROOT, VARIANT
 
 INPUT_PATHS = (
+    ANDROID_LIBRARIES, ".gitmodules",
     "app", "core", "native", "build-logic", "gradle", "quality", "testing",
     "config", "xray-protos", "baselineprofile", "scripts/native", "scripts/ci", "LICENSES",
     "build.gradle.kts", "settings.gradle.kts", "gradle.properties", "gradlew", "gradlew.bat", "lint.xml",
@@ -69,20 +70,31 @@ def command(args: list[str], root: Path) -> str:
     return result.stdout.strip()
 
 
-def input_hashes(root: Path) -> dict[str, str]:
-    inventory = command(["git", "ls-files", "--cached", "--stage", "-z", "--", *INPUT_PATHS], root)
+def input_hashes(root: Path, paths: tuple[str, ...] = INPUT_PATHS) -> dict[str, str]:
+    inventory = command(["git", "ls-files", "--cached", "--stage", "-z", "--", *paths], root)
     modes = {}
     for entry in filter(None, inventory.split("\0")):
         metadata, name = entry.split("\t", 1)
-        mode, _, stage = metadata.split()
+        mode, revision, stage = metadata.split()
         if stage != "0" or name in modes:
             raise ValueError(f"unmerged Android build input: {name}")
         modes[name] = mode
+        if mode == "160000":
+            module = safe_path(root, name)
+            if not (module / ".git").exists() or command(["git", "rev-parse", "HEAD"], module) != revision:
+                raise ValueError(f"missing or incorrect library checkout: {name}")
 
     result = {}
     for name, mode in sorted(modes.items()):
         path = safe_path(root, name, allow_link_leaf=mode == "120000")
-        if mode == "120000":
+        if mode == "160000":
+            scope = ("core", "gradle.properties") if name == ANDROID_LIBRARIES else (".",)
+            for key, digest in input_hashes(path, scope).items():
+                label = key if name == ANDROID_LIBRARIES and key.startswith("core/") else f"{name}/{key}"
+                if label in result or label in modes:
+                    raise ValueError(f"duplicate Android build input: {label}")
+                result[label] = digest
+        elif mode == "120000":
             if not path.is_symlink():
                 raise ValueError(f"missing tracked source symlink: {name}")
             target = os.readlink(path)

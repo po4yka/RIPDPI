@@ -6,7 +6,7 @@ paths:
   - "app/src/main/kotlin/com/poyka/ripdpi/platform/permissions/**/*.kt"
   - "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/permissions/**/*.kt"
   - "core/service/**/*.kt"
-  - "core/engine/**/*.kt"
+  - "external/android-libraries/core/engine/**/*.kt"
   - "native/rust/crates/android/ripdpi-*-android/**/*.rs"
   - "native/rust/crates/android/ripdpi-android/**/*.rs"
   - "native/rust/crates/android/ripdpi-android-*/**/*.rs"

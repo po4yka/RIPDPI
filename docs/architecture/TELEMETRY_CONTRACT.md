@@ -27,7 +27,7 @@ ripdpi-telemetry recorder (counters/gauges/histograms) ─┤
                                                         ▼
               ripdpi-proxy-telemetry  (projects → NativeRuntimeSnapshot)
                                                         ▼  JSON string over JNI (~1 Hz poll)
-              core/engine RipDpi{Proxy,Relay,Warp,AmneziaWg}.kt / Tun2SocksTunnel.kt  (decode)
+              external/android-libraries/core/engine RipDpi{Proxy,Relay,Warp,AmneziaWg}.kt / Tun2SocksTunnel.kt  (decode)
                                                         ▼
               core/service RuntimeTelemetryProjection.kt  (enrich)
                                                         ▼
@@ -37,7 +37,7 @@ ripdpi-telemetry recorder (counters/gauges/histograms) ─┤
 | Telemetry artifact | Producer (Rust) | Consumer (Kotlin) |
 |--------------------|-----------------|-------------------|
 | Process-global metrics recorder — counters, gauges, latency histograms; `RecorderSnapshot`, `LatencyPercentiles`, `LatencyDistributions` | `native/rust/crates/runtime/ripdpi-telemetry` (`src/lib.rs`, `src/recorder/`) | latency portion projected into `NativeRuntimeSnapshot` |
-| Runtime snapshot — `NativeRuntimeSnapshot` plus `NativeRuntimeEvent`, `DirectPathLearningSignal`, `TunnelStatsSnapshot` | `native/rust/crates/host/ripdpi-proxy-telemetry` (`src/types.rs`, `src/state/snapshot.rs`, `src/state/sink.rs`) | `core/data/model/.../data/NativeRuntimeSnapshot.kt` |
+| Runtime snapshot — `NativeRuntimeSnapshot` plus `NativeRuntimeEvent`, `DirectPathLearningSignal`, `TunnelStatsSnapshot` | `native/rust/crates/host/ripdpi-proxy-telemetry` (`src/types.rs`, `src/state/snapshot.rs`, `src/state/sink.rs`) | `external/android-libraries/core/data/model/.../data/NativeRuntimeSnapshot.kt` |
 | Native event ring — `NativeEventRecord`, private `RingConfig` / `EventRing`, and string-based source routing | `native/rust/crates/android/android-support` (`src/events.rs`) | drained into `NativeRuntimeSnapshot.nativeEvents` |
 | Telemetry projection / enrichment | — | `core/service/.../service/telemetry/RuntimeTelemetryProjection.kt` |
 | Telemetry persistence | — | `core/diagnostics-data/.../data/diagnostics/schema/telemetry/DiagnosticsTelemetryEntities.kt` (`TelemetrySampleEntity`, `NativeSessionEventEntity`) |
@@ -165,7 +165,7 @@ intended posture:
   version.
 
 These guarantees are locked by forward-compatibility tests in
-`core/data/model/src/test/.../data/NativeRuntimeSnapshotTest.kt` — unknown top-level
+`external/android-libraries/core/data/model/src/test/.../data/NativeRuntimeSnapshotTest.kt` — unknown top-level
 field, unknown nested-event field, unknown event `kind`, and unknown
 direct-path learning event all decode cleanly.
 

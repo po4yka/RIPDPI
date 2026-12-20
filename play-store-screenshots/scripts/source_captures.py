@@ -24,6 +24,7 @@ SCREENS = {
     "strategies": ("strategy_config", "strategies"),
     "backup": ("backup_restore", "backup"),
 }
+ANDROID_LIBRARIES = "external/android-libraries"
 INPUT_PATHS = ("app/src/main", "app/src/debug", "app/src/play", "core")
 
 
@@ -36,17 +37,28 @@ def write_source_manifest(metadata: dict) -> None:
 
 
 def input_hashes(root: Path = ROOT) -> dict[str, str]:
-    result = subprocess.run(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", *INPUT_PATHS],
-        cwd=root, check=True, capture_output=True,
-    )
-    paths = sorted(set(result.stdout.decode().strip("\0").split("\0")))
+    def files(repo: Path, *paths: str) -> set[str]:
+        result = subprocess.run(
+            ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", *paths],
+            cwd=repo, check=True, capture_output=True,
+        )
+        return set(result.stdout.decode().split("\0")) - {""}
+
+    paths = {name: root / name for name in files(root, *INPUT_PATHS, ANDROID_LIBRARIES)}
+    if ANDROID_LIBRARIES in paths:
+        sdk = paths.pop(ANDROID_LIBRARIES)
+        if not (sdk / ".git").exists():
+            raise ValueError("Missing Android library checkout. Run just setup.")
+        for name in files(sdk, "core"):
+            if name in paths:
+                raise ValueError(f"duplicate Android UI input: {name}")
+            paths[name] = sdk / name
     return {
-        path: sha256(root / path)
-        for path in paths
-        if path and (root / path).is_file()
-        and not any(part.startswith(("test", "androidTest")) for part in Path(path).parts)
-        and Path(path).suffix not in (".md", ".txt")
+        name: sha256(path)
+        for name, path in sorted(paths.items())
+        if path.is_file()
+        and not any(part.startswith(("test", "androidTest")) for part in Path(name).parts)
+        and path.suffix not in (".md", ".txt")
     }
 
 

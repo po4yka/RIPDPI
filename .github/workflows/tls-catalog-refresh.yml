@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -31,8 +33,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          submodules: true
           # The freshness check reads the bundle's last commit time.
           fetch-depth: 0
 
       - name: Check Mozilla CA bundle freshness
-        run: native/rust/network/crates/foundation/ripdpi-tls-profiles/ca-bundle/refresh.sh
+        working-directory: native/rust/network
+        run: crates/foundation/ripdpi-tls-profiles/ca-bundle/refresh.sh

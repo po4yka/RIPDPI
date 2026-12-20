@@ -211,6 +211,10 @@ def digest(path: Path) -> str:
 
 def source_fingerprint() -> str:
     """Bind reuse to tracked changes and new source files, not HEAD alone."""
+    subprocess.run(
+        [sys.executable, "scripts/ci/library_sources.py", "check"],
+        cwd=ROOT, check=True, stdout=subprocess.DEVNULL,
+    )
     checksum = hashlib.sha256()
     checksum.update(
         subprocess.check_output(["git", "diff", "--binary", "HEAD"], cwd=ROOT)

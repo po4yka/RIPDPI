@@ -14,7 +14,9 @@ class SerializationJsonSourceRulesTest {
     private val jsonBuilder = Regex("""(?:kotlinx\.serialization\.json\.)?Json\s*\{""")
     private val testSourceSet = Regex("""/src/(?:test|androidTest)[^/]*/""")
     private val sharedJsonFile =
-        normalizedPath("core/data/model/src/main/kotlin/com/poyka/ripdpi/serialization/RipDpiJson.kt")
+        normalizedPath(
+            "external/android-libraries/core/data/model/src/main/kotlin/com/poyka/ripdpi/serialization/RipDpiJson.kt",
+        )
 
     @Test
     fun `production Json builders stay centralized`() {
@@ -30,7 +32,7 @@ class SerializationJsonSourceRulesTest {
     }
 
     @Test
-    fun `production source scan excludes nested Git checkouts`() {
+    fun `production source scan includes the Android dependency and excludes unrelated checkouts`() {
         for (rootIsWorktree in listOf(false, true)) {
             val root = temporaryFolder.newFolder()
             val gitMarker = File(root, ".git")
@@ -50,6 +52,8 @@ class SerializationJsonSourceRulesTest {
             source("core/src/testFixtures/kotlin/SharedFixtures.kt")
             source(".worktrees/foreign/core/src/main/kotlin/ForeignViolation.kt")
             File(root, ".worktrees/foreign/.git").writeText("gitdir: elsewhere")
+            source("external/android-libraries/core/engine/src/main/kotlin/LibraryViolation.kt")
+            File(root, "external/android-libraries/.git").writeText("gitdir: elsewhere")
             source("other-copy/app/src/main/kotlin/ForeignViolation.kt")
             File(root, "other-copy/.git").mkdir()
 
@@ -58,6 +62,7 @@ class SerializationJsonSourceRulesTest {
                     "app/src/play/kotlin/PlayViolation.kt",
                     "core/src/main/kotlin/CurrentViolation.kt",
                     "nested/app/src/main/kotlin/OtherViolation.kt",
+                    "external/android-libraries/core/engine/src/main/kotlin/LibraryViolation.kt",
                 ),
                 productionKotlinSources(root).map { it.relativeTo(root).invariantSeparatorsPath }.toSet(),
             )
@@ -69,7 +74,7 @@ class SerializationJsonSourceRulesTest {
         root
             .walkTopDown()
             .onEnter { dir ->
-                (dir == root || !File(dir, ".git").exists()) &&
+                (dir == root || dir == File(root, "external/android-libraries") || !File(dir, ".git").exists()) &&
                     dir.name !in setOf(".claude", ".git", ".gradle", "build") &&
                     !dir.path.contains("/build/")
             }.filter { file ->

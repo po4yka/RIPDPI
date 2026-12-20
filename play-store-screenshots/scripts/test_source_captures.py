@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch, Mock
 from xml.etree import ElementTree
 
+import capture_build
 from source_captures import FRAME_SIZE, DENSITY_DPI, DISPLAY_PROFILES, DISPLAY_OVERRIDES, DNS_CONTROLS, BACKUP_CONTROLS, RELAY_ADVANCED, RELAY_EDGE_CONTROLS, RELAY_SECTIONS, SOURCE_SCHEMA_VERSION, display_profile, STATUS_BAR, HOME_SCROLL_PIXELS, LOCALES, SCREENS, input_hashes, inputs_sha256, sha256
 
 spec = importlib.util.spec_from_file_location("validator", Path(__file__).with_name("validate-source-captures.py"))
@@ -511,6 +512,40 @@ class SourceCaptureTests(unittest.TestCase):
         self.assertTrue(any("Android UI inputs changed" in error for error in self.validate(changed)))
         self.manifest.write_text("invalid json")
         self.assertTrue(any("Cannot read" in error for error in self.validate()))
+
+    def test_library_changes_invalidate_captures_and_builds(self):
+        def git(path, *args):
+            subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.org", *args],
+                           cwd=path, check=True, capture_output=True)
+
+        self.root = self.root.resolve()
+        git(self.root, "init", "-q")
+        sdk = self.root / "external/android-libraries"
+        network = self.root / "native/rust/network"
+        engine = "core/engine/src/main/Engine.kt"
+        for repo, name in ((sdk, engine), (network, "Cargo.toml")):
+            source = repo / name
+            source.parent.mkdir(parents=True)
+            source.write_text("original")
+            git(repo, "init", "-q")
+            git(repo, "add", ".")
+            git(repo, "commit", "-qm", "Library")
+            git(self.root, "submodule", "add", str(repo), str(repo.relative_to(self.root)))
+        ui = input_hashes(self.root)
+        build = capture_build.input_hashes(self.root)
+        self.assertEqual(ui, {engine: sha256(sdk / engine)})
+        self.assertEqual(build[engine], ui[engine])
+        self.assertEqual(build["native/rust/network/Cargo.toml"], sha256(network / "Cargo.toml"))
+        (sdk / engine).write_text("modified")
+        self.assertNotEqual(ui, input_hashes(self.root))
+        self.assertNotEqual(build, capture_build.input_hashes(self.root))
+        extra = "core/engine/src/main/Other.kt"
+        (sdk / extra).write_text("new")
+        self.assertIn(extra, input_hashes(self.root))
+        self.assertNotIn(extra, capture_build.input_hashes(self.root))
+        git(sdk, "commit", "-qam", "New release")
+        with self.assertRaisesRegex(ValueError, "incorrect library checkout"):
+            capture_build.input_hashes(self.root)
 
     def test_hash_needs_no_commit_history_and_excludes_tests(self):
         subprocess.run(["git", "init", "-q", str(self.root)], check=True)

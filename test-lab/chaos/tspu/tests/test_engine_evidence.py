@@ -2,6 +2,7 @@
 import copy
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -23,6 +24,26 @@ class EngineEvidenceTest(unittest.TestCase):
     def setUp(self):
         self.hello = build_clienthello_with_sni("fixture.test")
         self.split = packets([(100, self.hello[:3]), (103, self.hello[3:])])
+
+    def test_source_identity_tracks_the_pinned_network_and_new_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            network = root / "native/rust/network"
+            network.mkdir(parents=True)
+            source = network / "Cargo.toml"
+            source.write_text("[workspace]\n")
+            for repo in (network, root):
+                subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+                subprocess.run(["git", "add", "--no-warn-embedded-repo", "."], cwd=repo, check=True)
+                subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.org",
+                                "commit", "-qm", "Pin sources"], cwd=repo, check=True)
+            first = engine.source_identity(root)
+            self.assertEqual(first["files"], {"native/rust/network/Cargo.toml": engine.sha(source)})
+            new_file = network / "lib.rs"
+            new_file.write_text("pub fn run() {}")
+            second = engine.source_identity(root)
+            self.assertEqual(second["files"]["native/rust/network/lib.rs"], engine.sha(new_file))
+            self.assertNotEqual(first["treeSha256"], second["treeSha256"])
 
     def test_complete_control_and_exact_split_classifier_coverage(self):
         control = engine.analyze_packets(packets([(100, self.hello)]), 45678, "fixture.test", False)

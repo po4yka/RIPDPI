@@ -78,6 +78,8 @@ jobs:
       ANDROID_SERIAL: ${{ inputs.android_serial || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
 
       - uses: ./.github/actions/setup-android-rust
         if: matrix.executionKind != 'l7_adversarial_emulator' && matrix.executionKind != 'l7_engine_packet_evidence'

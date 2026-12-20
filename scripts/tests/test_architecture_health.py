@@ -41,6 +41,34 @@ class ArchitectureHealthTest(unittest.TestCase):
                 self.assertEqual("pub fn staged() {}\n", snapshot_source.read_text())
                 self.assertEqual({"ripdpi-staged"}, dependencies)
 
+    def test_staged_dependencies_use_the_parent_pin_and_only_app_sources(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+
+            def git(repo, *args):
+                subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True)
+
+            git(root, "init", "-q")
+            rust = Path("native/rust/network/crates/test/demo/src/lib.rs")
+            kotlin = Path("external/android-libraries/core/engine/src/main/kotlin/Example.kt")
+            other = Path("external/android-libraries/consumer/src/main/kotlin/Sample.kt")
+            self._write(root / other, "class Sample")
+            for directory, source in (("native/rust/network", rust), ("external/android-libraries", kotlin)):
+                library = root / directory
+                self._write(root / source, "pinned")
+                git(library, "init", "-q")
+                git(library, "add", ".")
+                git(library, "-c", "user.email=test@example.org", "-c", "user.name=Test", "commit", "-qm", "Library")
+                git(root, "-c", "protocol.file.allow=always", "submodule", "add", str(library), directory)
+                self._write(root / source, "local")
+                git(library, "add", ".")
+            tracked = sut.git_staged_paths(root)
+            with sut.materialize_git_index_snapshot(root, tracked) as snapshot:
+                for path in (rust, kotlin):
+                    self.assertEqual((snapshot / path).read_text(), "pinned")
+                self.assertFalse((snapshot / other).exists())
+            self.assertEqual(set(sut.iter_source_files(root, None)), {rust, kotlin})
+
     def test_staged_snapshot_skips_gitlinks(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             repo = Path(temp_dir)

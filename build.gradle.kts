@@ -16,6 +16,7 @@ import org.gradle.process.ExecOperations
 import org.gradle.testing.jacoco.tasks.JacocoCoverageVerification
 import org.gradle.testing.jacoco.tasks.JacocoReport
 import java.io.ByteArrayOutputStream
+import java.util.Properties
 import javax.inject.Inject
 
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
@@ -36,6 +37,17 @@ plugins {
 }
 
 apply(from = "gradle/robolectric.gradle.kts")
+
+val androidLibrariesDir = providers.gradleProperty("ripdpi.androidLibrariesDir").get()
+val androidLibrariesRoot = file(androidLibrariesDir)
+val androidLibrariesVersion =
+    Properties()
+        .apply { androidLibrariesRoot.resolve("gradle.properties").inputStream().use { load(it) } }
+        .getProperty("version")
+configure(subprojects.filter { it.projectDir.startsWith(androidLibrariesRoot) }) {
+    group = "com.poyka.ripdpi"
+    version = androidLibrariesVersion
+}
 
 // Generates docs/architecture/MODULE_GRAPH.md -- a Mermaid graph of inter-module
 // dependencies. The plugin is applied from settings.gradle.kts. Regenerate with
@@ -230,9 +242,7 @@ val lintTaskPaths =
         }
     } + ":xray-protos:lint"
 
-fun moduleRelativePath(modulePath: String): String = modulePath.removePrefix(":").replace(':', '/')
-
-fun moduleBuildDir(modulePath: String) = layout.projectDirectory.dir(moduleRelativePath(modulePath)).dir("build")
+fun moduleBuildDir(modulePath: String) = project(modulePath).layout.buildDirectory.get()
 
 fun coverageVariantName(modulePath: String): String =
     when (modulePath) {
@@ -311,7 +321,7 @@ fun kotlinDebugCoverageExecutionData(modulePath: String): FileTree {
 
 fun debugCoverageSources(modulePath: String) =
     buildList {
-        val moduleDir = layout.projectDirectory.dir(moduleRelativePath(modulePath))
+        val moduleDir = project(modulePath).layout.projectDirectory
         add(moduleDir.dir("src/main/java"))
         add(moduleDir.dir("src/main/kotlin"))
         if (coverageVariantName(modulePath) != "debug") {
@@ -324,6 +334,7 @@ fun handwrittenJavaSources() =
         include("app/src/**/*.java")
         include("baselineprofile/src/**/*.java")
         include("core/**/src/**/*.java")
+        include("$androidLibrariesDir/core/**/src/**/*.java")
         include("quality/**/src/**/*.java")
         include("build-logic/**/src/**/*.java")
         exclude("**/build/**")
@@ -385,6 +396,8 @@ tasks.register<CheckFileLocLimitsTask>("checkFileLocLimits") {
         fileTree(layout.projectDirectory) {
             include("app/src/main/**/*.kt")
             include("core/**/src/main/**/*.kt")
+            include("$androidLibrariesDir/core/**/src/main/**/*.kt")
+            include("${providers.gradleProperty("ripdpi.nativeNetworkWorkspaceDir").get()}/crates/**/*.rs")
             include("native/rust/crates/**/*.rs")
             exclude("**/build/**")
             exclude("**/generated/**")

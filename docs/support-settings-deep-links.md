@@ -68,10 +68,10 @@ This all-or-nothing behavior is load-bearing for support: a link must not partia
 
 Owners:
 
-- Link parser: `core/data/settings/src/main/kotlin/com/poyka/ripdpi/data/support/SupportSettingsDeepLinkParser.kt`
-- Package codec: `core/data/settings/src/main/kotlin/com/poyka/ripdpi/data/support/SupportSettingsPackage.kt`
-- Field registry: `core/data/settings/src/main/kotlin/com/poyka/ripdpi/data/support/SupportSettingsFieldRegistry.kt`
-- Preview/apply use case: `core/data/settings/src/main/kotlin/com/poyka/ripdpi/data/support/SupportSettingsApplyUseCase.kt`
+- Link parser: `external/android-libraries/core/data/settings/src/main/kotlin/com/poyka/ripdpi/data/support/SupportSettingsDeepLinkParser.kt`
+- Package codec: `external/android-libraries/core/data/settings/src/main/kotlin/com/poyka/ripdpi/data/support/SupportSettingsPackage.kt`
+- Field registry: `external/android-libraries/core/data/settings/src/main/kotlin/com/poyka/ripdpi/data/support/SupportSettingsFieldRegistry.kt`
+- Preview/apply use case: `external/android-libraries/core/data/settings/src/main/kotlin/com/poyka/ripdpi/data/support/SupportSettingsApplyUseCase.kt`
 - App entry and preview UI: `app/src/main/kotlin/com/poyka/ripdpi/activities/MainActivity.kt`, `app/src/main/kotlin/com/poyka/ripdpi/ui/navigation/Route.kt`, and `app/src/main/kotlin/com/poyka/ripdpi/ui/screens/support/`
 
 Focused tests:

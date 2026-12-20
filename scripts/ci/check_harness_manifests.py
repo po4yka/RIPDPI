@@ -288,7 +288,7 @@ def validate_specialist_ground_truth() -> None:
     surfaces = {
         (jni_review,): (
             "ripdpi-amneziawg-android",
-            "core/engine/src/main/kotlin",
+            "external/android-libraries/core/engine/src/main/kotlin",
         ),
         (
             REPO_ROOT / ".claude" / "agents" / "android-test-runner.md",
@@ -321,7 +321,7 @@ def validate_specialist_ground_truth() -> None:
                         f"{path.relative_to(REPO_ROOT)}: stale specialist surface {value!r}"
                     )
     if "app/src/main/kotlin" in jni_review.read_text(encoding="utf-8"):
-        raise ValueError(f"{jni_review.relative_to(REPO_ROOT)}: JNI declarations live under core/engine")
+        raise ValueError(f"{jni_review.relative_to(REPO_ROOT)}: JNI declarations live under external/android-libraries/core/engine")
 
 
 def validate_factual_ground_truth() -> None:

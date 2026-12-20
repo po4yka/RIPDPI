@@ -31,7 +31,8 @@ class NativeDependencyGraphTest(unittest.TestCase):
     def test_only_the_runtime_aar_packages_native_code(self) -> None:
         builds = {
             path.parent.relative_to(ROOT).as_posix(): path.read_text(encoding="utf-8")
-            for path in [ROOT / "app/build.gradle.kts", *(ROOT / "core").glob("**/build.gradle.kts")]
+            for path in [ROOT / "app/build.gradle.kts", *(ROOT / "core").glob("**/build.gradle.kts"),
+                         *(ROOT / "external/android-libraries/core").glob("**/build.gradle.kts")]
         }
         owners = {name for name, build in builds.items() if 'id("ripdpi.android.rust-native")' in build}
         self.assertEqual(owners, {"core/engine-native"})
@@ -40,7 +41,7 @@ class NativeDependencyGraphTest(unittest.TestCase):
             for name, build in builds.items()
             for configuration in re.findall(r'(\w+)\(project\(":core:engine-native"\)\)', build)
         }
-        self.assertEqual(consumers, {("core/engine", "runtimeOnly")})
+        self.assertEqual(consumers, {("external/android-libraries/core/engine", "runtimeOnly")})
 
     def test_artifact_consumers_require_successful_producers(self) -> None:
         for name in ("xray-linked-unit-tests", "build-android-debug", "release-verification",

@@ -224,7 +224,7 @@ class HarnessLinkAuditor:
                 return result.stdout
             if Path(git("rev-parse", "--show-toplevel").strip()).resolve() != self.root.resolve():
                 raise ValueError("source inventory root must be the current repository checkout")
-            indexed = git("ls-files", "--cached", "-z").rstrip("\0").split("\0")
+            indexed = git("ls-files", "--cached", "--recurse-submodules", "-z").rstrip("\0").split("\0")
             self._source_roots = {name.split("/")[0] for name in indexed if "/" in name}
             self._source_files = [
                 name for name in indexed

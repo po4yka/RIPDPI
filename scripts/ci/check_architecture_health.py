@@ -4,20 +4,22 @@ from __future__ import annotations
 
 import argparse
 from contextlib import contextmanager, nullcontext
+import io
 import json
+import os
 import re
 import subprocess
 import sys
+import tarfile
 import tempfile
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Sequence
 
-from _common import NETWORK_WORKSPACE
+from _common import ANDROID_LIBRARIES, NETWORK_WORKSPACE, worktree_files
 from check_file_loc_limits import (
     count_code_lines,
-    git_ls_files,
     is_compose_source,
     is_included_source,
     top_functions,
@@ -216,6 +218,27 @@ def git_index_blob_paths(repo_root: Path, relative_paths: Sequence[str]) -> set[
     return blob_paths
 
 
+def snapshot_dependencies(repo_root: Path, snapshot: Path, changed: Sequence[str]) -> None:
+    """Read the pinned trees from the parent index, even if a local checkout has moved."""
+    modules = {str(NETWORK_WORKSPACE): "crates", str(ANDROID_LIBRARIES): "core"}
+    links = subprocess.check_output(
+        ["git", "ls-files", "--stage", "--", *modules], cwd=repo_root, text=True,
+    )
+    for line in links.splitlines():
+        mode, revision, stage, path = line.split(maxsplit=3)
+        if mode != "160000" or stage != "0" or path not in modules:
+            continue
+        if path not in changed and path == str(ANDROID_LIBRARIES):
+            continue
+        scope = modules[path] if path in changed else ":(glob)crates/*/*/Cargo.toml"
+        data = subprocess.check_output(
+            ["git", "archive", revision, "--", scope], cwd=repo_root / path,
+            env={key: value for key, value in os.environ.items() if not key.startswith("GIT_")},
+        )
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            archive.extractall(snapshot / path, members=(item for item in archive if item.isfile()), filter="data")
+
+
 @contextmanager
 def materialize_git_index_snapshot(
     repo_root: Path,
@@ -233,6 +256,7 @@ def materialize_git_index_snapshot(
             destination = snapshot_root / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(read_git_index_file(repo_root, relative_path))
+        snapshot_dependencies(repo_root, snapshot_root, tracked_paths)
         yield snapshot_root
 
 
@@ -410,7 +434,7 @@ def source_kind(path: Path, text: str) -> str:
 
 
 def iter_source_files(repo_root: Path, tracked_paths: Sequence[str] | None) -> list[Path]:
-    paths = tracked_paths if tracked_paths is not None else git_ls_files(repo_root)
+    paths = tracked_paths if tracked_paths is not None else worktree_files(repo_root)
     return sorted(
         {
             Path(path)
@@ -1018,6 +1042,13 @@ def main() -> int:
         else nullcontext(repo_root)
     )
     with scan_context as scan_root:
+        if args.staged:
+            for module in (NETWORK_WORKSPACE, ANDROID_LIBRARIES):
+                if str(module) in tracked_paths:
+                    tracked_paths.extend(
+                        path.relative_to(scan_root).as_posix()
+                        for path in (scan_root / module).rglob("*") if path.is_file()
+                    )
         source_metrics = collect_source_metrics(scan_root, tracked_paths)
         indicators = collect_dependency_indicators(scan_root, tracked_paths)
         indicators.extend(source_indicators_from_metrics(source_metrics))

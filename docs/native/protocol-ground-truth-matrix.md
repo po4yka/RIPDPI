@@ -155,7 +155,7 @@ This is a point-in-time snapshot derived from source at audit time, not a living
 
 | Step | Declared | Impl | Evidence | Gap |
 |---|---|---|---|---|
-| Listener binds `0.0.0.0` when allow-LAN enabled, else loopback | (undocumented in `docs/native/`; noted in `CONFIG_CONTRACTS.md`) | **full** | proto `app_settings.proto:404` (`proxy_allow_lan`); mapper `core/engine/.../NativeProxyRuntimePreferencesMapper.kt` (`ip = if (allowLan) "0.0.0.0" else proxy.proxyIp.ifEmpty { "127.0.0.1" }`) | End-to-end wired Kotlin→config. |
+| Listener binds `0.0.0.0` when allow-LAN enabled, else loopback | (undocumented in `docs/native/`; noted in `CONFIG_CONTRACTS.md`) | **full** | proto `app_settings.proto:404` (`proxy_allow_lan`); mapper `external/android-libraries/core/engine/.../NativeProxyRuntimePreferencesMapper.kt` (`ip = if (allowLan) "0.0.0.0" else proxy.proxyIp.ifEmpty { "127.0.0.1" }`) | End-to-end wired Kotlin→config. |
 | Auto-generated access token, set only when allow-LAN on | (undocumented in `docs/native/`) | **full** | proto `app_settings.proto:405` (`proxy_lan_auth_token`); mapper sets `authToken = if (allowLan) lanToken else null`; enforced in `ripdpi-proxy-runtime/src/runtime/handshake/protocol_io/readers.rs` (SOCKS5 userpass + HTTP CONNECT auth) | Token is coupled to allow-LAN by the Kotlin mapper; a dedicated Rust-side "non-loopback ⇒ require token" guard was not located in this pass — verify before relying on it. |
 
 ## 9 — System HTTP proxy advertisement (Android Q+)
@@ -183,14 +183,14 @@ The remaining extended-outbound relays carry the full config parse/validate, typ
 | Step | Declared | Impl | Evidence | Gap |
 |---|---|---|---|---|
 | Provider is Go (gomobile AAR), not Rust | `docs/native/libxray-packaging.md` | **full** | `scripts/native/build-libxray.sh`, `scripts/native/libxray-build.Dockerfile` (gomobile `bind`, per-ABI `.so` in an `.aar`); verify gate `scripts/native/verify-libxray-artifacts.sh` | Separate runtime from the native Rust path; `.so` is **not committed** (built on demand, version-pinned). |
-| Kotlin VLESS/REALITY/XHTTP config render + validate | (provider docs) | **full** | `core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/xray/` (`XrayProfile.kt`, `XrayConfigRenderer.kt`, validator, tester, redactor) | Config layer complete and deterministic. |
+| Kotlin VLESS/REALITY/XHTTP config render + validate | (provider docs) | **full** | `external/android-libraries/core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/xray/` (`XrayProfile.kt`, `XrayConfigRenderer.kt`, validator, tester, redactor) | Config layer complete and deterministic. |
 | Xray REALITY ECH emission | not declared | **unverifiable from this tree** | Kotlin renderer emits no `echConfig`; the actual handshake is inside the Go `xray-core` AAR | Unlike `ripdpi-vless` (which provably emits no ECH, §5b), the Xray path's ECH behavior is opaque to Kotlin/Rust — cannot be asserted either way here. |
 
 ## 12 — N-hop relay chains (2..=4 hops)
 
 | Step | Declared | Impl | Evidence | Gap |
 |---|---|---|---|---|
-| Ordered chain of 2–4 hops over the flat wire (schema v10) | `CONFIG_CONTRACTS.md` | **full (wire)** | `core/engine-api/.../RelayNativeConfig.kt` (`RelayNativeConfigSchemaVersion = 10`, `RelayChainMinHops=2`/`RelayChainMaxHops=4`); validation `RelaySectionsDto.kt`; Rust `config/flat.rs` (`SUPPORTED_NATIVE_CONFIG_SCHEMA_VERSION = 10`) | Schema `10` is current-only; older and future versions fail closed. |
+| Ordered chain of 2–4 hops over the flat wire (schema v10) | `CONFIG_CONTRACTS.md` | **full (wire)** | `external/android-libraries/core/engine-api/.../RelayNativeConfig.kt` (`RelayNativeConfigSchemaVersion = 10`, `RelayChainMinHops=2`/`RelayChainMaxHops=4`); validation `RelaySectionsDto.kt`; Rust `config/flat.rs` (`SUPPORTED_NATIVE_CONFIG_SCHEMA_VERSION = 10`) | Schema `10` is current-only; older and future versions fail closed. |
 | Per-hop bind/protect; entry-only outbound bind | `CONFIG_CONTRACTS.md` | **full** | `ripdpi-relay-core` chain backend/builder (entry hop carries the outbound bind IP; later hops tunnel `connect_over` the prior stream) | none verified-contradictory. |
 | QUIC-only kinds rejected at non-entry positions | `CONFIG_CONTRACTS.md` | **full** | explicit standalone rule `reject_quic_non_entry()` at `native/rust/network/crates/relay/ripdpi-relay-core/src/backend/builder/builders/chain_relay.rs:114`, called for Hysteria2 (`:98`) and TUIC (`:102`) before connector construction; test `chain_relay_rejects_quic_kind_as_non_entry_hop` (`relay-core src/tests.rs:643`) | none — confirmed explicit. |
 

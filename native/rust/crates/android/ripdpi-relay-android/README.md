@@ -4,7 +4,7 @@
 
 ## Boundary owner (Kotlin)
 
-`RipDpiRelayNativeBindings` (in `core/engine/.../core/RipDpiRelay.kt`). It runs
+`RipDpiRelayNativeBindings` (in `external/android-libraries/core/engine/.../core/RipDpiRelay.kt`). It runs
 the encrypted relay transports behind `jniCreate` / `jniStart` / `jniStop` /
 `jniPollTelemetry` / `jniDestroy`, plus
 `jniRegisterReadinessListener` / `jniUnregisterReadinessListener`. The relay runtime ships as its **own** `.so`,

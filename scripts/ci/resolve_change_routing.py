@@ -56,7 +56,7 @@ ANDROID_FILES: Final = frozenset(
 RELEASE_BUILD_LOGIC_PREFIXES: Final = (
     ".github/actions/setup-android-rust/",
     "build-logic/",
-    "core/engine/",
+    "external/android-libraries/",
     "core/engine-native/",
     "gradle/",
     "quality/release-gates/",
@@ -71,6 +71,9 @@ RELEASE_BUILD_LOGIC_FILES: Final = frozenset(
         "gradle.properties",
         "gradlew",
         "gradlew.bat",
+        ".gitmodules",
+        "external/android-libraries",
+        "native/rust/network",
         "native/rust/.cargo/config.toml",
         "scripts/ci/resolve_change_routing.py",
         "settings.gradle.kts",

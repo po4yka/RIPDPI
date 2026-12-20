@@ -7,13 +7,13 @@
   "layers": [
     {
       "id": "proto",
-      "path": "core/data/model/src/main/proto/app_settings.proto",
+      "path": "external/android-libraries/core/data/model/src/main/proto/app_settings.proto",
       "marker": "| \"ssh\"",
       "fixHint": "Append \"ssh\" to the trailing comment of `string relay_kind = 171;` so the Kotlin drift test sees the kind."
     },
     {
       "id": "kotlin_relay_constant",
-      "path": "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/RelayKinds.kt",
+      "path": "external/android-libraries/core/data/model/src/main/kotlin/com/poyka/ripdpi/data/RelayKinds.kt",
       "marker": "const val RelayKindSsh = \"ssh\"",
       "fixHint": "Define the RelayKindSsh constant alongside the other RelayKind* constants. The constant must equal the wire string."
     },
@@ -25,10 +25,10 @@
     }
   ],
   "checklist": [
-    "core/data/model/src/main/proto/app_settings.proto — add \"ssh\" to the trailing comment of `string relay_kind = 171;` plus the relay_ssh_* non-credential config fields (auth_type, host_key_fingerprint, strict_host_key).",
-    "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/RelayKinds.kt — define RelayKindSsh. Keep authentication constants and normalization in the data layer.",
+    "external/android-libraries/core/data/model/src/main/proto/app_settings.proto — add \"ssh\" to the trailing comment of `string relay_kind = 171;` plus the relay_ssh_* non-credential config fields (auth_type, host_key_fingerprint, strict_host_key).",
+    "external/android-libraries/core/data/model/src/main/kotlin/com/poyka/ripdpi/data/RelayKinds.kt — define RelayKindSsh. Keep authentication constants and normalization in the data layer.",
     "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/kind/RelayKindDescriptor.kt — add the RelayKindDescriptor row (INLINE_SETTINGS_BACKED, finalmask NONE).",
-    "core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/RelayNativeConfig.kt — add the ssh* wire DTO fields.",
+    "external/android-libraries/core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/RelayNativeConfig.kt — add the ssh* wire DTO fields.",
     "native/rust/network/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs — RelayTransportRegistration row whose capability bits match the Kotlin descriptor exactly.",
     "Existing tests: RelayKindDescriptorDriftTest, relay_transport_descriptors_cover_every_kind_exactly_once."
   ]

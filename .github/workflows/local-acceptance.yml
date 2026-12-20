@@ -11,8 +11,7 @@ on:
       - "scripts/ci/android_owned_installation.py"
       - "scripts/ci/android_udp_bridge.py"
       - "scripts/tests/test_android_*.py"
-      - "native/rust/network/crates/protocols/ripdpi-hysteria2/**"
-      - "native/rust/network/crates/relay/ripdpi-relay-core/**"
+      - "native/rust/network"
       - ".github/workflows/local-acceptance.yml"
   workflow_dispatch:
     inputs:
@@ -36,6 +35,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
       - name: Validate catalog and regression controls
         run: |
           python3 test-lab/acceptance/generate_manifest.py --check
@@ -81,6 +82,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
       - uses: ./.github/actions/setup-android-rust
         with:
           setup-java: "false"
@@ -108,6 +111,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
       - uses: ./.github/actions/setup-android-rust
         with:
           setup-java: "false"
@@ -145,6 +150,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
       - uses: ./.github/actions/setup-android-rust
         with:
           rust-targets: x86_64-linux-android

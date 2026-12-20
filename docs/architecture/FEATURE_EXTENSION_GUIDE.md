@@ -53,9 +53,9 @@ these breaks something downstream:
 
 | Side | Location |
 |------|----------|
-| Proto | `core/data/model/src/main/proto/app_settings.proto` — `StrategyTcpStep` / `StrategyUdpStep` (new *per-step parameter* only; a new step *kind* is a free-form string and needs no proto field) |
-| Kotlin model | `core/data/model/src/main/kotlin/com/poyka/ripdpi/data/strategy/StrategyChain{Model,Protobuf,Parser,Validation,Dsl}.kt` |
-| Kotlin → native | `core/engine/.../core/preferences/RipDpiProxyJsonCodec.kt` and `core/engine/.../core/codec/ChainsCodec.kt` (TCP/UDP), `FakePacketCodec.kt`; preference mappers `NativeProxyDesyncPreferencesMapper.kt` / `NativeProxyQuicPreferencesMapper.kt` |
+| Proto | `external/android-libraries/core/data/model/src/main/proto/app_settings.proto` — `StrategyTcpStep` / `StrategyUdpStep` (new *per-step parameter* only; a new step *kind* is a free-form string and needs no proto field) |
+| Kotlin model | `external/android-libraries/core/data/model/src/main/kotlin/com/poyka/ripdpi/data/strategy/StrategyChain{Model,Protobuf,Parser,Validation,Dsl}.kt` |
+| Kotlin → native | `external/android-libraries/core/engine/.../core/preferences/RipDpiProxyJsonCodec.kt` and `external/android-libraries/core/engine/.../core/codec/ChainsCodec.kt` (TCP/UDP), `FakePacketCodec.kt`; preference mappers `NativeProxyDesyncPreferencesMapper.kt` / `NativeProxyQuicPreferencesMapper.kt` |
 | Rust config model | `native/rust/crates/dpi/ripdpi-config/src/model/tcp.rs`, `model/udp.rs`, `model/group.rs` |
 | Rust planning | `native/rust/crates/dpi/ripdpi-desync` (chain planning), `ripdpi-strategy-*` impl crates registered via `ripdpi-strategy-registry` |
 | Rust execution | `native/rust/crates/dpi/ripdpi-desync-runtime`; TUN-egress mutation in `ripdpi-tunnel-intercept` |
@@ -177,7 +177,7 @@ approximation or be inert when root is unavailable. `multidisorder` is
 |------|----------|
 | Proto | `app_settings.proto` — `relay_kind` (field 171, free string) + any `relay_*` parameter fields |
 | Kotlin resolver | `core/service/.../service/relay/kind/<Name>RelayKindResolver.kt` + register in `RelayKindResolverRegistry.kt` (see existing `Masque*`, `Naive*`, `ShadowTls*`, `ChainRelay*`, `CloudflareTunnel*` resolvers) |
-| Kotlin bridge | `core/engine/.../core/RipDpiRelay.kt`; `RipDpiProxyUIRelayNormalization.kt`, `NativeProxyRelayPreferencesMapper.kt`, `codec/RelaySectionCodec.kt` |
+| Kotlin bridge | `external/android-libraries/core/engine/.../core/RipDpiRelay.kt`; `RipDpiProxyUIRelayNormalization.kt`, `NativeProxyRelayPreferencesMapper.kt`, `codec/RelaySectionCodec.kt` |
 | Rust transport | a crate under `native/rust/crates/` (reuse `ripdpi-vless`/`ripdpi-xhttp`/`ripdpi-tuic`/… or add a new crate in `protocols`) wired into `ripdpi-relay-core` |
 | Rust config | `ripdpi-proxy-config` carries the relay runtime config to the Rust boundary |
 | Artifact | `libripdpi-relay.so` is built from `crates/android/ripdpi-relay-android` (a JNI cdylib — **not** linked into `libripdpi.so`) |
@@ -281,7 +281,7 @@ still function with no relay configured (proxy/VPN modes work standalone).
 | Rust contracts | `native/rust/crates/diagnostics/ripdpi-diagnostics-contracts` — `types/` (`scan.rs`, `request.rs`, `observation.rs`) and `wire/` (`request_wire.rs`, `report_wire.rs`, `progress_wire.rs`); `DIAGNOSTICS_ENGINE_SCHEMA_VERSION` in `wire.rs` |
 | Rust probe | a probe crate under `ripdpi-diagnostics-*` (e.g. `-http`, `-tls`, `-dns`, `-transport`); aggregated by `ripdpi-diagnostics-runner` |
 | Rust engine | `ripdpi-monitor-engine` (`src/contracts.rs`, `src/wire.rs`); lane wiring in `ripdpi-monitor-lane-adapter` |
-| Kotlin | `:core:diagnostics`, `:core:diagnostics-data`; bridge `core/engine/.../core/NetworkDiagnostics.kt` |
+| Kotlin | `:core:diagnostics`, `:core:diagnostics-data`; bridge `external/android-libraries/core/engine/.../core/NetworkDiagnostics.kt` |
 | Catalog | diagnostics catalog (`:core:data:catalog`, `ripdpi.diagnostics.catalog` plugin) for new packs/profiles |
 
 ### Current extension path
@@ -419,16 +419,16 @@ validated recommendations drive remembered-policy persistence.
 
 | Side | Location |
 |------|----------|
-| Proto | `core/data/model/src/main/proto/app_settings.proto` — `AppSettings` |
+| Proto | `external/android-libraries/core/data/model/src/main/proto/app_settings.proto` — `AppSettings` |
 | Kotlin settings | `:core:data:model` / `:core:data:settings` settings models; protobuf mapping |
-| Kotlin → native | `core/engine/.../core/preferences/RipDpiProxyJsonCodec.kt`, the `core/engine/.../core/codec/*Codec.kt` section codecs, and the `NativeProxy*PreferencesMapper.kt` mappers |
+| Kotlin → native | `external/android-libraries/core/engine/.../core/preferences/RipDpiProxyJsonCodec.kt`, the `external/android-libraries/core/engine/.../core/codec/*Codec.kt` section codecs, and the `NativeProxy*PreferencesMapper.kt` mappers |
 | Rust | `ripdpi-config` / `ripdpi-proxy-config` (config model the JSON deserializes into) → consumed by `ripdpi-proxy-runtime` / `ripdpi-runtime-*` |
 | UI | `:app` Compose screens + localized resources (every locale in `app/src/main/res/xml/locales_config.xml`) |
 
 ### Current extension path
 
 1. Add a field to `AppSettings`. **Pick an unused, unreserved field number**
-   from the current `core/data/model/src/main/proto/app_settings.proto`.
+   from the current `external/android-libraries/core/data/model/src/main/proto/app_settings.proto`.
    Inspect the complete message and its `reserved` blocks; assigned and
    reserved numbers and names must **never** be reused.
 2. All cross-boundary fields must be defaulted/optional or `@Transient` with a
@@ -458,7 +458,7 @@ when `root_mode_authorized` is off or root is unavailable.
 
 - `docs/design-system.md` / feature docs as relevant; `docs/feature-test-checklist.md`.
 - `protobuf` round-trip tests; Room migration tests; the
-  `core/engine` codec/mapper tests; golden config-translation fixtures.
+  `external/android-libraries/core/engine` codec/mapper tests; golden config-translation fixtures.
 
 ### Common mistakes
 

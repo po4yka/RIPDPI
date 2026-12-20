@@ -1,9 +1,0 @@
-# Mirror the toolchain channel pin in rust-toolchain.toml (check_native_architecture_contracts.py enforces it).
-msrv = "1.100.0"
-
-too-many-arguments-threshold = 8
-type-complexity-threshold = 300
-
-disallowed-methods = [
-    { path = "std::iter::Iterator::for_each", reason = "Use a `for` loop for side effects (F-COMBINATOR)" },
-]

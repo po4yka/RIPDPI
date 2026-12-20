@@ -4,12 +4,7 @@ updates:
   - package-ecosystem: "gradle"
     directory: "/"
     exclude-paths:
-      - "core/engine/**"
-      - "core/engine-api/**"
-      - "core/data/catalog/**"
-      - "core/data/model/**"
-      - "core/data/runtime-state/**"
-      - "core/data/settings/**"
+      - "external/android-libraries/**"
     schedule:
       interval: "weekly"
       day: "monday"

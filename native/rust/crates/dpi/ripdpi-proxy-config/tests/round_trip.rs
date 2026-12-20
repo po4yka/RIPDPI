@@ -1,6 +1,6 @@
 /// Cross-language round-trip tests for the config contract.
 ///
-/// Fixture source of truth: core/engine/src/test/resources/fixtures/
+/// Fixture source of truth: external/android-libraries/core/engine/src/test/resources/fixtures/
 /// The Kotlin ConfigContractRoundTripTest commits these fixtures.
 /// Path is anchored at CARGO_MANIFEST_DIR so the test is robust regardless
 /// of the cargo working directory.
@@ -15,7 +15,7 @@
 use ripdpi_proxy_config::{ProxyConfigPayload, parse_proxy_config_json, runtime_config_from_payload};
 
 fn fixture_path(name: &str) -> std::path::PathBuf {
-    repo_test_support::repo_root().join("core/engine/src/test/resources/fixtures").join(name)
+    repo_test_support::repo_root().join("external/android-libraries/core/engine/src/test/resources/fixtures").join(name)
 }
 
 fn read_fixture(name: &str) -> String {

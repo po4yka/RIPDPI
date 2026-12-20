@@ -13,7 +13,7 @@ from check_native_hotspot_budgets import production_source
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import NETWORK_WORKSPACE as NETWORK_ROOT, REPO_ROOT
+from _common import ANDROID_CORE, NETWORK_WORKSPACE as NETWORK_ROOT, REPO_ROOT
 sys.path.insert(0, str(REPO_ROOT / NETWORK_ROOT))
 from check_ios_crates import is_android_jni_dependency
 
@@ -760,7 +760,7 @@ def workspace_mirror_violations(application: dict, network: dict, application_lo
 
 def network_link_violations(repo_root: Path) -> list[Violation]:
     listed = subprocess.check_output(
-        ["git", "ls-files", "--cached", "-z", "--", NETWORK_ROOT], cwd=repo_root, text=True
+        ["git", "ls-files", "--cached", "--recurse-submodules", "-z", "--", NETWORK_ROOT], cwd=repo_root, text=True
     )
     paths = {Path(name) for name in listed.split("\0") if name}
     violations = []
@@ -802,7 +802,7 @@ def workspace_split_violations(repo_root: Path) -> list[Violation]:
 
 TOOLCHAIN_PATH = Path("native/rust/rust-toolchain.toml")
 CLIPPY_CONFIG_PATH = Path("native/rust/clippy.toml")
-PROTECT_SCAN_ROOTS = tuple(root.as_posix() for root in CRATES_ROOTS) + ("core", "app")
+PROTECT_SCAN_ROOTS = tuple(root.as_posix() for root in CRATES_ROOTS) + ("core", "app", ANDROID_CORE)
 PROTECT_SCAN_SUFFIXES = {".rs", ".kt", ".java", ".c", ".cc", ".cpp", ".h"}
 
 

@@ -197,8 +197,10 @@ class DestinationRoutingPolicyCompilerTest {
         val fixtureSection =
             Json
                 .parseToJsonElement(
-                    File(repoRoot(), "core/engine/src/test/resources/fixtures/destination-routing-mixed.json")
-                        .readText(),
+                    File(
+                        repoRoot(),
+                        "external/android-libraries/core/engine/src/test/resources/fixtures/destination-routing-mixed.json",
+                    ).readText(),
                 ).jsonObject
                 .getValue("destinationRouting")
 

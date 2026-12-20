@@ -42,6 +42,7 @@ class PathFilteredPullRequestChecksTest(unittest.TestCase):
         paths = pull_request_paths("fleet-fixtures.yml")
         self.assertTrue(
             {
+                "external/android-libraries",
                 "core/data/src/test/resources/fleet-fixtures/**",
                 "scripts/refresh-fleet-fixtures.sh",
                 "scripts/fleet-fixtures/**",
@@ -58,9 +59,7 @@ class PathFilteredPullRequestChecksTest(unittest.TestCase):
             {
                 "native/rust/crates/**/SPEC.md",
                 "native/rust/crates/**/SPEC_VERSION.md",
-                "native/rust/network/crates/**/SPEC.md",
-                "native/rust/network/crates/**/SPEC_VERSION.md",
-                "native/rust/network/contract-fixtures/**",
+                "native/rust/network",
                 "scripts/ci/verify_spec_md_present.sh",
                 "scripts/ci/verify_spec_versions.py",
                 ".github/workflows/upstream-spec-watch.yml",

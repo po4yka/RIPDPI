@@ -4,7 +4,7 @@
 
 ## Boundary owner
 
-`core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiAmneziaWg.kt` owns the Kotlin binding and lifecycle wrapper. The crate exposes the create/start/stop/destroy, telemetry, readiness, and VPN-protect registration surface for user-configured AmneziaWG sessions.
+`external/android-libraries/core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiAmneziaWg.kt` owns the Kotlin binding and lifecycle wrapper. The crate exposes the create/start/stop/destroy, telemetry, readiness, and VPN-protect registration surface for user-configured AmneziaWG sessions.
 
 ## Native composition
 

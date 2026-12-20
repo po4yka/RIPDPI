@@ -21,7 +21,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import worktree_files
+from _common import ANDROID_LIBRARIES, worktree_files
 
 ROOT = Path(__file__).resolve().parents[2]
 BASELINE_PATH = "config/comments/comment-ratchet-baseline.json"
@@ -304,6 +304,10 @@ def rename_sources(root: Path, rev: str) -> dict[str, str]:
         fields = line.split("\t")
         if len(fields) == 3 and fields[0][:1] in "RC":
             pairs[fields[2]] = fields[1]
+        elif fields[0] == "D" and fields[1].startswith("core/"):
+            moved = ANDROID_LIBRARIES / fields[1]
+            if (root / moved).is_file():
+                pairs[moved.as_posix()] = fields[1]
     return pairs
 
 

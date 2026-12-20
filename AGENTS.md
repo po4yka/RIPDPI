@@ -28,6 +28,8 @@ Three people open every screen and every module: the user (UX), the developer wh
 
 Requirements: JDK 21 (the Gradle daemon toolchain in `gradle/gradle-daemon-jvm.properties`; the code still targets Java 17 bytecode), the Android SDK and NDK versions in `gradle.properties` (`ripdpi.compileSdk`, `ripdpi.nativeNdkVersion`), the pinned Rust toolchain with Android targets, `just`, `lefthook`, and Android CLI 1.0+ (`android`). Install Android packages with slash notation such as `ndk/30.0.16248370` and `platforms/android-<compileSdk>`.
 
+Run `just setup` after checkout to initialize the versioned Git submodules. Change `native/rust/network` and `external/android-libraries` in their own repositories. Follow [library updates](docs/architecture/ANDROID_LIBRARIES.md#update-a-library) to consume a release.
+
 The Android build invokes the `ripdpi.android.rust-native` convention plugin from `:core:engine-native`, which builds the native workspace under `native/rust/`. Local non-release builds default to the host ABI; CI and releases build the full ABI set. For Gradle, KSP, sccache, worktree, and parallel-build tuning, see `docs/contributor/build-performance.md`.
 
 ## Build, test, and verification
@@ -116,7 +118,7 @@ When multiple branches are in flight, prefer a PR merge queue. Before integratio
 
 ## Architecture map
 
-Module ownership and the native artifact table live in `docs/architecture/ARCHITECTURE.md`; the generated module graph is `docs/architecture/MODULE_GRAPH.md`. Kotlin JNI bridges live under `core/engine`; service lifecycle integration lives under `core/service`. Validate schema versions from code before you change both sides of a Kotlin/Rust contract.
+Module ownership and the native artifact table live in `docs/architecture/ARCHITECTURE.md`; the generated module graph is `docs/architecture/MODULE_GRAPH.md`. Kotlin JNI bridges live under `external/android-libraries/core/engine`; service lifecycle integration lives under `core/service`. Validate schema versions from code before you change both sides of a Kotlin/Rust contract.
 
 ## Specs and tasks
 

@@ -5,12 +5,13 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import subprocess
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Iterable, Sequence
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _common import worktree_files
 
 LIMITS = {
     "rust": 1500,
@@ -37,17 +38,6 @@ class BaselineEntry:
     limit: int
 
 
-def git_ls_files(repo_root: Path) -> list[str]:
-    completed = subprocess.run(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
-        cwd=repo_root,
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    return [line for line in completed.stdout.splitlines() if line and (repo_root / line).is_file()]
-
-
 def is_rust_source(path: Path) -> bool:
     return path.suffix == ".rs" and (
         path.parts[:3] == ("native", "rust", "crates") or path.parts[:4] == ("native", "rust", "network", "crates")
@@ -72,7 +62,7 @@ def is_included_source(path: Path) -> bool:
 
 
 def iter_source_paths(repo_root: Path, tracked_paths: Sequence[str] | None = None) -> list[Path]:
-    relative_paths = tracked_paths if tracked_paths is not None else git_ls_files(repo_root)
+    relative_paths = tracked_paths if tracked_paths is not None else worktree_files(repo_root)
     return sorted({Path(path) for path in relative_paths if is_included_source(Path(path))})
 
 

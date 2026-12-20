@@ -9,7 +9,7 @@ use tokio::time::timeout;
 
 const SHIPPED_COHORTS: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../../../../core/data/runtime-state/src/main/assets/awg-cohorts.json"
+    "/../../../../../external/android-libraries/core/data/runtime-state/src/main/assets/awg-cohorts.json"
 ));
 
 fn rtk_south_obfuscation() -> AmneziaWgObfuscation {

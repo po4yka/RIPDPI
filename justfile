@@ -20,9 +20,11 @@ default:
 checkout-doctor:
     python3 scripts/checkout_doctor.py {{quote(invocation_directory())}}
 
-# Prepare a checkout or new worktree: git hooks
+# Prepare a checkout or new worktree: library dependencies and Git hooks
 [group('setup')]
 setup:
+    git submodule update --init --checkout
+    python3 scripts/ci/library_sources.py check
     lefthook install --force
 
 # ─── Build ────────────────────────────────────────────────────────

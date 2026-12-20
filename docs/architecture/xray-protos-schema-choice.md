@@ -32,7 +32,7 @@ Runtime client-config rendering is implemented separately by
 
 ## Validation Shape
 
-Runtime config validation does not live in `xray-protos`. The current validator is `core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/XrayConfigValidator.kt`; it operates on `JsonObject` so config-generation work can validate raw Xray JSON without committing to a generated-protobuf DTO as the product model.
+Runtime config validation does not live in `xray-protos`. The current validator is `external/android-libraries/core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/XrayConfigValidator.kt`; it operates on `JsonObject` so config-generation work can validate raw Xray JSON without committing to a generated-protobuf DTO as the product model.
 
 The validator currently covers:
 

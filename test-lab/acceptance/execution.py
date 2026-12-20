@@ -21,6 +21,8 @@ def source_identity(repo: Path) -> dict:
         return subprocess.check_output(["git", "-C", str(repo), *args])
 
     sha = git("rev-parse", "HEAD").decode().strip()
+    if git("diff", "--name-only", "--ignore-submodules=none", "--", "native/rust/network", "external/android-libraries"):
+        raise ContractError("Use clean library checkouts at the pinned revisions for acceptance")
     patch = git("diff", "HEAD", "--binary")
     untracked = git("ls-files", "--others", "--exclude-standard", "-z")
     digest = hashlib.sha256(patch)

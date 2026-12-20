@@ -47,13 +47,13 @@ forgot.
   "layers": [
     {
       "id": "proto",
-      "path": "core/data/model/src/main/proto/app_settings.proto",
+      "path": "external/android-libraries/core/data/model/src/main/proto/app_settings.proto",
       "marker": "int32 proxy_port",
       "fixHint": "…"
     }
   ],
   "checklist": [
-    "core/data/model/src/main/proto/app_settings.proto — add the proto field.",
+    "external/android-libraries/core/data/model/src/main/proto/app_settings.proto — add the proto field.",
     "…"
   ]
 }

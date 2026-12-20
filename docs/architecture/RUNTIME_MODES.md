@@ -32,9 +32,9 @@ map; §1–§8 elaborate each flow.
 
 | Type | Values | Owns | Defined in |
 |------|--------|------|------------|
-| `Mode` | `Proxy`, `VPN` | *which* runtime kind. Persisted (`@SerialName`); mutually exclusive at runtime. | `core/data/model/.../data/AppStatus.kt` |
-| `AppStatus` | `Halted`, `Reconnecting`, `Running`, `Blocked` | Runtime state. A blocked VPN still owns its TUN and has stopped forwarding traffic. | `core/data/model/.../data/AppStatus.kt` |
-| `ServiceStatus` | `Disconnected`, `Connected`, `Failed` | finer per-supervisor connection health; projected into `AppStatus` by `ServiceStatusReporter`. | `core/data/model/.../data/ServiceStatus.kt` |
+| `Mode` | `Proxy`, `VPN` | *which* runtime kind. Persisted (`@SerialName`); mutually exclusive at runtime. | `external/android-libraries/core/data/model/.../data/AppStatus.kt` |
+| `AppStatus` | `Halted`, `Reconnecting`, `Running`, `Blocked` | Runtime state. A blocked VPN still owns its TUN and has stopped forwarding traffic. | `external/android-libraries/core/data/model/.../data/AppStatus.kt` |
+| `ServiceStatus` | `Disconnected`, `Connected`, `Failed` | finer per-supervisor connection health; projected into `AppStatus` by `ServiceStatusReporter`. | `external/android-libraries/core/data/model/.../data/ServiceStatus.kt` |
 | `ServiceLifecycleStateMachine.State` | `STOPPED`, `STARTING`, `RUNNING`, `STOPPING` | the service-internal start/stop phase guard. | `core/service/.../service/lifecycle/command/ServiceLifecycleStateMachine.kt` |
 
 The **canonical runtime observable** is `ServiceStateStore.status`, a
@@ -60,7 +60,7 @@ layers and sessions whose "active" state is *inferred*:
 ### Native-runtime liveness — the handle pattern
 
 Every engine wrapper — `RipDpiProxy`, `Tun2SocksTunnel`, `RipDpiRelay`,
-`RipDpiWarp`, `NetworkDiagnostics` (`core/engine/.../core/`) — tracks
+`RipDpiWarp`, `NetworkDiagnostics` (`external/android-libraries/core/engine/.../core/`) — tracks
 running-vs-stopped from a **private nullable native handle** (`var handle =
 0L`; non-zero ⇒ a live native session). There is no per-wrapper state enum and
 no public `isRunning` / `state` accessor; an invalid lifecycle call surfaces as
@@ -103,7 +103,7 @@ delegates to a `ServiceShellDelegate`.
 ```
 RipDpiProxyService.startProxy()
   → ConnectionPolicyResolver.resolve()        — per-network policy / remembered config
-  → RipDpiProxy.startProxy()                  — core/engine/.../core/RipDpiProxy.kt
+  → RipDpiProxy.startProxy()                  — external/android-libraries/core/engine/.../core/RipDpiProxy.kt
   → jniCreate(configJson)  → native handle    — libripdpi.so (crate ripdpi-android)
   → jniStart(handle)       — BLOCKING; runs the proxy event loop on the IO dispatcher
 ```
@@ -152,7 +152,7 @@ RipDpiVpnService  → ConnectionPolicyResolver.resolve()
   3. VpnTunnelRuntime.start()              — core/service/.../service/runtime/vpn/tunnel/VpnTunnelRuntime.kt
        → buildVpnTun2SocksConfig()          — core/service/.../service/vpn/tunnel/VpnTun2SocksConfig.kt
        → Tun2SocksBridge.start(config, tunFd, flowAttributionBridge)
-         (NativeTun2SocksBridge → Tun2SocksTunnel, core/engine/.../core/)
+         (NativeTun2SocksBridge → Tun2SocksTunnel, external/android-libraries/core/engine/.../core/)
        → jniCreate(configJson) → jniStart(handle, tunFd)   — libripdpi-tunnel.so
        → ripdpi_tunnel_core::run_tunnel()  on a native worker thread (NON-blocking start)
 ```
@@ -182,7 +182,7 @@ see [`JNI_CONTRACT.md`](JNI_CONTRACT.md) §10 and
 
 Diagnostics scans probe targets and produce typed verdicts. Driven from
 `:core:diagnostics`; the native bridge is
-`core/engine/.../core/NetworkDiagnostics.kt`
+`external/android-libraries/core/engine/.../core/NetworkDiagnostics.kt`
 (`jniCreate` / `jniStartScan` / `jniPollProgress` / `jniTakeReport` /
 `jniPollPassiveEvents` / `jniCancelScan` / `jniDestroy`), backed by the
 `ripdpi-monitor-engine` crate linked into `libripdpi.so`. The path mode is a
@@ -229,7 +229,7 @@ relay (`app_settings.proto`: `relay_enabled`, `relay_kind`, `relay_profile_id`).
   `*RelayKindResolver` classes + `RelayKindResolverRegistry` in
   `core/service/.../service/relay/kind/`.
 - JNI-embedded relays run in `libripdpi-relay.so` (crate `ripdpi-relay-android`,
-  bridge `core/engine/.../core/RipDpiRelay.kt`); shared orchestration is
+  bridge `external/android-libraries/core/engine/.../core/RipDpiRelay.kt`); shared orchestration is
   `ripdpi-relay-core` for the native-wired backends. WARP runs in
   `libripdpi-warp.so` (`ripdpi-warp-android` / `RipDpiWarp.kt`). NaiveProxy
   and the Cloudflare-origin publish helper run as repository helper subprocesses.

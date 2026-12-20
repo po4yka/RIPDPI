@@ -130,11 +130,14 @@ class ResolveChangeRoutingTest(unittest.TestCase):
 
     def test_android_build_contract_and_proto_changes_use_full_ci_route(self) -> None:
         for path in (
+            ".gitmodules",
+            "external/android-libraries",
+            "native/rust/network",
             "native/rust/.cargo/config.toml",
             "core/engine-native/build.gradle.kts",
             "app/build.gradle.kts",
             "app/src/main/AndroidManifest.xml",
-            "core/data/model/src/main/proto/app_settings.proto",
+            "external/android-libraries/core/data/model/src/main/proto/app_settings.proto",
         ):
             with self.subTest(path=path):
                 self.assertEqual(
@@ -337,9 +340,9 @@ class ResolveChangeRoutingTest(unittest.TestCase):
         )
         self.assertIn("if: always()", job)
         for artifact in (
-            "core/engine/build/reports/relay-native-wire.json",
-            "core/engine/build/test-results/testExtendedDebugUnitTest/",
-            "core/engine/build/reports/tests/testExtendedDebugUnitTest/",
+            "external/android-libraries/core/engine/build/reports/relay-native-wire.json",
+            "external/android-libraries/core/engine/build/test-results/testExtendedDebugUnitTest/",
+            "external/android-libraries/core/engine/build/reports/tests/testExtendedDebugUnitTest/",
         ):
             self.assertIn(artifact, job)
         self.assertNotIn("secrets.", job)

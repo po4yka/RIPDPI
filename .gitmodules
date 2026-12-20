@@ -1,0 +1,6 @@
+[submodule "network"]
+	path = native/rust/network
+	url = https://github.com/po4yka/ripdpi-network.git
+[submodule "android"]
+	path = external/android-libraries
+	url = https://github.com/po4yka/ripdpi-android-libraries.git

@@ -12,7 +12,7 @@ use tokio::time::timeout;
 
 const SHIPPED_PRESETS: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../../../../core/data/settings/src/main/assets/integrations/amnezia-payloadgen-presets.json"
+    "/../../../../../external/android-libraries/core/data/settings/src/main/assets/integrations/amnezia-payloadgen-presets.json"
 ));
 
 fn ensure(holds: bool, id: &serde_json::Value, what: &str) -> io::Result<()> {

@@ -1,4 +1,4 @@
-//! Mirror of the Kotlin `TransportPolicy` type family in `core/data/model`.
+//! Mirror of the Kotlin `TransportPolicy` type family in `external/android-libraries/core/data/model`.
 //!
 //! Provides the per-host source-of-truth descriptor used by the direct-mode
 //! engine together with a versioned serialization envelope.

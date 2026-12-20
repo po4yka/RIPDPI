@@ -16,7 +16,7 @@ class AsnExposureDenylistAssetsTest(unittest.TestCase):
     def test_allowed_existing_asn_metadata_asset_passes(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            asset = root / "core/data/settings/src/main/assets/integrations/asn-routing-map.json"
+            asset = root / "external/android-libraries/core/data/settings/src/main/assets/integrations/asn-routing-map.json"
             asset.parent.mkdir(parents=True)
             asset.write_text('{"entries":[{"asn":13238,"label":"fixture"}]}', encoding="utf-8")
 

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Pin external sources while retaining offline builds from a Git archive."""
+"""Manage the two library submodules by release version."""
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import tomllib
@@ -11,86 +12,64 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LOCK = Path("gradle/library-sources.json")
 LIBRARIES = {
-    "network": ("ripdpi-network", {"native/rust/network": ""}),
-    "android": ("ripdpi-android-libraries", {
-        path: path for path in (
-            "core/engine", "core/engine-api", "core/data/catalog",
-            "core/data/model", "core/data/runtime-state", "core/data/settings",
-        )
-    }),
+    "network": ("native/rust/network", "ripdpi-network"),
+    "android": ("external/android-libraries", "ripdpi-android-libraries"),
 }
 
 
-def git(*args, data=None):
-    return subprocess.run(
-        ["git", *args], input=data, cwd=ROOT, stdout=subprocess.PIPE, check=True
-    ).stdout
+def git(*args, directory=None):
+    env = os.environ.copy()
+    if directory:
+        for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX",
+                    "GIT_COMMON_DIR", "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES"):
+            env.pop(key, None)
+    return subprocess.check_output(["git", *args], cwd=ROOT / (directory or "."), env=env)
 
 
-def oid(revision):
-    return git("rev-parse", "--verify", revision).decode().strip()
-
-
-def upstream(name, commit):
-    if not re.fullmatch(r"[0-9a-f]{40}", commit):
-        raise SystemExit("Specify the full commit SHA.")
-    repo, paths = LIBRARIES[name]
-    ref = f"refs/library-sources/{name}"
-    git("fetch", "--quiet", "--no-tags", "--no-write-fetch-head", "--no-recurse-submodules",
-        f"https://github.com/po4yka/{repo}.git", f"refs/heads/main:{ref}")
-    if subprocess.run(["git", "merge-base", "--is-ancestor", commit, ref], cwd=ROOT).returncode:
-        raise SystemExit(f"{name}: commit is not on upstream main")
-    if oid(commit + "^{commit}") != commit:
-        raise SystemExit("Pin a commit, not a tag object.")
+def manifest_version(name, commit):
+    path, _ = LIBRARIES[name]
     if name == "network":
-        version = tomllib.loads(git("show", commit + ":Cargo.toml").decode())["workspace"]["package"]["version"]
-    else:
-        versions = re.findall(r"^version=(.+)$", git("show", commit + ":gradle.properties").decode(), re.M)
-        (version,) = versions
-    trees = {dest: oid(f"{commit}:{src}") for dest, src in paths.items()}
-    return {"commit": commit, "version": version, "trees": trees}
+        manifest = git("show", commit + ":Cargo.toml", directory=path).decode()
+        return tomllib.loads(manifest)["workspace"]["package"]["version"]
+    properties = git("show", commit + ":gradle.properties", directory=path).decode()
+    (version,) = re.findall(r"^version=(.+)$", properties, re.M)
+    return version
 
 
-def require_clean(paths):
-    changes = git("ls-files", "--modified", "--deleted", "--others", "--exclude-standard", "--", *paths)
-    if changes:
-        raise SystemExit("Unstaged library changes:\n" + changes.decode(errors="replace"))
+def release(name, version):
+    path, repo = LIBRARIES[name]
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        raise SystemExit("Specify a release version such as 0.1.0.")
+    tag = f"refs/tags/v{version}"
+    main = "refs/library-sources/main"
+    options = ["--unshallow"] if git("rev-parse", "--is-shallow-repository", directory=path).strip() == b"true" else []
+    git("fetch", "--quiet", "--no-tags", "--no-recurse-submodules", "--no-write-fetch-head",
+        *options, f"https://github.com/po4yka/{repo}.git", f"{tag}:{tag}", f"refs/heads/main:{main}", directory=path)
+    commit = git("rev-parse", tag + "^{commit}", directory=path).decode().strip()
+    try:
+        git("merge-base", "--is-ancestor", commit, main, directory=path)
+    except subprocess.CalledProcessError:
+        raise SystemExit(f"{name}: commit is not on upstream main") from None
+    if manifest_version(name, commit) != version:
+        raise SystemExit(f"{name}: manifest version differs from v{version}")
+    return {"commit": commit, "version": version}
 
 
-def verify(name, pin, index):
-    paths = LIBRARIES[name][1]
-    require_clean(paths)
-    actual = {path: oid(f"{index}:{path}") for path in paths}
-    if actual != pin["trees"]:
-        raise SystemExit(f"{name}: source tree differs from the pin. Change the upstream repository first.")
-    if not re.fullmatch(r"[0-9a-f]{40}", pin["commit"]) or not pin["version"]:
-        raise SystemExit(f"{name}: invalid library pin")
-
-
-def update(name, commit, pins):
-    require_clean([LOCK])
-    paths = LIBRARIES[name][1]
-    if git("status", "--porcelain", "--", *paths):
-        raise SystemExit("Commit or move local changes in the selected library first.")
-    if name in pins:
-        verify(name, pins[name], "HEAD")
-    pin = upstream(name, commit)
-    patch = b"".join(
-        git("diff", "--binary", "--no-renames", "--no-ext-diff", "--no-textconv",
-            f"--src-prefix=a/{path}/", f"--dst-prefix=b/{path}/", f"HEAD:{path}", tree)
-        for path, tree in pin["trees"].items()
-    )
-    if patch:
-        git("apply", "--index", "-", data=patch)
-    verify(name, pin, oid_from_index())
-    pins[name] = pin
-    (ROOT / LOCK).write_text(json.dumps(pins, indent=2, sort_keys=True) + "\n")
-    git("add", "--", LOCK)
-    print(f"{name} {pin['version']} {commit}")
-
-
-def oid_from_index():
-    return git("write-tree").decode().strip()
+def verify(name, pin):
+    path, repo = LIBRARIES[name]
+    for field, value in (("path", path), ("url", f"https://github.com/po4yka/{repo}.git")):
+        if git("config", "--file", ".gitmodules", f"submodule.{name}.{field}").decode().strip() != value:
+            raise SystemExit(f"{name}: unexpected submodule {field}")
+    if not (ROOT / path / ".git").exists():
+        raise SystemExit(f"{name}: missing dependency. Run just setup.")
+    if not git("ls-files", "--stage", "--", path).startswith(f"160000 {pin['commit']} 0\t".encode()):
+        raise SystemExit(f"{name}: Git index differs from the library pin")
+    if git("rev-parse", "HEAD", directory=path).decode().strip() != pin["commit"]:
+        raise SystemExit(f"{name}: checkout differs from the library pin. Run just setup.")
+    if git("status", "--porcelain", "--untracked-files=all", directory=path):
+        raise SystemExit(f"{name}: local changes in {path}")
+    if manifest_version(name, pin["commit"]) != pin["version"]:
+        raise SystemExit(f"{name}: pinned version differs from the manifest")
 
 
 def main():
@@ -100,29 +79,33 @@ def main():
     check.add_argument("--remote", action="store_true")
     change = commands.add_parser("update")
     change.add_argument("name", choices=LIBRARIES)
-    change.add_argument("commit")
+    change.add_argument("version")
     checkout = commands.add_parser("checkout")
     checkout.add_argument("name", choices=LIBRARIES)
     checkout.add_argument("destination", type=Path)
     args = parser.parse_args()
-    pins = json.loads((ROOT / LOCK).read_text()) if (ROOT / LOCK).exists() else {}
-    if args.command == "update":
-        update(args.name, args.commit, pins)
-        return
-    require_clean([LOCK])
+    if git("ls-files", "--modified", "--deleted", "--others", "--", LOCK, ".gitmodules"):
+        raise SystemExit("Unstaged changes to library pins or .gitmodules")
+    pins = json.loads((ROOT / LOCK).read_text())
     if pins.keys() != LIBRARIES.keys():
         raise SystemExit("Incomplete library pins")
-    index = oid_from_index()
     for name, pin in pins.items():
-        verify(name, pin, index)
-        if args.command == "checkout" and args.name != name:
+        if args.command != "check" and args.name != name:
             continue
-        if args.command == "checkout" or args.remote:
-            if upstream(name, pin["commit"]) != pin:
-                raise SystemExit(f"{name}: version or source differs from the pinned upstream commit")
-        if args.command == "checkout":
+        path, _ = LIBRARIES[name]
+        verify(name, pin)
+        if args.command == "update":
+            pin = pins[name] = release(name, args.version)
+            git("checkout", "--quiet", "--detach", "--no-overwrite-ignore", pin["commit"], directory=path)
+            (ROOT / LOCK).write_text(json.dumps(pins, indent=2, sort_keys=True) + "\n")
+            git("add", "--", LOCK, path)
+            verify(name, pin)
+        elif args.command == "checkout":
             args.destination.mkdir()
-            subprocess.run(["tar", "-x", "-C", args.destination], input=git("archive", pin["commit"]), check=True)
+            subprocess.run(["tar", "-x", "-C", args.destination],
+                           input=git("archive", pin["commit"], directory=path), check=True)
+        elif args.remote and release(name, pin["version"]) != pin:
+            raise SystemExit(f"{name}: commit differs from the upstream release")
         print(f"{name} {pin['version']} {pin['commit']}")
 
 

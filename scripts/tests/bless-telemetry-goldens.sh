@@ -22,10 +22,10 @@ echo "==> bless JVM telemetry/logging goldens"
 
 echo "==> sync Android instrumentation goldens from JVM fixtures"
 cp \
-  "$repo_root/core/engine/src/test/resources/golden/proxy_running_first_poll.json" \
+  "$repo_root/external/android-libraries/core/engine/src/test/resources/golden/proxy_running_first_poll.json" \
   "$repo_root/app/src/androidTest/assets/golden/proxy_running_first_poll.json"
 cp \
-  "$repo_root/core/engine/src/test/resources/golden/tunnel_ready.json" \
+  "$repo_root/external/android-libraries/core/engine/src/test/resources/golden/tunnel_ready.json" \
   "$repo_root/app/src/androidTest/assets/golden/tunnel_ready.json"
 
 echo "Blessed telemetry/logging goldens."

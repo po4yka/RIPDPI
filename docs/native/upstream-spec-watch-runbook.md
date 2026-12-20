@@ -35,12 +35,12 @@ When you (the native-runtime maintainer) manually review the upstream's release 
 | No wire change | Bump `Last reviewed:` in `SPEC_VERSION.md`. |
 | Non-breaking wire addition | Bump `Last reviewed:` and `Upstream tag:`; consider whether RIPDPI should adopt the new field. |
 | Breaking wire change | Open a task under `docs/tasks/issues/` and add `blocked_by:` to any client work that depends on the broken combination. Do not auto-bump the pin. |
-| Field deprecation (xray-core flow deprecation, etc.) | Update the relevant validator or renderer task; the current Xray config validator is `core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/XrayConfigValidator.kt`. |
+| Field deprecation (xray-core flow deprecation, etc.) | Update the relevant validator or renderer task; the current Xray config validator is `external/android-libraries/core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/XrayConfigValidator.kt`. |
 
 ### Xray-core pin coordination with the deploy stack
 
 The client's Xray surface — the vendored `:xray-protos` schemas and
-`core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/XrayConfigValidator.kt` — must
+`external/android-libraries/core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/XrayConfigValidator.kt` — must
 stay compatible with the Xray-core version that the sibling `ripdpi-vpn-deploy` server
 stack pins. That pin is the server's authoritative `xray.version`; the deploy repo tracks
 the current value and breaking-change notes in its `docs/XRAY-RELEASE-LINE.md`.

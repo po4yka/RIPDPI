@@ -4,7 +4,7 @@
 
 ## Boundary owner (Kotlin)
 
-`RipDpiProxyNativeBindings` (in `core/engine/.../core/RipDpiProxy.kt`), wrapped
+`RipDpiProxyNativeBindings` (in `external/android-libraries/core/engine/.../core/RipDpiProxy.kt`), wrapped
 by the coroutine-facing `RipDpiProxy` runtime. This adapter implements the
 proxy-session lifecycle behind `jniCreate` / `jniStart` / `jniStop` /
 `jniPollTelemetry` / `jniDestroy` / `jniUpdateNetworkSnapshot`, plus geo-database

@@ -48,6 +48,18 @@ class ExecutionTests(unittest.TestCase):
         self.out = self.base / "out"
         self.catalog = manifest()
 
+    def test_modified_library_cannot_reuse_a_source_identity(self):
+        library = self.repo / "external/android-libraries"
+        library.mkdir(parents=True)
+        subprocess.run(["git", "init", "-q"], cwd=library, check=True)
+        subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.org",
+                        "commit", "--allow-empty", "-qm", "Library"], cwd=library, check=True)
+        subprocess.run(["git", "add", "--no-warn-embedded-repo", str(library)], cwd=self.repo, check=True)
+        source_identity(self.repo)
+        (library / "new.kt").write_text("class Input")
+        with self.assertRaisesRegex(ContractError, "clean library"):
+            source_identity(self.repo)
+
     def executor(self, command, repo, log, timeout):
         out = Path(command[command.index("--out-dir") + 1])
         out.mkdir()

@@ -59,8 +59,8 @@ class holds the raw `external fun`s; a sibling wrapper class
 
 | Kotlin owner class | JNI symbol prefix | Rust owner crate · module | Native lib |
 |--------------------|-------------------|---------------------------|------------|
-| `RipDpiProxyNativeBindings` (`core/engine/.../core/RipDpiProxy.kt`) | `Java_com_poyka_ripdpi_core_RipDpiProxyNativeBindings_*` | `ripdpi-android` · `src/ffi/proxy_bridge.rs` (+ `proxy_bridge/{core,geo,vpn_protect}.rs`) | `libripdpi.so` |
-| `RipDpiProxyNativeForwardingEvidenceBindings` (`core/engine/.../core/RipDpiProxy.kt`) | `Java_com_poyka_ripdpi_core_RipDpiProxyNativeForwardingEvidenceBindings_*` | `ripdpi-android` · `src/ffi/proxy_bridge/core.rs` | `libripdpi.so` |
+| `RipDpiProxyNativeBindings` (`external/android-libraries/core/engine/.../core/RipDpiProxy.kt`) | `Java_com_poyka_ripdpi_core_RipDpiProxyNativeBindings_*` | `ripdpi-android` · `src/ffi/proxy_bridge.rs` (+ `proxy_bridge/{core,geo,vpn_protect}.rs`) | `libripdpi.so` |
+| `RipDpiProxyNativeForwardingEvidenceBindings` (`external/android-libraries/core/engine/.../core/RipDpiProxy.kt`) | `Java_com_poyka_ripdpi_core_RipDpiProxyNativeForwardingEvidenceBindings_*` | `ripdpi-android` · `src/ffi/proxy_bridge/core.rs` | `libripdpi.so` |
 | `LearnedHostNativeBindings` (`.../core/RipDpiNativeLoader.kt`) | `Java_com_poyka_ripdpi_core_LearnedHostNativeBindings_jniManage` | `ripdpi-android` · `src/ffi/proxy_bridge/core.rs` | `libripdpi.so` |
 | `NetworkDiagnosticsNativeBindings` (`.../core/NetworkDiagnostics.kt`) | `Java_com_poyka_ripdpi_core_NetworkDiagnosticsNativeBindings_*` | `ripdpi-android` · `src/ffi/diagnostics_bridge.rs` | `libripdpi.so` |
 | `StrategyEngineNativeBindings` (`.../core/StrategyEngineNativeBindings.kt`) | `Java_com_poyka_ripdpi_core_StrategyEngineNativeBindings_*` | `ripdpi-android` · `src/ffi/strategy_engine_bridge.rs` | `libripdpi.so` |
@@ -395,7 +395,7 @@ a deliberate follow-up rather than a mechanical refactor:
   current VPN owner, or holds an inactive probe reservation. The reservation
   prevents VPN startup from creating routes until blocking probe cleanup ends.
   A stale VPN owner and a cleanup-pending owner reject new probes. R8 preserves
-  the interface and its implementations in `core/engine/consumer-rules.pro`.
+  the interface and its implementations in `external/android-libraries/core/engine/consumer-rules.pro`.
   The original `jniProbeEndpoint(requestJson: String): String?` ABI is retained.
   It has no request-owned guard, so it returns null before parsing or network I/O.
   Its declaring method is kept in minified builds for ABI compatibility.
@@ -418,7 +418,7 @@ a deliberate follow-up rather than a mechanical refactor:
   so it needs no generation token — the handle is the guard, and the `GlobalRef`
   is released when the observer is replaced (unregister) or the session is
   destroyed. The `onRuntimeReady` method is kept from R8 stripping by a
-  consumer ProGuard rule (`core/engine/consumer-rules.pro`). The 50 ms poll in
+  consumer ProGuard rule (`external/android-libraries/core/engine/consumer-rules.pro`). The 50 ms poll in
   `RuntimeReadiness.awaitRuntimeReady` / `RipDpiWarp.awaitReady` stays as a
   graceful-degradation fallback (the register returns `0` when unsupported —
   e.g. the Apps Script relay backend, or an older `.so`). Every Android JNI

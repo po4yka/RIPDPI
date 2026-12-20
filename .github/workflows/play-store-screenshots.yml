@@ -56,6 +56,8 @@ jobs:
     steps:
       - name: Checkout exact requested revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
 
       - name: Test capture integrity and temporary KVM access contracts
         run: |
@@ -254,6 +256,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
 
       - name: Test source freshness and disposable device contracts
         working-directory: ${{ github.workspace }}

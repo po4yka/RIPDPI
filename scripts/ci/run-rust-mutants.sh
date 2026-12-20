@@ -122,12 +122,29 @@ normalize_extra_args() {
             TMP_DIFF_DIR="$(mktemp -d "${TMPDIR:-/tmp}/ripdpi-mutants-diff.XXXXXX")"
         fi
         local workspace_dir="${manifest%/*}"
-        local workspace_rel="${workspace_dir#$repo_root/}"
-        local diff_file="$TMP_DIFF_DIR/$(basename "$workspace_dir").diff"
+        local workspace_rel="${workspace_dir#"$repo_root"/}"
+        local diff_file="$TMP_DIFF_DIR/${workspace_dir##*/}.diff"
         local diff_args_text="${diff_source#git diff}"
         # shellcheck disable=SC2206
         local diff_args=($diff_args_text)
-        (cd "$repo_root" && git diff --relative="$workspace_rel" "${diff_args[@]}") >"$diff_file"
+        if [ "$workspace_dir" = "$repo_root/native/rust/network" ]; then
+            local change before after
+            change=$(git -C "$repo_root" diff --raw --no-abbrev --ignore-submodules=none "${diff_args[@]}" -- "$workspace_rel") || exit 1
+            if [ -z "$change" ]; then
+                : >"$diff_file"
+            elif [[ "$change" == ":160000 160000 "* ]]; then
+                read -r _ _ before after _ <<<"$change"
+                if [[ "$after" =~ ^0+$ ]]; then
+                    after=""
+                fi
+                git -C "$workspace_dir" diff "$before" ${after:+"$after"} >"$diff_file" || exit 1
+            else
+                echo "error: cannot compare network pins: expected two Git submodule revisions" >&2
+                exit 1
+            fi
+        else
+            git -C "$repo_root" diff --relative="$workspace_rel" --ignore-submodules=all "${diff_args[@]}" >"$diff_file" || exit 1
+        fi
         normalized_extra_args+=(--in-diff "$diff_file")
     done
 }

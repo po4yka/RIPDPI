@@ -15,9 +15,9 @@ from pathlib import Path
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO_ROOT as ROOT
+from _common import ANDROID_LIBRARIES, REPO_ROOT as ROOT
 ALLOWED_ASN_ASSET_PATHS = {
-    Path("core/data/settings/src/main/assets/integrations/asn-routing-map.json"),
+    ANDROID_LIBRARIES / "core/data/settings/src/main/assets/integrations/asn-routing-map.json",
     Path("core/diagnostics/src/main/assets/dpich/ipv4_whitelist_asns.json"),
     # Hand-curated subnet/ASN reference for well-known public DoH providers,
     # loaded by DpiAssetLoader alongside the entry above. It is neither generated

@@ -45,7 +45,6 @@ import bisect
 import json
 import posixpath
 import re
-import subprocess
 import sys
 import tomllib
 from collections import Counter, defaultdict
@@ -53,10 +52,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from check_comment_ratchet import scan_c_like
+from _common import ANDROID_CORE, worktree_files
 
 ROOT = Path(__file__).resolve().parents[2]
 RUST_ROOTS = ("native/rust/crates", "native/rust/network/crates")
-KOTLIN_ROOTS = ("app", "core")
+KOTLIN_ROOTS = ("app", "core", ANDROID_CORE)
 ROOTS = (*RUST_ROOTS, *KOTLIN_ROOTS)
 MAX_MEMBERS = 15
 SCOPES_DIR = "config/static"
@@ -163,14 +163,7 @@ def under(path: str, prefixes) -> bool:
 
 
 def list_files(root: Path) -> list[str]:
-    out = subprocess.run(
-        ["git", "ls-files", "-co", "--exclude-standard", "-z", "--", *ROOTS],
-        cwd=root,
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout
-    return sorted(path for path in set(out.split("\0")) if path and (root / path).is_file())
+    return worktree_files(root, *ROOTS)
 
 
 def wide_directories(files: list[str]) -> list[Violation]:

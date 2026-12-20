@@ -132,7 +132,7 @@ the worker and its duplicated TUN fd.
 Relevant sources:
 
 - `core/service/src/main/kotlin/com/poyka/ripdpi/services/RipDpiVpnService.kt`
-- `core/engine/src/main/kotlin/com/poyka/ripdpi/core/Tun2SocksTunnel.kt`
+- `external/android-libraries/core/engine/src/main/kotlin/com/poyka/ripdpi/core/Tun2SocksTunnel.kt`
 - `native/rust/crates/android/ripdpi-tunnel-android/src/lib.rs`
 
 ## TUN file descriptor lifecycle

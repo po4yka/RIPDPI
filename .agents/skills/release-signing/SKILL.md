@@ -36,7 +36,7 @@ Three layers of rules, evaluated together at build time:
 |------|---------|
 | `app/proguard-rules.pro` | App-level rules (intentionally minimal -- relies on library consumer rules) |
 | `core/data/consumer-rules.pro` | Preserves protobuf lite classes: `com.poyka.ripdpi.proto.**` |
-| `core/engine/consumer-rules.pro` | Preserves each JNI binding class with `-keepclasseswithmembernames`, plus a couple of by-name-callback keep blocks; see the file for the current entries |
+| `external/android-libraries/core/engine/consumer-rules.pro` | Preserves each JNI binding class with `-keepclasseswithmembernames`, plus a couple of by-name-callback keep blocks; see the file for the current entries |
 
 ### R8 Diagnostics
 
@@ -63,7 +63,7 @@ When adding a new JNI binding class, add a keep rule to the module's `consumer-r
 }
 ```
 
-If native code calls a Kotlin callback by name, keep the method on the interface and its implementations. Follow the `SshProbeSocketController` rules in `core/engine/consumer-rules.pro`.
+If native code calls a Kotlin callback by name, keep the method on the interface and its implementations. Follow the `SshProbeSocketController` rules in `external/android-libraries/core/engine/consumer-rules.pro`.
 
 ## Versioning
 

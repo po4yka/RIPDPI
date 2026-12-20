@@ -7,10 +7,8 @@ on:
   pull_request:
     paths:
       - "native/rust/crates/**/SPEC.md"
-      - "native/rust/network/crates/**/SPEC.md"
       - "native/rust/crates/**/SPEC_VERSION.md"
-      - "native/rust/network/crates/**/SPEC_VERSION.md"
-      - "native/rust/network/contract-fixtures/**"
+      - "native/rust/network"
       - "scripts/ci/verify_spec_md_present.sh"
       - "scripts/ci/verify_spec_versions.py"
       - ".github/workflows/upstream-spec-watch.yml"
@@ -27,6 +25,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
 
       - name: Check the NaiveProxy upstream client pin
         # Exit 2 means a newer upstream release exists; the scheduled run fails

@@ -655,7 +655,27 @@ def git(repo: Path, *args: str, text: bool = True) -> str | bytes:
     return completed.stdout
 
 
+def network_revision(repo: Path, source_sha: str) -> str:
+    return str(git(repo, "rev-parse", "--verify", f"{source_sha}:{NETWORK_WORKSPACE.as_posix()}")).strip()
+
+
+def extract_source(repo: Path, source_sha: str, snapshot: Path) -> None:
+    snapshot.mkdir()
+    archive_path = snapshot.parent / "source.tar"
+    for root, revision, target in (
+        (repo, source_sha, snapshot),
+        (repo / NETWORK_WORKSPACE, network_revision(repo, source_sha), snapshot / NETWORK_WORKSPACE),
+    ):
+        git(root, "archive", "--format=tar", "-o", str(archive_path), revision)
+        with tarfile.open(archive_path, "r") as archive:
+            archive.extractall(target, filter="data")
+
+
 def source_blob(repo: Path, source_sha: str, relative: Path) -> bytes:
+    if relative.is_relative_to(NETWORK_WORKSPACE):
+        source_sha = network_revision(repo, source_sha)
+        repo = repo / NETWORK_WORKSPACE
+        relative = relative.relative_to(NETWORK_WORKSPACE)
     value = git(repo, "show", f"{source_sha}:{relative.as_posix()}", text=False)
     assert isinstance(value, bytes)
     return value
@@ -1023,32 +1043,8 @@ def run_evidence(output_dir: Path, *, repo: Path = ROOT) -> Path:
     started = datetime.now(timezone.utc).replace(microsecond=0)
     rows: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory(prefix="ripdpi-pmtud-snapshot-") as temporary:
-        temporary_root = Path(temporary)
-        archive_path = temporary_root / "source.tar"
-        snapshot_root = temporary_root / "source"
-        snapshot_root.mkdir()
-        subprocess.run(
-            [
-                str(trusted_git_path()),
-                "-C",
-                str(repo),
-                "archive",
-                "--format=tar",
-                "-o",
-                str(archive_path),
-                source_sha,
-            ],
-            check=True,
-            env={
-                "HOME": str(Path(pwd.getpwuid(os.getuid()).pw_dir)),
-                "LANG": "C",
-                "LC_ALL": "C",
-                "PATH": trusted_path(),
-                "TZ": "UTC",
-            },
-        )
-        with tarfile.open(archive_path, "r") as archive:
-            archive.extractall(snapshot_root)
+        snapshot_root = Path(temporary) / "source"
+        extract_source(repo, source_sha, snapshot_root)
         snapshot_configs = sorted(
             path.relative_to(snapshot_root)
             for path in snapshot_root.rglob("config*")

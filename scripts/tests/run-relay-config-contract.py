@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def main() -> None:
     if sys.platform == "darwin" and os.environ.get("BUILD_GATE_HELD") != "1":
         raise RuntimeError("run through build-gate --lane ripdpi")
-    output = ROOT / "core/engine/build/reports/relay-native-wire.json"
+    output = ROOT / "external/android-libraries/core/engine/build/reports/relay-native-wire.json"
     subprocess.run(
         [
             "./gradlew", ":core:engine:testExtendedDebugUnitTest",

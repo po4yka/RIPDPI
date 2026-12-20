@@ -64,7 +64,7 @@ class CrossLanguageRuntimeContractsTest(unittest.TestCase):
     def test_missing_fixture_path_is_rejected(self) -> None:
         broken = copy.deepcopy(self.policy)
         surface = next(surface for surface in broken["surfaces"] if surface["id"] == "native-config-json")
-        surface["fixturePaths"].append("core/engine/src/test/resources/fixtures/not-a-real-fixture.json")
+        surface["fixturePaths"].append("external/android-libraries/core/engine/src/test/resources/fixtures/not-a-real-fixture.json")
         with self.assertRaisesRegex(ValueError, "references missing fixturePaths path"):
             contracts.validate_policy(broken)
 

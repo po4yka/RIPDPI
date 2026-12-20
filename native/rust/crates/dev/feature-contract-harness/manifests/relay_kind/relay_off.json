@@ -7,13 +7,13 @@
   "layers": [
     {
       "id": "proto",
-      "path": "core/data/model/src/main/proto/app_settings.proto",
+      "path": "external/android-libraries/core/data/model/src/main/proto/app_settings.proto",
       "marker": "string relay_kind = 171",
       "fixHint": "The relay_kind proto field uses a free-form string with the canonical kinds listed in a trailing comment. Add the new value to the comment so the Kotlin drift test sees it."
     },
     {
       "id": "kotlin_relay_constant",
-      "path": "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/RelayKinds.kt",
+      "path": "external/android-libraries/core/data/model/src/main/kotlin/com/poyka/ripdpi/data/RelayKinds.kt",
       "marker": "const val RelayKindOff = \"off\"",
       "fixHint": "Define the new RelayKind* constant alongside the existing ones in RelayKinds.kt. Constant must equal the wire string."
     },
@@ -25,11 +25,11 @@
     }
   ],
   "checklist": [
-    "core/data/model/src/main/proto/app_settings.proto — add the new kind string to the trailing comment of `string relay_kind = 171;`.",
-    "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/RelayKinds.kt — define the `RelayKind<Name>` constant.",
+    "external/android-libraries/core/data/model/src/main/proto/app_settings.proto — add the new kind string to the trailing comment of `string relay_kind = 171;`.",
+    "external/android-libraries/core/data/model/src/main/kotlin/com/poyka/ripdpi/data/RelayKinds.kt — define the `RelayKind<Name>` constant.",
     "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/kind/RelayKindDescriptor.kt — add a RelayKindDescriptor row (kindId, capability bits, finalmask, config-backing).",
     "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/kind/RelayKindResolverRegistry.kt — register a resolver in buildRelayKindRegistrations(); the drift test fails if a descriptor has no resolver.",
-    "core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/RelayNativeConfig.kt — add any new fields to the wire DTO if the kind needs parameters.",
+    "external/android-libraries/core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/RelayNativeConfig.kt — add any new fields to the wire DTO if the kind needs parameters.",
     "native/rust/network/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs — add a RelayTransportRegistration row whose capability bits match the Kotlin descriptor exactly.",
     "native/rust/network/crates/relay/ripdpi-relay-core/src/backend/builder/builders/mod.rs — add a BackendBuilder if the relay runs in-process.",
     "Existing tests: RelayKindDescriptorDriftTest, relay_transport_descriptors_cover_every_kind_exactly_once, RelaySettingsSectionSnapshotTest."

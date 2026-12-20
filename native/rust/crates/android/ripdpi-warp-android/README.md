@@ -5,7 +5,7 @@
 ## Boundary owner (Kotlin)
 
 `RipDpiWarpNativeBindings` (in
-`core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiWarp.kt`). It runs the
+`external/android-libraries/core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiWarp.kt`). It runs the
 WARP / AmneziaWG runtime behind `jniCreate` / `jniStart` / `jniStop` /
 `jniPollTelemetry` / `jniDestroy`, plus `jniExecuteProvisioning` and
 `jniProbeEndpoint`, and its own `jniRegisterVpnProtect` /

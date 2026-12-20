@@ -1,7 +1,7 @@
 ---
 paths:
   - "core/service/**/*.kt"
-  - "core/engine/**/*.kt"
+  - "external/android-libraries/core/engine/**/*.kt"
   - "native/rust/**/*.rs"
 ---
 

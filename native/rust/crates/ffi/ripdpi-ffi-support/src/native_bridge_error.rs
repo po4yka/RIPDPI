@@ -18,7 +18,7 @@
 //!   the leading message are unaffected.
 //! - **Typed callers** split on [`SENTINEL`] and JSON-decode the trailer.
 //!   The Kotlin counterpart lives in
-//!   `core/data/model/src/main/kotlin/com/poyka/ripdpi/data/NativeBridgeErrorPayload.kt`.
+//!   `external/android-libraries/core/data/model/src/main/kotlin/com/poyka/ripdpi/data/NativeBridgeErrorPayload.kt`.
 //! - **Forward compatibility.** Unknown future fields in the JSON are
 //!   ignored by the Kotlin parser; the schemaVersion field documents
 //!   which payload shape the producer emitted. Bumping

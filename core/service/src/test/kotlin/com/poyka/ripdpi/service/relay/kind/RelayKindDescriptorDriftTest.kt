@@ -286,7 +286,8 @@ class RelayKindDescriptorDriftTest {
     )
 
     private fun parseProtoRelayKinds(): Set<String> {
-        val source = File(repoRoot(), "core/data/model/src/main/proto/app_settings.proto").readText()
+        val source =
+            File(repoRoot(), "external/android-libraries/core/data/model/src/main/proto/app_settings.proto").readText()
         val fieldLine = source.lineSequence().first { it.contains("string relay_kind = 171;") }
         val comment = fieldLine.substringAfter("//", "")
         return Regex(""""([a-z0-9_]+)"""").findAll(comment).map { it.groupValues[1] }.toSet()

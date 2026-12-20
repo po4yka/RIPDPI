@@ -9,7 +9,7 @@ JNI adapter crates:
 - `native/rust/crates/android/ripdpi-warp-android/` -- WARP provisioning JNI exports
 - `native/rust/crates/android/ripdpi-amneziawg-android/` -- AmneziaWG JNI exports
 
-Kotlin JNI declarations and library loaders live under `core/engine/src/main/kotlin/` (search for `external fun` and `System.loadLibrary`). Service lifecycle callers live under `core/service/`.
+Kotlin JNI declarations and library loaders live under `external/android-libraries/core/engine/src/main/kotlin/` (search for `external fun` and `System.loadLibrary`). Service lifecycle callers live under `core/service/`.
 
 ## `android docs` pre-flight
 
@@ -24,7 +24,7 @@ If `android` is absent, do not make claims about JNI or libnativehelper contract
 ## Audit Workflow
 
 1. Find all JNI exports: `rg 'extern "system" fn (Java_|JNI_OnLoad)' native/rust/crates/android --type rust -n`
-2. Find Kotlin native declarations: `rg 'external fun|System\.loadLibrary' core/engine/src/main/kotlin --type kotlin -n`
+2. Find Kotlin native declarations: `rg 'external fun|System\.loadLibrary' external/android-libraries/core/engine/src/main/kotlin --type kotlin -n`
 3. Cross-reference signatures (parameter types, return types must match)
 4. Check each export against the safety checklist below
 

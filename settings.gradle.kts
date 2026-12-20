@@ -21,18 +21,18 @@ plugins {
 
 apply(from = "gradle/repositories.settings.gradle.kts")
 
+val androidLibraries = file(providers.gradleProperty("ripdpi.androidLibrariesDir").get())
+val networkWorkspace = file(providers.gradleProperty("ripdpi.nativeNetworkWorkspaceDir").get())
+check(androidLibraries.resolve("gradle.properties").isFile && networkWorkspace.resolve("Cargo.toml").isFile) {
+    "Run `just setup` to initialize the pinned Android and Rust dependencies."
+}
+
 rootProject.name = "RipDpi"
 include(":app")
 include(":core:data")
-include(":core:data:catalog")
-include(":core:data:model")
-include(":core:data:runtime-state")
-include(":core:data:settings")
 include(":core:diagnostics")
 include(":core:diagnostics-data")
 include(":core:detection")
-include(":core:engine")
-include(":core:engine-api")
 include(":core:engine-native")
 include(":core:pcap-export")
 include(":core:service")
@@ -41,3 +41,15 @@ include(":xray-protos")
 include(":baselineprofile")
 include(":testing:socket-bind-probe")
 include(":testing:awg-interop")
+
+listOf(
+    ":core:data:catalog",
+    ":core:data:model",
+    ":core:data:runtime-state",
+    ":core:data:settings",
+    ":core:engine",
+    ":core:engine-api",
+).forEach { path ->
+    include(path)
+    project(path).projectDir = androidLibraries.resolve(path.removePrefix(":").replace(':', '/'))
+}

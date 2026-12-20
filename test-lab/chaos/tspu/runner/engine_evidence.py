@@ -40,7 +40,18 @@ def source_identity(root: Path) -> dict:
     HEAD is recorded for provenance; content is authoritative across a rebase.
     Include untracked inputs so an uncommitted Rust source cannot evade the hash.
     """
-    paths = subprocess.check_output(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=root).decode().split("\0")
+    def inputs(directory: Path) -> set[str]:
+        output = subprocess.check_output(
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=directory,
+        )
+        return set(output.decode().split("\0")) - {""}
+
+    paths = inputs(root)
+    network = "native/rust/network"
+    if not (root / network / ".git").exists():
+        raise ValueError("Missing network dependency. Run just setup.")
+    paths.discard(network)
+    paths.update(f"{network}/{path}" for path in inputs(root / network))
     selected = sorted({p for p in paths if p and (
         p.startswith("native/rust/") and not p.endswith(".md") or
         p.startswith("test-lab/chaos/tspu/runner/") and p.endswith(".py") or

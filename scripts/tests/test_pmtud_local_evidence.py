@@ -36,6 +36,32 @@ class PmtudLocalEvidenceTest(unittest.TestCase):
     def tearDown(self) -> None:
         self.tempdir.cleanup()
 
+    def test_snapshot_reads_pinned_network_commit_after_checkout_moves(self) -> None:
+        app = self.root / "app"
+        network = app / evidence.NETWORK_WORKSPACE
+        network.mkdir(parents=True)
+
+        def commit(repo: Path) -> str:
+            evidence.git(repo, "add", ".")
+            evidence.git(
+                repo, "-c", "user.email=test@example.org", "-c", "user.name=Test",
+                "-c", "core.hooksPath=/dev/null", "commit", "--no-gpg-sign", "-qm", "Update lock",
+            )
+            return evidence.git(repo, "rev-parse", "HEAD").strip()
+
+        evidence.git(app, "init", "-q")
+        evidence.git(network, "init", "-q")
+        lock = network / "Cargo.lock"
+        lock.write_bytes(b"pinned")
+        commit(network)
+        source = commit(app)
+        lock.write_bytes(b"other")
+        commit(network)
+        self.assertEqual(evidence.source_blob(app, source, evidence.LOCK_RELATIVES[1]), b"pinned")
+        snapshot = self.root / "snapshot"
+        evidence.extract_source(app, source, snapshot)
+        self.assertEqual((snapshot / evidence.LOCK_RELATIVES[1]).read_bytes(), b"pinned")
+
     def write_pass_manifest(self) -> Path:
         cases = []
         for case in evidence.REQUIRED_CASES:

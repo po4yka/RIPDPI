@@ -5,7 +5,7 @@
 ## Boundary owner (Kotlin)
 
 `Tun2SocksNativeBindings` (in
-`core/engine/src/main/kotlin/com/poyka/ripdpi/core/Tun2SocksTunnel.kt`), wrapped
+`external/android-libraries/core/engine/src/main/kotlin/com/poyka/ripdpi/core/Tun2SocksTunnel.kt`), wrapped
 by the coroutine-facing `Tun2SocksTunnel`. Used in **VPN mode only**: it runs
 the TUN-to-SOCKS bridge behind `jniCreate` / `jniStart(handle, tunFd)` /
 `jniStop` / `jniGetStats` / `jniGetIcmpIngressPackets` / `jniGetTelemetry` /

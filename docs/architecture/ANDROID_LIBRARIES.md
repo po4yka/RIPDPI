@@ -25,29 +25,35 @@ It includes the sample consumer and standalone build files.
 
 ## Update a library
 
-Use [ripdpi-network](https://github.com/po4yka/ripdpi-network) for `native/rust/network`.
-Use [ripdpi-android-libraries](https://github.com/po4yka/ripdpi-android-libraries) for
-`core/engine`, `core/engine-api` and the four data modules `catalog`, `model`, `runtime-state`
-and `settings`. Change these files upstream. Each project sets its own version in
-`Cargo.toml` or `gradle.properties`. Increment it there for a release.
+The application uses two Git submodules. Cargo resolves the workspace from
+[`native/rust/network`](https://github.com/po4yka/ripdpi-network).
+Gradle reads the engine, engine API and four data modules from
+[`external/android-libraries`](https://github.com/po4yka/ripdpi-android-libraries).
+Gradle project names stay the same. The application builds `:core:engine-native`.
 
-The application keeps the source trees in Git so that a source archive builds offline
-with cached dependencies. The application owns the native AAR producer and the
-application build configuration. It pins the version, commit and Git tree IDs in
-[`gradle/library-sources.json`](../../gradle/library-sources.json).
-Use the full commit SHA from the upstream main branch. Run the update for the
-library that changed, then review the staged diff.
+Run `just setup` after cloning or switching to a revision with different dependencies.
+The first setup needs Git access to both repositories. GitHub source archives omit
+submodules. Use a Git clone for builds. After setup, local checks use the pinned
+sources without fetching them again.
+
+Make source changes in the library repository. Set its version in `Cargo.toml`
+or `gradle.properties` and tag the release on its main branch as `vX.Y.Z`.
+Run the command for the library you want to update. Supply the version without
+the leading `v`.
 
 ```sh
-python3 scripts/ci/library_sources.py update network "$network_sha"
-python3 scripts/ci/library_sources.py update android "$android_sha"
+python3 scripts/ci/library_sources.py update network "$network_version"
+python3 scripts/ci/library_sources.py update android "$android_version"
 python3 scripts/ci/library_sources.py check --remote
-git diff --cached --stat
+git diff --cached --submodule=short
 ```
 
-Commit the source change and its pin together. Update the application and fuzz
-Cargo lock files if the network packages change. The local hook checks the index
-and working files offline. CI also checks the version and trees against GitHub.
+The update checks the tag, its commit on upstream main and the version in the
+library manifest. It stages the Git submodule and
+[`gradle/library-sources.json`](../../gradle/library-sources.json) together.
+Update the application and fuzz Cargo lock files if the network packages change.
+The local hook checks both working trees and the index. CI also verifies each
+version against its upstream tag.
 
 ## Consumer
 

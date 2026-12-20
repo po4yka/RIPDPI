@@ -106,8 +106,8 @@ Relevant sources:
 
 - `core/service/src/main/kotlin/com/poyka/ripdpi/services/RipDpiProxyService.kt`
 - `core/service/src/main/kotlin/com/poyka/ripdpi/services/RipDpiVpnService.kt`
-- `core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiProxy.kt`
-- `core/engine/src/main/kotlin/com/poyka/ripdpi/core/NetworkDiagnostics.kt`
+- `external/android-libraries/core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiProxy.kt`
+- `external/android-libraries/core/engine/src/main/kotlin/com/poyka/ripdpi/core/NetworkDiagnostics.kt`
 - `native/rust/crates/android/ripdpi-android/src/lib.rs`
 - `native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime.rs`
 - `native/rust/crates/diagnostics/ripdpi-monitor-engine/src/lib.rs`

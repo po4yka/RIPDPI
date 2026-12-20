@@ -508,7 +508,7 @@ internal const val LegacyChainExitProfileSuffix = "__ripdpi_chain_exit"
  * (`RelayChainMinHops` / `RelayChainMaxHops`). The engine-api constants are not on the
  * `:app` compile classpath (`:core:engine` is forbidden and `:core:engine-api` is not a
  * direct dependency), so the UI editor mirrors them here.
- * Keep these in sync with `core/engine-api/.../RelayNativeConfig.kt` §RelayChain*Hops.
+ * Keep these in sync with `external/android-libraries/core/engine-api/.../RelayNativeConfig.kt` §RelayChain*Hops.
  */
 internal const val RelayChainMinHopsUi = 2
 internal const val RelayChainMaxHopsUi = 4

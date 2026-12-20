@@ -17,15 +17,15 @@ cites the exact files that own each contract.
 
 ```
 AppSettings protobuf  ─┐
-  core/data/model/src/main/proto/app_settings.proto
+  external/android-libraries/core/data/model/src/main/proto/app_settings.proto
                        ▼
 Kotlin settings + strategy models
-  core/data/model/.../StrategyChain{Protobuf,Model,Parser,Validation,Dsl}.kt
+  external/android-libraries/core/data/model/.../StrategyChain{Protobuf,Model,Parser,Validation,Dsl}.kt
                        ▼
 Native JSON codec  (Kotlin authoritative)
-  core/engine/.../core/preferences/RipDpiProxyJsonCodec.kt
-  core/engine/.../core/codec/*Codec.kt
-  core/engine/.../core/NativeProxy{Desync,Quic,Relay,Runtime,Warp}PreferencesMapper.kt
+  external/android-libraries/core/engine/.../core/preferences/RipDpiProxyJsonCodec.kt
+  external/android-libraries/core/engine/.../core/codec/*Codec.kt
+  external/android-libraries/core/engine/.../core/NativeProxy{Desync,Quic,Relay,Runtime,Warp}PreferencesMapper.kt
                        ▼   native config JSON (string over JNI)
 Rust deserialization → RuntimeConfig
   native/rust/crates/dpi/ripdpi-proxy-config  (src/convert/, src/types/, src/presets/)
@@ -35,19 +35,19 @@ Rust deserialization → RuntimeConfig
 
 | Contract | Owner file(s) |
 |----------|---------------|
-| Protobuf settings schema | `core/data/model/src/main/proto/app_settings.proto` |
+| Protobuf settings schema | `external/android-libraries/core/data/model/src/main/proto/app_settings.proto` |
 | GeoSite schema for Rust and Android | `native/rust/crates/runtime/ripdpi-geo/proto/geosite.proto` |
-| Protobuf ↔ Kotlin model | `core/data/model/src/main/kotlin/com/poyka/ripdpi/data/strategy/StrategyChain{Protobuf,Model,Parser,Validation,Dsl}.kt` |
-| Native config JSON | `core/engine/src/main/kotlin/com/poyka/ripdpi/core/preferences/RipDpiProxyJsonCodec.kt` and `core/engine/.../core/codec/*Codec.kt` |
-| Settings → native mappers | `core/engine/.../core/NativeProxy{Desync,Quic,Relay,Runtime,Warp}PreferencesMapper.kt` |
+| Protobuf ↔ Kotlin model | `external/android-libraries/core/data/model/src/main/kotlin/com/poyka/ripdpi/data/strategy/StrategyChain{Protobuf,Model,Parser,Validation,Dsl}.kt` |
+| Native config JSON | `external/android-libraries/core/engine/src/main/kotlin/com/poyka/ripdpi/core/preferences/RipDpiProxyJsonCodec.kt` and `external/android-libraries/core/engine/.../core/codec/*Codec.kt` |
+| Settings → native mappers | `external/android-libraries/core/engine/.../core/NativeProxy{Desync,Quic,Relay,Runtime,Warp}PreferencesMapper.kt` |
 | Rust runtime config | `native/rust/crates/dpi/ripdpi-proxy-config`, `native/rust/crates/dpi/ripdpi-config` |
 | Tunnel config | `native/rust/crates/tunnel/ripdpi-tunnel-config` |
-| Resolved WARP runtime/probe JSON | `core/engine-api/.../core/RipDpiWarpRuntime.kt`, `core/engine/.../core/RipDpiWarp.kt`, and `ripdpi-warp-core/src/config.rs` |
+| Resolved WARP runtime/probe JSON | `external/android-libraries/core/engine-api/.../core/RipDpiWarpRuntime.kt`, `external/android-libraries/core/engine/.../core/RipDpiWarp.kt`, and `ripdpi-warp-core/src/config.rs` |
 | Strategy-pack config | `native/rust/crates/dpi/ripdpi-strategy-config/src/lib.rs` |
 | Diagnostics wire contract | `native/rust/crates/diagnostics/ripdpi-diagnostics-contracts/src/wire.rs` |
 | Root-helper IPC protocol | `native/rust/crates/platform/ripdpi-root-helper-protocol/src/commands.rs` |
 | Telemetry payloads | `native/rust/crates/runtime/ripdpi-telemetry`, event ring `native/rust/crates/android/android-support/src/events.rs` |
-| Support settings deep-link packages | `core/data/settings/src/main/kotlin/com/poyka/ripdpi/data/support/*`, [`docs/support-settings-deep-links.md`](../support-settings-deep-links.md) |
+| Support settings deep-link packages | `external/android-libraries/core/data/settings/src/main/kotlin/com/poyka/ripdpi/data/support/*`, [`docs/support-settings-deep-links.md`](../support-settings-deep-links.md) |
 
 Resolved WARP runtime and probe JSON uses `socketProtection` values `inactive`
 and `vpn_required`. A missing field defaults to `vpn_required`. Runtime policy
@@ -64,7 +64,7 @@ changes with this field.
 
 ## Native VLESS admission
 
-`core/data/settings/.../NativeVlessCapabilities.kt` owns the native VLESS security,
+`external/android-libraries/core/data/settings/.../NativeVlessCapabilities.kt` owns the native VLESS security,
 transport, flow, XHTTP mode, and UDP combinations. Native URI/JSON import,
 profile persistence, the editor, and service admission use this policy. Generic
 URI, SingBox, and Clash records can retain unsupported data for preview; automatic native
@@ -88,14 +88,14 @@ retention. A protocol difference does not establish an independent network path.
 
 ## 1. Protobuf field compatibility rules
 
-Owner: `core/data/model/src/main/proto/app_settings.proto` (proto3,
+Owner: `external/android-libraries/core/data/model/src/main/proto/app_settings.proto` (proto3,
 `java_package = "com.poyka.ripdpi.proto"`, `java_multiple_files = true`).
 Settings are stored as an encrypted protobuf record in Room. A wire-format change
 is a **persisted-data** change.
 
 - **Never reuse a field number.** Once assigned, a number is permanent.
   Determine the next unused, unreserved number from the current
-  `core/data/model/src/main/proto/app_settings.proto`. Check all fields and
+  `external/android-libraries/core/data/model/src/main/proto/app_settings.proto`. Check all fields and
   reserved ranges in the message; prose snapshots are not allocation authority.
 - **Never reuse a field name.** A name carries semantics into goldens and DSL.
 - **On removal, reserve both.** `AppSettings` already does this — `reserved 15,
@@ -559,7 +559,7 @@ is a `kind` string), but unknown executable kinds remain rejected (§5).
 2. **Kotlin settings model.** Add it to the `:core:data:model` /
    `:core:data:settings` model and the protobuf mapping; provide a default.
 3. **Section codec.** Thread it through the matching
-   `core/engine/.../core/codec/*SectionCodec.kt` and, if needed, the
+   `external/android-libraries/core/engine/.../core/codec/*SectionCodec.kt` and, if needed, the
    `NativeProxy*PreferencesMapper.kt`; it must serialize into the correct
    nested section of the `ui` payload in `RipDpiProxyJsonCodec`.
 4. **Rust struct.** Add the field to the `ripdpi-proxy-config` /

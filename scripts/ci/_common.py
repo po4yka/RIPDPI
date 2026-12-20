@@ -12,6 +12,8 @@ from pathlib import Path
 
 REPO_ROOT: Path = Path(__file__).resolve().parents[2]
 
+ANDROID_LIBRARIES = Path("external/android-libraries")
+ANDROID_CORE = (ANDROID_LIBRARIES / "core").as_posix()
 NETWORK_WORKSPACE: Path = Path("native/rust/network")
 NETWORK_CONTRACT_FIXTURES: Path = NETWORK_WORKSPACE / "contract-fixtures"
 
@@ -31,14 +33,19 @@ def worktree_files(root: Path, *pathspecs: str) -> list[str]:
     A new file counts before `git add`; a file that `.gitignore` excludes never does,
     so local build output cannot change a gate. On a clean checkout this is `git ls-files`.
     """
-    listed = subprocess.run(
-        ["git", "ls-files", "-co", "--exclude-standard", "-z", "--", *pathspecs],
-        cwd=root,
-        check=True,
-        capture_output=True,
-        text=True,
-    ).stdout
-    return sorted(path for path in set(listed.split("\0")) if path and (root / path).is_file())
+    def listed(*options: str) -> set[str]:
+        files = subprocess.check_output(
+            ["git", "ls-files", *options, "-z", "--", *pathspecs], cwd=root, text=True
+        )
+        return set(files.split("\0"))
+
+    tracked = listed("--cached", "--recurse-submodules")
+    untracked = listed("--others", "--exclude-standard")
+    return sorted(
+        path for path in tracked | untracked
+        if path and (not path.startswith(f"{ANDROID_LIBRARIES}/") or path.startswith(f"{ANDROID_CORE}/"))
+        and (root / path).is_file()
+    )
 
 
 RUST_CRATES_ROOTS: tuple[Path, ...] = (

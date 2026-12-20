@@ -12,11 +12,7 @@ on:
     branches: [main]
   pull_request:
     paths:
-      - "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/subscription/**"
-      - "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/routing/**"
-      - "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/awg/**"
-      - "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/RelayPresetCatalog.kt"
-      - "core/data/runtime-state/src/main/kotlin/com/poyka/ripdpi/data/RelayStores.kt"
+      - "external/android-libraries"
       - "core/data/src/test/kotlin/com/poyka/ripdpi/data/FleetCompatGoldenFileTest.kt"
       - "core/data/src/test/kotlin/com/poyka/ripdpi/data/fleet/**"
       - "core/data/src/test/resources/fleet-fixtures/**"
@@ -34,6 +30,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
 
       - name: Read exact deployer pin
         id: deployer-pin

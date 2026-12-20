@@ -9,7 +9,7 @@ paths:
 
 ## Remembered-network fingerprint contract
 
-`NetworkFingerprint.scopeKey()` in `core/data/model/.../NetworkStrategyMemory.kt` is the source of truth for the persisted remembered-network key. The current unversioned recipe normalizes each string, joins the canonical parts with `|`, and stores only the SHA-256 hex digest.
+`NetworkFingerprint.scopeKey()` in `external/android-libraries/core/data/model/.../NetworkStrategyMemory.kt` is the source of truth for the persisted remembered-network key. The current unversioned recipe normalizes each string, joins the canonical parts with `|`, and stores only the SHA-256 hex digest.
 
 ### Current canonical parts
 

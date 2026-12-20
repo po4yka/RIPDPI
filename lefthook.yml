@@ -17,9 +17,8 @@ pre-commit:
       stage_fixed: true
 
     rust-format:
-      glob: "*.rs"
-      root: "native/rust/"
-      run: cargo fmt --check && (cd network && cargo fmt --check)
+      glob: "{native/rust/**/*.rs,native/rust/network}"
+      run: cd native/rust && cargo fmt --check && (cd network && cargo fmt --check)
 
     no-secrets:
       run: |
@@ -56,23 +55,23 @@ pre-commit:
         fi
 
     architecture-delta:
-      glob: "*.{kt,rs,toml}"
+      glob: "{*.{kt,rs,toml},native/rust/network,external/android-libraries}"
       run: python3 scripts/ci/check_architecture_health.py --staged
 
     comment-ratchet:
-      glob: "{*.{rs,kt,kts,java,py,sh},config/comments/comment-ratchet-baseline.json}"
+      glob: "{*.{rs,kt,kts,java,py,sh},config/comments/comment-ratchet-baseline.json,native/rust/network,external/android-libraries}"
       run: python3 scripts/ci/check_comment_ratchet.py
 
     structure:
-      glob: "{*.{kt,rs},config/static/structure-enforced-scopes.txt,scripts/ci/check_structure.py}"
+      glob: "{*.{kt,rs},config/static/structure-enforced-scopes.txt,scripts/ci/check_structure.py,native/rust/network,external/android-libraries}"
       run: python3 scripts/ci/check_structure.py --check
 
     structure-boundary:
-      glob: "{*.rs,*Cargo.toml,config/static/boundary-enforced-scopes.txt,scripts/ci/check_structure*.py}"
+      glob: "{*.rs,*Cargo.toml,config/static/boundary-enforced-scopes.txt,scripts/ci/check_structure*.py,native/rust/network}"
       run: python3 scripts/ci/check_structure_boundary.py --check
 
     cargo-deny:
-      glob: "{native/rust/Cargo*.toml,native/rust/deny.toml,native/rust/network/Cargo*.toml,native/rust/network/deny.toml}"
+      glob: "{native/rust/Cargo*.toml,native/rust/deny.toml,native/rust/network}"
       run: command -v cargo-deny >/dev/null || exit 0; for manifest in native/rust/Cargo.toml native/rust/network/Cargo.toml; do bash scripts/ci/cargo-guarded.sh cargo deny --locked --manifest-path "$manifest" check advisories bans licenses sources || exit 1; done
 
     advisory-waivers:
@@ -89,12 +88,8 @@ pre-commit:
         bash ../../scripts/ci/cargo-guarded.sh cargo clippy --locked $packages --no-deps --all-targets -- -D warnings
 
     rust-clippy-network:
-      glob: "*.rs"
-      root: "native/rust/network/"
-      run: |
-        packages=$(python3 ../../../scripts/ci/staged_rust_crates.py {staged_files}) || exit 1
-        [ -n "$packages" ] || exit 0
-        bash ../../../scripts/ci/cargo-guarded.sh cargo clippy --locked $packages --no-deps --all-targets -- -D warnings
+      glob: "native/rust/network"
+      run: cd native/rust/network && bash ../../../scripts/ci/cargo-guarded.sh cargo clippy --locked --workspace --all-targets -- -D warnings
 
     design-md:
       glob: "DESIGN.md"
@@ -105,7 +100,7 @@ pre-commit:
       run: bash scripts/ci/check-locale-parity.sh && bash scripts/ci/check-translation-export.sh
 
     native-contracts:
-      glob: "{native/rust/**,**/*.kt}"
+      glob: "{native/rust/**,**/*.kt,external/android-libraries}"
       run: python3 scripts/ci/check_native_architecture_contracts.py
 
     harness-link-audit:
