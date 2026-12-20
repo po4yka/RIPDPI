@@ -39,16 +39,19 @@ import com.poyka.ripdpi.service.routing.attribution.FlowAppAttributionStore
 import com.poyka.ripdpi.service.routing.attribution.FlowAttribution
 import com.poyka.ripdpi.service.routing.attribution.FlowAttributionBridge
 import com.poyka.ripdpi.service.routing.attribution.InvalidUid
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeEnvironment
 import com.poyka.ripdpi.service.runtime.policy.NoOpDirectPathPolicyTelemetryConsumer
 import com.poyka.ripdpi.service.runtime.proxy.ProxyRuntimeSupervisor
+import com.poyka.ripdpi.service.runtime.proxy.ProxyRuntimeSupervisorBundle
 import com.poyka.ripdpi.service.runtime.proxy.ProxyRuntimeSupervisorFactory
 import com.poyka.ripdpi.service.runtime.receipt.RuntimeConfigurationLifecycle
 import com.poyka.ripdpi.service.runtime.receipt.RuntimeStartReceiptPublishers
 import com.poyka.ripdpi.service.runtime.session.DefaultServiceRuntimeRegistry
 import com.poyka.ripdpi.service.runtime.status.ServiceStatusReporter
 import com.poyka.ripdpi.service.runtime.status.ServiceStatusReporterFactory
+import com.poyka.ripdpi.service.runtime.vpn.VpnCoordinatorServices
+import com.poyka.ripdpi.service.runtime.vpn.VpnServiceRuntimeDependencies
 import com.poyka.ripdpi.service.runtime.vpn.VpnServiceRuntimeDnsDependencies
-import com.poyka.ripdpi.service.runtime.vpn.VpnServiceRuntimeRuntimeDependencies
 import com.poyka.ripdpi.service.runtime.vpn.VpnServiceRuntimeStatusDependencies
 import com.poyka.ripdpi.service.runtime.vpn.XrayManagedTunnel
 import com.poyka.ripdpi.service.runtime.vpn.dns.VpnResolverRefreshPlanner
@@ -112,11 +115,11 @@ class ServiceSessionModuleTest {
             val host = TestProxyServiceHost(backgroundScope)
             val dispatchers = testDispatchers()
             val upstreamRelaySupervisor =
-                ProxyServiceSessionModule.provideUpstreamRelaySupervisor(host, relayFactory, dispatchers)
+                ProxySupervisorModule.provideUpstreamRelaySupervisor(host, relayFactory, dispatchers)
             val warpRuntimeSupervisor =
-                ProxyServiceSessionModule.provideWarpRuntimeSupervisor(host, warpFactory, dispatchers)
+                ProxySupervisorModule.provideWarpRuntimeSupervisor(host, warpFactory, dispatchers)
             val proxyRuntimeSupervisor =
-                ProxyServiceSessionModule.provideProxyRuntimeSupervisor(
+                ProxySupervisorModule.provideProxyRuntimeSupervisor(
                     host = host,
                     factory = proxyFactory,
                     networkSnapshotProvider = TestNativeNetworkSnapshotProvider(),
@@ -133,13 +136,13 @@ class ServiceSessionModuleTest {
                     factory = statusFactory,
                 )
             val amneziaWgRuntimeSupervisor =
-                ProxyServiceSessionModule.provideProxyAmneziaWgRuntimeSupervisor(
+                ProxySupervisorModule.provideProxyAmneziaWgRuntimeSupervisor(
                     host = host,
                     factory = NoOpAmneziaWgRuntimeSupervisorFactory(),
                     dispatchers = dispatchers,
                 )
             val supervisors =
-                ProxyServiceSessionModule.provideProxyRuntimeSupervisorBundle(
+                ProxyRuntimeSupervisorBundle(
                     upstreamRelaySupervisor = upstreamRelaySupervisor,
                     warpRuntimeSupervisor = warpRuntimeSupervisor,
                     amneziaWgRuntimeSupervisor = amneziaWgRuntimeSupervisor,
@@ -162,17 +165,21 @@ class ServiceSessionModuleTest {
                         ),
                     selectorListeners = emptySet(),
                     host = host,
-                    connectionPolicyResolver = TestConnectionPolicyResolver(sampleResolution(mode = Mode.Proxy)),
-                    serviceRuntimeRegistry = DefaultServiceRuntimeRegistry(),
-                    rememberedNetworkPolicyStore = TestRememberedNetworkPolicyStore(),
-                    networkHandoverMonitor = TestNetworkHandoverMonitor(),
-                    policyHandoverEventStore = TestPolicyHandoverEventStore(),
-                    permissionWatchdog = TestPermissionWatchdog(),
                     supervisors = supervisors,
                     statusReporter = statusReporter,
                     screenStateObserver = TestScreenStateObserver(),
                     directPathPolicyTelemetryConsumer = NoOpDirectPathPolicyTelemetryConsumer,
                     packetBackendRuntime = LocalPacketBackendRuntime,
+                    environment =
+                        ServiceRuntimeEnvironment(
+                            connectionPolicyResolver =
+                                TestConnectionPolicyResolver(sampleResolution(mode = Mode.Proxy)),
+                            serviceRuntimeRegistry = DefaultServiceRuntimeRegistry(),
+                            rememberedNetworkPolicyStore = TestRememberedNetworkPolicyStore(),
+                            networkHandoverMonitor = TestNetworkHandoverMonitor(),
+                            policyHandoverEventStore = TestPolicyHandoverEventStore(),
+                            permissionWatchdog = TestPermissionWatchdog(),
+                        ),
                 )
 
             assertProxyFactoriesInvoked(proxyFactory, relayFactory, warpFactory, statusFactory, dispatchers)
@@ -186,7 +193,9 @@ class ServiceSessionModuleTest {
     // graph that requires an Android service context.
     @Test
     fun proxySessionModuleDoesNotProvideVpnProtectSocketServer() {
-        val methodNames = ProxyServiceSessionModule::class.java.declaredMethods.map { it.name }
+        val methodNames =
+            listOf(ProxyServiceSessionModule::class, ProxySupervisorModule::class)
+                .flatMap { it.java.declaredMethods.map { method -> method.name } }
         assertTrue(
             "ProxyServiceSessionModule must not have a provideVpnProtectSocketServer method",
             methodNames.none { it.contains("VpnProtect", ignoreCase = true) },
@@ -195,7 +204,9 @@ class ServiceSessionModuleTest {
 
     @Test
     fun proxySessionModuleDoesNotProvideVpnTunnelRuntime() {
-        val methodNames = ProxyServiceSessionModule::class.java.declaredMethods.map { it.name }
+        val methodNames =
+            listOf(ProxyServiceSessionModule::class, ProxySupervisorModule::class)
+                .flatMap { it.java.declaredMethods.map { method -> method.name } }
         assertTrue(
             "ProxyServiceSessionModule must not have a provideVpnTunnelRuntime method",
             methodNames.none { it.contains("VpnTunnel", ignoreCase = true) },
@@ -233,14 +244,7 @@ class ServiceSessionModuleTest {
             val resolver = TestConnectionPolicyResolver(sampleResolution(mode = Mode.VPN))
             val host = TestVpnServiceHost(backgroundScope)
             val dispatchers = testDispatchers()
-            val runtimeDependencies =
-                createVpnRuntimeDependencies(
-                    resolver = resolver,
-                    overrides = overrides,
-                    relayFactory = relayFactory,
-                    warpFactory = warpFactory,
-                    proxyFactory = proxyFactory,
-                )
+            val runtimeDependencies = createVpnRuntimeDependencies(resolver, overrides)
             val statusDependencies = createVpnStatusDependencies(statusFactory)
             val protectSocketServer =
                 VpnProtectSocketServer(
@@ -257,23 +261,23 @@ class ServiceSessionModuleTest {
                     flowAttributionBridge = testFlowAttributionBridge(),
                 )
             val encryptedDnsFailoverController =
-                VpnServiceSessionModule.provideVpnEncryptedDnsFailoverController(
+                VpnCoordinatorModule.provideVpnEncryptedDnsFailoverController(
                     runtimeDependencies = runtimeDependencies,
                     statusDependencies = statusDependencies,
                 )
             val upstreamRelaySupervisor =
-                VpnServiceSessionModule.provideVpnUpstreamRelaySupervisor(host, relayFactory, dispatchers)
+                VpnSupervisorModule.provideVpnUpstreamRelaySupervisor(host, relayFactory, dispatchers)
             val warpRuntimeSupervisor =
-                VpnServiceSessionModule.provideVpnWarpRuntimeSupervisor(host, warpFactory, dispatchers)
+                VpnSupervisorModule.provideVpnWarpRuntimeSupervisor(host, warpFactory, dispatchers)
             val proxyRuntimeSupervisor =
-                VpnServiceSessionModule.provideVpnProxyRuntimeSupervisor(
+                VpnSupervisorModule.provideVpnProxyRuntimeSupervisor(
                     host = host,
                     factory = proxyFactory,
-                    dependencies = runtimeDependencies,
+                    networkSnapshotProvider = TestNativeNetworkSnapshotProvider(),
                     dispatchers = dispatchers,
                 )
             val statusReporter =
-                VpnServiceSessionModule.provideVpnStatusReporter(
+                VpnCoordinatorModule.provideVpnStatusReporter(
                     dependencies = statusDependencies,
                     stateInitializer =
                         ServiceSessionStateInitializer(statusDependencies.serviceStateStore).also {
@@ -282,41 +286,54 @@ class ServiceSessionModuleTest {
                 )
             val vpnProtectFailureMonitor = VpnServiceSessionModule.provideVpnProtectFailureMonitor()
             val coordinator =
-                VpnServiceSessionModule.provideVpnCoordinator(
-                    configurationLifecycle =
-                        RuntimeConfigurationLifecycle(
-                            AppliedRuntimeConfigurationStore(
-                                testRuntimeAppliedReceiptConsumer(
-                                    com.poyka.ripdpi.data
-                                        .testPauseAuthority(),
-                                ),
-                            ),
-                            RuntimeConfigurationIdentityFactory(),
-                        ),
+                VpnCoordinatorModule.provideVpnCoordinator(
                     selectorListeners = emptySet(),
                     host = host,
                     runtimeDependencies = runtimeDependencies,
-                    permissionWatchdog = TestPermissionWatchdog(),
+                    environment =
+                        ServiceRuntimeEnvironment(
+                            connectionPolicyResolver = resolver,
+                            serviceRuntimeRegistry = DefaultServiceRuntimeRegistry(),
+                            rememberedNetworkPolicyStore = TestRememberedNetworkPolicyStore(),
+                            networkHandoverMonitor = TestNetworkHandoverMonitor(),
+                            policyHandoverEventStore = TestPolicyHandoverEventStore(),
+                            permissionWatchdog = TestPermissionWatchdog(),
+                        ),
                     vpnProtectFailureMonitor = vpnProtectFailureMonitor,
                     vpnTunnelRuntime = vpnTunnelRuntime,
                     encryptedDnsFailoverController = encryptedDnsFailoverController,
-                    transportFailoverApplyTracker = TransportFailoverApplyTracker(),
+                    xrayProviderSessionController = buildTestXrayProviderSessionController(vpnTunnelRuntime),
                     services =
                         VpnCoordinatorServices(
-                            upstreamRelaySupervisor = upstreamRelaySupervisor,
-                            warpRuntimeSupervisor = warpRuntimeSupervisor,
-                            amneziaWgRuntimeSupervisor =
-                                VpnServiceSessionModule.provideVpnAmneziaWgRuntimeSupervisor(
-                                    host,
-                                    NoOpAmneziaWgRuntimeSupervisorFactory(),
-                                    dispatchers,
+                            supervisors =
+                                ProxyRuntimeSupervisorBundle(
+                                    upstreamRelaySupervisor = upstreamRelaySupervisor,
+                                    warpRuntimeSupervisor = warpRuntimeSupervisor,
+                                    amneziaWgRuntimeSupervisor =
+                                        VpnSupervisorModule.provideVpnAmneziaWgRuntimeSupervisor(
+                                            host,
+                                            NoOpAmneziaWgRuntimeSupervisorFactory(),
+                                            dispatchers,
+                                        ),
+                                    proxyRuntimeSupervisor = proxyRuntimeSupervisor,
                                 ),
-                            proxyRuntimeSupervisor = proxyRuntimeSupervisor,
+                            configurationLifecycle =
+                                RuntimeConfigurationLifecycle(
+                                    AppliedRuntimeConfigurationStore(
+                                        testRuntimeAppliedReceiptConsumer(
+                                            com.poyka.ripdpi.data
+                                                .testPauseAuthority(),
+                                        ),
+                                    ),
+                                    RuntimeConfigurationIdentityFactory(),
+                                ),
+                            transportFailoverApplyTracker = TransportFailoverApplyTracker(),
+                            appSettingsRepository = runtimeDependencies.appSettingsRepository,
+                            screenStateObserver = TestScreenStateObserver(),
                             autolearnActivationReceiptPublisher = testAutolearnActivationReceiptPublisher(),
                             statusReporter = statusReporter,
                             directPathPolicyTelemetryConsumer = NoOpDirectPathPolicyTelemetryConsumer,
                             packetBackendRuntime = LocalPacketBackendRuntime,
-                            xrayProviderSessionController = buildTestXrayProviderSessionController(vpnTunnelRuntime),
                         ),
                 )
 
@@ -427,28 +444,14 @@ class ServiceSessionModuleTest {
     private fun createVpnRuntimeDependencies(
         resolver: TestConnectionPolicyResolver,
         overrides: TestResolverOverrideStore,
-        relayFactory: RecordingUpstreamRelaySupervisorFactory,
-        warpFactory: RecordingWarpRuntimeSupervisorFactory,
-        proxyFactory: RecordingProxyRuntimeSupervisorFactory,
-    ): VpnServiceRuntimeRuntimeDependencies =
-        VpnServiceRuntimeRuntimeDependencies(
+    ): VpnServiceRuntimeDependencies =
+        VpnServiceRuntimeDependencies(
             appSettingsRepository = TestAppSettingsRepository(AppSettingsSerializer.defaultValue),
             proxyGroupRepository = TestProxyGroupRepository(),
-            connectionPolicyResolver = resolver,
             tun2SocksBridgeFactory = TestTun2SocksBridgeFactory(),
             vpnTunnelSessionProvider = TestVpnTunnelSessionProvider(),
             resolverOverrideStore = overrides,
-            serviceRuntimeRegistry = DefaultServiceRuntimeRegistry(),
-            rememberedNetworkPolicyStore = TestRememberedNetworkPolicyStore(),
-            networkHandoverMonitor = TestNetworkHandoverMonitor(),
-            policyHandoverEventStore = TestPolicyHandoverEventStore(),
-            networkSnapshotProvider = TestNativeNetworkSnapshotProvider(),
             dnsDependencies = createVpnDnsDependencies(resolver, overrides),
-            upstreamRelaySupervisorFactory = relayFactory,
-            warpRuntimeSupervisorFactory = warpFactory,
-            amneziaWgRuntimeSupervisorFactory = NoOpAmneziaWgRuntimeSupervisorFactory(),
-            proxyRuntimeSupervisorFactory = proxyFactory,
-            screenStateObserver = TestScreenStateObserver(),
         )
 
     private fun createVpnDnsDependencies(

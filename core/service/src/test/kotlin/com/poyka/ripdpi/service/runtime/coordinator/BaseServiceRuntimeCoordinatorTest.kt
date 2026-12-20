@@ -2072,15 +2072,18 @@ private class TestCoordinator(
 ) : BaseServiceRuntimeCoordinator<ProxyRuntimeSession>(
         mode = Mode.Proxy,
         host = host,
-        connectionPolicyResolver = resolver,
-        serviceRuntimeRegistry = runtimeRegistry,
-        rememberedNetworkPolicyStore = rememberedStore,
-        networkHandoverMonitor = handoverMonitor,
-        policyHandoverEventStore = handoverEvents,
-        permissionWatchdog = permissionWatchdog,
         ioDispatcher = dispatcher,
         clock = clock,
         selectorListeners = selectorListeners,
+        environment =
+            ServiceRuntimeEnvironment(
+                connectionPolicyResolver = resolver,
+                serviceRuntimeRegistry = runtimeRegistry,
+                rememberedNetworkPolicyStore = rememberedStore,
+                networkHandoverMonitor = handoverMonitor,
+                policyHandoverEventStore = handoverEvents,
+                permissionWatchdog = permissionWatchdog,
+            ),
     ) {
     /** Failure callbacks bound at runtime start, the way supervisor exit handlers are installed. */
     val installedFailureCallbacks = mutableListOf<(FailureReason?) -> Unit>()

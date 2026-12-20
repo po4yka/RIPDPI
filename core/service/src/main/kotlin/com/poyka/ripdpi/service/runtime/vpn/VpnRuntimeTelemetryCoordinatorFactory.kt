@@ -11,6 +11,7 @@ import com.poyka.ripdpi.service.provider.warp.WarpRuntimeSupervisor
 import com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisor
 import com.poyka.ripdpi.service.runtime.policy.DirectPathPolicyTelemetryConsumer
 import com.poyka.ripdpi.service.runtime.proxy.ProxyRuntimeSupervisor
+import com.poyka.ripdpi.service.runtime.proxy.ProxyRuntimeSupervisorBundle
 import com.poyka.ripdpi.service.runtime.session.VpnCoordinatorHost
 import com.poyka.ripdpi.service.runtime.session.VpnRuntimeSession
 import com.poyka.ripdpi.service.runtime.status.ServiceStatusReporter
@@ -32,13 +33,6 @@ internal data class VpnRuntimeTelemetryRuntimePorts(
     val protectFailureMonitor: VpnProtectFailureMonitor,
     val tunnelRuntime: VpnTunnelRuntime,
     val xrayController: XrayProviderSessionController?,
-)
-
-internal data class VpnRuntimeTelemetrySupervisors(
-    val upstreamRelay: UpstreamRelaySupervisor,
-    val warp: WarpRuntimeSupervisor,
-    val amneziaWg: AmneziaWgRuntimeSupervisor,
-    val proxy: ProxyRuntimeSupervisor,
 )
 
 internal data class VpnRuntimeTelemetryReporterPorts(
@@ -65,7 +59,7 @@ internal data class VpnRuntimeTelemetryActions(
 
 internal fun createVpnRuntimeTelemetryCoordinator(
     runtimePorts: VpnRuntimeTelemetryRuntimePorts,
-    supervisors: VpnRuntimeTelemetrySupervisors,
+    supervisors: ProxyRuntimeSupervisorBundle,
     reporterPorts: VpnRuntimeTelemetryReporterPorts,
     state: VpnTelemetryStateAccess,
     actions: VpnRuntimeTelemetryActions,
@@ -83,7 +77,7 @@ internal fun createVpnRuntimeTelemetryCoordinator(
 
 private class VpnRuntimeTelemetryDependencies(
     private val runtimePorts: VpnRuntimeTelemetryRuntimePorts,
-    private val supervisors: VpnRuntimeTelemetrySupervisors,
+    private val supervisors: ProxyRuntimeSupervisorBundle,
     reporterPorts: VpnRuntimeTelemetryReporterPorts,
 ) : VpnTelemetryRuntimeDependencies {
     override val host: VpnCoordinatorHost = runtimePorts.host
@@ -91,10 +85,10 @@ private class VpnRuntimeTelemetryDependencies(
     override val mutex: Mutex = runtimePorts.mutex
     override val vpnProtectFailureMonitor: VpnProtectFailureMonitor = runtimePorts.protectFailureMonitor
     override val vpnTunnelRuntime: VpnTunnelRuntime = runtimePorts.tunnelRuntime
-    override val upstreamRelaySupervisor: UpstreamRelaySupervisor = supervisors.upstreamRelay
-    override val warpRuntimeSupervisor: WarpRuntimeSupervisor = supervisors.warp
-    override val amneziaWgRuntimeSupervisor: AmneziaWgRuntimeSupervisor = supervisors.amneziaWg
-    override val proxyRuntimeSupervisor: ProxyRuntimeSupervisor = supervisors.proxy
+    override val upstreamRelaySupervisor: UpstreamRelaySupervisor = supervisors.upstreamRelaySupervisor
+    override val warpRuntimeSupervisor: WarpRuntimeSupervisor = supervisors.warpRuntimeSupervisor
+    override val amneziaWgRuntimeSupervisor: AmneziaWgRuntimeSupervisor = supervisors.amneziaWgRuntimeSupervisor
+    override val proxyRuntimeSupervisor: ProxyRuntimeSupervisor = supervisors.proxyRuntimeSupervisor
     override val screenStateObserver: ScreenStateObserver = reporterPorts.screenStateObserver
     override val xrayController: XrayProviderSessionController? = runtimePorts.xrayController
     override val telemetryReporter =

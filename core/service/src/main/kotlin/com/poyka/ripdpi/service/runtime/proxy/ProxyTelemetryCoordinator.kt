@@ -6,8 +6,6 @@ import com.poyka.ripdpi.data.status.RuntimeTelemetryOutcome
 import com.poyka.ripdpi.data.status.ServiceStatus
 import com.poyka.ripdpi.data.status.toStatus
 import com.poyka.ripdpi.service.platform.device.ScreenStateObserver
-import com.poyka.ripdpi.service.provider.warp.WarpRuntimeSupervisor
-import com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisor
 import com.poyka.ripdpi.service.runtime.policy.DirectPathPolicyTelemetryConsumer
 import com.poyka.ripdpi.service.runtime.session.ProxyRuntimeSession
 import com.poyka.ripdpi.service.runtime.status.ServiceStatusReporter
@@ -24,9 +22,7 @@ import java.util.concurrent.atomic.AtomicReference
 
 internal class ProxyTelemetryCoordinator(
     private val host: ServiceCoordinatorHost,
-    private val upstreamRelaySupervisor: UpstreamRelaySupervisor,
-    private val warpRuntimeSupervisor: WarpRuntimeSupervisor,
-    private val proxyRuntimeSupervisor: ProxyRuntimeSupervisor,
+    private val supervisors: ProxyRuntimeSupervisorBundle,
     private val statusReporter: ServiceStatusReporter,
     private val screenStateObserver: ScreenStateObserver,
     private val directPathPolicyTelemetryConsumer: DirectPathPolicyTelemetryConsumer,
@@ -66,17 +62,17 @@ internal class ProxyTelemetryCoordinator(
     private fun newEvidenceCollector(): DataPlaneEvidenceCollector =
         DataPlaneEvidenceCollector(
             mode = Mode.Proxy,
-            proxyEvidenceProvider = proxyRuntimeSupervisor::pollForwardingEvidence,
+            proxyEvidenceProvider = supervisors.proxyRuntimeSupervisor::pollForwardingEvidence,
         )
 
     private suspend fun pollCurrentTelemetry(
         evidenceCollector: DataPlaneEvidenceCollector,
         finalCapture: Boolean = false,
     ): VpnTelemetrySnapshot {
-        val proxyPoll = proxyRuntimeSupervisor.pollTelemetryAndForwardingEvidence()
+        val proxyPoll = supervisors.proxyRuntimeSupervisor.pollTelemetryAndForwardingEvidence()
         val proxyTelemetryOutcome = proxyPoll.telemetry
-        val relayTelemetryOutcome = upstreamRelaySupervisor.pollTelemetry()
-        val warpTelemetryOutcome = warpRuntimeSupervisor.pollTelemetry()
+        val relayTelemetryOutcome = supervisors.upstreamRelaySupervisor.pollTelemetry()
+        val warpTelemetryOutcome = supervisors.warpRuntimeSupervisor.pollTelemetry()
         val snapshot =
             VpnTelemetrySnapshot(
                 proxyTelemetry = proxyTelemetryOutcome.snapshotOrIdle(source = "proxy"),

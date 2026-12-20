@@ -1,60 +1,39 @@
 package com.poyka.ripdpi.service.runtime.vpn
 
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.diagnostics.store.RememberedNetworkPolicyStore
 import com.poyka.ripdpi.data.dns.ResolverOverrideStore
-import com.poyka.ripdpi.data.network.NetworkFingerprint
-import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEventStore
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.ServiceStatus
 import com.poyka.ripdpi.data.status.blocksTrafficOnEngineFailure
 import com.poyka.ripdpi.data.status.classifyFailureReason
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopGuard
-import com.poyka.ripdpi.service.lifecycle.permission.PermissionWatchdog
-import com.poyka.ripdpi.service.packetbackend.LocalPacketBackendRuntime
-import com.poyka.ripdpi.service.packetbackend.PacketBackendRuntime
-import com.poyka.ripdpi.service.platform.device.ScreenStateObserver
 import com.poyka.ripdpi.service.platform.device.ServiceClock
 import com.poyka.ripdpi.service.platform.device.SystemServiceClock
-import com.poyka.ripdpi.service.platform.network.NetworkHandoverMonitor
 import com.poyka.ripdpi.service.platform.supervision.RuntimeCleanupPendingException
 import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
-import com.poyka.ripdpi.service.policy.ConnectionPolicyResolver
 import com.poyka.ripdpi.service.policy.applied.RuntimeStartEvidence
 import com.poyka.ripdpi.service.protect.VpnProtectFailureMonitor
-import com.poyka.ripdpi.service.provider.awg.AmneziaWgRuntimeSupervisor
-import com.poyka.ripdpi.service.provider.warp.WarpRuntimeSupervisor
-import com.poyka.ripdpi.service.relay.model.TransportFailoverApplyTracker
 import com.poyka.ripdpi.service.relay.model.TransportFailoverTarget
 import com.poyka.ripdpi.service.relay.model.startWindowMillis
 import com.poyka.ripdpi.service.relay.selector.SelectorRuntimeLifecycleListener
 import com.poyka.ripdpi.service.relay.supervisor.InitialRelayRacePolicy
-import com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisor
 import com.poyka.ripdpi.service.runtime.coordinator.BaseServiceRuntimeCoordinator
 import com.poyka.ripdpi.service.runtime.coordinator.RuntimeStartTransaction
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeEnvironment
 import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeHandoverHooks
 import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeModeHooks
 import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimePermissionHooks
 import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeStartHooks
 import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeStatusHooks
 import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeStopHooks
-import com.poyka.ripdpi.service.runtime.coordinator.TelemetryJobReplacer
-import com.poyka.ripdpi.service.runtime.policy.DirectPathPolicyTelemetryConsumer
-import com.poyka.ripdpi.service.runtime.policy.NoOpDirectPathPolicyTelemetryConsumer
-import com.poyka.ripdpi.service.runtime.proxy.ProxyRuntimeSupervisor
-import com.poyka.ripdpi.service.runtime.proxy.SharedProxyRuntimeStack
-import com.poyka.ripdpi.service.runtime.receipt.AutolearnActivationReceiptPublisher
-import com.poyka.ripdpi.service.runtime.receipt.RuntimeConfigurationLifecycle
 import com.poyka.ripdpi.service.runtime.receipt.completion
 import com.poyka.ripdpi.service.runtime.receipt.starting
-import com.poyka.ripdpi.service.runtime.session.ServiceRuntimeRegistry
 import com.poyka.ripdpi.service.runtime.session.VpnCoordinatorHost
 import com.poyka.ripdpi.service.runtime.session.VpnRuntimeSession
+import com.poyka.ripdpi.service.runtime.session.toActiveConnectionPolicy
 import com.poyka.ripdpi.service.runtime.status.ServiceStatusPublication
-import com.poyka.ripdpi.service.runtime.status.ServiceStatusReporter
 import com.poyka.ripdpi.service.runtime.vpn.dns.VpnDnsPolicyCoordinator
 import com.poyka.ripdpi.service.runtime.vpn.dns.VpnResolverRefreshPlanner
 import com.poyka.ripdpi.service.runtime.vpn.telemetry.VpnTunnelRefreshCallbacks
@@ -77,39 +56,21 @@ import kotlinx.coroutines.withTimeout
  * running VPN session and drives start / stop / handover. The coordinator
  * (DI-wiring) half of the `service` layer over the `services` implementations.
  */
-@Suppress("LongParameterList", "TooManyFunctions")
 internal class VpnServiceRuntimeCoordinator(
     vpnHost: VpnCoordinatorHost,
-    connectionPolicyResolver: ConnectionPolicyResolver,
+    environment: ServiceRuntimeEnvironment,
+    private val services: VpnCoordinatorServices,
     private val resolverOverrideStore: ResolverOverrideStore,
-    serviceRuntimeRegistry: ServiceRuntimeRegistry,
-    rememberedNetworkPolicyStore: RememberedNetworkPolicyStore,
-    networkHandoverMonitor: NetworkHandoverMonitor,
-    policyHandoverEventStore: PolicyHandoverEventStore,
-    permissionWatchdog: PermissionWatchdog,
     private val vpnProtectFailureMonitor: VpnProtectFailureMonitor,
     private val vpnTunnelRuntime: VpnTunnelRuntime,
     private val resolverRefreshPlanner: VpnResolverRefreshPlanner,
     private val encryptedDnsFailoverController: VpnEncryptedDnsFailoverController,
-    private val upstreamRelaySupervisor: UpstreamRelaySupervisor,
-    private val warpRuntimeSupervisor: WarpRuntimeSupervisor,
-    private val amneziaWgRuntimeSupervisor: AmneziaWgRuntimeSupervisor,
-    private val proxyRuntimeSupervisor: ProxyRuntimeSupervisor,
-    private val autolearnActivationReceiptPublisher: AutolearnActivationReceiptPublisher,
-    private val statusReporter: ServiceStatusReporter,
-    private val appSettingsRepository: AppSettingsRepository,
-    private val configurationLifecycle: RuntimeConfigurationLifecycle,
-    private val transportFailoverApplyTracker: TransportFailoverApplyTracker,
-    private val screenStateObserver: ScreenStateObserver,
-    private val directPathPolicyTelemetryConsumer:
-        DirectPathPolicyTelemetryConsumer = NoOpDirectPathPolicyTelemetryConsumer,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     clock: ServiceClock = SystemServiceClock,
     private val transportFailoverRuntimeTimeoutMillis: Long = 60_000L,
-    private val packetBackendRuntime: PacketBackendRuntime = LocalPacketBackendRuntime,
     /**
      * Optional embedded-Xray provider seam. Null when the provider is not wired;
-     * non-null in production (provided by `VpnServiceSessionModule`). It only
+     * non-null in production (provided by `XrayProviderSessionModule`). It only
      * takes over when the durable selection is Xray — the native path is
      * untouched otherwise.
      */
@@ -119,26 +80,18 @@ internal class VpnServiceRuntimeCoordinator(
 ) : BaseServiceRuntimeCoordinator<VpnRuntimeSession>(
         mode = Mode.VPN,
         host = vpnHost,
-        connectionPolicyResolver = connectionPolicyResolver,
-        serviceRuntimeRegistry = serviceRuntimeRegistry,
-        rememberedNetworkPolicyStore = rememberedNetworkPolicyStore,
-        networkHandoverMonitor = networkHandoverMonitor,
-        policyHandoverEventStore = policyHandoverEventStore,
-        permissionWatchdog = permissionWatchdog,
+        environment = environment,
         ioDispatcher = ioDispatcher,
         clock = clock,
         selectorListeners = selectorListeners,
     ) {
     private val log = Logger.withTag(LogTags.SERVICE)
 
-    private val proxyRuntimeStack =
-        SharedProxyRuntimeStack(
-            upstreamRelaySupervisor = upstreamRelaySupervisor,
-            warpRuntimeSupervisor = warpRuntimeSupervisor,
-            amneziaWgRuntimeSupervisor = amneziaWgRuntimeSupervisor,
-            proxyRuntimeSupervisor = proxyRuntimeSupervisor,
-            clearForeignRelayFailed = statusReporter::clearForeignRelayFailed,
-        )
+    private val statusReporter = services.statusReporter
+    private val configurationLifecycle = services.configurationLifecycle
+    private val transportFailoverApplyTracker = services.transportFailoverApplyTracker
+    private val packetBackendRuntime = services.packetBackendRuntime
+    private val proxyRuntimeStack = services.proxyRuntimeStack
     private val dnsPolicyCoordinator =
         VpnDnsPolicyCoordinator(
             resolverRefreshPlanner = resolverRefreshPlanner,
@@ -147,20 +100,10 @@ internal class VpnServiceRuntimeCoordinator(
     private val permissionRevocationHandler =
         VpnPermissionRevocationHandler(
             isLocalNetworkDependent = {
-                runtimeSession?.localNetworkDependent == true || upstreamRelaySupervisor.localNetworkDependent
+                runtimeSession?.localNetworkDependent == true ||
+                    services.supervisors.upstreamRelaySupervisor.localNetworkDependent
             },
             failAndStop = ::failAndStopFromCallback,
-        )
-
-    // Each start installs exit callbacks bound to the session it starts the supervisors for.
-    private fun supervisorExitHandlerFor(session: VpnRuntimeSession) =
-        VpnSupervisorExitHandler(
-            proxyRuntimeStack = proxyRuntimeStack,
-            upstreamRelaySupervisor = upstreamRelaySupervisor,
-            warpRuntimeSupervisor = warpRuntimeSupervisor,
-            amneziaWgRuntimeSupervisor = amneziaWgRuntimeSupervisor,
-            markForeignRelayFailed = statusReporter::markForeignRelayFailed,
-            failAndStop = { reason -> failAndStopFromCallback(session.runtimeId, reason, engineFailure = true) },
         )
 
     private val runtimeCompositionCoordinator =
@@ -168,7 +111,12 @@ internal class VpnServiceRuntimeCoordinator(
             proxyRuntimeStack = proxyRuntimeStack,
             packetBackendRuntime = packetBackendRuntime,
             vpnTunnelRuntime = vpnTunnelRuntime,
-            supervisorExitHandlerFor = ::supervisorExitHandlerFor,
+            // Each start installs exit callbacks bound to the session it starts the supervisors for.
+            supervisorExitHandlerFor = { session ->
+                services.exitHandler { reason ->
+                    failAndStopFromCallback(session.runtimeId, reason, engineFailure = true)
+                }
+            },
             applyActiveConnectionPolicy = ::applyActiveConnectionPolicy,
             providerController = xrayProviderSessionController,
             initialRelayRacePolicy = initialRelayRacePolicy,
@@ -196,18 +144,12 @@ internal class VpnServiceRuntimeCoordinator(
                     tunnelRuntime = vpnTunnelRuntime,
                     xrayController = xrayProviderSessionController,
                 ),
-            supervisors =
-                VpnRuntimeTelemetrySupervisors(
-                    upstreamRelay = upstreamRelaySupervisor,
-                    warp = warpRuntimeSupervisor,
-                    amneziaWg = amneziaWgRuntimeSupervisor,
-                    proxy = proxyRuntimeSupervisor,
-                ),
+            supervisors = services.supervisors,
             reporterPorts =
                 VpnRuntimeTelemetryReporterPorts(
                     statusReporter = statusReporter,
-                    screenStateObserver = screenStateObserver,
-                    directPathPolicyTelemetryConsumer = directPathPolicyTelemetryConsumer,
+                    screenStateObserver = services.screenStateObserver,
+                    directPathPolicyTelemetryConsumer = services.directPathPolicyTelemetryConsumer,
                 ),
             state = telemetryState,
             actions =
@@ -306,17 +248,24 @@ internal class VpnServiceRuntimeCoordinator(
             serviceLabel = "VPN",
             startHooks =
                 ServiceRuntimeStartHooks(
-                    createRuntimeSession = ::createRuntimeSession,
+                    createRuntimeSession = { VpnRuntimeSession() },
                     resolveInitialConnectionPolicy = ::resolveInitialConnectionPolicy,
                     applyActiveConnectionPolicy = ::applyActiveConnectionPolicy,
-                    startResolvedRuntime = ::startResolvedRuntime,
+                    startResolvedRuntime = { session, resolution ->
+                        configurationLifecycle.starting(session) {
+                            runtimeCompositionCoordinator.start(session, resolution)
+                        }
+                    },
                     evidencePublication =
                         com.poyka.ripdpi.service.runtime.coordinator.RuntimeStartEvidencePublication(
                             publish = ::publishRuntimeStartEvidence,
                             complete = configurationLifecycle.completion(clock),
                             publishCaptured = configurationLifecycle::publishIfCurrent,
                         ),
-                    startModeTelemetryUpdates = ::startModeTelemetryUpdates,
+                    startModeTelemetryUpdates = { replaceTelemetryJob ->
+                        telemetryCoordinator.start(tunnelRefreshCoordinator, replaceTelemetryJob)
+                        monitorPacketBackend(packetBackendRuntime, ::retainProviderFailClosedBarrierIfActiveLocked)
+                    },
                 ),
             stopHooks =
                 ServiceRuntimeStopHooks(
@@ -325,11 +274,22 @@ internal class VpnServiceRuntimeCoordinator(
                         runtimeCompositionCoordinator.stop(skipRuntimeShutdown)
                     },
                     captureFinalTelemetry = telemetryCoordinator::captureFinalTelemetry,
-                    onAfterStopCleanup = ::onAfterStopCleanup,
+                    onAfterStopCleanup = { session ->
+                        telemetryCoordinator.stopProtectFailureMonitoring()
+                        resolverOverrideStore.clear()
+                        runtimeCompositionCoordinator.resetAfterStop(session)
+                    },
                 ),
             handoverHooks =
                 ServiceRuntimeHandoverHooks(
-                    resolveConnectionPolicy = ::resolveHandoverConnectionPolicy,
+                    resolveConnectionPolicy = { fingerprint, handoverClassification ->
+                        connectionPolicyResolver.resolve(
+                            mode = Mode.VPN,
+                            resolverOverride = resolverOverrideStore.override.value,
+                            fingerprint = fingerprint,
+                            handoverClassification = handoverClassification,
+                        )
+                    },
                     restartAfterHandover = ::restartAfterHandover,
                     classifyFailure = ::classifyRuntimeFailure,
                     retainFailClosedAfterExhaustion = {
@@ -340,32 +300,31 @@ internal class VpnServiceRuntimeCoordinator(
                 ),
             statusHooks =
                 ServiceRuntimeStatusHooks(
-                    publishConnected = ::publishConnected,
-                    reportConnected = ::reportConnected,
+                    publishConnected = {
+                        status = ServiceStatus.Connected
+                        statusReporter.publishConnectedState()
+                    },
+                    reportConnected = {
+                        reportStatusEffects(
+                            ServiceStatus.Connected,
+                            null,
+                            ServiceStatusPublication.ConnectedAlreadyPublished,
+                        )
+                    },
                     updateStatus = { status, reason -> updateStatus(status, reason) },
                     classifyStartupFailure = ::classifyRuntimeFailure,
-                    reportCallbackFailure = ::reportCallbackFailure,
+                    reportCallbackFailure = { reason ->
+                        runtimeSession?.revokeInPathLease()
+                        reportStatusEffects(ServiceStatus.Failed, reason, ServiceStatusPublication.Apply)
+                    },
                 ),
             permissionHooks = ServiceRuntimePermissionHooks(permissionRevocationHandler::handle),
         )
-
-    private fun createRuntimeSession(): VpnRuntimeSession = VpnRuntimeSession()
 
     private suspend fun resolveInitialConnectionPolicy(): ConnectionPolicyResolution =
         connectionPolicyResolver.resolve(
             mode = Mode.VPN,
             resolverOverride = resolverOverrideStore.override.value,
-        )
-
-    private suspend fun resolveHandoverConnectionPolicy(
-        fingerprint: NetworkFingerprint,
-        handoverClassification: String,
-    ): ConnectionPolicyResolution =
-        connectionPolicyResolver.resolve(
-            mode = Mode.VPN,
-            resolverOverride = resolverOverrideStore.override.value,
-            fingerprint = fingerprint,
-            handoverClassification = handoverClassification,
         )
 
     private suspend fun applyActiveConnectionPolicy(
@@ -377,20 +336,13 @@ internal class VpnServiceRuntimeCoordinator(
         configurationLifecycle.begin(session, resolution, restartReason)
         session.localNetworkDependent = resolution.localNetworkDependent
         session.updateActiveConnectionPolicy(
-            resolution.toVpnActiveConnectionPolicy(
+            resolution.toActiveConnectionPolicy(
+                mode = Mode.VPN,
                 restartReason = restartReason,
                 appliedAt = appliedAt,
             ),
         )
     }
-
-    private suspend fun startResolvedRuntime(
-        session: VpnRuntimeSession,
-        resolution: ConnectionPolicyResolution,
-    ): RuntimeStartEvidence =
-        configurationLifecycle.starting(session) {
-            runtimeCompositionCoordinator.start(session, resolution)
-        }
 
     private suspend fun publishRuntimeStartEvidence(
         session: VpnRuntimeSession,
@@ -398,7 +350,7 @@ internal class VpnServiceRuntimeCoordinator(
         evidence: RuntimeStartEvidence,
     ) {
         if (evidence !is RuntimeStartEvidence.ProxySnapshot) return
-        autolearnActivationReceiptPublisher.publish(
+        services.autolearnActivationReceiptPublisher.publish(
             session = session,
             resolution = resolution,
             evidence = evidence,
@@ -416,11 +368,6 @@ internal class VpnServiceRuntimeCoordinator(
     override fun onDestroy() {
         xrayProviderSessionController?.closeServiceOwner()
         super.onDestroy()
-    }
-
-    private fun startModeTelemetryUpdates(replaceTelemetryJob: TelemetryJobReplacer) {
-        telemetryCoordinator.start(tunnelRefreshCoordinator, replaceTelemetryJob)
-        monitorPacketBackend(packetBackendRuntime, ::retainProviderFailClosedBarrierIfActiveLocked)
     }
 
     override suspend fun reloadResolvedRuntime(
@@ -617,36 +564,33 @@ internal class VpnServiceRuntimeCoordinator(
         requestId: Long,
         expectedTarget: TransportFailoverTarget,
     ): TransportFailoverPreparation? {
-        val session = currentTransportFailoverSession(requestId)
-        val resolution =
-            session?.let {
-                resolveVpnTransportFailoverPolicy(
-                    requestId,
-                    expectedTarget,
-                    transportFailoverApplyTracker,
-                    ::resolveInitialConnectionPolicy,
-                )
-            }
-        return if (
-            session != null &&
-            resolution != null &&
-            transportFailoverApplyTracker.claimApplying(requestId)
-        ) {
-            TransportFailoverPreparation(session, resolution)
-        } else {
-            if (session != null && resolution != null) {
-                log.i { "Ignoring stale transport failover request=$requestId before runtime mutation" }
-            }
-            null
-        }
-    }
-
-    private fun currentTransportFailoverSession(requestId: Long): VpnRuntimeSession? {
         val session = runtimeSession
-        if (status == ServiceStatus.Connected && !stopping && session != null) return session
-        log.w { "Ignoring transport failover restart while VPN runtime is not connected" }
-        transportFailoverApplyTracker.recordRollbackSafeFailure(requestId)
-        return null
+        if (status != ServiceStatus.Connected || stopping || session == null) {
+            log.w { "Ignoring transport failover restart while VPN runtime is not connected" }
+            transportFailoverApplyTracker.recordRollbackSafeFailure(requestId)
+            return null
+        }
+        val resolution =
+            resolveVpnTransportFailoverPolicy(
+                requestId,
+                expectedTarget,
+                transportFailoverApplyTracker,
+                ::resolveInitialConnectionPolicy,
+            )
+        return when {
+            resolution == null -> {
+                null
+            }
+
+            transportFailoverApplyTracker.claimApplying(requestId) -> {
+                TransportFailoverPreparation(session, resolution)
+            }
+
+            else -> {
+                log.i { "Ignoring stale transport failover request=$requestId before runtime mutation" }
+                null
+            }
+        }
     }
 
     private suspend fun updateFailedStatusAfterRetainingProviderBarrier(
@@ -689,15 +633,10 @@ internal class VpnServiceRuntimeCoordinator(
         }
     }
 
-    private fun reportCallbackFailure(failureReason: FailureReason) {
-        runtimeSession?.revokeInPathLease()
-        reportStatusEffects(ServiceStatus.Failed, failureReason, ServiceStatusPublication.Apply)
-    }
-
     override suspend fun beforeCallbackFailureStop() = retainProviderFailClosedBarrierIfActiveLocked()
 
     override suspend fun shouldRetainBarrierOnEngineFailure(): Boolean =
-        appSettingsRepository.snapshot().blocksTrafficOnEngineFailure()
+        services.appSettingsRepository.snapshot().blocksTrafficOnEngineFailure()
 
     private fun updateStatus(
         newStatus: ServiceStatus,
@@ -719,18 +658,6 @@ internal class VpnServiceRuntimeCoordinator(
         reportStatusEffects(newStatus, failureReason, publication)
     }
 
-    private fun publishConnected() {
-        status = ServiceStatus.Connected
-        statusReporter.publishConnectedState()
-    }
-
-    private fun reportConnected() =
-        reportStatusEffects(
-            ServiceStatus.Connected,
-            null,
-            ServiceStatusPublication.ConnectedAlreadyPublished,
-        )
-
     private fun reportStatusEffects(
         newStatus: ServiceStatus,
         failureReason: FailureReason?,
@@ -747,13 +674,7 @@ internal class VpnServiceRuntimeCoordinator(
             xrayProviderSnapshot = xrayProviderSessionController?.currentSnapshotOrNull(),
         )
     }
-
-    private fun classifyRuntimeFailure(error: Exception): FailureReason =
-        classifyFailureReason(error, isTunnelContext = true)
-
-    private fun onAfterStopCleanup(session: VpnRuntimeSession?) {
-        telemetryCoordinator.stopProtectFailureMonitoring()
-        resolverOverrideStore.clear()
-        runtimeCompositionCoordinator.resetAfterStop(session)
-    }
 }
+
+private fun classifyRuntimeFailure(error: Exception): FailureReason =
+    classifyFailureReason(error, isTunnelContext = true)

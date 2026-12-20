@@ -13,6 +13,7 @@ import com.poyka.ripdpi.service.provider.awg.ActiveAwgRuntimeRegistry
 import com.poyka.ripdpi.service.provider.awg.AmneziaWgRuntimeSupervisor
 import com.poyka.ripdpi.service.provider.warp.WarpRuntimeSupervisor
 import com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisor
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeEnvironment
 import com.poyka.ripdpi.service.runtime.receipt.AutolearnActivationRecorder
 import com.poyka.ripdpi.service.runtime.receipt.RuntimeConfigurationLifecycle
 import com.poyka.ripdpi.service.runtime.session.DefaultServiceRuntimeRegistry
@@ -121,15 +122,6 @@ class ProxyServiceLocalNetworkRevocationTest {
                         RuntimeConfigurationIdentityFactory(),
                     ),
                 host = TestProxyServiceHost(backgroundScope),
-                connectionPolicyResolver =
-                    TestConnectionPolicyResolver(
-                        sampleResolution(mode = Mode.Proxy, localNetworkDependent = localNetworkDependent),
-                    ),
-                serviceRuntimeRegistry = runtimeRegistry,
-                rememberedNetworkPolicyStore = TestRememberedNetworkPolicyStore(),
-                networkHandoverMonitor = TestNetworkHandoverMonitor(),
-                policyHandoverEventStore = TestPolicyHandoverEventStore(),
-                permissionWatchdog = permissionWatchdog,
                 supervisors = proxySupervisors(dispatcher),
                 autolearnActivationReceiptPublisher =
                     testAutolearnActivationReceiptPublisher(AutolearnActivationRecorder { _ -> }),
@@ -149,6 +141,18 @@ class ProxyServiceLocalNetworkRevocationTest {
                 screenStateObserver = TestScreenStateObserver(),
                 ioDispatcher = dispatcher,
                 clock = TestServiceClock(now = 1_000L),
+                environment =
+                    ServiceRuntimeEnvironment(
+                        connectionPolicyResolver =
+                            TestConnectionPolicyResolver(
+                                sampleResolution(mode = Mode.Proxy, localNetworkDependent = localNetworkDependent),
+                            ),
+                        serviceRuntimeRegistry = runtimeRegistry,
+                        rememberedNetworkPolicyStore = TestRememberedNetworkPolicyStore(),
+                        networkHandoverMonitor = TestNetworkHandoverMonitor(),
+                        policyHandoverEventStore = TestPolicyHandoverEventStore(),
+                        permissionWatchdog = permissionWatchdog,
+                    ),
             )
         return Env(commands, coordinator, store, runtimeRegistry, permissionWatchdog)
     }

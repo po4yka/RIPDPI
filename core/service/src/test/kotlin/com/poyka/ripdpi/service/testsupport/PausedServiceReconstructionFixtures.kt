@@ -30,6 +30,7 @@ import com.poyka.ripdpi.service.provider.warp.WarpRuntimeSupervisor
 import com.poyka.ripdpi.service.relay.model.TransportFailoverApplyTracker
 import com.poyka.ripdpi.service.relay.selector.SelectorRuntimeLifecycleListener
 import com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisor
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeEnvironment
 import com.poyka.ripdpi.service.runtime.policy.RecoveryOnlyProfileMutationCoordinator
 import com.poyka.ripdpi.service.runtime.proxy.ProxyRuntimeSupervisor
 import com.poyka.ripdpi.service.runtime.proxy.ProxyRuntimeSupervisorBundle
@@ -134,12 +135,6 @@ internal fun pausedProxyCoordinator(
         )
     return ProxyServiceRuntimeCoordinator(
         host = service,
-        connectionPolicyResolver = TestConnectionPolicyResolver(sampleResolution(mode = Mode.Proxy)),
-        serviceRuntimeRegistry = DefaultServiceRuntimeRegistry(),
-        rememberedNetworkPolicyStore = TestRememberedNetworkPolicyStore(),
-        networkHandoverMonitor = TestNetworkHandoverMonitor(),
-        policyHandoverEventStore = TestPolicyHandoverEventStore(),
-        permissionWatchdog = TestPermissionWatchdog(),
         supervisors = supervisors,
         autolearnActivationReceiptPublisher = testAutolearnActivationReceiptPublisher(),
         statusReporter =
@@ -164,6 +159,15 @@ internal fun pausedProxyCoordinator(
         ioDispatcher = dispatcher,
         clock = TestServiceClock(1_000),
         packetBackendRuntime = LocalPacketBackendRuntime,
+        environment =
+            ServiceRuntimeEnvironment(
+                connectionPolicyResolver = TestConnectionPolicyResolver(sampleResolution(mode = Mode.Proxy)),
+                serviceRuntimeRegistry = DefaultServiceRuntimeRegistry(),
+                rememberedNetworkPolicyStore = TestRememberedNetworkPolicyStore(),
+                networkHandoverMonitor = TestNetworkHandoverMonitor(),
+                policyHandoverEventStore = TestPolicyHandoverEventStore(),
+                permissionWatchdog = TestPermissionWatchdog(),
+            ),
     )
 }
 

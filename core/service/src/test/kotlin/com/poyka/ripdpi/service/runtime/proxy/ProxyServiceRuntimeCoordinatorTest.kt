@@ -31,6 +31,7 @@ import com.poyka.ripdpi.service.provider.awg.AmneziaWgRuntimeSupervisor
 import com.poyka.ripdpi.service.provider.warp.WarpRuntimeSupervisor
 import com.poyka.ripdpi.service.relay.supervisor.RelayActiveProbeResult
 import com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisor
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeEnvironment
 import com.poyka.ripdpi.service.runtime.receipt.AutolearnActivationReceipt
 import com.poyka.ripdpi.service.runtime.receipt.AutolearnActivationRecorder
 import com.poyka.ripdpi.service.runtime.receipt.RuntimeConfigurationLifecycle
@@ -893,6 +894,23 @@ private data class StaleReplacementEnv(
     suspend fun startCaptured() = commands.start(runtimeRegistry.current(Mode.Proxy) != null) { coordinator.start() }
 }
 
+private fun proxyStatusReporter(
+    store: TestServiceStateStore,
+    fingerprintProvider: TestNetworkFingerprintProvider,
+): ServiceStatusReporter =
+    ServiceStatusReporter(
+        mode = Mode.Proxy,
+        sender = com.poyka.ripdpi.data.status.Sender.Proxy,
+        serviceStateStore = store,
+        networkFingerprintProvider = fingerprintProvider,
+        telemetryFingerprintHasher = TestTelemetryFingerprintHasher(),
+        runtimeExperimentSelectionProvider =
+            object : RuntimeExperimentSelectionProvider {
+                override fun current(): RuntimeExperimentSelection = RuntimeExperimentSelection()
+            },
+        clock = TestServiceClock(now = 1_000L),
+    )
+
 private fun TestScope.buildStaleReplacementCoordinator(
     commands: TestRuntimeCommandSource,
     dispatcher: kotlinx.coroutines.CoroutineDispatcher,
@@ -914,12 +932,6 @@ private fun TestScope.buildStaleReplacementCoordinator(
                 RuntimeConfigurationIdentityFactory(),
             ),
         host = TestProxyServiceHost(backgroundScope),
-        connectionPolicyResolver = resolver,
-        serviceRuntimeRegistry = runtimeRegistry,
-        rememberedNetworkPolicyStore = TestRememberedNetworkPolicyStore(),
-        networkHandoverMonitor = handoverMonitor,
-        policyHandoverEventStore = TestPolicyHandoverEventStore(),
-        permissionWatchdog = TestPermissionWatchdog(),
         supervisors =
             ProxyRuntimeSupervisorBundle(
                 upstreamRelaySupervisor =
@@ -960,22 +972,19 @@ private fun TestScope.buildStaleReplacementCoordinator(
                     ),
             ),
         autolearnActivationReceiptPublisher = testAutolearnActivationReceiptPublisher(),
-        statusReporter =
-            ServiceStatusReporter(
-                mode = Mode.Proxy,
-                sender = com.poyka.ripdpi.data.status.Sender.Proxy,
-                serviceStateStore = store,
-                networkFingerprintProvider = TestNetworkFingerprintProvider(initialFingerprint),
-                telemetryFingerprintHasher = TestTelemetryFingerprintHasher(),
-                runtimeExperimentSelectionProvider =
-                    object : RuntimeExperimentSelectionProvider {
-                        override fun current(): RuntimeExperimentSelection = RuntimeExperimentSelection()
-                    },
-                clock = TestServiceClock(now = 1_000L),
-            ),
+        statusReporter = proxyStatusReporter(store, TestNetworkFingerprintProvider(initialFingerprint)),
         screenStateObserver = TestScreenStateObserver(),
         ioDispatcher = dispatcher,
         clock = TestServiceClock(now = 1_000L),
+        environment =
+            ServiceRuntimeEnvironment(
+                connectionPolicyResolver = resolver,
+                serviceRuntimeRegistry = runtimeRegistry,
+                rememberedNetworkPolicyStore = TestRememberedNetworkPolicyStore(),
+                networkHandoverMonitor = handoverMonitor,
+                policyHandoverEventStore = TestPolicyHandoverEventStore(),
+                permissionWatchdog = TestPermissionWatchdog(),
+            ),
     )
 
 private fun TestScope.buildStaleReplacementEnv(): StaleReplacementEnv {
@@ -1096,33 +1105,24 @@ private fun TestScope.newEnv(
                     RuntimeConfigurationIdentityFactory(),
                 ),
             host = host,
-            connectionPolicyResolver = resolver,
-            serviceRuntimeRegistry = runtimeRegistry,
-            rememberedNetworkPolicyStore = TestRememberedNetworkPolicyStore(),
-            networkHandoverMonitor = handoverMonitor,
-            policyHandoverEventStore = handoverEvents,
-            permissionWatchdog = TestPermissionWatchdog(),
             supervisors = supervisors,
             autolearnActivationReceiptPublisher =
                 testAutolearnActivationReceiptPublisher(
                     activationRecorder ?: AutolearnActivationRecorder { autolearnReceipts += it },
                 ),
-            statusReporter =
-                ServiceStatusReporter(
-                    mode = Mode.Proxy,
-                    sender = com.poyka.ripdpi.data.status.Sender.Proxy,
-                    serviceStateStore = store,
-                    networkFingerprintProvider = fingerprintProvider,
-                    telemetryFingerprintHasher = TestTelemetryFingerprintHasher(),
-                    runtimeExperimentSelectionProvider =
-                        object : RuntimeExperimentSelectionProvider {
-                            override fun current(): RuntimeExperimentSelection = RuntimeExperimentSelection()
-                        },
-                    clock = TestServiceClock(now = 1_000L),
-                ),
+            statusReporter = proxyStatusReporter(store, fingerprintProvider),
             screenStateObserver = TestScreenStateObserver(),
             ioDispatcher = dispatcher,
             clock = TestServiceClock(now = 1_000L),
+            environment =
+                ServiceRuntimeEnvironment(
+                    connectionPolicyResolver = resolver,
+                    serviceRuntimeRegistry = runtimeRegistry,
+                    rememberedNetworkPolicyStore = TestRememberedNetworkPolicyStore(),
+                    networkHandoverMonitor = handoverMonitor,
+                    policyHandoverEventStore = handoverEvents,
+                    permissionWatchdog = TestPermissionWatchdog(),
+                ),
         )
     return ProxyRuntimeCoordinatorEnv(
         commands = commands,

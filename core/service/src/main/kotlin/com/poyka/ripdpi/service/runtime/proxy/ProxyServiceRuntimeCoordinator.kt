@@ -2,10 +2,7 @@ package com.poyka.ripdpi.service.runtime.proxy
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
-import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicy
-import com.poyka.ripdpi.data.diagnostics.store.RememberedNetworkPolicyStore
 import com.poyka.ripdpi.data.network.NetworkFingerprint
-import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEventStore
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplyFailure
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
@@ -13,22 +10,16 @@ import com.poyka.ripdpi.data.status.ServiceStatus
 import com.poyka.ripdpi.data.status.classifyFailureReason
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopGuard
 import com.poyka.ripdpi.service.lifecycle.permission.PermissionChangeEvent
-import com.poyka.ripdpi.service.lifecycle.permission.PermissionWatchdog
 import com.poyka.ripdpi.service.packetbackend.LocalPacketBackendRuntime
 import com.poyka.ripdpi.service.packetbackend.PacketBackendRuntime
 import com.poyka.ripdpi.service.platform.device.ScreenStateObserver
 import com.poyka.ripdpi.service.platform.device.ServiceClock
 import com.poyka.ripdpi.service.platform.device.SystemServiceClock
-import com.poyka.ripdpi.service.platform.network.NetworkHandoverMonitor
 import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
-import com.poyka.ripdpi.service.policy.ConnectionPolicyResolver
 import com.poyka.ripdpi.service.policy.applied.RuntimeStartEvidence
-import com.poyka.ripdpi.service.policy.applied.toRuntimeStartEvidence
-import com.poyka.ripdpi.service.provider.awg.AmneziaWgRuntimeSupervisor
-import com.poyka.ripdpi.service.provider.warp.WarpRuntimeSupervisor
 import com.poyka.ripdpi.service.relay.selector.SelectorRuntimeLifecycleListener
-import com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisor
 import com.poyka.ripdpi.service.runtime.coordinator.BaseServiceRuntimeCoordinator
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeEnvironment
 import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeHandoverHooks
 import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeModeHooks
 import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimePermissionHooks
@@ -36,8 +27,6 @@ import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeStartHooks
 import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeStatusHooks
 import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeStopHooks
 import com.poyka.ripdpi.service.runtime.coordinator.TelemetryJobReplacer
-import com.poyka.ripdpi.service.runtime.coordinator.buildLogContext
-import com.poyka.ripdpi.service.runtime.coordinator.withLogContext
 import com.poyka.ripdpi.service.runtime.policy.DeferredPacketBackend
 import com.poyka.ripdpi.service.runtime.policy.DirectPathPolicyTelemetryConsumer
 import com.poyka.ripdpi.service.runtime.policy.NoOpDirectPathPolicyTelemetryConsumer
@@ -46,7 +35,7 @@ import com.poyka.ripdpi.service.runtime.receipt.RuntimeConfigurationLifecycle
 import com.poyka.ripdpi.service.runtime.receipt.completion
 import com.poyka.ripdpi.service.runtime.receipt.starting
 import com.poyka.ripdpi.service.runtime.session.ProxyRuntimeSession
-import com.poyka.ripdpi.service.runtime.session.ServiceRuntimeRegistry
+import com.poyka.ripdpi.service.runtime.session.toActiveConnectionPolicy
 import com.poyka.ripdpi.service.runtime.status.ServiceStatusReporter
 import com.poyka.ripdpi.service.session.ServiceCoordinatorHost
 import kotlinx.coroutines.CancellationException
@@ -57,29 +46,16 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-internal data class ProxyRuntimeSupervisorBundle(
-    val upstreamRelaySupervisor: UpstreamRelaySupervisor,
-    val warpRuntimeSupervisor: WarpRuntimeSupervisor,
-    val amneziaWgRuntimeSupervisor: AmneziaWgRuntimeSupervisor,
-    val proxyRuntimeSupervisor: ProxyRuntimeSupervisor,
-)
-
 /**
  * Concrete proxy-mode runtime coordinator. Composes the upstream relay
  * supervisor and the proxy runtime into a running proxy session and drives
  * start / stop / handover. The coordinator (DI-wiring) half of the `service`
  * layer over the `services` implementations.
  */
-@Suppress("LongParameterList")
 internal class ProxyServiceRuntimeCoordinator(
     host: ServiceCoordinatorHost,
-    connectionPolicyResolver: ConnectionPolicyResolver,
-    serviceRuntimeRegistry: ServiceRuntimeRegistry,
-    rememberedNetworkPolicyStore: RememberedNetworkPolicyStore,
-    networkHandoverMonitor: NetworkHandoverMonitor,
-    policyHandoverEventStore: PolicyHandoverEventStore,
-    permissionWatchdog: PermissionWatchdog,
-    supervisors: ProxyRuntimeSupervisorBundle,
+    environment: ServiceRuntimeEnvironment,
+    private val supervisors: ProxyRuntimeSupervisorBundle,
     private val autolearnActivationReceiptPublisher: AutolearnActivationReceiptPublisher,
     private val statusReporter: ServiceStatusReporter,
     private val configurationLifecycle: RuntimeConfigurationLifecycle,
@@ -93,48 +69,25 @@ internal class ProxyServiceRuntimeCoordinator(
 ) : BaseServiceRuntimeCoordinator<ProxyRuntimeSession>(
         mode = Mode.Proxy,
         host = host,
-        connectionPolicyResolver = connectionPolicyResolver,
-        serviceRuntimeRegistry = serviceRuntimeRegistry,
-        rememberedNetworkPolicyStore = rememberedNetworkPolicyStore,
-        networkHandoverMonitor = networkHandoverMonitor,
-        policyHandoverEventStore = policyHandoverEventStore,
-        permissionWatchdog = permissionWatchdog,
+        environment = environment,
         ioDispatcher = ioDispatcher,
         clock = clock,
         selectorListeners = selectorListeners,
     ) {
-    private val upstreamRelaySupervisor = supervisors.upstreamRelaySupervisor
-    private val warpRuntimeSupervisor = supervisors.warpRuntimeSupervisor
-    private val amneziaWgRuntimeSupervisor = supervisors.amneziaWgRuntimeSupervisor
-    private val proxyRuntimeSupervisor = supervisors.proxyRuntimeSupervisor
-
-    private val proxyRuntimeStack =
-        SharedProxyRuntimeStack(
-            upstreamRelaySupervisor = upstreamRelaySupervisor,
-            warpRuntimeSupervisor = warpRuntimeSupervisor,
-            amneziaWgRuntimeSupervisor = amneziaWgRuntimeSupervisor,
-            proxyRuntimeSupervisor = proxyRuntimeSupervisor,
-            clearForeignRelayFailed = statusReporter::clearForeignRelayFailed,
-        )
+    private val proxyRuntimeStack = supervisors.createStack(statusReporter)
 
     // Each start installs exit callbacks bound to the session it starts the supervisors for.
-    private val supervisorExitHandlerFor = { session: ProxyRuntimeSession ->
-        ProxySupervisorExitHandler(
-            upstreamRelaySupervisor = upstreamRelaySupervisor,
-            warpRuntimeSupervisor = warpRuntimeSupervisor,
-            amneziaWgRuntimeSupervisor = amneziaWgRuntimeSupervisor,
-            proxyRuntimeSupervisor = proxyRuntimeSupervisor,
-            markForeignRelayFailed = statusReporter::markForeignRelayFailed,
-            failAndStop = { reason -> failAndStopFromCallback(session.runtimeId, reason) },
-        )
+    private suspend fun startProxy(
+        session: ProxyRuntimeSession,
+        resolution: ConnectionPolicyResolution,
+    ) = supervisors.startProxy(proxyRuntimeStack, statusReporter, session, resolution) { reason ->
+        failAndStopFromCallback(session.runtimeId, reason)
     }
 
     private val telemetryCoordinator =
         ProxyTelemetryCoordinator(
             host = host,
-            upstreamRelaySupervisor = upstreamRelaySupervisor,
-            warpRuntimeSupervisor = warpRuntimeSupervisor,
-            proxyRuntimeSupervisor = proxyRuntimeSupervisor,
+            supervisors = supervisors,
             statusReporter = statusReporter,
             screenStateObserver = screenStateObserver,
             directPathPolicyTelemetryConsumer = directPathPolicyTelemetryConsumer,
@@ -153,7 +106,9 @@ internal class ProxyServiceRuntimeCoordinator(
                     createRuntimeSession = { ProxyRuntimeSession() },
                     resolveInitialConnectionPolicy = { connectionPolicyResolver.resolve(mode = Mode.Proxy) },
                     applyActiveConnectionPolicy = ::applyActiveConnectionPolicy,
-                    startResolvedRuntime = ::startResolvedRuntime,
+                    startResolvedRuntime = { session, resolution ->
+                        configurationLifecycle.starting(session) { startProxy(session, resolution) }
+                    },
                     evidencePublication =
                         com.poyka.ripdpi.service.runtime.coordinator.RuntimeStartEvidencePublication(
                             publish = ::publishRuntimeStartEvidence,
@@ -211,50 +166,8 @@ internal class ProxyServiceRuntimeCoordinator(
         configurationLifecycle.begin(session, resolution, restartReason)
         session.localNetworkDependent = resolution.localNetworkDependent
         session.currentDestinationRoutingDigest = resolution.destinationRoutingDigest
-        val policy =
-            resolution.appliedPolicy ?: run {
-                session.clearActiveConnectionPolicy()
-                return
-            }
-        session.updateActiveConnectionPolicy(
-            ActiveConnectionPolicy(
-                mode = Mode.Proxy,
-                policy = policy,
-                matchedPolicy = resolution.matchedNetworkPolicy,
-                usedRememberedPolicy = resolution.matchedNetworkPolicy != null,
-                rememberedPolicyAppliedByExactMatch = resolution.rememberedPolicyAppliedByExactMatch,
-                fingerprintHash = resolution.fingerprintHash,
-                policySignature = resolution.policySignature,
-                appliedAt = appliedAt,
-                restartReason = restartReason,
-                handoverClassification = resolution.handoverClassification,
-            ),
-        )
+        session.updateActiveConnectionPolicy(resolution.toActiveConnectionPolicy(Mode.Proxy, restartReason, appliedAt))
     }
-
-    private suspend fun startResolvedRuntime(
-        session: ProxyRuntimeSession,
-        resolution: ConnectionPolicyResolution,
-    ): RuntimeStartEvidence =
-        configurationLifecycle.starting(session) {
-            val exits = supervisorExitHandlerFor(session)
-            val startResult =
-                proxyRuntimeStack.start(
-                    requestedWarpReference = resolution.requestedConfiguration.warpReference,
-                    networkScopeKey = resolution.networkScopeKey,
-                    relayInputs = resolution.requestedConfiguration.relayInputs,
-                    requestedSelection = resolution.requestedConfiguration.selection,
-                    proxyPreferences =
-                        resolution.proxyPreferences.withLogContext(
-                            session.buildLogContext(session.currentActiveConnectionPolicy),
-                        ),
-                    onRelayExit = exits::handleRelayExit,
-                    onWarpExit = exits::handleWarpExit,
-                    onAwgExit = exits::handleAwgExit,
-                    onProxyExit = exits::handleProxyExit,
-                )
-            startResult.toRuntimeStartEvidence()
-        }
 
     private suspend fun publishRuntimeStartEvidence(
         session: ProxyRuntimeSession,
@@ -308,28 +221,9 @@ internal class ProxyServiceRuntimeCoordinator(
             appliedAt = appliedAt,
         )
         proxyRuntimeStack.stop(skipRuntimeShutdown = false)
-        val exits = supervisorExitHandlerFor(session)
-        val startResult =
-            proxyRuntimeStack.start(
-                requestedWarpReference = resolution.requestedConfiguration.warpReference,
-                networkScopeKey = resolution.networkScopeKey,
-                relayInputs = resolution.requestedConfiguration.relayInputs,
-                requestedSelection = resolution.requestedConfiguration.selection,
-                proxyPreferences =
-                    resolution.proxyPreferences.withLogContext(
-                        session.buildLogContext(session.currentActiveConnectionPolicy),
-                    ),
-                onRelayExit = exits::handleRelayExit,
-                onWarpExit = exits::handleWarpExit,
-                onAwgExit = exits::handleAwgExit,
-                onProxyExit = exits::handleProxyExit,
-            )
-        publishRuntimeStartEvidence(
-            session = session,
-            resolution = resolution,
-            evidence = startResult.toRuntimeStartEvidence(),
-        )
-        runtimeHooks.startHooks.evidencePublication.complete(session, resolution, startResult.toRuntimeStartEvidence())
+        val evidence = startProxy(session, resolution)
+        publishRuntimeStartEvidence(session, resolution, evidence)
+        runtimeHooks.startHooks.evidencePublication.complete(session, resolution, evidence)
         monitorPacketBackend(packetBackendRuntime)
     }
 
@@ -383,7 +277,7 @@ internal class ProxyServiceRuntimeCoordinator(
                 restartReason = "destination_policy_changed",
                 appliedAt = clock.nowMillis(),
             )
-            val evidence = startResolvedRuntime(session, prepared)
+            val evidence = runtimeHooks.startHooks.startResolvedRuntime(session, prepared)
             publishRuntimeStartEvidence(session, prepared, evidence)
             runtimeHooks.startHooks.evidencePublication.complete(session, prepared, evidence)
             monitorPacketBackend(packetBackendRuntime)
@@ -497,7 +391,9 @@ internal class ProxyServiceRuntimeCoordinator(
             }
 
             PermissionChangeEvent.KIND_LOCAL_NETWORK -> {
-                if (runtimeSession?.localNetworkDependent == true || upstreamRelaySupervisor.localNetworkDependent) {
+                if (runtimeSession?.localNetworkDependent == true ||
+                    supervisors.upstreamRelaySupervisor.localNetworkDependent
+                ) {
                     Logger.e(
                         tag = LogTags.SERVICE,
                     ) { "Local network permission revoked while LAN-dependent proxy runtime is active" }

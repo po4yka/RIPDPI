@@ -37,6 +37,7 @@ import com.poyka.ripdpi.service.routing.app.AntiCorrelationRoutingPolicy
 import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicySnapshot
 import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicySource
 import com.poyka.ripdpi.service.routing.destination.EmptyDestinationRoutingPolicySource
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeEnvironment
 import com.poyka.ripdpi.service.runtime.policy.ConnectionPolicyRuntimeContextAssembler
 import com.poyka.ripdpi.service.runtime.policy.DefaultConnectionPolicyResolver
 import com.poyka.ripdpi.service.runtime.receipt.RuntimeConfigurationLifecycle
@@ -315,12 +316,6 @@ class ProxyServiceAutoApplyLifecycleTest {
                         RuntimeConfigurationIdentityFactory(),
                     ),
                 host = host,
-                connectionPolicyResolver = resolver,
-                serviceRuntimeRegistry = runtimeRegistry,
-                rememberedNetworkPolicyStore = rememberedPolicies,
-                networkHandoverMonitor = TestNetworkHandoverMonitor(),
-                policyHandoverEventStore = TestPolicyHandoverEventStore(),
-                permissionWatchdog = TestPermissionWatchdog(),
                 supervisors =
                     ProxyRuntimeSupervisorBundle(
                         upstreamRelaySupervisor =
@@ -373,6 +368,15 @@ class ProxyServiceAutoApplyLifecycleTest {
                 screenStateObserver = TestScreenStateObserver(),
                 ioDispatcher = dispatcher,
                 clock = clock,
+                environment =
+                    ServiceRuntimeEnvironment(
+                        connectionPolicyResolver = resolver,
+                        serviceRuntimeRegistry = runtimeRegistry,
+                        rememberedNetworkPolicyStore = rememberedPolicies,
+                        networkHandoverMonitor = TestNetworkHandoverMonitor(),
+                        policyHandoverEventStore = TestPolicyHandoverEventStore(),
+                        permissionWatchdog = TestPermissionWatchdog(),
+                    ),
             )
         return Env(
             commands = commands,

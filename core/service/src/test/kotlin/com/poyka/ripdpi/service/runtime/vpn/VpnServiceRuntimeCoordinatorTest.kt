@@ -46,6 +46,7 @@ import com.poyka.ripdpi.data.warp.WarpRouteModeRules
 import com.poyka.ripdpi.data.xray.XrayProfile
 import com.poyka.ripdpi.service.lifecycle.command.TestRuntimeCommandSource
 import com.poyka.ripdpi.service.lifecycle.permission.PermissionChangeEvent
+import com.poyka.ripdpi.service.packetbackend.LocalPacketBackendRuntime
 import com.poyka.ripdpi.service.platform.network.NetworkHandoverEvent
 import com.poyka.ripdpi.service.platform.supervision.RuntimeCleanupPendingException
 import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
@@ -71,8 +72,11 @@ import com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisor
 import com.poyka.ripdpi.service.routing.app.VpnAppRoutingPlan
 import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicyCompileResult
 import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicyCompiler
+import com.poyka.ripdpi.service.runtime.coordinator.ServiceRuntimeEnvironment
 import com.poyka.ripdpi.service.runtime.coordinator.StartedServiceModel
+import com.poyka.ripdpi.service.runtime.policy.NoOpDirectPathPolicyTelemetryConsumer
 import com.poyka.ripdpi.service.runtime.proxy.ProxyRuntimeSupervisor
+import com.poyka.ripdpi.service.runtime.proxy.ProxyRuntimeSupervisorBundle
 import com.poyka.ripdpi.service.runtime.receipt.AutolearnActivationReceipt
 import com.poyka.ripdpi.service.runtime.receipt.AutolearnActivationRecorder
 import com.poyka.ripdpi.service.runtime.receipt.RuntimeConfigurationLifecycle
@@ -2839,24 +2843,8 @@ class VpnServiceRuntimeCoordinatorTest {
         val appSettingsRepository = TestAppSettingsRepository()
         val tunnelRuntime = buildTestVpnTunnelRuntime(host, appSettingsRepository, events)
         return VpnServiceRuntimeCoordinator(
-            appSettingsRepository = appSettingsRepository,
-            configurationLifecycle =
-                RuntimeConfigurationLifecycle(
-                    AppliedRuntimeConfigurationStore(
-                        testRuntimeAppliedReceiptConsumer(
-                            commands.authority,
-                        ),
-                    ),
-                    RuntimeConfigurationIdentityFactory(),
-                ),
             vpnHost = host,
-            connectionPolicyResolver = resolver,
             resolverOverrideStore = overrides,
-            serviceRuntimeRegistry = runtimeRegistry,
-            rememberedNetworkPolicyStore = TestRememberedNetworkPolicyStore(),
-            networkHandoverMonitor = handoverMonitor,
-            policyHandoverEventStore = TestPolicyHandoverEventStore(),
-            permissionWatchdog = TestPermissionWatchdog(),
             vpnProtectFailureMonitor = TestVpnProtectFailureMonitor(),
             vpnTunnelRuntime = tunnelRuntime,
             resolverRefreshPlanner =
@@ -2869,31 +2857,62 @@ class VpnServiceRuntimeCoordinatorTest {
                     networkFingerprintProvider = TestNetworkFingerprintProvider(initialFingerprint),
                     clock = clock,
                 ),
-            upstreamRelaySupervisor = buildTestUpstreamRelaySupervisor(backgroundScope, dispatcher),
-            warpRuntimeSupervisor = buildTestWarpRuntimeSupervisor(backgroundScope, dispatcher),
-            amneziaWgRuntimeSupervisor = buildTestAmneziaWgRuntimeSupervisor(backgroundScope, dispatcher),
-            proxyRuntimeSupervisor =
-                ProxyRuntimeSupervisor(
-                    scope = backgroundScope,
-                    dispatcher = dispatcher,
-                    ripDpiProxyFactory = proxyFactory,
-                    networkSnapshotProvider = TestNativeNetworkSnapshotProvider(),
-                ),
-            autolearnActivationReceiptPublisher = testAutolearnActivationReceiptPublisher(),
-            statusReporter =
-                ServiceStatusReporter(
-                    mode = Mode.VPN,
-                    sender = com.poyka.ripdpi.data.status.Sender.VPN,
-                    serviceStateStore = store,
-                    networkFingerprintProvider = TestNetworkFingerprintProvider(initialFingerprint),
-                    telemetryFingerprintHasher = TestTelemetryFingerprintHasher(),
-                    runtimeExperimentSelectionProvider = StaticRuntimeExperimentSelectionProvider,
-                    clock = clock,
-                ),
-            transportFailoverApplyTracker = TransportFailoverApplyTracker(),
-            screenStateObserver = TestScreenStateObserver(),
             ioDispatcher = dispatcher,
             clock = clock,
+            environment =
+                ServiceRuntimeEnvironment(
+                    connectionPolicyResolver = resolver,
+                    serviceRuntimeRegistry = runtimeRegistry,
+                    rememberedNetworkPolicyStore = TestRememberedNetworkPolicyStore(),
+                    networkHandoverMonitor = handoverMonitor,
+                    policyHandoverEventStore = TestPolicyHandoverEventStore(),
+                    permissionWatchdog = TestPermissionWatchdog(),
+                ),
+            services =
+                VpnCoordinatorServices(
+                    supervisors =
+                        ProxyRuntimeSupervisorBundle(
+                            upstreamRelaySupervisor = buildTestUpstreamRelaySupervisor(backgroundScope, dispatcher),
+                            warpRuntimeSupervisor = buildTestWarpRuntimeSupervisor(backgroundScope, dispatcher),
+                            amneziaWgRuntimeSupervisor =
+                                buildTestAmneziaWgRuntimeSupervisor(
+                                    backgroundScope,
+                                    dispatcher,
+                                ),
+                            proxyRuntimeSupervisor =
+                                ProxyRuntimeSupervisor(
+                                    scope = backgroundScope,
+                                    dispatcher = dispatcher,
+                                    ripDpiProxyFactory = proxyFactory,
+                                    networkSnapshotProvider = TestNativeNetworkSnapshotProvider(),
+                                ),
+                        ),
+                    autolearnActivationReceiptPublisher = testAutolearnActivationReceiptPublisher(),
+                    statusReporter =
+                        ServiceStatusReporter(
+                            mode = Mode.VPN,
+                            sender = com.poyka.ripdpi.data.status.Sender.VPN,
+                            serviceStateStore = store,
+                            networkFingerprintProvider = TestNetworkFingerprintProvider(initialFingerprint),
+                            telemetryFingerprintHasher = TestTelemetryFingerprintHasher(),
+                            runtimeExperimentSelectionProvider = StaticRuntimeExperimentSelectionProvider,
+                            clock = clock,
+                        ),
+                    appSettingsRepository = appSettingsRepository,
+                    configurationLifecycle =
+                        RuntimeConfigurationLifecycle(
+                            AppliedRuntimeConfigurationStore(
+                                testRuntimeAppliedReceiptConsumer(
+                                    commands.authority,
+                                ),
+                            ),
+                            RuntimeConfigurationIdentityFactory(),
+                        ),
+                    transportFailoverApplyTracker = TransportFailoverApplyTracker(),
+                    screenStateObserver = TestScreenStateObserver(),
+                    directPathPolicyTelemetryConsumer = NoOpDirectPathPolicyTelemetryConsumer,
+                    packetBackendRuntime = LocalPacketBackendRuntime,
+                ),
         )
     }
 
@@ -3455,20 +3474,8 @@ class VpnServiceRuntimeCoordinatorTest {
             )
         val coordinator =
             VpnServiceRuntimeCoordinator(
-                appSettingsRepository = appSettingsRepository,
-                configurationLifecycle =
-                    RuntimeConfigurationLifecycle(
-                        configurations,
-                        RuntimeConfigurationIdentityFactory(),
-                    ),
                 vpnHost = host,
-                connectionPolicyResolver = resolver,
                 resolverOverrideStore = overrides,
-                serviceRuntimeRegistry = runtimeRegistry,
-                rememberedNetworkPolicyStore = TestRememberedNetworkPolicyStore(),
-                networkHandoverMonitor = handoverMonitor,
-                policyHandoverEventStore = handoverEvents,
-                permissionWatchdog = permissionWatchdog,
                 vpnProtectFailureMonitor = vpnProtectFailureMonitor,
                 vpnTunnelRuntime = tunnelRuntime,
                 resolverRefreshPlanner =
@@ -3484,57 +3491,83 @@ class VpnServiceRuntimeCoordinatorTest {
                         networkFingerprintProvider = fingerprintProvider,
                         clock = clock,
                     ),
-                upstreamRelaySupervisor =
-                    UpstreamRelaySupervisor(
-                        scope = backgroundScope,
-                        dispatcher = dispatcher,
-                        relayFactory = relayFactory,
-                        naiveProxyRuntimeFactory = TestNaiveProxyRuntimeFactory(),
-                        runtimeConfigResolver = TestUpstreamRelayRuntimeConfigResolver(relayRuntimeConfig),
-                        relayActiveProbe = relayActiveProbe,
-                    ),
-                warpRuntimeSupervisor =
-                    WarpRuntimeSupervisor(
-                        scope = backgroundScope,
-                        dispatcher = dispatcher,
-                        warpFactory = warpFactory,
-                        runtimeConfigResolver = TestWarpRuntimeConfigResolver(),
-                    ),
-                amneziaWgRuntimeSupervisor =
-                    AmneziaWgRuntimeSupervisor(
-                        scope = backgroundScope,
-                        dispatcher = dispatcher,
-                        amneziaWgFactory = NoOpRipDpiAmneziaWgFactory(),
-                        runtimeConfigResolver = TestAmneziaWgRuntimeConfigResolver(),
-                        activeRegistry = ActiveAwgRuntimeRegistry(),
-                    ),
-                proxyRuntimeSupervisor =
-                    ProxyRuntimeSupervisor(
-                        scope = backgroundScope,
-                        dispatcher = dispatcher,
-                        ripDpiProxyFactory = factory,
-                        networkSnapshotProvider = TestNativeNetworkSnapshotProvider(),
-                    ),
-                autolearnActivationReceiptPublisher =
-                    testAutolearnActivationReceiptPublisher(
-                        AutolearnActivationRecorder { autolearnReceipts += it },
-                    ),
-                statusReporter =
-                    ServiceStatusReporter(
-                        mode = Mode.VPN,
-                        sender = com.poyka.ripdpi.data.status.Sender.VPN,
-                        serviceStateStore = store,
-                        networkFingerprintProvider = fingerprintProvider,
-                        telemetryFingerprintHasher = TestTelemetryFingerprintHasher(),
-                        runtimeExperimentSelectionProvider = StaticRuntimeExperimentSelectionProvider,
-                        clock = clock,
-                    ),
-                transportFailoverApplyTracker = transportFailoverApplyTracker,
-                screenStateObserver = TestScreenStateObserver(),
                 ioDispatcher = dispatcher,
                 clock = clock,
                 transportFailoverRuntimeTimeoutMillis = transportFailoverRuntimeTimeoutMillis,
                 xrayProviderSessionController = xrayProviderSessionController,
+                environment =
+                    ServiceRuntimeEnvironment(
+                        connectionPolicyResolver = resolver,
+                        serviceRuntimeRegistry = runtimeRegistry,
+                        rememberedNetworkPolicyStore = TestRememberedNetworkPolicyStore(),
+                        networkHandoverMonitor = handoverMonitor,
+                        policyHandoverEventStore = handoverEvents,
+                        permissionWatchdog = permissionWatchdog,
+                    ),
+                services =
+                    VpnCoordinatorServices(
+                        supervisors =
+                            ProxyRuntimeSupervisorBundle(
+                                upstreamRelaySupervisor =
+                                    UpstreamRelaySupervisor(
+                                        scope = backgroundScope,
+                                        dispatcher = dispatcher,
+                                        relayFactory = relayFactory,
+                                        naiveProxyRuntimeFactory = TestNaiveProxyRuntimeFactory(),
+                                        runtimeConfigResolver =
+                                            TestUpstreamRelayRuntimeConfigResolver(
+                                                relayRuntimeConfig,
+                                            ),
+                                        relayActiveProbe = relayActiveProbe,
+                                    ),
+                                warpRuntimeSupervisor =
+                                    WarpRuntimeSupervisor(
+                                        scope = backgroundScope,
+                                        dispatcher = dispatcher,
+                                        warpFactory = warpFactory,
+                                        runtimeConfigResolver = TestWarpRuntimeConfigResolver(),
+                                    ),
+                                amneziaWgRuntimeSupervisor =
+                                    AmneziaWgRuntimeSupervisor(
+                                        scope = backgroundScope,
+                                        dispatcher = dispatcher,
+                                        amneziaWgFactory = NoOpRipDpiAmneziaWgFactory(),
+                                        runtimeConfigResolver = TestAmneziaWgRuntimeConfigResolver(),
+                                        activeRegistry = ActiveAwgRuntimeRegistry(),
+                                    ),
+                                proxyRuntimeSupervisor =
+                                    ProxyRuntimeSupervisor(
+                                        scope = backgroundScope,
+                                        dispatcher = dispatcher,
+                                        ripDpiProxyFactory = factory,
+                                        networkSnapshotProvider = TestNativeNetworkSnapshotProvider(),
+                                    ),
+                            ),
+                        autolearnActivationReceiptPublisher =
+                            testAutolearnActivationReceiptPublisher(
+                                AutolearnActivationRecorder { autolearnReceipts += it },
+                            ),
+                        statusReporter =
+                            ServiceStatusReporter(
+                                mode = Mode.VPN,
+                                sender = com.poyka.ripdpi.data.status.Sender.VPN,
+                                serviceStateStore = store,
+                                networkFingerprintProvider = fingerprintProvider,
+                                telemetryFingerprintHasher = TestTelemetryFingerprintHasher(),
+                                runtimeExperimentSelectionProvider = StaticRuntimeExperimentSelectionProvider,
+                                clock = clock,
+                            ),
+                        appSettingsRepository = appSettingsRepository,
+                        configurationLifecycle =
+                            RuntimeConfigurationLifecycle(
+                                configurations,
+                                RuntimeConfigurationIdentityFactory(),
+                            ),
+                        transportFailoverApplyTracker = transportFailoverApplyTracker,
+                        screenStateObserver = TestScreenStateObserver(),
+                        directPathPolicyTelemetryConsumer = NoOpDirectPathPolicyTelemetryConsumer,
+                        packetBackendRuntime = LocalPacketBackendRuntime,
+                    ),
             )
         return Env(
             commands = commands,

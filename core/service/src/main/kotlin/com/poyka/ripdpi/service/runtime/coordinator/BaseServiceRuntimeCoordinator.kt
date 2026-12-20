@@ -5,8 +5,6 @@ import com.poyka.ripdpi.core.awgConfigOrNull
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
-import com.poyka.ripdpi.data.diagnostics.store.RememberedNetworkPolicyStore
-import com.poyka.ripdpi.data.runtime.evidence.PolicyHandoverEventStore
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.ServiceStatus
@@ -14,18 +12,14 @@ import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopDisposition
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeStopGuard
 import com.poyka.ripdpi.service.lifecycle.command.ServiceLifecycleStateMachine
 import com.poyka.ripdpi.service.lifecycle.controller.RuntimeStopAuthority
-import com.poyka.ripdpi.service.lifecycle.permission.PermissionWatchdog
 import com.poyka.ripdpi.service.packetbackend.PacketBackendRuntime
 import com.poyka.ripdpi.service.packetbackend.monitorSession
 import com.poyka.ripdpi.service.platform.device.ServiceClock
 import com.poyka.ripdpi.service.platform.device.SystemServiceClock
-import com.poyka.ripdpi.service.platform.network.NetworkHandoverMonitor
 import com.poyka.ripdpi.service.policy.ConnectionPolicyResolution
-import com.poyka.ripdpi.service.policy.ConnectionPolicyResolver
 import com.poyka.ripdpi.service.policy.applied.RuntimeCommandSupersededException
 import com.poyka.ripdpi.service.relay.selector.SelectorRuntimeLifecycleListener
 import com.poyka.ripdpi.service.runtime.policy.DeferredPacketBackend
-import com.poyka.ripdpi.service.runtime.session.ServiceRuntimeRegistry
 import com.poyka.ripdpi.service.runtime.session.ServiceRuntimeSession
 import com.poyka.ripdpi.service.session.HandoverAwareSession
 import com.poyka.ripdpi.service.session.ServiceCoordinatorHost
@@ -49,16 +43,12 @@ import java.util.concurrent.atomic.AtomicLong
 internal abstract class BaseServiceRuntimeCoordinator<TSession>(
     private val mode: Mode,
     protected val host: ServiceCoordinatorHost,
-    protected val connectionPolicyResolver: ConnectionPolicyResolver,
-    protected val serviceRuntimeRegistry: ServiceRuntimeRegistry,
-    private val rememberedNetworkPolicyStore: RememberedNetworkPolicyStore,
-    networkHandoverMonitor: NetworkHandoverMonitor,
-    private val policyHandoverEventStore: PolicyHandoverEventStore,
-    permissionWatchdog: PermissionWatchdog,
+    environment: ServiceRuntimeEnvironment,
     protected val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     protected val clock: ServiceClock = SystemServiceClock,
     private val selectorListeners: Set<SelectorRuntimeLifecycleListener> = emptySet(),
 ) where TSession : ServiceRuntimeSession, TSession : HandoverAwareSession {
+    protected val connectionPolicyResolver = environment.connectionPolicyResolver
     protected val mutex = Mutex()
     protected val lifecycleState = ServiceLifecycleStateMachine()
 
@@ -107,11 +97,11 @@ internal abstract class BaseServiceRuntimeCoordinator<TSession>(
                 ServiceRuntimeSessionLifecycleDependencies(
                     mode = mode,
                     host = host,
-                    serviceRuntimeRegistry = serviceRuntimeRegistry,
-                    rememberedNetworkPolicyStore = rememberedNetworkPolicyStore,
-                    networkHandoverMonitor = networkHandoverMonitor,
-                    policyHandoverEventStore = policyHandoverEventStore,
-                    permissionWatchdog = permissionWatchdog,
+                    serviceRuntimeRegistry = environment.serviceRuntimeRegistry,
+                    rememberedNetworkPolicyStore = environment.rememberedNetworkPolicyStore,
+                    networkHandoverMonitor = environment.networkHandoverMonitor,
+                    policyHandoverEventStore = environment.policyHandoverEventStore,
+                    permissionWatchdog = environment.permissionWatchdog,
                     ioDispatcher = ioDispatcher,
                     clock = clock,
                     mutex = mutex,
