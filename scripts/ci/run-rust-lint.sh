@@ -10,6 +10,9 @@ export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$repo_root/native/rust/target}"
 pinned_toolchain="$(python3 -c 'import sys,tomllib; print(tomllib.load(open(sys.argv[1],"rb"))["toolchain"]["channel"])' "$repo_root/native/rust/rust-toolchain.toml")"
 export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-$pinned_toolchain}"
 
+echo "==> fuzz workspace lockfile"
+cargo metadata --locked --format-version 1 --manifest-path "$repo_root/native/rust/fuzz/Cargo.toml" >/dev/null
+
 echo "==> rustfmt"
 for manifest in "${manifests[@]}"; do
   (cd "$(dirname "$manifest")" && cargo fmt --check)
