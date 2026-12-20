@@ -261,6 +261,23 @@ class VpnCoordinator {
         self.assertIn("kotlin-feature-spread", rules)
         self.assertIn("complexity-suppression", rules)
 
+    def test_moved_kotlin_sources_keep_their_architecture_limits(self) -> None:
+        app = "app/src/main/kotlin/com/poyka/ripdpi/"
+        service = "core/service/src/main/kotlin/com/poyka/ripdpi/"
+        for folder in ["platform", "ui/feature"]:
+            self.assertEqual((5, 3), sut.kotlin_feature_limit(app + folder + "/Example.kt"))
+        for folder in ["service", "services"]:
+            self.assertEqual((5, 2), sut.kotlin_feature_limit(service + folder + "/Example.kt"))
+
+    def test_feature_terms_follow_identifier_boundaries(self) -> None:
+        self.assertEqual({"dns"}, sut.feature_families("preferredDoHEndpoint"))
+        self.assertEqual({"dns"}, sut.feature_families("enableDoT"))
+        self.assertEqual(set(), sut.feature_families("DoThis biometric onToggleChanged distinctUntilChanged Tuner prevent"))
+        self.assertEqual(
+            {"telemetry", "routing", "warp", "dns", "tunnel"},
+            sut.feature_families("LatencyMetrics socketProtection directPath ZeroTrust dnsResolver TUN"),
+        )
+
     def test_source_metrics_report_loc_root_exports_and_longest_function(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             repo = Path(temp_dir)

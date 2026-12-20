@@ -101,6 +101,9 @@ FEATURE_FAMILIES = {
 }
 
 KOTLIN_FEATURE_SPREAD_LIMITS = {
+    "app/src/main/kotlin/com/poyka/ripdpi/platform/": (5, 3),
+    "app/src/main/kotlin/com/poyka/ripdpi/ui/feature/": (5, 3),
+    "core/service/src/main/kotlin/com/poyka/ripdpi/service/": (5, 2),
     "app/src/main/kotlin/com/poyka/ripdpi/activities/": (5, 3),
     "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/": (5, 3),
     "app/src/main/kotlin/com/poyka/ripdpi/ui/theme/": (5, 3),
@@ -424,37 +427,31 @@ def count_root_exports(text: str) -> int:
     return len(re.findall(r"^\s*pub\s+(?:mod|use)\b", text, re.MULTILINE))
 
 
-SHORT_TOKEN_MAX_LENGTH = 3
-
-
 def identifier_words(text: str) -> set[str]:
-    """Lowercased identifier words, splitting camelCase and non-alphanumerics."""
-    spaced = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", text)
+    """Split lowerCamelCase, acronyms and snake_case at word boundaries."""
+    spaced = re.sub(r"Do([HT])(?=[^a-z]|$)", r" DO\1 ", text)
+    spaced = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", spaced)
+    spaced = re.sub(r"([A-Z])([A-Z][a-z])", r"\1 \2", spaced)
     return {word.lower() for word in re.findall(r"[A-Za-z0-9]+", spaced)}
 
 
+FEATURE_PREFIXES = {
+    family: tuple(token for token in tokens if len(token) > 3)
+    for family, tokens in FEATURE_FAMILIES.items()
+}
+
+
 def feature_families(text: str) -> set[str]:
-    """Feature families a source file touches.
-
-    Short tokens must match a whole identifier word; longer ones may match a substring.
-
-    The split is not cosmetic. Bare substring matching made "tun" fire on Tuner and
-    distinctUntilChanged, and "ech" fire on onToggleChanged and onValueChange -- between them
-    279 spurious attributions across the tracked tree. Requiring whole words everywhere fixes
-    those but breaks ordinary inflections: "protect" would stop matching Protection, "metric"
-    would stop matching Metrics, and the compound tokens directpath and zerotrust would match
-    nothing at all, since they are written DirectPath and ZeroTrust and split into two words.
-    Keeping substring matching above three characters preserves every one of those.
-    """
-    lowered = text.lower()
+    """Match short words exactly, and longer stems at identifier word boundaries."""
     words = identifier_words(text)
+    lowered = text.lower()
+    compounds = {"directpath", "direct_path", "zerotrust", "zero_trust", "xhttp", "finalmask"}
+    words.update(token for token in compounds if token in lowered)
     return {
         family
         for family, tokens in FEATURE_FAMILIES.items()
-        if any(
-            (token in words) if len(token) <= SHORT_TOKEN_MAX_LENGTH else (token in lowered)
-            for token in tokens
-        )
+        if not words.isdisjoint(tokens)
+        or any(word.startswith(FEATURE_PREFIXES[family]) for word in words)
     }
 
 
