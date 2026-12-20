@@ -308,30 +308,7 @@ internal class NetworkFingerprintMapper
         private fun sanitizeTelephonyValue(value: String?): String =
             value?.trim()?.takeIf { it.isNotBlank() }?.lowercase(Locale.US) ?: "unknown"
 
-        @Suppress("DEPRECATION", "CyclomaticComplexMethod")
-        private fun describeMobileNetworkType(type: Int): String =
-            when (type) {
-                TelephonyManager.NETWORK_TYPE_GPRS -> "gprs"
-                TelephonyManager.NETWORK_TYPE_EDGE -> "edge"
-                TelephonyManager.NETWORK_TYPE_UMTS -> "umts"
-                TelephonyManager.NETWORK_TYPE_CDMA -> "cdma"
-                TelephonyManager.NETWORK_TYPE_EVDO_0 -> "evdo_0"
-                TelephonyManager.NETWORK_TYPE_EVDO_A -> "evdo_a"
-                TelephonyManager.NETWORK_TYPE_1xRTT -> "1xrtt"
-                TelephonyManager.NETWORK_TYPE_HSDPA -> "hsdpa"
-                TelephonyManager.NETWORK_TYPE_HSUPA -> "hsupa"
-                TelephonyManager.NETWORK_TYPE_HSPA -> "hspa"
-                TelephonyManager.NETWORK_TYPE_IDEN -> "iden"
-                TelephonyManager.NETWORK_TYPE_EVDO_B -> "evdo_b"
-                TelephonyManager.NETWORK_TYPE_LTE -> "lte"
-                TelephonyManager.NETWORK_TYPE_EHRPD -> "ehrpd"
-                TelephonyManager.NETWORK_TYPE_HSPAP -> "hspap"
-                TelephonyManager.NETWORK_TYPE_GSM -> "gsm"
-                TelephonyManager.NETWORK_TYPE_TD_SCDMA -> "td_scdma"
-                TelephonyManager.NETWORK_TYPE_IWLAN -> "iwlan"
-                TelephonyManager.NETWORK_TYPE_NR -> "nr"
-                else -> "unknown"
-            }
+        private fun describeMobileNetworkType(type: Int): String = mobileNetworkTypes[type] ?: "unknown"
 
         private fun intToIpv4Address(value: Int): String =
             InetAddress
@@ -378,3 +355,27 @@ internal abstract class NetworkFingerprintBindingsModule {
         provider: AndroidNetworkFingerprintProvider,
     ): NetworkFingerprintProvider
 }
+
+@Suppress("DEPRECATION")
+private val mobileNetworkTypes =
+    mapOf(
+        TelephonyManager.NETWORK_TYPE_GPRS to "gprs",
+        TelephonyManager.NETWORK_TYPE_EDGE to "edge",
+        TelephonyManager.NETWORK_TYPE_UMTS to "umts",
+        TelephonyManager.NETWORK_TYPE_CDMA to "cdma",
+        TelephonyManager.NETWORK_TYPE_EVDO_0 to "evdo_0",
+        TelephonyManager.NETWORK_TYPE_EVDO_A to "evdo_a",
+        TelephonyManager.NETWORK_TYPE_1xRTT to "1xrtt",
+        TelephonyManager.NETWORK_TYPE_HSDPA to "hsdpa",
+        TelephonyManager.NETWORK_TYPE_HSUPA to "hsupa",
+        TelephonyManager.NETWORK_TYPE_HSPA to "hspa",
+        TelephonyManager.NETWORK_TYPE_IDEN to "iden",
+        TelephonyManager.NETWORK_TYPE_EVDO_B to "evdo_b",
+        TelephonyManager.NETWORK_TYPE_LTE to "lte",
+        TelephonyManager.NETWORK_TYPE_EHRPD to "ehrpd",
+        TelephonyManager.NETWORK_TYPE_HSPAP to "hspap",
+        TelephonyManager.NETWORK_TYPE_GSM to "gsm",
+        TelephonyManager.NETWORK_TYPE_TD_SCDMA to "td_scdma",
+        TelephonyManager.NETWORK_TYPE_IWLAN to "iwlan",
+        TelephonyManager.NETWORK_TYPE_NR to "nr",
+    )

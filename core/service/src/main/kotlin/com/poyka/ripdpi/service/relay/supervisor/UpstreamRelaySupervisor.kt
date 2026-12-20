@@ -1,5 +1,3 @@
-@file:Suppress("LongMethod", "CyclomaticComplexMethod")
-
 package com.poyka.ripdpi.service.relay.supervisor
 
 import com.poyka.ripdpi.core.LocalSocksCredentialRegistry
@@ -247,6 +245,42 @@ internal class UpstreamRelaySupervisor(
                     localSocksPassword = listenerCredentials.password,
                 )
         validateRelayEgressRequirements(resolvedConfig, requirements)
+        val slot =
+            launchSlot(resolvedConfig, listenerCredentials, configResolution.localNetworkDependent, onUnexpectedExit)
+        val runtime = slot.runtime
+        @Suppress("TooGenericExceptionCaught")
+        try {
+            runtime.awaitReady()
+            val endpoint = resolveLocalProxyEndpoint(runtime.pollTelemetry(), authToken = null)
+            LocalSocksCredentialRegistry.register(endpoint.host, endpoint.port, listenerCredentials)
+            slot.endpoint =
+                endpoint.copy(username = listenerCredentials.username, password = listenerCredentials.password)
+            // The completion handler may have run before the endpoint existed.
+            if (slot.job.isCompleted) slot.releaseListenerCredentials()
+            // The native relay reports ready once its listener binds; only traffic proves the server answers.
+            if (verifyEgress && helperRuntimeFactory(resolvedConfig) == null) {
+                requireRelayEgress(checkNotNull(slot.endpoint))
+            }
+            return slot
+        } catch (readinessError: CancellationException) {
+            cleanupFailedStart(slot)
+            throw readinessError
+        } catch (unreachable: InitialTransportSelectionException) {
+            cleanupFailedStart(slot)
+            throw unreachable
+        } catch (
+            @Suppress("TooGenericExceptionCaught") readinessError: Exception,
+        ) {
+            failStartup(slot, readinessError)
+        }
+    }
+
+    private fun launchSlot(
+        resolvedConfig: ResolvedRipDpiRelayConfig,
+        listenerCredentials: LocalSocksCredentials,
+        localNetworkDependent: Boolean,
+        onUnexpectedExit: suspend (SupervisorExitCause) -> Unit,
+    ): RelayRuntimeSlot {
         val runtime = createRuntime(resolvedConfig)
         val stopRequested = AtomicBoolean(false)
         val shouldReportExit = AtomicBoolean(false)
@@ -285,7 +319,7 @@ internal class UpstreamRelaySupervisor(
                 exitReported = AtomicBoolean(false),
                 onUnexpectedExit = onUnexpectedExit,
                 udpEnabled = resolvedConfig.udpEnabled,
-                localNetworkDependent = configResolution.localNetworkDependent,
+                localNetworkDependent = localNetworkDependent,
                 consumedConfiguration = ConsumedUpstreamConfiguration.relay(resolvedConfig),
                 listenerCredentials = listenerCredentials,
             )
@@ -304,31 +338,7 @@ internal class UpstreamRelaySupervisor(
             }
         }
 
-        @Suppress("TooGenericExceptionCaught")
-        try {
-            runtime.awaitReady()
-            val endpoint = resolveLocalProxyEndpoint(runtime.pollTelemetry(), authToken = null)
-            LocalSocksCredentialRegistry.register(endpoint.host, endpoint.port, listenerCredentials)
-            slot.endpoint =
-                endpoint.copy(username = listenerCredentials.username, password = listenerCredentials.password)
-            // The completion handler may have run before the endpoint existed.
-            if (job.isCompleted) slot.releaseListenerCredentials()
-            // The native relay reports ready once its listener binds; only traffic proves the server answers.
-            if (verifyEgress && helperRuntimeFactory(resolvedConfig) == null) {
-                requireRelayEgress(checkNotNull(slot.endpoint))
-            }
-            return slot
-        } catch (readinessError: CancellationException) {
-            cleanupFailedStart(slot)
-            throw readinessError
-        } catch (unreachable: InitialTransportSelectionException) {
-            cleanupFailedStart(slot)
-            throw unreachable
-        } catch (
-            @Suppress("TooGenericExceptionCaught") readinessError: Exception,
-        ) {
-            failStartup(slot, readinessError)
-        }
+        return slot
     }
 
     private suspend fun failStartup(
@@ -340,15 +350,6 @@ internal class UpstreamRelaySupervisor(
             (slot.exitCause.await() as? SupervisorExitCause.StartupFailure)
                 ?: SupervisorExitCause.StartupFailure(readinessError)
         throw SupervisorStartupFailureException(startupCause)
-    }
-
-    private fun validateInitialCandidateIdentity(
-        resolved: ResolvedRipDpiRelayConfig,
-        expected: InitialRelayCandidate?,
-    ) {
-        if (expected != null && (resolved.kind != expected.relayKind || resolved.profileId != expected.profileId)) {
-            throw InitialTransportSelectionException("Initial relay candidate changed during configuration resolution")
-        }
     }
 
     /** cancel-safe: the probe is bounded by its own call timeout and closes its socket on cancellation. */
@@ -622,4 +623,13 @@ internal class StaticMasquePrivacyPassProvider(
         } else {
             null
         }
+}
+
+private fun validateInitialCandidateIdentity(
+    resolved: ResolvedRipDpiRelayConfig,
+    expected: InitialRelayCandidate?,
+) {
+    if (expected != null && (resolved.kind != expected.relayKind || resolved.profileId != expected.profileId)) {
+        throw InitialTransportSelectionException("Initial relay candidate changed during configuration resolution")
+    }
 }

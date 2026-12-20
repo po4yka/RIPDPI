@@ -1,5 +1,5 @@
 {
- "total": 44186,
+ "total": 44183,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 16,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -1323,7 +1323,7 @@
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/lifecycle/controller/RuntimeStopAuthority.kt": 1,
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/lifecycle/controller/ServiceCommandIntentEligibility.kt": 1,
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/lifecycle/controller/ServiceInstanceTeardown.kt": 2,
-  "core/service/src/main/kotlin/com/poyka/ripdpi/service/lifecycle/controller/ServiceManager.kt": 17,
+  "core/service/src/main/kotlin/com/poyka/ripdpi/service/lifecycle/controller/ServiceManager.kt": 14,
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/lifecycle/controller/ServiceShellDelegate.kt": 5,
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/lifecycle/controller/ShellDelegateSlot.kt": 8,
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/lifecycle/permission/PermissionWatchdogCoordinator.kt": 1,

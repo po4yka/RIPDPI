@@ -6,7 +6,6 @@ import androidx.core.content.ContextCompat
 import com.poyka.ripdpi.data.runtime.BootSessionStateStore
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeResumeIntentTracker
-import com.poyka.ripdpi.service.relay.model.TransportFailoverTarget
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -96,33 +95,12 @@ interface ServiceRecoveryCommands {
     fun stopForDiagnosticsCompensation(reference: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot)
 }
 
-interface ServiceTransportMaintenance {
-    /** Recompose the active VPN transport without accepting a user Stop or releasing the TUN barrier. */
-    fun restartVpnForTransportFailover(
-        requestId: Long,
-        expectedTarget: TransportFailoverTarget,
-        reference: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef,
-    ): ServiceStartResult
-
-    /** Ask a running VPN service to refresh its cached Android lockdown state. */
-    fun refreshHardKillSwitchState() = Unit
-}
-
 interface StartupFallbackController {
     /** Capture the user-intent generation that owns a potential startup fallback. */
     fun captureStartupFallbackLease(): StartupFallbackLease
 
     /** Start a fallback only while no newer explicit Start or Stop supersedes [lease]. */
     suspend fun startVpnForStartupFallback(lease: StartupFallbackLease): StartupFallbackDispatchResult
-}
-
-/** Explicit profile activation, distinct from automatic transport failover and ordinary Start. */
-interface VpnTransportActivationController {
-    fun startVpnTransport(
-        requestId: Long,
-        expectedTarget: TransportFailoverTarget,
-        receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
-    ): ServiceStartResult
 }
 
 interface StartupFallbackLease

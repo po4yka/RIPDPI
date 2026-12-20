@@ -32,3 +32,21 @@ internal fun Intent?.decodeTransportFailoverCommand(): DecodedTransportFailoverC
         }
     return DecodedTransportFailoverCommand(requestId, target)
 }
+
+interface ServiceTransportMaintenance {
+    fun restartVpnForTransportFailover(
+        requestId: Long,
+        expectedTarget: TransportFailoverTarget,
+        reference: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef,
+    ): ServiceStartResult
+
+    fun refreshHardKillSwitchState() = Unit
+}
+
+interface VpnTransportActivationController {
+    fun startVpnTransport(
+        requestId: Long,
+        expectedTarget: TransportFailoverTarget,
+        receipt: com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt,
+    ): ServiceStartResult
+}
