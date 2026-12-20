@@ -54,6 +54,7 @@ PY
 
   echo "==> native architecture checker tests"
   python3 "$repo_root/scripts/ci/test_native_architecture_contracts.py"
+  python3 "$repo_root/native/rust/network/test_workspace.py"
 
   echo "==> native architecture contracts"
   python3 "$repo_root/scripts/ci/check_native_architecture_contracts.py"

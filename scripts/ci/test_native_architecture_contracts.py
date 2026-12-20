@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import check_ios_crates
 import check_native_architecture_contracts as sut
 
 
@@ -437,9 +439,13 @@ ripdpi-diagnostics-dns = { workspace = true }
         self.assertIn("ripdpi-diagnostics-dns", violations[0].message)
 
 
+def isolated_git_environment():
+    return patch.dict(os.environ, {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}, clear=True)
+
+
 class RepoCollectionTests(unittest.TestCase):
     def test_collect_violations_reads_repo_layout(self) -> None:
-        with tempfile.TemporaryDirectory() as temp_dir:
+        with tempfile.TemporaryDirectory() as temp_dir, isolated_git_environment():
             repo_root = Path(temp_dir)
             self._write(
                 repo_root / "native/rust/Cargo.toml",
@@ -506,6 +512,17 @@ class RepoCollectionTests(unittest.TestCase):
                 self._write(repo_root / workspace / "mutants.toml", "timeout_multiplier = 3.0\n")
                 self._write(repo_root / workspace / ".config/nextest.toml", "[profile.ci]\n")
 
+            subprocess.run(["git", "init", "-q"], cwd=repo_root, check=True)
+            self._write(repo_root / "LICENSE", "AGPL")
+            self._write(repo_root / "LICENSES/sing-snell-GPL-3.0-or-later.txt", "GPL")
+            self._write(repo_root / "native/rust/network/crates/protocols/ripdpi-snell/LICENSE", "stale")
+            self.assertCountEqual(
+                [v.path for v in sut.workspace_split_violations(repo_root)],
+                ["native/rust/network/LICENSE", "native/rust/network/crates/protocols/ripdpi-snell/LICENSE"],
+            )
+            self._write(repo_root / "native/rust/network/LICENSE", "AGPL")
+            self._write(repo_root / "native/rust/network/crates/protocols/ripdpi-snell/LICENSE", "GPL")
+
             violations = sut.collect_violations(repo_root)
             self.assertEqual(violations, [])
 
@@ -547,20 +564,6 @@ class WorkspaceSplitTests(unittest.TestCase):
     NETWORK = {"patch": {"crates-io": {"h3": {"path": "vendor/h3"}, "paste": {"path": "vendor/paste"}}}}
     LOCK = {"package": [{"name": "h3", "version": "0.0.9"}, {"name": "serde", "version": "1.0.0"}]}
 
-    def test_ios_coverage_follows_network_groups_and_excludes_tools(self) -> None:
-        metadata = {
-            "workspace_root": "/network",
-            "metadata": {"ripdpi": {"group-dependencies": {"relay": [], "new": ["relay"]}}},
-            "packages": [
-                {"name": name, "manifest_path": f"/network/{path}/{name}/Cargo.toml"}
-                for name, path in [
-                    ("session", "crates/relay"), ("new-engine", "crates/new"),
-                    ("test-tools", "crates/dev"), ("events", "crates/host"), ("fork", "vendor/relay"),
-                ]
-            ],
-        }
-        self.assertEqual(check_ios_crates.network_crates(metadata), {"session", "new-engine"})
-
     def _patch(self, manifest: Path, patch: dict[str, str]) -> list[str]:
         consumer = {"patch": {"crates-io": {name: {"path": path} for name, path in patch.items()}}}
         return [v.message for v in sut.consumer_patch_violations(manifest, consumer, self.LOCK, self.NETWORK)]
@@ -579,6 +582,36 @@ class WorkspaceSplitTests(unittest.TestCase):
         unknown = self._patch(sut.WORKSPACE_MANIFEST, {"h3": "network/vendor/h3", "serde": "network/vendor/serde"})
         self.assertEqual(len(unknown), 1)
         self.assertIn("`serde` must point to the fork", unknown[0])
+
+    def test_network_export_keeps_only_links_to_exported_files(self) -> None:
+        with tempfile.TemporaryDirectory() as directory, isolated_git_environment():
+            repo = Path(directory)
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            network = repo / sut.NETWORK_ROOT
+            network.mkdir(parents=True)
+            (repo / "outside").touch()
+            (network / ".gitignore").write_text("/target/\n")
+            (network / "target").mkdir()
+            (network / "target/output").touch()
+            (network / "target/link").symlink_to("../missing")
+            (network / "data").touch()
+            (network / "inside").symlink_to("data")
+            (network / "nested").mkdir()
+            (network / "nested/link").symlink_to("../data")
+            (network / "absolute").symlink_to(network / "data")
+            (network / "broken").symlink_to("missing")
+            (network / "escaped").symlink_to("../../../outside")
+            (network / "reentered").symlink_to("../network/data")
+            (network / "ignored").symlink_to("target/output")
+            (network / "loop").symlink_to("loop")
+            (network / "untracked").symlink_to("local")
+            subprocess.run(["git", "add", "native"], cwd=repo, check=True)
+            (network / "local").touch()
+
+            self.assertCountEqual(
+                [Path(v.path).name for v in sut.network_link_violations(repo)],
+                ["absolute", "broken", "escaped", "ignored", "loop", "reentered", "untracked"],
+            )
 
     def test_network_manifest_path_cannot_leave_the_network_directory(self) -> None:
         manifest = sut.NETWORK_ROOT / "crates/dns/resolver/Cargo.toml"

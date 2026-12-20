@@ -8,14 +8,16 @@ import subprocess
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO_ROOT
-from check_native_architecture_contracts import is_android_jni_dependency
-
-WORKSPACE = REPO_ROOT / "native" / "rust" / "network"
+WORKSPACE = Path(__file__).resolve().parent
 MANIFEST = WORKSPACE / "Cargo.toml"
-CARGO = ["bash", str(REPO_ROOT / "scripts" / "ci" / "cargo-guarded.sh"), "cargo"]
 TARGET = "aarch64-apple-ios"
+
+
+ANDROID_JNI_DEPENDENCY_NAMES = frozenset({"jni", "android-support", "android_logger"})
+
+
+def is_android_jni_dependency(name: str) -> bool:
+    return name in ANDROID_JNI_DEPENDENCY_NAMES or name == "ndk" or name.startswith("ndk-")
 
 
 def network_crates(metadata: dict) -> set[str]:
@@ -32,7 +34,7 @@ def network_crates(metadata: dict) -> set[str]:
 def main() -> int:
     metadata = json.loads(
         subprocess.run(
-            [*CARGO, "metadata", "--locked", "--no-deps", "--format-version", "1", "--manifest-path", str(MANIFEST)],
+            ["cargo", "metadata", "--locked", "--no-deps", "--format-version", "1", "--manifest-path", str(MANIFEST)],
             cwd=WORKSPACE,
             check=True,
             capture_output=True,
@@ -48,14 +50,14 @@ def main() -> int:
     for crate in listed:
         print(f"==> {crate} ({TARGET})", flush=True)
         check = subprocess.run(
-            [*CARGO, "check", "--locked", "--manifest-path", str(MANIFEST), "-p", crate, "--target", TARGET],
+            ["cargo", "check", "--locked", "--manifest-path", str(MANIFEST), "-p", crate, "--target", TARGET],
             cwd=WORKSPACE,
             check=False,
         )
         if check.returncode != 0:
             failures.append(f"{crate}: does not compile for {TARGET}")
         closure = subprocess.run(
-            [*CARGO, "tree", "--locked", "--manifest-path", str(MANIFEST), "-p", crate, "--target", TARGET]
+            ["cargo", "tree", "--locked", "--manifest-path", str(MANIFEST), "-p", crate, "--target", TARGET]
             + ["--edges", "normal", "--prefix", "none"],
             cwd=WORKSPACE,
             check=True,

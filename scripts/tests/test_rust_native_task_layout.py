@@ -7,7 +7,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 RUST_NATIVE_PLUGIN = ROOT / "build-logic/convention/src/main/kotlin/ripdpi.android.rust-native.gradle.kts"
 NATIVE_BUILD_POLICY = ROOT / "build-logic/convention/src/main/kotlin/NativeBuildPolicy.kt"
-BORING_SYS_BUILD_SCRIPT = ROOT / "native/rust/network/vendor/boring-sys/build/main.rs"
 NATIVE_PACKAGING_PLUGIN = ROOT / "build-logic/convention/src/main/kotlin/ripdpi.android.native.gradle.kts"
 
 
@@ -38,9 +37,6 @@ class RustNativeTaskLayoutTest(unittest.TestCase):
         self,
     ) -> None:
         plugin = RUST_NATIVE_PLUGIN.read_text(encoding="utf-8")
-        build_script = BORING_SYS_BUILD_SCRIPT.read_text(encoding="utf-8")
-
-        self.assertNotIn('cargo:rerun-if-changed={}", bssl_dir.display()', build_script)
         # NativeBuildPolicyTest exercises both Cargo layouts and ownership boundaries.
         self.assertIn(
             "fileSystemOperations.delete { delete(cargoBuildScriptDir) }",

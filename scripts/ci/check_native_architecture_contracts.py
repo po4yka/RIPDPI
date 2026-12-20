@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 import tomllib
 from dataclasses import dataclass
@@ -13,12 +14,20 @@ from check_native_hotspot_budgets import production_source
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import NETWORK_WORKSPACE as NETWORK_ROOT, REPO_ROOT
+sys.path.insert(0, str(REPO_ROOT / NETWORK_ROOT))
+from check_ios_crates import is_android_jni_dependency
+
 WORKSPACE_MANIFEST = Path("native/rust/Cargo.toml")
 CRATES_ROOT = Path("native/rust/crates")
 NETWORK_MANIFEST = NETWORK_ROOT / "Cargo.toml"
 FUZZ_MANIFEST = Path("native/rust/fuzz/Cargo.toml")
 CRATES_ROOTS = (CRATES_ROOT, NETWORK_ROOT / "crates")
 MIRRORED_FILES = ("rust-toolchain.toml", "clippy.toml", "rustfmt.toml", "deny.toml", "mutants.toml", ".config/nextest.toml")
+NETWORK_COPIES = {
+    **{name: WORKSPACE_MANIFEST.parent / name for name in MIRRORED_FILES},
+    "LICENSE": Path("LICENSE"),
+    "crates/protocols/ripdpi-snell/LICENSE": Path("LICENSES/sing-snell-GPL-3.0-or-later.txt"),
+}
 MIRRORED_TABLES = ("package", "lints")
 ANDROID_GROUP = "android"
 DEV_GROUP = "dev"
@@ -183,7 +192,6 @@ WS_TRANSPORT_PORT_CONSUMERS = frozenset(
         "ripdpi-ws-tunnel",
     }
 )
-ANDROID_JNI_DEPENDENCY_NAMES = frozenset({"jni", "android-support", "android_logger"})
 
 
 @dataclass(frozen=True)
@@ -276,10 +284,6 @@ def is_diagnostics_implementation_dependency(crate: str) -> bool:
 
 def is_upward_runtime_dependency(crate: str) -> bool:
     return crate.startswith("ripdpi-proxy-runtime")
-
-
-def is_android_jni_dependency(name: str) -> bool:
-    return name in ANDROID_JNI_DEPENDENCY_NAMES or name == "ndk" or name.startswith("ndk-")
 
 
 def dependency_violation(
@@ -747,6 +751,28 @@ def workspace_mirror_violations(application: dict, network: dict, application_lo
     return violations
 
 
+def network_link_violations(repo_root: Path) -> list[Violation]:
+    listed = subprocess.check_output(
+        ["git", "ls-files", "--cached", "-z", "--", NETWORK_ROOT], cwd=repo_root, text=True
+    )
+    paths = {Path(name) for name in listed.split("\0") if name}
+    violations = []
+    for path in sorted(paths):
+        link = repo_root / path
+        if not link.is_symlink():
+            continue
+        target = path.parent.relative_to(NETWORK_ROOT)
+        for part in link.readlink().parts:
+            if part == ".." and target == Path("."):
+                break
+            target = target.parent if part == ".." else target / part
+        else:
+            if NETWORK_ROOT / target in paths and link.is_file():
+                continue
+        violations.append(Violation(path=path.as_posix(), message="link must be relative and resolve to an exported network file"))
+    return violations
+
+
 def workspace_split_violations(repo_root: Path) -> list[Violation]:
     application = read_toml(repo_root / WORKSPACE_MANIFEST)
     network = read_toml(repo_root / NETWORK_MANIFEST)
@@ -759,9 +785,11 @@ def workspace_split_violations(repo_root: Path) -> list[Violation]:
     violations += consumer_patch_violations(WORKSPACE_MANIFEST, application, lock[WORKSPACE_MANIFEST], network)
     violations += consumer_patch_violations(FUZZ_MANIFEST, fuzz, lock[FUZZ_MANIFEST], network)
     violations += workspace_mirror_violations(application["workspace"], network["workspace"], lock[WORKSPACE_MANIFEST], lock[NETWORK_MANIFEST])
-    for name in MIRRORED_FILES:
-        if (repo_root / WORKSPACE_MANIFEST.parent / name).read_bytes() != (repo_root / NETWORK_ROOT / name).read_bytes():
-            violations.append(Violation(path=(NETWORK_ROOT / name).as_posix(), message=f"must be a copy of {WORKSPACE_MANIFEST.parent / name}"))
+    for name, source in NETWORK_COPIES.items():
+        copy = repo_root / NETWORK_ROOT / name
+        if copy.is_symlink() or not copy.is_file() or copy.read_bytes() != (repo_root / source).read_bytes():
+            violations.append(Violation(path=(NETWORK_ROOT / name).as_posix(), message=f"must be a regular copy of {source}"))
+    violations += network_link_violations(repo_root)
     return violations
 
 

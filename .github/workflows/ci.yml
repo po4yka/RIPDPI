@@ -327,7 +327,9 @@ jobs:
           python3 scripts/ci/check_structure_boundary.py --check
 
       - name: Run native architecture contract tests
-        run: python3 scripts/ci/test_native_architecture_contracts.py
+        run: |
+          python3 scripts/ci/test_native_architecture_contracts.py
+          python3 native/rust/network/test_workspace.py
 
       - name: Run Linux TUN wrapper contract tests
         run: python3 -m unittest scripts.tests.test_linux_tun_wrappers
@@ -1787,8 +1789,14 @@ jobs:
           shared-key: rust-ios-check
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
-      - name: Check the iOS crate list
-        run: python3 scripts/ci/check_ios_crates.py
+      - name: Check the network workspace outside the application checkout
+        run: |
+          export CARGO_TARGET_DIR="$PWD/native/rust/network/target"
+          network=$(mktemp -d)
+          git archive HEAD:native/rust/network | tar -x -C "$network"
+          cd "$network"
+          python3 test_workspace.py
+          python3 check_ios_crates.py
 
   # Host-only Rust lanes run on the free arm64 runners that public
   # repositories get. Every job that shares the rust-host-test cache moves

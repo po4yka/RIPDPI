@@ -324,7 +324,7 @@ ci-gates:
 # Needs macOS with Xcode and `rustup target add aarch64-apple-ios`.
 [group('ci')]
 check-ios:
-    python3 scripts/ci/check_ios_crates.py
+    python3 native/rust/network/check_ios_crates.py
 
 # Link the network crates for iOS and run a Trojan TLS round trip on an iOS simulator
 # (ripdpi-ios-proof). Needs macOS with Xcode, an existing iPhone simulator, and

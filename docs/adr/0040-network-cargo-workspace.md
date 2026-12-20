@@ -47,14 +47,18 @@ Change the version in the two manifests in one commit, then update the two lock 
 - Code outside the network directory reaches network-owned data through a declared access point, not through a file path. Rust tests enable the `test-support` feature of `ripdpi-packets` from `[dev-dependencies]` and use `ripdpi_packets::test_support` (packet fixtures and seed builders); a release build does not enable the feature. Gradle resolves each network file from the `ripdpi.nativeNetworkWorkspaceDir` property in `gradle.properties`: the QUIC fixtures for the `:app` instrumentation assets and `blockpage_fingerprints.csv`, which `ripdpi-failure-classifier` owns and `:core:diagnostics` packages as a JVM resource. A fact that a test outside the network directory compares against is data, not source text: a Rust application test calls the crate API (`FailureClass::ALL`, `relay_transport_descriptor`), and a Kotlin test or a Python gate reads a file in `contract-fixtures/` (`relay_transport_descriptors.json`, `reality_hook_vector.json`) through the Gradle property or `NETWORK_CONTRACT_FIXTURES` in `scripts/ci/_common.py`. A test in the owning network crate fails when such a file and the code differ. A check whose two sides are both network files is a test of a network crate (the pinned fixture tags), and a tool that maintains a network file lives next to it (`ca-bundle/refresh.sh`).
 - `golden-test-support` resolves no path out of the network workspace. It holds golden comparison and `network_fixture_path()` for `native/rust/network/contract-fixtures/`. The helpers that resolve the monorepo root (`repo_root()`, `contract_fixture_path()`, `assert_contract_fixture()` for `contract-fixtures/` at the repository root) are in the application crate `repo-test-support` (`native/rust/crates/dev`), which compares through `golden_test_support::assert_golden_file`.
 
-## Known leaks
+## Independent checkout
 
-`ripdpi-snell` (GPL-3.0-or-later) was in this list. It is now linked only with the `snell` cargo feature, which is off by default ([ADR 0041](0041-snell-relay-cargo-feature.md)).
+Run `git archive HEAD:native/rust/network | tar -x -C "$destination"` with an empty destination.
+The archive contains the workspace, its lock file, forks, licenses and tests.
+Run `python3 test_workspace.py` and `cargo test --workspace --locked` there.
+On macOS with the iOS SDK and the Rust target installed, run `python3 check_ios_crates.py`.
+CI runs that check from a Git archive outside the application checkout.
+The Android linker settings in the parent Cargo configuration belong to the application.
 
-The workspace resolves and its libraries build from a copy of `native/rust/network/` alone. These items still read paths out of that directory. They are the work that remains before the extraction:
-
-- `.cargo/config.toml` (Android link arguments) stays in `native/rust/`. Cargo finds it from `native/rust/network` only in the monorepo. The network crates are libraries and do not need it.
-- `scripts/tests/test_rust_native_task_layout.py` reads `vendor/boring-sys/build/main.rs` and asserts that the build script does not watch its BoringSSL output directory. The Gradle plugin deletes that directory, so the fact is a contract between the plugin and a vendored fork. The fork has no API or exported file that states it.
+Keep the checkout at `native/rust/network` when the application and fuzz workspaces consume it.
+Pin the same revision for both workspaces. A new Cargo consumer must set the patches
+from the network manifest at its own workspace root. Cargo ignores patches in dependencies.
 
 ## Alternative: move no files and add a second manifest in `native/rust/`
 
