@@ -1,6 +1,9 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
+use std::time::Instant;
+
+mod deadlines;
 mod stage_tracking;
 mod strategy_state;
 
@@ -16,7 +19,8 @@ pub(in crate::engine) struct ExecutionRuntime {
     pub(in crate::engine) observations: Vec<ProbeObservation>,
     pub(in crate::engine) final_report: Option<ScanReport>,
     pub(in crate::engine) strategy: StrategyExecutionState,
-    pub(in crate::engine) scan_deadline: Option<std::time::Instant>,
+    pub(in crate::engine) scan_deadline: Option<Instant>,
+    stage_deadline: Option<Instant>,
     pub(in crate::engine) stages: StageLedger,
 }
 
@@ -24,7 +28,7 @@ impl ExecutionRuntime {
     pub(in crate::engine) fn new(
         shared: Arc<Mutex<SharedState>>,
         cancel: Arc<AtomicBool>,
-        scan_deadline: Option<std::time::Instant>,
+        scan_deadline: Option<Instant>,
     ) -> Self {
         Self {
             shared,
@@ -35,6 +39,7 @@ impl ExecutionRuntime {
             final_report: None,
             strategy: StrategyExecutionState::default(),
             scan_deadline,
+            stage_deadline: None,
             stages: StageLedger::default(),
         }
     }
@@ -45,14 +50,6 @@ impl ExecutionRuntime {
 
     pub(in crate::engine) fn cancel_token(&self) -> &AtomicBool {
         &self.cancel
-    }
-
-    pub(in crate::engine) fn is_past_deadline(&self) -> bool {
-        self.scan_deadline.is_some_and(|d| std::time::Instant::now() >= d)
-    }
-
-    pub(in crate::engine) fn scan_deadline(&self) -> Option<std::time::Instant> {
-        self.scan_deadline
     }
 
     pub(in crate::engine) fn finish_with_report(&mut self, report: ScanReport) {

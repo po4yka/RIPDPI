@@ -32,11 +32,11 @@ impl ExecutionCoordinator {
         let completed_before_stage = runtime.completed_steps;
         let planned_stage_steps = runner.total_steps(plan);
         runtime.stages.begin_stage(stage.as_str(), planned_stage_steps);
-        runtime.stages.set_deadline(stage_budget_deadline(plan, &self.runners, stage, runtime));
-        let outcome = runner.run(plan, runtime, tls_verifier);
-        let stage_exhausted =
-            !runtime.is_cancelled() && runtime.stages.is_past_deadline() && !runtime.is_past_deadline();
-        runtime.stages.set_deadline(None);
+        let deadline = stage_budget_deadline(plan, &self.runners, stage, runtime);
+        let (outcome, stage_exhausted) = runtime.with_stage_budget(deadline, |runtime| {
+            let outcome = runner.run(plan, runtime, tls_verifier);
+            (outcome, runtime.stage_budget_exhausted())
+        });
         let outcome = match outcome {
             RunnerOutcome::Cancelled if stage_exhausted => {
                 runtime.strategy.stage_interrupted = true;

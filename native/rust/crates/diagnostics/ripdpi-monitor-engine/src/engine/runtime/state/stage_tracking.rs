@@ -1,10 +1,7 @@
-use std::time::Instant;
-
 use ripdpi_diagnostics_contracts::types::ExecutionStageSnapshot;
 
 #[derive(Default)]
 pub(in crate::engine) struct StageLedger {
-    deadline: Option<Instant>,
     active: Option<usize>,
     executions: Vec<ExecutionStageSnapshot>,
 }
@@ -61,18 +58,6 @@ impl StageLedger {
 
     pub(in crate::engine) fn snapshots(&self) -> Vec<ExecutionStageSnapshot> {
         self.executions.clone()
-    }
-
-    pub(in crate::engine) fn set_deadline(&mut self, deadline: Option<Instant>) {
-        self.deadline = deadline;
-    }
-
-    pub(in crate::engine) fn deadline(&self) -> Option<Instant> {
-        self.deadline
-    }
-
-    pub(in crate::engine) fn is_past_deadline(&self) -> bool {
-        self.deadline.is_some_and(|deadline| Instant::now() >= deadline)
     }
 
     fn active_stage(&mut self) -> Option<&mut ExecutionStageSnapshot> {

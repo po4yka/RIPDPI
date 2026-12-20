@@ -73,19 +73,14 @@ impl ExecutionStageRunner for StrategyConnectionConcurrencyRunner {
         }
         let levels = levels_for(plan);
         let current_profile = current_profile(plan);
-        let deadline = runtime.stages.deadline().or_else(|| runtime.scan_deadline());
+        let deadline = runtime.effective_deadline();
         let mut cells = Vec::new();
         for (target_index, target) in eligible_targets(plan).enumerate() {
             let metadata = target.concurrency_probe.as_ref().expect("eligibility checked");
-            let address = match resolve_target(target, deadline, || {
-                runtime.is_cancelled() || runtime.is_past_deadline() || runtime.stages.is_past_deadline()
-            }) {
+            let address = match resolve_target(target, deadline, || runtime.stage_interrupted()) {
                 Ok(address) => address,
                 Err(error) => {
-                    let interrupted = error.kind() == io::ErrorKind::Interrupted
-                        || runtime.is_cancelled()
-                        || runtime.is_past_deadline()
-                        || runtime.stages.is_past_deadline();
+                    let interrupted = error.kind() == io::ErrorKind::Interrupted || runtime.stage_interrupted();
                     for cell in skipped_target_cells(
                         target,
                         metadata.cohort_id.as_str(),
@@ -109,7 +104,7 @@ impl ExecutionStageRunner for StrategyConnectionConcurrencyRunner {
                 metadata,
                 levels,
                 &profiles,
-                || runtime.is_cancelled() || runtime.is_past_deadline() || runtime.stages.is_past_deadline(),
+                || runtime.stage_interrupted(),
                 |profile, level| {
                     execute_cell(
                         target,

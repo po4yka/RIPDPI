@@ -51,7 +51,7 @@ impl ExecutionStageRunner for StrategyTcpRunner {
         runtime: &mut ExecutionRuntime,
         tls_verifier: Option<&Arc<dyn ServerCertVerifier>>,
     ) -> RunnerOutcome {
-        let deadline = runtime.stages.deadline().or_else(|| runtime.scan_deadline());
+        let deadline = runtime.effective_deadline();
         ripdpi_diagnostics_contracts::util::with_scan_io_deadline(deadline, || {
             self.run_with_deadline(plan, runtime, tls_verifier)
         })
@@ -72,7 +72,7 @@ impl StrategyTcpRunner {
         if tcp_specs.is_empty() {
             return RunnerOutcome::Completed;
         }
-        if execution_should_stop(runtime) {
+        if runtime.stage_interrupted() {
             return RunnerOutcome::Cancelled;
         }
         // Use encrypted-DNS-resolved targets when DNS tampering was detected.
@@ -130,7 +130,7 @@ impl StrategyTcpRunner {
 
         // Round 2: test up to 2 candidates concurrently to reduce wall-clock time.
         while !pending_tcp_specs.is_empty() {
-            if execution_should_stop(runtime) {
+            if runtime.stage_interrupted() {
                 tracing::warn!(
                     executed = executed_count,
                     planned = planned_count,
@@ -185,7 +185,7 @@ impl StrategyTcpRunner {
             if merge_outcome.any_cancelled {
                 return RunnerOutcome::Cancelled;
             }
-            if execution_should_stop(runtime) {
+            if runtime.stage_interrupted() {
                 tracing::warn!(
                     executed = executed_count,
                     planned = planned_count,
@@ -216,14 +216,10 @@ impl StrategyTcpRunner {
     }
 }
 
-pub(super) fn execution_should_stop(runtime: &ExecutionRuntime) -> bool {
-    runtime.is_cancelled() || runtime.is_past_deadline() || runtime.stages.is_past_deadline()
-}
-
 /// Probes cut short by a stop fail with a local deadline error, so only their failures are
 /// truncated. A deadline cannot produce a success, so a non-failed candidate is real evidence.
 pub(super) fn deadline_truncated(runtime: &ExecutionRuntime, summary: &StrategyProbeCandidateSummary) -> bool {
-    execution_should_stop(runtime) && (summary.succeeded_targets == 0 || summary.outcome == "failed")
+    runtime.stage_interrupted() && (summary.succeeded_targets == 0 || summary.outcome == "failed")
 }
 
 pub(super) fn sleep_within_active_deadline(delay: Duration) -> bool {
@@ -271,9 +267,11 @@ mod deadline_pacing_tests {
         let mut runtime = ExecutionRuntime::new(shared, Arc::new(std::sync::atomic::AtomicBool::new(false)), None);
         assert!(!deadline_truncated(&runtime, &failed), "a failure before any deadline is evidence");
 
-        runtime.stages.set_deadline(Some(Instant::now() - Duration::from_millis(1)));
-        assert!(deadline_truncated(&runtime, &failed));
-        assert!(!deadline_truncated(&runtime, &partial));
-        assert!(!deadline_truncated(&runtime, &success));
+        runtime.with_stage_budget(Some(Instant::now() - Duration::from_millis(1)), |runtime| {
+            assert!(deadline_truncated(runtime, &failed));
+            assert!(!deadline_truncated(runtime, &partial));
+            assert!(!deadline_truncated(runtime, &success));
+        });
+        assert!(!deadline_truncated(&runtime, &failed), "the next stage has its own budget");
     }
 }

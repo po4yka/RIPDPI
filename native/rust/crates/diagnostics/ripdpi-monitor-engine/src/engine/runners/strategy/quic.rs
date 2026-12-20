@@ -19,7 +19,6 @@ use super::support::{
     missing_capability_rationale, publish_strategy_probe_candidate_started, record_skipped_strategy_probe_candidate,
     strategy_probe_live_progress_with_targets,
 };
-use super::tcp::execution_should_stop;
 
 mod selection;
 
@@ -55,7 +54,7 @@ impl ExecutionStageRunner for StrategyQuicRunner {
         runtime: &mut ExecutionRuntime,
         _tls_verifier: Option<&Arc<dyn ServerCertVerifier>>,
     ) -> RunnerOutcome {
-        let deadline = [runtime.stages.deadline(), runtime.scan_deadline()].into_iter().flatten().min();
+        let deadline = runtime.effective_deadline();
         ripdpi_diagnostics_contracts::util::with_scan_io_deadline(deadline, || {
             let Some(strategy_plan) = plan.strategy.as_ref() else {
                 return RunnerOutcome::Completed;
@@ -79,7 +78,7 @@ impl ExecutionStageRunner for StrategyQuicRunner {
             let mut quic_family_succeeded = false;
             let mut quic_failure_tracker = FamilyFailureTracker::new(strategy_plan.suite.family_failure_threshold);
             while !pending_quic_specs.is_empty() {
-                if execution_should_stop(runtime) {
+                if runtime.stage_interrupted() {
                     return RunnerOutcome::Cancelled;
                 }
                 let candidate_index = runtime.strategy.quic_candidates.len() + 1;
