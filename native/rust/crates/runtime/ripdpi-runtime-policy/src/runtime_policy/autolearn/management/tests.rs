@@ -206,3 +206,22 @@ fn store_key_is_stable_for_relative_names_and_missing_directories() {
     fs::write(&initial, b"data").unwrap();
     assert_eq!(store_key(&relative), initial);
 }
+
+#[test]
+fn a_busy_store_does_not_block_an_unrelated_offline_list() {
+    let dir = tempfile::tempdir().unwrap();
+    let busy = dir.path().join("busy");
+    let other = dir.path().join("other");
+    let mut config = autolearn_config(1, 5);
+    config.host_autolearn.store_path = Some(busy.to_string_lossy().into());
+    let _owner = ManagedHostPolicy::load(Arc::new(config));
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::scope(|scope| {
+        let store = owners_for(&store_key(&busy));
+        let guard = store.lock().unwrap();
+        scope.spawn(move || tx.send(call(&other, json!({"action":"list"}))).unwrap());
+        let result = rx.recv_timeout(Duration::from_secs(5));
+        drop(guard);
+        assert_eq!(result.expect("independent store blocked")["entries"], json!([]));
+    });
+}

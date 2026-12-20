@@ -1,4 +1,3 @@
-mod autolearn_store;
 mod connection;
 mod export;
 mod ordering;
@@ -6,33 +5,22 @@ mod ordering;
 #[cfg(test)]
 mod tests;
 
-use std::collections::BTreeMap;
 use std::io::{self, Write};
 use std::net::SocketAddr;
 
 use ripdpi_config::RuntimeConfig;
 
-use self::autolearn_store::load_autolearn_store;
 pub(super) use self::connection::ConnectionCache;
 use self::ordering::{build_group_policies, initial_group_order, swap_group_order};
 use super::types::CacheRecord;
-use super::{ConnectionRoute, HostAutolearnEvent, RuntimePolicy};
+use super::{ConnectionRoute, RuntimePolicy};
 
 impl RuntimePolicy {
-    pub fn load(config: &RuntimeConfig) -> Self {
+    pub(super) fn load_routes(config: &RuntimeConfig) -> Self {
         let records = ConnectionCache::load(config);
         let groups = build_group_policies(config);
         let order = initial_group_order(config);
-        let (learned_hosts_by_scope, autolearn_events) = load_autolearn_store(config);
-        Self {
-            records,
-            groups,
-            order,
-            learned_hosts_by_scope,
-            pending_blocked_hosts_by_scope: BTreeMap::new(),
-            autolearn_events,
-            last_persist_at_ms: 0,
-        }
+        Self { records, groups, order, ..Self::default() }
     }
 
     pub(crate) fn lookup_and_prune(&mut self, config: &RuntimeConfig, dest: SocketAddr) -> Option<ConnectionRoute> {
@@ -98,8 +86,4 @@ impl RuntimePolicy {
 
 fn route_from_record(record: &CacheRecord) -> ConnectionRoute {
     ConnectionRoute { group_index: record.group_index, attempted_mask: record.attempted_mask, route_advances: 0 }
-}
-
-fn store_reset_event() -> HostAutolearnEvent {
-    HostAutolearnEvent { action: "store_reset", host: None, group_index: None }
 }

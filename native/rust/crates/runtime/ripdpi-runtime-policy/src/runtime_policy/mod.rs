@@ -50,6 +50,26 @@ pub struct RuntimePolicy {
     last_persist_at_ms: u64,
 }
 
+impl RuntimePolicy {
+    pub fn load(config: &ripdpi_config::RuntimeConfig) -> Self {
+        let mut policy = Self::load_routes(config);
+        if config.host_autolearn.enabled {
+            match autolearn::load_learned_host_store(config) {
+                Ok(hosts) => policy.learned_hosts_by_scope = hosts,
+                Err(types::LoadLearnedHostStoreError::Invalidated) => {
+                    policy.autolearn_events.push_back(HostAutolearnEvent {
+                        action: "store_reset",
+                        host: None,
+                        group_index: None,
+                    });
+                }
+                Err(types::LoadLearnedHostStoreError::Io) => {}
+            }
+        }
+        policy
+    }
+}
+
 pub(super) fn now_unix() -> i64 {
     SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs() as i64
 }

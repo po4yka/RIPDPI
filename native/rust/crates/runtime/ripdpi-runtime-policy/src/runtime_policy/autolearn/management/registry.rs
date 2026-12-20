@@ -14,11 +14,22 @@ pub trait LearnedHostProbe: Send + Sync {
     fn check(&self, host: &str, deadline: Instant) -> std::io::Result<usize>;
 }
 
-pub(super) type Registry = BTreeMap<PathBuf, Vec<Weak<Owner>>>;
-pub(super) static ACTIVE: LazyLock<Mutex<Registry>> = LazyLock::new(|| Mutex::new(BTreeMap::new()));
+type Owners = Mutex<Vec<Weak<Owner>>>;
+
+pub(super) fn owners_for(path: &Path) -> Arc<Owners> {
+    static STORES: LazyLock<Mutex<BTreeMap<PathBuf, Weak<Owners>>>> = LazyLock::new(Mutex::default);
+    let mut stores = STORES.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some(owners) = stores.get(path).and_then(Weak::upgrade) {
+        return owners;
+    }
+    stores.retain(|_, entry| entry.strong_count() > 0);
+    let owners = Arc::new(Owners::default());
+    stores.insert(path.to_owned(), Arc::downgrade(&owners));
+    owners
+}
 
 pub(super) struct Owner {
-    path: Option<PathBuf>,
+    store: Option<Arc<Owners>>,
     pub(super) config: Arc<RuntimeConfig>,
     pub(super) fingerprint: String,
     pub(super) cache: RwLock<RuntimePolicy>,
@@ -31,15 +42,15 @@ pub struct ManagedHostPolicy(Arc<Owner>);
 
 impl ManagedHostPolicy {
     pub fn load(config: Arc<RuntimeConfig>) -> Self {
-        let mut registry = ACTIVE.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        let path = config
+        let store = config
             .host_autolearn
             .store_path
             .as_deref()
             .filter(|_| config.host_autolearn.enabled)
-            .map(|path| store_key(Path::new(path)));
+            .map(|path| owners_for(&store_key(Path::new(path))));
+        let owners = store.as_ref().map(|s| s.lock().unwrap_or_else(std::sync::PoisonError::into_inner));
         let owner = Arc::new(Owner {
-            path,
+            store: store.clone(),
             fingerprint: if config.host_autolearn.enabled { config_fingerprint(&config) } else { String::new() },
             cache: RwLock::new(RuntimePolicy::load(&config)),
             config,
@@ -47,24 +58,20 @@ impl ManagedHostPolicy {
             staged: Mutex::default(),
             edit_epoch: AtomicU64::default(),
         });
-        if let Some(path) = owner.path() {
-            registry.entry(path.to_owned()).or_default().push(Arc::downgrade(&owner));
+        if let Some(mut owners) = owners {
+            owners.push(Arc::downgrade(&owner));
         }
         Self(owner)
     }
 
     pub fn set_probe(&self, probe: Option<&Arc<dyn LearnedHostProbe>>) {
-        let _registry = ACTIVE.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _owners = self.0.store.as_ref().map(|s| s.lock().unwrap_or_else(std::sync::PoisonError::into_inner));
         *self.0.probe.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = probe.map(Arc::downgrade);
         self.0.edit_epoch.fetch_add(1, Ordering::Relaxed);
     }
 }
 
 impl Owner {
-    fn path(&self) -> Option<&Path> {
-        self.path.as_deref()
-    }
-
     pub(super) fn probe(&self) -> Option<Arc<dyn LearnedHostProbe>> {
         self.probe.lock().ok()?.as_ref()?.upgrade()
     }
@@ -79,26 +86,21 @@ impl Deref for ManagedHostPolicy {
 
 impl Drop for ManagedHostPolicy {
     fn drop(&mut self) {
-        let Some(path) = self.0.path() else {
+        let Some(store) = &self.0.store else {
             return;
         };
-        let mut registry = ACTIVE.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let mut owners = store.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         if let Ok(mut cache) = self.0.cache.write() {
             cache.flush_host_store(&self.0.config);
         }
-        if let Some(owners) = registry.get_mut(path) {
-            owners.retain(|registered| !Weak::ptr_eq(registered, &Arc::downgrade(&self.0)));
-            if owners.is_empty() {
-                registry.remove(path);
-            }
-        }
+        owners.retain(|registered| !Weak::ptr_eq(registered, &Arc::downgrade(&self.0)));
     }
 }
 
-pub(super) fn live(registry: &Registry, path: &Path) -> Result<Option<Arc<Owner>>, &'static str> {
-    match registry.get(path).map(Vec::as_slice) {
-        None | Some([]) => Ok(None),
-        Some([owner]) => owner.upgrade().map(Some).ok_or("busy"),
-        Some(_) => Err("busy"),
+pub(super) fn live(owners: &[Weak<Owner>]) -> Result<Option<Arc<Owner>>, &'static str> {
+    match owners {
+        [] => Ok(None),
+        [owner] => owner.upgrade().map(Some).ok_or("busy"),
+        _ => Err("busy"),
     }
 }

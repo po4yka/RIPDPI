@@ -10,8 +10,8 @@ use crate::runtime_policy::{
     RuntimePolicy, now_millis,
     types::{LearnedGroupStats, LearnedHostRecord},
 };
-use registry::{ACTIVE, Owner, live};
 pub use registry::{LearnedHostProbe, ManagedHostPolicy};
+use registry::{Owner, live, owners_for};
 use ripdpi_config::RuntimeConfig;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -37,21 +37,22 @@ pub fn manage_learned_hosts(path: &Path, request: &str) -> String {
 }
 
 fn manage(path: &Path, request: Request) -> Result<Value, &'static str> {
-    let registry = ACTIVE.lock().map_err(|_| "failed")?;
-    let Some(owner) = live(&registry, path)? else {
+    let store = owners_for(path);
+    let owners = store.lock().map_err(|_| "failed")?;
+    let Some(owner) = live(&owners)? else {
         return offline::manage(path, request);
     };
     let scope = network_scope_key(&owner.config);
     match request {
         Request::List { query, after_scope_key, after_host } => {
-            drop(registry);
+            drop(owners);
             let active = owner.probe().and_then(|probe| probe.network_identity()).map(|_| scope);
             let cache = owner.cache.read().map_err(|_| "failed")?;
             page(cache.learned_host_rows(), &owner.fingerprint, active, &query, cursor(&after_scope_key, &after_host)?)
         }
         Request::Forget(row) => mutate(&owner, &row, None),
         Request::Recheck(row) => {
-            drop(registry);
+            drop(owners);
             if scope != row.scope_key || !valid_recheck_name(&row.host) {
                 return Err("unavailable");
             }
@@ -61,8 +62,8 @@ fn manage(path: &Path, request: Request) -> Result<Value, &'static str> {
             verify(&*owner.cache.read().map_err(|_| "failed")?, &owner.fingerprint, &row)?;
             let deadline = Instant::now() + Duration::from_secs(8);
             let group = bounded_check(probe.clone(), row.host.clone(), deadline)?;
-            let registry = ACTIVE.lock().map_err(|_| "failed")?;
-            if !live(&registry, path)?.is_some_and(|current| Arc::ptr_eq(&current, &owner))
+            let owners = store.lock().map_err(|_| "failed")?;
+            if !live(&owners)?.is_some_and(|current| Arc::ptr_eq(&current, &owner))
                 || owner.edit_epoch.load(Ordering::Relaxed) != epoch
                 || probe.network_identity().as_ref() != Some(&network)
             {
@@ -90,10 +91,10 @@ fn manage(path: &Path, request: Request) -> Result<Value, &'static str> {
             Ok(reply)
         }
         Request::Confirm { scope_key, host, revision, confirmation } => {
-            drop(registry);
+            drop(owners);
             let probe = owner.probe().ok_or("stale")?;
-            let registry = ACTIVE.lock().map_err(|_| "failed")?;
-            if !live(&registry, path)?.is_some_and(|current| Arc::ptr_eq(&current, &owner)) {
+            let owners = store.lock().map_err(|_| "failed")?;
+            if !live(&owners)?.is_some_and(|current| Arc::ptr_eq(&current, &owner)) {
                 return Err("stale");
             }
             let mut staged = owner.staged.lock().map_err(|_| "failed")?;
