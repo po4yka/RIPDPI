@@ -157,6 +157,7 @@ ripdpi-android-vpn-protect-adapter = { path = "crates/android/ripdpi-android-vpn
 ripdpi-relay-core = { path = "network/crates/relay/ripdpi-relay-core" }
 ripdpi-apps-script-core = { path = "network/crates/protocols/ripdpi-apps-script-core" }
 ripdpi-warp-core = { path = "network/crates/wireguard/ripdpi-warp-core" }
+ripdpi-warp-provisioning = { path = "network/crates/wireguard/ripdpi-warp-provisioning" }
 ripdpi-packets = { path = "network/crates/foundation/ripdpi-packets" }
 ripdpi-pcap = { path = "crates/tunnel/ripdpi-pcap" }
 ripdpi-ipfrag = { path = "network/crates/foundation/ripdpi-ipfrag" }

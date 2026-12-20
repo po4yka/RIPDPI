@@ -5093,6 +5093,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "ripdpi-warp-provisioning"
+version = "0.1.0"
+dependencies = [
+ "boring",
+ "bytes",
+ "http",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "ripdpi-http1-framing",
+ "ripdpi-native-protect",
+ "ripdpi-tls-profiles",
+ "serde",
+ "tokio",
+ "tokio-boring",
+ "url",
+]
+
+[[package]]
 name = "ripdpi-wireguard-ws"
 version = "0.1.0"
 dependencies = [

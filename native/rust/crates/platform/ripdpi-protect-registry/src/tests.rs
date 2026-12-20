@@ -35,6 +35,24 @@ fn no_callback_returns_error() {
 }
 
 #[test]
+fn optional_protection_propagates_a_callback_failure_during_unregister() {
+    struct ClearingCallback;
+
+    impl ProtectCallback for ClearingCallback {
+        fn protect(&self, _fd: RawFd) -> io::Result<()> {
+            unregister_protect_callback();
+            Err(io::Error::new(io::ErrorKind::NotConnected, "VPN stopped"))
+        }
+    }
+
+    let _lock = TEST_MUTEX.lock().expect("test mutex");
+    register_protect_callback(Arc::new(ClearingCallback));
+    let error = protect_socket_if_registered(42).expect_err("must fail closed");
+    assert_eq!(error.kind(), io::ErrorKind::NotConnected);
+    protect_socket_if_registered(42).expect("no VPN on a later socket");
+}
+
+#[test]
 fn registered_protector_fails_closed_on_an_empty_slot() {
     let _lock = TEST_MUTEX.lock().expect("test mutex");
     unregister_protect_callback();

@@ -11,29 +11,19 @@ workspace = true
 crate-type = ["cdylib"]
 
 [dependencies]
-ripdpi-http1-framing = { workspace = true }
 ripdpi-ffi-support = { workspace = true }
 ripdpi-native-log = { workspace = true }
 android-support = { workspace = true }
 log = { workspace = true }
-boring = { workspace = true }
-bytes = { workspace = true }
-http = { workspace = true }
-http-body-util = { workspace = true }
-hyper = { workspace = true }
-hyper-util = { workspace = true }
 jni = { workspace = true }
 ripdpi-native-protect = { workspace = true }
 ripdpi-protect-registry = { workspace = true }
 ripdpi-quality = { workspace = true }
-ripdpi-tls-profiles = { workspace = true, features = ["boring"] }
 ripdpi-warp-core = { workspace = true }
+ripdpi-warp-provisioning = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-socket2 = { workspace = true }
-tokio = { workspace = true, features = ["io-util", "net", "rt", "rt-multi-thread", "time"] }
-tokio-boring = { workspace = true }
-url = { workspace = true }
+tokio = { workspace = true, features = ["net", "rt", "rt-multi-thread", "time"] }
 
 [dev-dependencies]
 base64 = { workspace = true }

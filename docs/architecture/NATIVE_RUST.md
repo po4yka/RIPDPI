@@ -110,12 +110,13 @@ First-level composition of each artifact root (direct internal dependencies):
 - **`ripdpi-tunnel-android`** → `ripdpi-tunnel-core`, `ripdpi-tunnel-config`,
   `ripdpi-runtime-platform`, `ripdpi-telemetry`, `ripdpi-pcap`,
   `ripdpi-quality`, `android-support`.
-- **`ripdpi-relay-android`** → `ripdpi-relay-core`, `ripdpi-apps-script-core`,
-  `ripdpi-quality`, `android-support`. `ripdpi-relay-core` then pulls the
-  native in-process relay backends from the `protocols` crates; NaiveProxy and
-  pluggable transports remain subprocess/helper paths.
-- **`ripdpi-warp-android`** → `ripdpi-warp-core`, `ripdpi-native-protect`,
-  `ripdpi-protect-registry`, `ripdpi-tls-profiles`, `ripdpi-quality`, `android-support`.
+- **`ripdpi-relay-android`** owns JNI handles and installs socket protection.
+  `ripdpi-relay-session` selects and runs the relay in the network workspace.
+  `ripdpi-relay-telemetry` in the application workspace adds host events and
+  connection quality to the snapshot.
+- **`ripdpi-warp-android`** connects the JNI request to `ripdpi-warp-core`
+  and `ripdpi-warp-provisioning`. The host supplies a socket protector.
+  The network workspace owns the direct and SOCKS transports, TLS and HTTP.
 - **`ripdpi-amneziawg-android`** → `ripdpi-warp-core`, `ripdpi-native-protect`,
   `ripdpi-protect-registry`, `android-support`. Drives a user-configured AmneziaWG peer over the shared
   `ripdpi-warp-core` WireGuard + AmneziaWG data plane (no Cloudflare WARP

@@ -7011,31 +7011,21 @@ version = "0.1.0"
 dependencies = [
  "android-support",
  "base64 0.23.1",
- "boring",
  "boringtun",
- "bytes",
- "http",
- "http-body-util",
- "hyper",
- "hyper-util",
  "jni",
  "log",
  "ripdpi-ffi-support",
- "ripdpi-http1-framing",
  "ripdpi-native-log",
  "ripdpi-native-protect",
  "ripdpi-protect-registry",
  "ripdpi-quality",
- "ripdpi-tls-profiles",
  "ripdpi-warp-core",
+ "ripdpi-warp-provisioning",
  "serde",
  "serde_json",
- "socket2",
  "tokio",
- "tokio-boring",
  "tracing",
  "tracing-subscriber",
- "url",
 ]
 
 [[package]]
@@ -7059,6 +7049,25 @@ dependencies = [
  "tokio",
  "tokio-tungstenite",
  "tracing",
+]
+
+[[package]]
+name = "ripdpi-warp-provisioning"
+version = "0.1.0"
+dependencies = [
+ "boring",
+ "bytes",
+ "http",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "ripdpi-http1-framing",
+ "ripdpi-native-protect",
+ "ripdpi-tls-profiles",
+ "serde",
+ "tokio",
+ "tokio-boring",
+ "url",
 ]
 
 [[package]]

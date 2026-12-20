@@ -89,6 +89,10 @@ pub fn protect_socket_via_callback(fd: RawFd) -> io::Result<()> {
         .protect(fd)
 }
 
+pub fn protect_socket_if_registered(fd: RawFd) -> io::Result<()> {
+    protect_callback_snapshot().map_or(Ok(()), |callback| callback.protect(fd))
+}
+
 pub fn resolve_host_via_callback(host: &str) -> io::Result<Vec<IpAddr>> {
     protect_callback_snapshot()
         .ok_or_else(|| io::Error::new(io::ErrorKind::NotConnected, "VPN protect callback not registered"))?
