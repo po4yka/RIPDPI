@@ -46,7 +46,7 @@ pub(super) fn run_baseline_candidate<'a>(
         strategy_plan.probe_seed,
         tls_verifier,
         plan.request.diagnostic_tls_keylog_path.as_deref(),
-        runtime.cancel_token(),
+        runtime.budget.cancel_token(),
     );
     if baseline_execution.cancelled {
         return None;

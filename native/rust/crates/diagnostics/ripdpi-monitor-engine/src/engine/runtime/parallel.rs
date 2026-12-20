@@ -51,8 +51,8 @@ pub(super) fn run_connectivity_group(
         let mut handles = Vec::with_capacity(stages.len());
         for stage in stages {
             let runner = runners.get(stage).expect("runner present");
-            let cancel = runtime.cancel_token();
-            let deadline = runtime.effective_deadline();
+            let cancel = runtime.budget.cancel_token();
+            let deadline = runtime.budget.effective_deadline();
             handles.push(scope.spawn(move || {
                 ripdpi_diagnostics_contracts::util::with_scan_io_deadline(deadline, || {
                     runner.run_collecting(plan, cancel, tls_verifier)
@@ -79,7 +79,7 @@ pub(super) fn run_connectivity_group(
             }
         };
         record_steps(plan, runtime, steps);
-        let stage_budget_exhausted = runtime.stage_budget_exhausted();
+        let stage_budget_exhausted = runtime.budget.stage_budget_exhausted();
         if stage_budget_exhausted {
             record_stage_budget_skips(
                 plan,
@@ -89,7 +89,7 @@ pub(super) fn run_connectivity_group(
                 planned_steps.saturating_sub(runtime.completed_steps - completed_before_stage),
             );
         } else if stage_cancelled {
-            if runtime.is_past_deadline() && !runtime.is_cancelled() {
+            if runtime.budget.is_past_deadline() && !runtime.budget.is_cancelled() {
                 runtime.stages.record_active_global_deadline_skips(
                     planned_steps.saturating_sub(runtime.completed_steps - completed_before_stage),
                 );

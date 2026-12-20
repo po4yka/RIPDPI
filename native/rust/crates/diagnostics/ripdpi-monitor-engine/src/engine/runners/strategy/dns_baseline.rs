@@ -36,8 +36,8 @@ impl ExecutionStageRunner for StrategyDnsBaselineRunner {
         _tls_verifier: Option<&Arc<dyn ServerCertVerifier>>,
     ) -> RunnerOutcome {
         let Some(strategy_plan) = plan.strategy.as_ref() else { return RunnerOutcome::Completed };
-        let stop = || runtime.stage_interrupted();
-        let deadline = runtime.effective_deadline();
+        let stop = || runtime.budget.stage_interrupted();
+        let deadline = runtime.budget.effective_deadline();
         let baseline = with_scan_io_deadline(deadline, || {
             detect_strategy_probe_dns_tampering_with_context_and_cancellation(
                 &plan.request.domain_targets,

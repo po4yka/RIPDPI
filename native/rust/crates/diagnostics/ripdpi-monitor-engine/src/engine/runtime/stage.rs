@@ -31,9 +31,9 @@ pub(in crate::engine) trait ExecutionStageRunner {
         runtime: &mut ExecutionRuntime,
         tls_verifier: Option<&Arc<dyn ServerCertVerifier>>,
     ) -> RunnerOutcome {
-        let deadline = runtime.effective_deadline();
+        let deadline = runtime.budget.effective_deadline();
         let collected = ripdpi_diagnostics_contracts::util::with_scan_io_deadline(deadline, || {
-            self.run_collecting(plan, runtime.cancel_token(), tls_verifier)
+            self.run_collecting(plan, runtime.budget.cancel_token(), tls_verifier)
         });
         runner::record_collected_outcome(plan, runtime, collected)
     }

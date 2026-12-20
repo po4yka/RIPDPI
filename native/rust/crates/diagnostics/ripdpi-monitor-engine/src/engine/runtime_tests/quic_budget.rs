@@ -35,9 +35,8 @@ fn quic_blackhole_stops_at_stage_or_global_deadline() {
         let mut plan = blackhole_plan(listener.local_addr().unwrap().port(), following_stage);
         let (coordinator, _) = execution_coordinator(Arc::new(DirectCandidateRuntimeLauncher));
         plan.total_steps = coordinator.total_steps(&plan);
-        let mut runtime = runtime();
         let started = Instant::now();
-        runtime.scan_deadline = Some(started + Duration::from_millis(600));
+        let mut runtime = ExecutionRuntime::new(Arc::new(Mutex::new(SharedState::default())), Arc::new(AtomicBool::new(false)), Some(started + Duration::from_millis(600)));
 
         let outcome = coordinator.run(&plan, &mut runtime, None);
 

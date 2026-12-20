@@ -122,7 +122,8 @@ fn exhaustive_audit_stage_budget_remains_active_and_partial_precedes_dns_fallbac
     ] {
         let mut plan = bounded_plan(suite_id, cap);
         plan.request.domain_targets = vec![target(9)];
-        let mut runtime = runtime();
+        let global_deadline = std::time::Instant::now() + Duration::from_millis(300);
+        let mut runtime = ExecutionRuntime::new(Arc::new(Mutex::new(SharedState::default())), Arc::new(AtomicBool::new(false)), Some(global_deadline));
         runtime.strategy.dns_override_domain_targets = Some(plan.request.domain_targets.clone());
         runtime.results.push(ProbeResult {
             probe_type: "dns_integrity".to_string(),
@@ -130,8 +131,6 @@ fn exhaustive_audit_stage_budget_remains_active_and_partial_precedes_dns_fallbac
             outcome: "dns_nxdomain_mismatch".to_string(),
             details: Vec::new(),
         });
-        let global_deadline = std::time::Instant::now() + Duration::from_millis(300);
-        runtime.scan_deadline = Some(global_deadline);
         let launcher = Arc::new(DeadlineObservingRuntimeLauncher {
             observed_deadlines: Mutex::new(Vec::new()),
             work: Duration::from_millis(220),

@@ -51,7 +51,7 @@ impl ExecutionStageRunner for StrategyTcpRunner {
         runtime: &mut ExecutionRuntime,
         tls_verifier: Option<&Arc<dyn ServerCertVerifier>>,
     ) -> RunnerOutcome {
-        let deadline = runtime.effective_deadline();
+        let deadline = runtime.budget.effective_deadline();
         ripdpi_diagnostics_contracts::util::with_scan_io_deadline(deadline, || {
             self.run_with_deadline(plan, runtime, tls_verifier)
         })
@@ -72,7 +72,7 @@ impl StrategyTcpRunner {
         if tcp_specs.is_empty() {
             return RunnerOutcome::Completed;
         }
-        if runtime.stage_interrupted() {
+        if runtime.budget.stage_interrupted() {
             return RunnerOutcome::Cancelled;
         }
         // Use encrypted-DNS-resolved targets when DNS tampering was detected.
@@ -130,7 +130,7 @@ impl StrategyTcpRunner {
 
         // Round 2: test up to 2 candidates concurrently to reduce wall-clock time.
         while !pending_tcp_specs.is_empty() {
-            if runtime.stage_interrupted() {
+            if runtime.budget.stage_interrupted() {
                 tracing::warn!(
                     executed = executed_count,
                     planned = planned_count,
@@ -185,7 +185,7 @@ impl StrategyTcpRunner {
             if merge_outcome.any_cancelled {
                 return RunnerOutcome::Cancelled;
             }
-            if runtime.stage_interrupted() {
+            if runtime.budget.stage_interrupted() {
                 tracing::warn!(
                     executed = executed_count,
                     planned = planned_count,
@@ -219,7 +219,7 @@ impl StrategyTcpRunner {
 /// Probes cut short by a stop fail with a local deadline error, so only their failures are
 /// truncated. A deadline cannot produce a success, so a non-failed candidate is real evidence.
 pub(super) fn deadline_truncated(runtime: &ExecutionRuntime, summary: &StrategyProbeCandidateSummary) -> bool {
-    runtime.stage_interrupted() && (summary.succeeded_targets == 0 || summary.outcome == "failed")
+    runtime.budget.stage_interrupted() && (summary.succeeded_targets == 0 || summary.outcome == "failed")
 }
 
 pub(super) fn sleep_within_active_deadline(delay: Duration) -> bool {

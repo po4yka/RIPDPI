@@ -26,7 +26,7 @@ impl ExecutionCoordinator {
         if parallel_runners.len() <= 1 {
             return None;
         }
-        if runtime.is_cancelled() || runtime.is_past_deadline() {
+        if runtime.budget.is_cancelled() || runtime.budget.is_past_deadline() {
             self.record_deadline_skips(plan, runtime, &plan.stage_order[stage_index..], &HashSet::new());
             runtime.publish_partial_run_checkpoint(plan);
             return Some(RunnerOutcome::Cancelled);

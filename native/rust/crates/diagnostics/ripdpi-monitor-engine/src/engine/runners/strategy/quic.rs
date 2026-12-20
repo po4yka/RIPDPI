@@ -54,7 +54,7 @@ impl ExecutionStageRunner for StrategyQuicRunner {
         runtime: &mut ExecutionRuntime,
         _tls_verifier: Option<&Arc<dyn ServerCertVerifier>>,
     ) -> RunnerOutcome {
-        let deadline = runtime.effective_deadline();
+        let deadline = runtime.budget.effective_deadline();
         ripdpi_diagnostics_contracts::util::with_scan_io_deadline(deadline, || {
             let Some(strategy_plan) = plan.strategy.as_ref() else {
                 return RunnerOutcome::Completed;
@@ -78,7 +78,7 @@ impl ExecutionStageRunner for StrategyQuicRunner {
             let mut quic_family_succeeded = false;
             let mut quic_failure_tracker = FamilyFailureTracker::new(strategy_plan.suite.family_failure_threshold);
             while !pending_quic_specs.is_empty() {
-                if runtime.stage_interrupted() {
+                if runtime.budget.stage_interrupted() {
                     return RunnerOutcome::Cancelled;
                 }
                 let candidate_index = runtime.strategy.quic_candidates.len() + 1;
@@ -147,7 +147,7 @@ impl ExecutionStageRunner for StrategyQuicRunner {
                     &quic_targets,
                     strategy_plan.runtime_context.as_ref(),
                     strategy_plan.probe_seed,
-                    runtime.cancel_token(),
+                    runtime.budget.cancel_token(),
                 );
                 if execution.cancelled {
                     runtime.observations.extend(crate::observations::observations_for_results(&execution.results));
@@ -193,7 +193,7 @@ impl ExecutionStageRunner for StrategyQuicRunner {
                 if !pending_quic_specs.is_empty()
                     && !wait_candidate_pause(
                         Duration::from_millis(candidate_pause_ms(strategy_plan.probe_seed, &spec, failed)),
-                        runtime.cancel_token(),
+                        runtime.budget.cancel_token(),
                     )
                 {
                     return RunnerOutcome::Cancelled;

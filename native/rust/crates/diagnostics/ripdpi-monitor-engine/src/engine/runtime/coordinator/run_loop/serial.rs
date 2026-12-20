@@ -21,7 +21,7 @@ impl ExecutionCoordinator {
         let Some(runner) = self.runners.get(stage) else {
             return RunnerOutcome::Completed;
         };
-        if runtime.is_cancelled() || runtime.is_past_deadline() {
+        if runtime.budget.is_cancelled() || runtime.budget.is_past_deadline() {
             self.record_deadline_skips(plan, runtime, &plan.stage_order[stage_index..], &HashSet::new());
             runtime.publish_partial_run_checkpoint(plan);
             return RunnerOutcome::Cancelled;
@@ -35,7 +35,7 @@ impl ExecutionCoordinator {
         let deadline = stage_budget_deadline(plan, &self.runners, stage, runtime);
         let (outcome, stage_exhausted) = runtime.with_stage_budget(deadline, |runtime| {
             let outcome = runner.run(plan, runtime, tls_verifier);
-            (outcome, runtime.stage_budget_exhausted())
+            (outcome, runtime.budget.stage_budget_exhausted())
         });
         let outcome = match outcome {
             RunnerOutcome::Cancelled if stage_exhausted => {
@@ -50,7 +50,7 @@ impl ExecutionCoordinator {
                 RunnerOutcome::Completed
             }
             RunnerOutcome::Cancelled => {
-                if runtime.is_past_deadline() && !runtime.is_cancelled() {
+                if runtime.budget.is_past_deadline() && !runtime.budget.is_cancelled() {
                     runtime.stages.record_active_global_deadline_skips(
                         planned_stage_steps.saturating_sub(runtime.completed_steps - completed_before_stage),
                     );

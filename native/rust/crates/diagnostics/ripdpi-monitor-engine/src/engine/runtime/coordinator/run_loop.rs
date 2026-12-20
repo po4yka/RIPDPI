@@ -45,7 +45,7 @@ impl ExecutionCoordinator {
         remaining_stages: &[ExecutionStageId],
         excluded: &HashSet<ExecutionStageId>,
     ) {
-        if !runtime.is_past_deadline() || runtime.is_cancelled() {
+        if !runtime.budget.is_past_deadline() || runtime.budget.is_cancelled() {
             return;
         }
         let mut recorded = HashSet::new();

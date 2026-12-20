@@ -34,10 +34,10 @@ impl ExecutionStageRunner for TelegramRunner {
         let Some(target) = plan.request.telegram_target.as_ref() else {
             return RunnerOutcome::Completed;
         };
-        if runtime.stage_interrupted() {
+        if runtime.budget.stage_interrupted() {
             return RunnerOutcome::Cancelled;
         }
         record_telegram_probe(plan, runtime, target, self.phase());
-        if runtime.stage_interrupted() { RunnerOutcome::Cancelled } else { RunnerOutcome::Completed }
+        if runtime.budget.stage_interrupted() { RunnerOutcome::Cancelled } else { RunnerOutcome::Completed }
     }
 }

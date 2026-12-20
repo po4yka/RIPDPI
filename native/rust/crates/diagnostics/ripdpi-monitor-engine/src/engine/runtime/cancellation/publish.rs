@@ -36,7 +36,7 @@ pub(in crate::engine) fn publish_cancelled_run(
         !runtime.results.is_empty() || !runtime.observations.is_empty() || strategy_probe_report.is_some();
     let summary = cancelled_run_summary(has_partial_results).to_string();
     let termination_reason = captured_reason.unwrap_or_else(|| {
-        if runtime.is_past_deadline() {
+        if runtime.budget.is_past_deadline() {
             ScanTerminationReason::DeadlineExceeded
         } else {
             ScanTerminationReason::UserCancelled

@@ -141,7 +141,7 @@ mod interrupted_probe_tests {
             plan.total_steps = 1;
 
             let cancel = Arc::new(AtomicBool::new(false));
-            let mut runtime = ExecutionRuntime::new(Arc::new(Mutex::new(SharedState::default())), cancel.clone(), None);
+            let runtime_cancel = cancel.clone();
             let coordinator = ExecutionCoordinator::new(vec![Box::new(WebRunner)]);
             std::thread::scope(|scope| {
                 let peer = scope.spawn(move || {
@@ -172,10 +172,12 @@ mod interrupted_probe_tests {
                     assert!(matches!(listener.accept(), Err(error) if error.kind() == ErrorKind::WouldBlock));
                     interrupted_at.elapsed()
                 });
-                runtime.scan_deadline = Some(
+                let deadline = Some(
                     Instant::now()
                         + if cancel_on_client_hello { Duration::from_secs(3) } else { Duration::from_millis(600) },
                 );
+                let mut runtime =
+                    ExecutionRuntime::new(Arc::new(Mutex::new(SharedState::default())), runtime_cancel, deadline);
                 assert!(matches!(coordinator.run(&plan, &mut runtime, None), RunnerOutcome::Cancelled));
                 let peer_wait = peer.join().unwrap();
                 let [probe] = runtime.results.as_slice() else { panic!("expected one partial Web result") };

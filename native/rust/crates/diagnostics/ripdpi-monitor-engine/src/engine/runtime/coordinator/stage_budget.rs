@@ -9,7 +9,7 @@ pub(super) fn stage_budget_deadline(
     current_stage: &ExecutionStageId,
     runtime: &ExecutionRuntime,
 ) -> Option<Instant> {
-    let global_deadline = runtime.scan_deadline()?;
+    let global_deadline = runtime.budget.scan_deadline()?;
     let remaining_stages = plan
         .stage_order
         .iter()

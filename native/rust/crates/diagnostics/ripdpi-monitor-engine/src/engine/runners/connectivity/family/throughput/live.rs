@@ -16,9 +16,9 @@ pub(super) fn run(
     runtime: &mut ExecutionRuntime,
     tls_verifier: Option<&Arc<dyn ServerCertVerifier>>,
 ) -> RunnerOutcome {
-    let deadline = ThroughputFamily::deadline(plan, runtime.effective_deadline());
+    let deadline = ThroughputFamily::deadline(plan, runtime.budget.effective_deadline());
     for target in &plan.request.throughput_targets {
-        if runtime.is_cancelled() || deadline.is_some_and(|deadline| Instant::now() >= deadline) {
+        if runtime.budget.is_cancelled() || deadline.is_some_and(|deadline| Instant::now() >= deadline) {
             return RunnerOutcome::Cancelled;
         }
         let key_log = plan.request.diagnostic_tls_keylog_path.as_deref().map(tls_key_log_callback_for_path);
@@ -28,7 +28,7 @@ pub(super) fn run(
                 &plan.transport,
                 key_log.as_ref(),
                 tls_verifier,
-                runtime.cancel_token(),
+                runtime.budget.cancel_token(),
                 &mut |measurement| {
                     set_progress(
                         &runtime.shared,
@@ -61,7 +61,7 @@ pub(super) fn run(
             None,
             RunnerArtifacts::from_probe(probe, ThroughputFamily::ARTIFACT_SOURCE, &plan.request.path_mode),
         );
-        if runtime.stage_interrupted() {
+        if runtime.budget.stage_interrupted() {
             return RunnerOutcome::Cancelled;
         }
     }
