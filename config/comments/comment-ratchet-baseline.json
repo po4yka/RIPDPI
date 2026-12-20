@@ -1,9 +1,9 @@
 {
- "total": 44145,
+ "total": 44133,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 16,
   ".github/scripts/check-jni-symbols.sh": 24,
-  "app/build.gradle.kts": 39,
+  "app/build.gradle.kts": 27,
   "app/src/androidTest/kotlin/com/poyka/ripdpi/ExampleInstrumentedTest.kt": 6,
   "app/src/androidTest/kotlin/com/poyka/ripdpi/RipDpiTestApplication.kt": 4,
   "app/src/androidTest/kotlin/com/poyka/ripdpi/e2e/AmneziaWgTransportE2ETest.kt": 2,

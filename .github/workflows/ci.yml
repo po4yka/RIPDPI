@@ -523,7 +523,7 @@ jobs:
             :core:engine-native:buildRustRootHelper \
             :core:engine-native:buildRustNaiveProxy \
             :core:engine-native:buildRustCloudflareOrigin \
-            :app:generateRustNotices \
+            :core:engine-native:generateRustNotices \
             --profile \
             -Pripdpi.nativeAbisOverride=${{ matrix.abi.name }}
 
@@ -552,8 +552,8 @@ jobs:
           }
 
           mkdir -p "$RUNNER_TEMP/native-shard"
-          if [ -d "core/engine-native/build/generated/jniLibs/${{ matrix.abi.name }}" ]; then
-            cp -r "core/engine-native/build/generated/jniLibs/${{ matrix.abi.name }}" \
+          if [ -d "core/engine-native/build/generated/extendedJniLibs/${{ matrix.abi.name }}" ]; then
+            cp -r "core/engine-native/build/generated/extendedJniLibs/${{ matrix.abi.name }}" \
               "$RUNNER_TEMP/native-shard/jniLibs-${{ matrix.abi.name }}"
           else
             echo "::error::JNI lib outputs missing for ${{ matrix.abi.name }}"
@@ -574,10 +574,10 @@ jobs:
             "ripdpi-cloudflare-origin" "$assets_dir"
           # APK jobs that reuse these libraries take their Rust notices from here.
           mkdir -p "$RUNNER_TEMP/native-shard/notices"
-          cp app/build/generated/rustNotices/notices/rust-crates.json "$RUNNER_TEMP/native-shard/notices/"
+          cp core/engine-native/build/generated/rustNotices/notices/rust-crates.json "$RUNNER_TEMP/native-shard/notices/"
           # The GPL-derived Snell crate must ship its notice (LICENSING.md); unit tests run without cargo-about.
           jq -e '.packages[] | select(.name == "ripdpi-snell" and .license == "GPL-3.0-or-later")' \
-            app/build/generated/rustNotices/notices/rust-crates.json > /dev/null
+            core/engine-native/build/generated/rustNotices/notices/rust-crates.json > /dev/null
           ls -la "$RUNNER_TEMP/native-shard"
 
       - name: Check packaged JNI export inventories
@@ -647,7 +647,7 @@ jobs:
             :core:engine-native:buildRustRootHelper \
             :core:engine-native:buildRustNaiveProxy \
             :core:engine-native:buildRustCloudflareOrigin \
-            :app:generateRustNotices \
+            :core:engine-native:generateRustNotices \
             --profile \
             -Pripdpi.nativeAbisOverride=x86_64
 
@@ -676,8 +676,8 @@ jobs:
           }
 
           mkdir -p "$RUNNER_TEMP/native-shard"
-          if [ -d "core/engine-native/build/generated/jniLibs/x86_64" ]; then
-            cp -r "core/engine-native/build/generated/jniLibs/x86_64" \
+          if [ -d "core/engine-native/build/generated/extendedJniLibs/x86_64" ]; then
+            cp -r "core/engine-native/build/generated/extendedJniLibs/x86_64" \
               "$RUNNER_TEMP/native-shard/jniLibs-x86_64"
           else
             echo "::error::JNI lib outputs missing for x86_64"
@@ -698,10 +698,10 @@ jobs:
             "ripdpi-cloudflare-origin" "$assets_dir"
           # APK jobs that reuse these libraries take their Rust notices from here.
           mkdir -p "$RUNNER_TEMP/native-shard/notices"
-          cp app/build/generated/rustNotices/notices/rust-crates.json "$RUNNER_TEMP/native-shard/notices/"
+          cp core/engine-native/build/generated/rustNotices/notices/rust-crates.json "$RUNNER_TEMP/native-shard/notices/"
           # The GPL-derived Snell crate must ship its notice (LICENSING.md); unit tests run without cargo-about.
           jq -e '.packages[] | select(.name == "ripdpi-snell" and .license == "GPL-3.0-or-later")' \
-            app/build/generated/rustNotices/notices/rust-crates.json > /dev/null
+            core/engine-native/build/generated/rustNotices/notices/rust-crates.json > /dev/null
           ls -la "$RUNNER_TEMP/native-shard"
 
       - name: Upload native artifacts for x86_64

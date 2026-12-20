@@ -1693,7 +1693,7 @@ fun rustWorkspaceCrateSources() =
         },
         rustNetworkWorkspaceDir.resolve("Cargo.toml"),
     )
-val generatedJniLibsDir = layout.buildDirectory.dir("generated/jniLibs")
+val generatedExtendedJniLibsDir = layout.buildDirectory.dir("generated/extendedJniLibs")
 val generatedNativeSymbolsDir = layout.buildDirectory.dir("generated/nativeSymbols")
 val generatedPlayJniLibsDir = layout.buildDirectory.dir("generated/playJniLibs")
 val generatedPlayNativeSymbolsDir = layout.buildDirectory.dir("generated/playNativeSymbols")
@@ -1804,7 +1804,7 @@ fun registerAppNativeBuild(
     stripReleaseOutputs.set(true)
     if (extendedEdition) {
         cargoTargetDir.set(rustNativeLibsBuildDir)
-        outputDir.set(generatedJniLibsDir)
+        outputDir.set(generatedExtendedJniLibsDir)
         debugSymbolsDir.set(generatedNativeSymbolsDir)
     } else {
         cargoTargetDir.set(layout.buildDirectory.dir("intermediates/rust-play-native-libs"))
