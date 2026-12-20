@@ -5,9 +5,12 @@ import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.RipDpiWarpConfig
 import com.poyka.ripdpi.data.profile.WarpCredentials
 import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
+import com.poyka.ripdpi.data.warp.WarpAccountKindZeroTrust
 import com.poyka.ripdpi.data.warp.WarpScannerModeAutomatic
+import com.poyka.ripdpi.data.warp.WarpScannerModeManual
 import com.poyka.ripdpi.data.warp.normalizeWarpScannerMode
 import com.poyka.ripdpi.proto.AppSettings
+import com.poyka.ripdpi.service.relay.config.RelayRuntimeNetworkMode
 
 /** Inputs belong to one profile revision and must not follow live settings during a scan. */
 class WarpEndpointScanContext(
@@ -30,6 +33,30 @@ class WarpEndpointScanContext(
         }
 
     companion object {
+        internal fun forRuntime(
+            credentials: WarpCredentials,
+            config: RipDpiWarpConfig,
+            mode: RelayRuntimeNetworkMode,
+        ): WarpEndpointScanContext =
+            WarpEndpointScanContext(
+                credentials,
+                config,
+                if (credentials.accountKind ==
+                    WarpAccountKindZeroTrust
+                ) {
+                    WarpScannerModeManual
+                } else {
+                    WarpScannerModeAutomatic
+                },
+                if (mode ==
+                    RelayRuntimeNetworkMode.Vpn
+                ) {
+                    RelaySocketProtection.VpnRequired
+                } else {
+                    RelaySocketProtection.Inactive
+                },
+            )
+
         fun capture(
             credentials: WarpCredentials,
             settings: AppSettings,

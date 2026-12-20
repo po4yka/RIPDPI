@@ -27,14 +27,14 @@ import com.poyka.ripdpi.service.runtime.session.clearDestinationPolicy
 import com.poyka.ripdpi.service.runtime.session.recordDestinationPolicy
 import com.poyka.ripdpi.service.runtime.vpn.tunnel.AppliedNativeVpnProxy
 import com.poyka.ripdpi.service.runtime.vpn.tunnel.VpnTunnelRuntime
+import com.poyka.ripdpi.service.runtime.vpn.tunnel.rebuildForProxy
 import com.poyka.ripdpi.service.runtime.vpn.tunnel.requiresHandoverRefresh
+import com.poyka.ripdpi.service.runtime.vpn.tunnel.startForProxy
 import com.poyka.ripdpi.service.runtime.vpn.tunnel.vpnDnsSignature
 import com.poyka.ripdpi.service.runtime.vpn.xray.XrayConnectFlowDelegate
 import com.poyka.ripdpi.service.runtime.vpn.xray.XrayProviderSessionController
 import com.poyka.ripdpi.service.session.LocalProxyEndpoint
 import com.poyka.ripdpi.service.session.ProxyRuntimeStartResult
-import com.poyka.ripdpi.service.vpn.dns.forceTunnelDnsForRelay
-import com.poyka.ripdpi.service.vpn.tunnel.vpnProfileInterface
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -193,7 +193,7 @@ internal class VpnRuntimeCompositionCoordinator(
             }
         if (reusable == null || vpnTunnelRuntime.requiresHandoverRefresh(session, resolution)) {
             session.suspendInPathLease()
-            rebuildNativeTunnel(resolution, logContext, proxyStartResult)
+            vpnTunnelRuntime.rebuildForProxy(resolution, logContext, proxyStartResult)
             vpnTunnelRuntime.publishInPathLease(session, proxyStartResult.endpoint)
         }
         return publishNativeEvidence(session, resolution, proxyStartResult)
@@ -209,28 +209,6 @@ internal class VpnRuntimeCompositionCoordinator(
         return appliedNativeProxy
             ?.takeIf { it.start.endpoint == currentLocalProxyEndpoint && it.matches(resolution) }
             ?.start
-    }
-
-    private fun ConnectionPolicyResolution.forceTunnelDns(): Boolean =
-        proxyPreferences.awgConfigOrNull()?.dnsServers?.isEmpty()
-            ?: (forceTunnelDnsForRelay(settings) && proxyPreferences.relayConfigOrNull() != null)
-
-    private suspend fun rebuildNativeTunnel(
-        resolution: ConnectionPolicyResolution,
-        logContext: RipDpiLogContext,
-        proxyStartResult: ProxyRuntimeStartResult,
-    ) {
-        vpnTunnelRuntime.rebuild(
-            configurationInput = resolution.requestedConfiguration.tunnelInput,
-            activeDns = resolution.activeDns,
-            overrideReason = resolution.resolverFallbackReason,
-            logContext = logContext,
-            localProxyEndpoint = proxyStartResult.endpoint,
-            sharedProxyPath = proxyStartResult.consumedUpstreams.isNotEmpty(),
-            forceTunnelDns = resolution.forceTunnelDns(),
-            splitStrictDnsPolicy = resolution.splitStrictDnsPolicy,
-            profileInterface = resolution.proxyPreferences.awgConfigOrNull()?.vpnProfileInterface(),
-        )
     }
 
     private fun publishNativeEvidence(
@@ -279,17 +257,7 @@ internal class VpnRuntimeCompositionCoordinator(
 
         val logContext = session.buildLogContext(session.currentActiveConnectionPolicy)
         val proxyStartResult = startProxyRuntime(session, resolution, logContext, verifyRelayEgress = true)
-        vpnTunnelRuntime.start(
-            configurationInput = resolution.requestedConfiguration.tunnelInput,
-            activeDns = resolution.activeDns,
-            overrideReason = resolution.resolverFallbackReason,
-            logContext = logContext,
-            localProxyEndpoint = proxyStartResult.endpoint,
-            sharedProxyPath = proxyStartResult.consumedUpstreams.isNotEmpty(),
-            forceTunnelDns = resolution.forceTunnelDns(),
-            splitStrictDnsPolicy = resolution.splitStrictDnsPolicy,
-            profileInterface = resolution.proxyPreferences.awgConfigOrNull()?.vpnProfileInterface(),
-        )
+        vpnTunnelRuntime.startForProxy(resolution, logContext, proxyStartResult)
         vpnTunnelRuntime.publishInPathLease(session, proxyStartResult.endpoint)
         return publishNativeEvidence(session, resolution, proxyStartResult)
     }
