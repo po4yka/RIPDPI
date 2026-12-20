@@ -33,7 +33,7 @@ pub(in crate::engine) trait ExecutionStageRunner {
     ) -> RunnerOutcome {
         let deadline = runtime.budget.effective_deadline();
         let collected = ripdpi_diagnostics_contracts::util::with_scan_io_deadline(deadline, || {
-            self.run_collecting(plan, runtime.budget.cancel_token(), tls_verifier)
+            self.run_collecting(plan, &runtime.budget.cancellation_handle(), tls_verifier)
         });
         runner::record_collected_outcome(plan, runtime, collected)
     }

@@ -55,6 +55,7 @@ impl ExecutionStageRunner for StrategyQuicRunner {
         _tls_verifier: Option<&Arc<dyn ServerCertVerifier>>,
     ) -> RunnerOutcome {
         let deadline = runtime.budget.effective_deadline();
+        let cancellation = runtime.budget.cancellation_handle();
         ripdpi_diagnostics_contracts::util::with_scan_io_deadline(deadline, || {
             let Some(strategy_plan) = plan.strategy.as_ref() else {
                 return RunnerOutcome::Completed;
@@ -147,7 +148,7 @@ impl ExecutionStageRunner for StrategyQuicRunner {
                     &quic_targets,
                     strategy_plan.runtime_context.as_ref(),
                     strategy_plan.probe_seed,
-                    runtime.budget.cancel_token(),
+                    &cancellation,
                 );
                 if execution.cancelled {
                     runtime.observations.extend(crate::observations::observations_for_results(&execution.results));
@@ -193,7 +194,7 @@ impl ExecutionStageRunner for StrategyQuicRunner {
                 if !pending_quic_specs.is_empty()
                     && !wait_candidate_pause(
                         Duration::from_millis(candidate_pause_ms(strategy_plan.probe_seed, &spec, failed)),
-                        runtime.budget.cancel_token(),
+                        &cancellation,
                     )
                 {
                     return RunnerOutcome::Cancelled;

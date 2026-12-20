@@ -74,6 +74,7 @@ impl ExecutionStageRunner for StrategyConnectionConcurrencyRunner {
         let levels = levels_for(plan);
         let current_profile = current_profile(plan);
         let deadline = runtime.budget.effective_deadline();
+        let cancellation = runtime.budget.cancellation_handle();
         let mut cells = Vec::new();
         for (target_index, target) in eligible_targets(plan).enumerate() {
             let metadata = target.concurrency_probe.as_ref().expect("eligibility checked");
@@ -114,7 +115,7 @@ impl ExecutionStageRunner for StrategyConnectionConcurrencyRunner {
                         level,
                         deadline,
                         &plan.session_id,
-                        runtime.budget.cancel_token(),
+                        &cancellation,
                     )
                 },
             );

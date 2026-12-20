@@ -28,7 +28,7 @@ pub(super) fn run(
                 &plan.transport,
                 key_log.as_ref(),
                 tls_verifier,
-                runtime.budget.cancel_token(),
+                &runtime.budget.cancellation_handle(),
                 &mut |measurement| {
                     set_progress(
                         &runtime.shared,

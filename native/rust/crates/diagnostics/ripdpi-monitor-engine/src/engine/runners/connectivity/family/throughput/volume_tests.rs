@@ -109,7 +109,7 @@ fn run_pair(short: (&[u8], bool), long: (&[u8], bool), collect: bool) -> Vec<Pro
         .unwrap();
         if collect {
             let outcome = with_scan_io_deadline(Some(deadline), || {
-                ThroughputRunner.run_collecting(&plan, runtime.budget.cancel_token(), Some(&verifier))
+                ThroughputRunner.run_collecting(&plan, &runtime.budget.cancellation_handle(), Some(&verifier))
             });
             let (CollectedStageOutcome::Completed(steps) | CollectedStageOutcome::Cancelled(steps)) = outcome;
             runtime.results.extend(steps.into_iter().flat_map(|step| step.artifacts.probe_results));

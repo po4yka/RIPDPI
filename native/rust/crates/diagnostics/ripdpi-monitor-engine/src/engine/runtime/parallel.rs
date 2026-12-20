@@ -47,12 +47,12 @@ pub(super) fn run_connectivity_group(
     stages: &[&ExecutionStageId],
     tls_verifier: Option<&Arc<dyn ServerCertVerifier>>,
 ) -> RunnerOutcome {
+    let cancel = &runtime.budget.cancellation_handle();
+    let deadline = runtime.budget.effective_deadline();
     let thread_results = std::thread::scope(|scope| {
         let mut handles = Vec::with_capacity(stages.len());
         for stage in stages {
             let runner = runners.get(stage).expect("runner present");
-            let cancel = runtime.budget.cancel_token();
-            let deadline = runtime.budget.effective_deadline();
             handles.push(scope.spawn(move || {
                 ripdpi_diagnostics_contracts::util::with_scan_io_deadline(deadline, || {
                     runner.run_collecting(plan, cancel, tls_verifier)

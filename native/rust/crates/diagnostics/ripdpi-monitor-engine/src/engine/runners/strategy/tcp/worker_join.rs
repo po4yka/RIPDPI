@@ -41,7 +41,8 @@ pub(super) fn execute_candidate_batch(
     domain_targets: &[DomainTarget],
     tls_verifier: Option<&Arc<dyn ServerCertVerifier>>,
 ) -> Vec<(usize, StrategyCandidateSpec, CandidateExecution)> {
-    let (strategy_plan, cancel_token) = (plan.strategy.as_ref().expect("strategy plan"), runtime.budget.cancel_token());
+    let (strategy_plan, cancel_token) =
+        (plan.strategy.as_ref().expect("strategy plan"), &runtime.budget.cancellation_handle());
     let deadline = ripdpi_diagnostics_contracts::util::active_scan_io_deadline();
     thread::scope(|s| {
         let handles: Vec<_> = to_execute

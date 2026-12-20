@@ -17,8 +17,8 @@ impl ScanBudget {
         self.cancel.load(Ordering::Acquire)
     }
 
-    pub(in crate::engine) fn cancel_token(&self) -> &AtomicBool {
-        &self.cancel
+    pub(in crate::engine) fn cancellation_handle(&self) -> Arc<AtomicBool> {
+        Arc::clone(&self.cancel)
     }
 
     pub(in crate::engine) fn is_past_deadline(&self) -> bool {

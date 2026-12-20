@@ -20,7 +20,7 @@ pub(super) fn execute_pilot_batch(
     tls_verifier: Option<&Arc<dyn ServerCertVerifier>>,
 ) -> Vec<(StrategyCandidateSpec, Option<CandidateExecution>)> {
     let strategy_plan = plan.strategy.as_ref().expect("strategy plan");
-    let cancel_token = runtime.budget.cancel_token();
+    let cancel_token = &runtime.budget.cancellation_handle();
     let deadline = ripdpi_diagnostics_contracts::util::active_scan_io_deadline();
     thread::scope(|scope| {
         let handles: Vec<_> = batch
