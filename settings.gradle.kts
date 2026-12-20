@@ -19,36 +19,7 @@ plugins {
     id("dev.iurysouza.modulegraph.settings") version "0.16.0"
 }
 
-dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-    repositories {
-        val mavenCentralMirror = "https://maven-central.storage-download.googleapis.com/maven2/"
-        val onGitHubActions = providers.environmentVariable("GITHUB_ACTIONS").orNull == "true"
-        google()
-        // Maven Central rate-limits downloads from shared GitHub Actions runners.
-        if (onGitHubActions) {
-            maven {
-                name = "MavenCentralMirror"
-                url = uri(mavenCentralMirror)
-            }
-        }
-        mavenCentral()
-        if (!onGitHubActions) {
-            exclusiveContent {
-                forRepository {
-                    maven {
-                        name = "RobolectricArtifactsMirror"
-                        url = uri(mavenCentralMirror)
-                    }
-                }
-                filter {
-                    includeModule("org.robolectric", "android-all-instrumented")
-                    includeModule("org.robolectric", "nativeruntime-dist-compat")
-                }
-            }
-        }
-    }
-}
+apply(from = "gradle/repositories.settings.gradle.kts")
 
 rootProject.name = "RipDpi"
 include(":app")

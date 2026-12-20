@@ -1,4 +1,5 @@
 import com.android.build.api.dsl.LibraryExtension
+import com.android.build.api.variant.LibraryAndroidComponentsExtension
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.ValueSource
 import org.gradle.api.provider.ValueSourceParameters
@@ -162,9 +163,26 @@ if (providers.gradleProperty("ripdpi.exportRelayWire").orNull == "true") {
     }
 }
 
+if (findProject(":core:engine-native") != null) {
+    dependencies { runtimeOnly(project(":core:engine-native")) }
+} else {
+    extensions.configure<LibraryAndroidComponentsExtension> {
+        onVariants(selector().all()) { variant ->
+            val edition = variant.productFlavors.toMap().getValue("runtimeEdition")
+            val archive = "com.poyka.ripdpi:engine-native:$edition-${variant.buildType}@aar"
+            dependencies.add("${variant.name}RuntimeOnly", archive)
+            if (variant.buildType == "release") {
+                val preBuild = "pre${variant.name.replaceFirstChar { it.uppercase() }}Build"
+                tasks.matching { it.name == preBuild }.configureEach {
+                    dependsOn("verifyLibXrayReleaseArtifacts")
+                }
+            }
+        }
+    }
+}
+
 dependencies {
     api(project(":core:engine-api"))
-    runtimeOnly(project(":core:engine-native"))
     implementation(project(":core:data:catalog"))
     implementation(project(":core:data:runtime-state"))
     implementation(project(":core:data:settings"))

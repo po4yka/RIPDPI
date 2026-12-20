@@ -974,6 +974,21 @@ jobs:
             -Pripdpi.prebuiltPluggableTransportAssetsManifestSha256="${{ needs.pluggable-transport-assets.outputs.manifest_sha256 }}"
           )
           ./gradlew "${{ matrix.shard.task }}" "${common_args[@]}" --profile
+          if [[ "${{ matrix.shard.id }}" == github ]]; then
+            ./gradlew :core:engine-native:assembleStandardDebug :core:engine-native:assembleExtendedDebug \
+              "${common_args[@]}" -Pripdpi.nativeAbisOverride=arm64-v8a
+          fi
+
+      - name: Build an independent consumer of the exported Android libraries
+        if: matrix.shard.id == 'github'
+        run: |
+          sdk="$RUNNER_TEMP/android-libraries"
+          bash scripts/export-android-libraries.sh "$sdk"
+          "$sdk/gradlew" -p "$sdk/consumer" assembleStandardDebug assembleExtendedDebug \
+            --max-workers=2 --no-parallel -Pripdpi.nativeAbisOverride=arm64-v8a \
+            -Pripdpi.nativeAarDir="$PWD/core/engine-native/build/outputs/aar" \
+            -Pripdpi.prebuiltXrayAarDir="$PWD/native/xray/artifacts"
+          python3 scripts/ci/check_android_consumer.py "$sdk/consumer/build/outputs/apk" arm64-v8a --require-xray
 
       - uses: ./.github/actions/upload-build-observability
         if: always()

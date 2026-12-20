@@ -1,5 +1,5 @@
 {
- "total": 44133,
+ "total": 44131,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 16,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -828,7 +828,7 @@
   "app/src/testExtended/kotlin/com/poyka/ripdpi/ui/feature/diagnostics/DiagnosticsStrategyPersianPresentationTest.kt": 1,
   "app/src/testExtended/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/DiagnosticsPersianStrategyRenderTest.kt": 8,
   "app/src/testShared/kotlin/com/poyka/ripdpi/testsupport/StableNetworkEpoch.kt": 2,
-  "build.gradle.kts": 7,
+  "build.gradle.kts": 6,
   "core/data/build.gradle.kts": 4,
   "core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/HostPackCatalog.kt": 1,
   "core/data/catalog/src/main/kotlin/com/poyka/ripdpi/data/StrategyPackCatalog.kt": 44,
@@ -3193,7 +3193,7 @@
   "scripts/tests/test_run_rust_mutants.sh": 2,
   "scripts/tests/test_rust_native_task_layout.py": 2,
   "scripts/tests/validate-android-awg-interop.py": 1,
-  "settings.gradle.kts": 2,
+  "settings.gradle.kts": 1,
   "test-lab/acceptance/execution.py": 3,
   "test-lab/acceptance/peers/catalog.py": 4,
   "test-lab/acceptance/peers/hysteria.py": 4,

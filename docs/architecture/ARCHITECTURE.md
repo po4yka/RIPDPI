@@ -53,7 +53,7 @@ auto-generated Mermaid graph at
 | `:app` | Jetpack Compose UI (Material 3), navigation, ViewModels |
 | `:core:service` | Android VPN + proxy foreground services; relay orchestration, DNS failover, connection-policy resolution, root-helper lifecycle, subprocess relay supervision |
 | `:core:engine` | Kotlin JNI bridges, runtime adapters and configuration codecs. It depends on `:core:data:settings`, `:core:data:catalog` and `:core:data:runtime-state`. |
-| `:core:engine-native` | Runtime AAR with the JNI libraries, helper binaries and Lua assets for the selected edition. |
+| `:core:engine-native` | Runtime AAR with JNI libraries, helper binaries, Lua assets and Rust notices for the selected edition. See [independent builds](ANDROID_LIBRARIES.md). |
 | `:core:engine-api` | Runtime interfaces and wire types for proxy, tunnel, relay and diagnostics. Its only production project dependency is `:core:data:model`. Test doubles live in test fixtures. |
 | `:core:pcap-export` | Explicit opt-in PCAP capture controller, reader, and export support |
 | `:core:diagnostics` | Active diagnostics, passive telemetry collection, diagnostics UI logic |
