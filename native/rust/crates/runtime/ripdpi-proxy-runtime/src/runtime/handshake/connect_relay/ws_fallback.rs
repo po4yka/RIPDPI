@@ -72,9 +72,9 @@ where
 fn handle_ws_fallback_result(target: SocketAddr, state: &RuntimeState, result: WsTunnelResult) -> bool {
     match result {
         WsTunnelResult::ValidatedMtproto { dc } => {
-            state.note_ws_tunnel_escalation(target, dc.number(), true);
-            if state.ws_tunnel_fake_sni_active() {
-                state.note_ws_tunnel_fake_sni_active(target, dc.number());
+            state.control.note_ws_tunnel_escalation(target, dc.number(), true);
+            if state.relay.ws_tunnel_fake_sni_active() {
+                state.control.note_ws_tunnel_fake_sni_active(target, dc.number());
             }
             true
         }
@@ -99,7 +99,7 @@ fn handle_ws_fallback_result(target: SocketAddr, state: &RuntimeState, result: W
                 dc.raw(),
                 dc.class()
             );
-            state.note_ws_tunnel_escalation(target, dc.number(), false);
+            state.control.note_ws_tunnel_escalation(target, dc.number(), false);
             false
         }
         WsTunnelResult::WsOpenOrRelayFailed { dc, error, .. } => {
@@ -108,7 +108,7 @@ fn handle_ws_fallback_result(target: SocketAddr, state: &RuntimeState, result: W
                 dc.raw(),
                 dc.class()
             );
-            state.note_ws_tunnel_escalation(target, dc.number(), false);
+            state.control.note_ws_tunnel_escalation(target, dc.number(), false);
             false
         }
     }
@@ -116,6 +116,6 @@ fn handle_ws_fallback_result(target: SocketAddr, state: &RuntimeState, result: W
 
 fn record_ws_tunnel_failure(target: SocketAddr, state: &RuntimeState) {
     if let Some(dc) = ripdpi_proxy_runtime_adapter::ws_bootstrap::detect_telegram_dc(target) {
-        state.note_ws_tunnel_escalation(target, dc, false);
+        state.control.note_ws_tunnel_escalation(target, dc, false);
     }
 }

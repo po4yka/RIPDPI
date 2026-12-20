@@ -7,8 +7,8 @@ use std::time::Duration;
 use crate::runtime::relay::failure_retry::prepare_relay;
 use crate::runtime::state::model::config::RuntimeConfig;
 use crate::runtime::state::model::types::RuntimeConnectionRoute;
+use crate::runtime_api::{ListenerAddress, RuntimeTelemetrySink};
 use ripdpi_proxy_runtime_adapter::failure::ClassifiedFailure;
-use ripdpi_proxy_runtime_adapter::model::runtime_api::{ListenerAddress, RuntimeTelemetrySink};
 
 #[derive(Default)]
 struct Recorder(std::sync::Mutex<Vec<String>>);
@@ -118,8 +118,8 @@ fn run(scenario: Scenario) -> Vec<String> {
     ) {
         Ok(prepared) => {
             let settings = RelayStreamSettings {
-                group: state.relay_group(0).unwrap(),
-                rotation_seed: state.relay_rotation_seed(0).unwrap(),
+                group: state.relay.group(0).unwrap(),
+                rotation_seed: state.relay.rotation_seed(0).unwrap(),
             };
             let _ = relay_streams(client, prepared.upstream, &state, 0, settings, prepared.session_state, None);
         }
@@ -152,9 +152,9 @@ enum RotationEnd {
 }
 
 fn run_rotation(end: RotationEnd) -> Option<String> {
+    use crate::ports::PolicyLearningPort;
+    use crate::runtime_api::EmbeddedProxyControl;
     use ripdpi_proxy_runtime_adapter::model::config::{RotationCandidate, RotationPolicy};
-    use ripdpi_proxy_runtime_adapter::model::ports::PolicyLearningPort;
-    use ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl;
     use std::sync::mpsc;
 
     const FIRST: &[u8] = b"GET /first HTTP/1.1\r\nHost: fixture.test\r\n\r\n";
@@ -173,8 +173,8 @@ fn run_rotation(end: RotationEnd) -> Option<String> {
         Some(RotationPolicy { candidates: vec![RotationCandidate::default()], ..RotationPolicy::default() });
     let control = std::sync::Arc::new(EmbeddedProxyControl::new(None));
     let state = RuntimeState::test_with_control(config, control.clone());
-    let _client_guard = state.register_active_client_socket(&client).expect("register client");
-    let _upstream_guard = state.register_active_upstream_tcp_socket(&upstream).expect("register upstream");
+    let _client_guard = state.listener.register_active_client_socket(&client).expect("register client");
+    let _upstream_guard = state.listener.register_active_upstream_tcp_socket(&upstream).expect("register upstream");
     let (next_tx, next_rx) = mpsc::sync_channel(1);
     let server = thread::spawn(move || {
         let mut first = vec![0; FIRST.len()];
@@ -234,7 +234,7 @@ fn run_rotation(end: RotationEnd) -> Option<String> {
             RotationEnd::ClientReset => rst(app),
             RotationEnd::RuntimeStop => {
                 control.request_shutdown();
-                stopping_state.shutdown_active_tcp_sockets();
+                stopping_state.listener.shutdown_active_tcp_sockets();
             }
             _ => {
                 app.shutdown(Shutdown::Write).expect("ordinary client half-close");
@@ -248,8 +248,8 @@ fn run_rotation(end: RotationEnd) -> Option<String> {
         }
     });
     let settings = RelayStreamSettings {
-        group: state.relay_group(0).expect("relay group"),
-        rotation_seed: state.relay_rotation_seed(0).expect("rotation policy"),
+        group: state.relay.group(0).expect("relay group"),
+        rotation_seed: state.relay.rotation_seed(0).expect("rotation policy"),
     };
     let _ =
         relay_streams(client, prepared.upstream, &state, 0, settings, prepared.session_state, prepared.success_host);

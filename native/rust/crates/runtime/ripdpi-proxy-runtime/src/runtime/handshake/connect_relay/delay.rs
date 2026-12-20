@@ -7,8 +7,9 @@ use super::super::super::state::RuntimeState;
 use super::super::protocol_io::HandshakeKind;
 use super::ConnectRelayError;
 use super::socks_delay::DelayConnect;
+use crate::negotiation::RuntimeProxyProtocolMode;
 use crate::runtime::routing::{preferred_targets_for_transport, select_route};
-use crate::runtime::state::model::types::{RuntimeProxyProtocolMode, RuntimeTransportProtocol};
+use crate::runtime::state::model::types::RuntimeTransportProtocol;
 
 enum FirstRequestRead {
     Payload(Vec<u8>),
@@ -35,16 +36,16 @@ pub(super) fn maybe_delay_connect(
     host_hint: Option<&str>,
     handshake: Option<HandshakeKind>,
 ) -> Result<DelayConnect, ConnectRelayError> {
-    let destination_policy_requires_host = host_hint.is_none() && state.destination_policy_may_need_host();
-    if !state.delayed_connect_enabled() && !destination_policy_requires_host {
+    let destination_policy_requires_host = host_hint.is_none() && state.routes.may_need_host();
+    if !state.handshake.delayed_connect_enabled() && !destination_policy_requires_host {
         return Ok(DelayConnect::Immediate { success_reply_sent: false });
     }
     let route = select_route(state, target, None, host_hint, true).map_err(|err| ConnectRelayError::new(err, false))?;
     let needs_payload =
-        |index| state.route_requires_delay_payload(index).map_err(|err| ConnectRelayError::new(err, false));
+        |index| state.routes.requires_delay_payload(index).map_err(|err| ConnectRelayError::new(err, false));
     let mut requires_delay = needs_payload(route.group_index)?;
     let targets = preferred_targets_for_transport(state, target, host_hint, RuntimeTransportProtocol::Tcp);
-    let domain_race = state.is_domain_candidate_race(&targets);
+    let domain_race = state.handshake.is_domain_candidate_race(&targets);
     if domain_race && !requires_delay {
         for &candidate in &targets[1..] {
             if let Ok(alternative) = select_route(state, candidate, None, host_hint, true)
@@ -78,15 +79,19 @@ pub(super) fn maybe_delay_connect(
     } else {
         DELAY_CONN_READ_TIMEOUT
     };
-    let first_request =
-        read_first_request(client, state.delayed_connect_buffer_size(), probe, destination_policy_requires_host)
-            .map_err(|err| ConnectRelayError::new(err, true))?;
+    let first_request = read_first_request(
+        client,
+        state.handshake.delayed_connect_buffer_size(),
+        probe,
+        destination_policy_requires_host,
+    )
+    .map_err(|err| ConnectRelayError::new(err, true))?;
     let payload = match first_request {
         FirstRequestRead::Payload(payload) => payload,
         FirstRequestRead::Closed => return Ok(DelayConnect::Closed),
         FirstRequestRead::Pending
             if matches!(
-                state.proxy_protocol_mode(),
+                state.handshake.proxy_protocol_mode(),
                 RuntimeProxyProtocolMode::Mixed { shadowsocks_enabled: true }
                     | RuntimeProxyProtocolMode::BytePrefixed { shadowsocks_enabled: true }
             ) =>
@@ -96,8 +101,8 @@ pub(super) fn maybe_delay_connect(
         FirstRequestRead::Pending => return Ok(DelayConnect::Immediate { success_reply_sent: false }),
     };
 
-    let host = state.extract_relay_payload_host(&payload).or_else(|| host_hint.map(ToOwned::to_owned));
-    let route = if state.delayed_route_matches_payload(route.group_index, target, &payload, host.as_deref()) {
+    let host = state.relay.extract_relay_payload_host(&payload).or_else(|| host_hint.map(ToOwned::to_owned));
+    let route = if state.routes.delayed_route_matches_payload(route.group_index, target, &payload, host.as_deref()) {
         route
     } else {
         state

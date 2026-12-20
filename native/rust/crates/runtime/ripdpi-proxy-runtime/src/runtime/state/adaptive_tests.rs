@@ -3,12 +3,13 @@ use std::net::{TcpListener, TcpStream};
 use std::time::Duration;
 
 use super::*;
+use crate::ports::AdaptiveHintPort;
 use crate::runtime::state::model::desync::{DesyncSendRequest, TcpExecutionDisposition};
+use ripdpi_proxy_runtime_adapter::desync_platform::FakeTtlAttempt;
 use ripdpi_proxy_runtime_adapter::model::config::{
     ActivationFilter, AutoTtlConfig, DesyncGroup, NumericRange, OffsetExpr, RuntimeConfig, TcpChainStep,
     TcpChainStepKind,
 };
-use ripdpi_proxy_runtime_adapter::model::ports::AdaptiveHintPort;
 use ripdpi_proxy_runtime_adapter::model::session::OutboundProgress;
 
 #[test]
@@ -54,10 +55,17 @@ fn skipped_first_write_does_not_bind_the_ttl_of_later_sender_attempts() {
     peer.read_exact(&mut received).expect("plain peer bytes");
     assert_eq!(&received, payload);
 
-    let other = AdaptiveHintPort::resolve_fake_ttl(state.control.services(), None, 0, target, host, &config.groups[0])
-        .expect("other selection")
-        .expect("adaptive enabled");
-    state.note_adaptive_fake_ttl_failure(target, 0, host, Some(other)).expect("other failure");
+    let other = AdaptiveHintPort::resolve_fake_ttl(
+        state.control.policy_inputs().services,
+        None,
+        0,
+        target,
+        host,
+        &config.groups[0],
+    )
+    .expect("other selection")
+    .expect("adaptive enabled");
+    state.control.adaptive().note_fake_ttl_failure(target, 0, host, Some(other)).expect("other failure");
     // The production fake sender is unsupported on this host. Its error still
     // identifies the TTL of the actual invocation, without claiming packet delivery.
     let attempted = send(2, &mut bound).expect_err("host fake sender unsupported");
@@ -65,10 +73,17 @@ fn skipped_first_write_does_not_bind_the_ttl_of_later_sender_attempts() {
     assert_eq!(selected.ttl, 7);
     assert_eq!(attempted.execution_receipt().expect("attempt receipt").adaptive_fake_ttl, Some(7));
 
-    let other = AdaptiveHintPort::resolve_fake_ttl(state.control.services(), None, 0, target, host, &config.groups[0])
-        .expect("other selection")
-        .expect("adaptive enabled");
-    state.note_adaptive_fake_ttl_failure(target, 0, host, Some(other)).expect("other failure");
+    let other = AdaptiveHintPort::resolve_fake_ttl(
+        state.control.policy_inputs().services,
+        None,
+        0,
+        target,
+        host,
+        &config.groups[0],
+    )
+    .expect("other selection")
+    .expect("adaptive enabled");
+    state.control.adaptive().note_fake_ttl_failure(target, 0, host, Some(other)).expect("other failure");
     let later = send(3, &mut bound).expect_err("host fake sender unsupported");
     assert_eq!(bound, Some(selected));
     assert_eq!(later.execution_receipt().expect("attempt receipt").adaptive_fake_ttl, Some(7));

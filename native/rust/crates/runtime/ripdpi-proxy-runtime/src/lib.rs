@@ -7,11 +7,19 @@
 #![deny(unsafe_op_in_unsafe_fn)]
 #![warn(clippy::undocumented_unsafe_blocks, clippy::multiple_unsafe_ops_per_block, clippy::missing_safety_doc)]
 
+use ripdpi_proxy_runtime_adapter::model::ports;
+use ripdpi_runtime_api as runtime_api;
+
 mod sync;
 
+mod admission;
+mod feedback;
+mod limits;
+mod negotiation;
 mod process;
 mod runtime;
 mod same_sni_cap;
+mod socks;
 
 pub use ripdpi_geo::{GeoDatabaseKind, validate_database as validate_geo_database};
 

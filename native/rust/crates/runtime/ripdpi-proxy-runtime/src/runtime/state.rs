@@ -1,24 +1,21 @@
-use crate::sync::{Arc, AtomicBool, AtomicUsize, Ordering};
-use crate::{SameSniProfileCaps, SameSniProfileGuard, SameSniProfileLimiter};
-use ripdpi_proxy_runtime_adapter::model::session::TargetAddr;
-use ripdpi_session_limit::{ExitIpSessionCaps, ExitIpSessionGuard, ExitIpSessionLimiter};
+use crate::sync::{Arc, AtomicBool};
+
 use ripdpi_ws_transport_port::ClientStream;
 use std::collections::BTreeMap;
-use std::io::{self, Read};
+use std::io;
 use std::net::{IpAddr, SocketAddr, TcpStream, UdpSocket};
 use std::time::Duration;
-use std::time::{SystemTime, UNIX_EPOCH};
 
+pub(super) use crate::feedback::now_epoch_ms;
+use crate::ports::{AdaptiveContextPort, PolicyLearningPort, PolicySelectionPort, RuntimeDecisionSnapshot};
 use crate::runtime::state::model::config::{
-    DelayedConnectSettings, FirstResponseSettings, ListenerSettings, NetworkReprobeSettings, ProxyHandshakeSettings,
-    ProxyProtocolMode, RelayGroupSettingsTable, ResponseFailureEvidenceSettings, RoutePayloadMatcher, RuntimeConfig,
+    FirstResponseSettings, ProxyProtocolMode, RelayGroupSettingsTable, RoutePayloadMatcher, RuntimeConfig,
     RuntimeConfigProjection, TcpRouteConnectSettingsTable, TcpRouteSynDataSettings, UdpGroupSettingsTable,
-    WarmupProbeSettings, WsTunnelSettings, connection_route_requests_direct_syn_data_tfo_with,
-    delayed_route_matches_payload_with, ensure_default_ttl, first_response_timeout, first_response_timeout_count_limit,
-    listener_settings, primary_tcp_strategy_family_with, relay_group_settings_with,
-    route_group_uses_direct_syn_data_with, route_requires_delay_payload_with, runtime_config_projection_with_geo,
-    should_rebind_udp_source_port_with, tcp_rotation_seed_with, tcp_route_connect_settings_with,
-    udp_group_settings_with,
+    WsTunnelSettings, connection_route_requests_direct_syn_data_tfo_with, delayed_route_matches_payload_with,
+    ensure_default_ttl, first_response_timeout, first_response_timeout_count_limit, listener_settings,
+    primary_tcp_strategy_family_with, relay_group_settings_with, route_group_uses_direct_syn_data_with,
+    route_requires_delay_payload_with, runtime_config_projection_with_geo, should_rebind_udp_source_port_with,
+    tcp_rotation_seed_with, tcp_route_connect_settings_with, udp_group_settings_with,
 };
 use crate::runtime::state::model::destination_routing::{DestinationEgress, DestinationRoutingEvaluator};
 use crate::runtime::state::model::desync::{
@@ -44,67 +41,57 @@ use crate::runtime::state::model::failure::{
 use crate::runtime::state::model::payload::{
     RuntimeFirstResponseBoundaryTracker, runtime_first_response_boundary_tracker,
 };
-use crate::runtime::state::model::ports::{
-    AdaptiveContextPort, AdaptiveFeedbackPort, DirectPathLearningObserver, DirectPathLearningPort, PolicyLearningPort,
-    PolicySelectionPort, PreferredTargetSuppressionReason, RetryPacingPort, RuntimeDecisionSnapshot,
-};
 use crate::runtime::state::model::response::{
     RuntimeFirstResponseExchangePolicy, RuntimeResponseProjection, runtime_failure_trigger_mask,
     runtime_first_response_exchange_required, runtime_response_projection,
 };
 use crate::runtime::state::model::session::{
-    ClientRequest, FirstOutboundPayloadPolicy, HttpConnectFailure, HttpConnectHead, OutboundPayloadInfo,
-    ParsedSocks5UdpPacket, PayloadHostExtractor, ProxyReply, RuntimeSessionProjection, S_ATP_I4, S_ATP_I6, S_AUTH_BAD,
-    S_AUTH_NONE, S_AUTH_USERPASS, S_ER_CONN, S_ER_GEN, S_ER_HOST, S_ER_NET, S_VER5, SocketType, UdpPacketParser,
-    UdpPayloadClassifier, UdpPayloadInfo, extract_payload_host_with, parse_shadowsocks_target,
-    runtime_classify_udp_payload, runtime_parse_socks5_udp_packet_with_host, runtime_session_projection,
+    FirstOutboundPayloadPolicy, OutboundPayloadInfo, ParsedSocks5UdpPacket, PayloadHostExtractor,
+    RuntimeSessionProjection, SocketType, UdpPacketParser, UdpPayloadClassifier, UdpPayloadInfo,
+    extract_payload_host_with, runtime_classify_udp_payload, runtime_parse_socks5_udp_packet_with_host,
+    runtime_session_projection,
 };
 #[cfg(test)]
 use crate::runtime::state::model::session::{encode_socks5_udp_packet, runtime_parse_socks5_udp_packet};
-#[cfg(test)]
-use crate::runtime::state::model::types::RuntimeSessionState;
 use crate::runtime::state::model::types::{
-    RuntimeClientRequest, RuntimeConnectionRoute, RuntimeOutboundProgress, RuntimeProxyProtocolMode,
-    RuntimeRelayGroupSettings, RuntimeRelayRotationSeed, RuntimeRelayTimeouts, RuntimeRetrySelectionPenalty,
-    RuntimeRouteAdvance, RuntimeSessionError, RuntimeTransportProtocol, runtime_classify_first_outbound_payload,
-    runtime_client_request, runtime_session_error,
+    RuntimeConnectionRoute, RuntimeRelayGroupSettings, RuntimeRelayRotationSeed, RuntimeRelayTimeouts,
+    RuntimeRetrySelectionPenalty, RuntimeRouteAdvance, RuntimeTransportProtocol,
+    runtime_classify_first_outbound_payload,
 };
 use crate::runtime::state::model::udp::{
     RuntimeUdpPacketSettings, RuntimeUdpSocketSettings, RuntimeUdpSourceRebindPolicy, UdpFlowGroupPolicy,
     runtime_udp_packet_settings,
 };
 use crate::runtime::state::model::ws::{
-    RuntimeEncryptedDnsIpAnswers, RuntimeTelegramDc, RuntimeWsTunnelConfig, WsSeedClassification,
-    runtime_classify_mtproto_seed, runtime_relay_ws_tunnel, runtime_should_ws_tunnel_fallback,
-    runtime_should_ws_tunnel_first, runtime_ws_tunnel_config,
+    RuntimeTelegramDc, RuntimeWsTunnelConfig, WsSeedClassification, runtime_classify_mtproto_seed,
+    runtime_relay_ws_tunnel, runtime_should_ws_tunnel_fallback, runtime_should_ws_tunnel_first,
+    runtime_ws_tunnel_config,
 };
-use ripdpi_proxy_runtime_adapter::model::proxy_config::{NetworkReprobeTracker, NetworkSnapshot, ProxyRuntimeContext};
-use ripdpi_proxy_runtime_adapter::model::runtime_api::{
-    EmbeddedProxyControl, ListenerAddress, RuntimeTelemetrySink, current_runtime_telemetry,
-};
+use crate::runtime_api::{EmbeddedProxyControl, RuntimeTelemetrySink, current_runtime_telemetry};
+pub(super) use control::HANDSHAKE_TIMEOUT;
+use ripdpi_proxy_runtime_adapter::model::proxy_config::ProxyRuntimeContext;
 use ripdpi_proxy_runtime_adapter::model::services::GeoMatcher;
-use ripdpi_proxy_runtime_adapter::model::services::{
-    ReprobeResetHandle, ServicesStateHandle, new_services_handle, reprobe_reset_handle,
-};
+use ripdpi_proxy_runtime_adapter::model::services::{ServicesStateHandle, new_services_handle};
+use ripdpi_proxy_runtime_adapter::model::session::OutboundProgress;
+#[cfg(test)]
+use ripdpi_proxy_runtime_adapter::model::session::{HttpConnectHead, SessionState};
 use ripdpi_proxy_runtime_adapter::model::tcp_rotation::CircularTcpRotationController;
 use ripdpi_proxy_runtime_adapter::raw_packet_requirements::{
     raw_packet_requirements, validate_ip_fragmentation_support,
 };
-use ripdpi_proxy_runtime_adapter::ws_bootstrap::ProxyDnsResolvers;
 use ripdpi_ws_transport_port::WsTransport;
-pub(super) const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(5);
 pub(super) const UDP_FLOW_IDLE_TIMEOUT: Duration = Duration::from_secs(60);
 #[derive(Clone)]
 pub(super) struct RuntimeState {
-    control: control::ControlContext,
-    listener: listener::ListenerContext,
-    handshake: handshake::HandshakeContext,
-    routes: route_selection::RouteContext,
-    desync: desync::DesyncContext,
-    udp: udp::UdpContext,
-    relay: relay::RelayContext,
-    limits: limits::LimitsContext,
-    silent_retries: silent_retries::SilentRetryContext,
+    pub(super) control: control::ControlContext,
+    pub(super) listener: admission::ListenerContext,
+    pub(super) handshake: negotiation::HandshakeContext,
+    pub(super) routes: route_selection::RouteContext,
+    pub(super) desync: desync::DesyncContext,
+    pub(super) udp: udp::UdpContext,
+    pub(super) relay: RelayContext,
+    pub(super) limits: limits::LimitsContext,
+    pub(super) silent_retries: silent_retries::SilentRetryContext,
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -119,29 +106,40 @@ pub(super) struct RouteConnectPolicy {
     pub(super) strip_timestamps: bool,
 }
 
+#[cfg(all(test, not(any(target_os = "linux", target_os = "android"))))]
+mod adaptive_tests;
 #[cfg(all(test, not(feature = "loom")))]
 mod lua_tests;
 
-mod control;
+use super::control;
+use crate::{admission, limits, negotiation};
 mod desync;
 mod failure;
 mod handshake;
-pub(in crate::runtime) mod learning;
-mod limits;
-mod listener;
+
 pub(in crate::runtime) mod model;
 mod relay;
+pub(super) use relay::RelayContext;
 mod route_selection;
 mod silent_retries;
 mod udp;
 
+pub(super) use admission::{close_rejected_client, is_device_local_target_for};
 pub(super) use limits::ClientSlotGuard;
-pub(super) use listener::{close_rejected_client, is_device_local_target_for};
 
-pub(in crate::runtime) fn now_epoch_ms() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map_or_default(|duration| duration.as_millis() as u64)
-}
 impl RuntimeState {
+    pub(in crate::runtime) fn with_app_scope(&self, app_scope: Option<String>) -> Self {
+        let mut state = self.clone();
+        state.control = state.control.for_app(app_scope);
+        state
+    }
+
+    pub(in crate::runtime) fn for_background_probe(&self) -> Self {
+        let mut state = self.clone();
+        state.control = state.control.for_background_probe();
+        state
+    }
+
     pub(super) fn validate_runtime_requirements(config: &RuntimeConfig) -> io::Result<()> {
         Self::validate_window_settings(config)?;
         Self::validate_upstream_socks_auth(config)?;
@@ -267,8 +265,8 @@ impl RuntimeState {
             first_outbound_payload_policy,
         } = runtime_session_projection(config);
         Self {
-            listener: listener::ListenerContext::new(listener_settings),
-            handshake: handshake::HandshakeContext::new(handshake_settings, delayed_connect_settings),
+            listener: admission::ListenerContext::new(listener_settings),
+            handshake: negotiation::HandshakeContext::new(handshake_settings, delayed_connect_settings),
             routes: route_selection::RouteContext::new(
                 config,
                 route_syn_data_settings,
@@ -303,7 +301,7 @@ impl RuntimeState {
 
     #[cfg(test)]
     pub(in crate::runtime) fn test_services(&self) -> &ServicesStateHandle {
-        self.control.services()
+        self.control.policy_inputs().services
     }
     #[cfg(test)]
     pub(in crate::runtime) fn test(config: RuntimeConfig) -> Self {
@@ -356,10 +354,17 @@ fn fill_ws_protect_path_from_context(settings: &mut WsTunnelSettings, runtime_co
 
 #[cfg(test)]
 mod state_coverage_tests {
+    use super::model::types::single_payload;
     use super::*;
+    use crate::negotiation::RuntimeProxyProtocolMode;
+    use crate::runtime_api::ListenerAddress;
     use ripdpi_proxy_runtime_adapter::desync_platform::{TcpExecutionReceipt, TcpTerminalReason};
     use ripdpi_proxy_runtime_adapter::failure::{ClassifiedFailure, FailureAction, FailureClass, FailureStage};
     use ripdpi_proxy_runtime_adapter::model::config::DesyncGroup;
+    use ripdpi_proxy_runtime_adapter::model::proxy_config::NetworkSnapshot;
+    use ripdpi_proxy_runtime_adapter::model::session::{
+        S_ATP_I4, S_ATP_I6, S_AUTH_NONE, S_AUTH_USERPASS, S_ER_CONN, S_ER_GEN, S_ER_HOST, S_ER_NET, S_VER5,
+    };
     use std::io::Cursor;
     use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
     use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
@@ -438,7 +443,7 @@ mod state_coverage_tests {
             source: io::Error::new(io::ErrorKind::BrokenPipe, "partial write"),
         });
 
-        state.note_upstream_application_send_result(&result);
+        state.control.note_upstream_application_send_result(&result);
 
         assert_eq!(telemetry.bytes.load(AtomicOrdering::Relaxed), 37);
     }
@@ -449,7 +454,7 @@ mod state_coverage_tests {
         let state = RuntimeState::test_with_telemetry(RuntimeConfig::default(), Some(telemetry.clone()));
         let result = Err(OutboundSendError::transport(io::Error::new(io::ErrorKind::BrokenPipe, "partial write"))
             .with_execution_receipt(*test_strategy_execution_receipt("split", 37)));
-        state.note_upstream_application_send_result(&result);
+        state.control.note_upstream_application_send_result(&result);
         assert_eq!(telemetry.bytes.load(AtomicOrdering::Relaxed), 37);
     }
 
@@ -483,15 +488,15 @@ mod state_coverage_tests {
         };
         let state = RuntimeState::test_with_context(RuntimeConfig::default(), Some(context));
 
-        let first = state.try_acquire_owned_sni_session("Example.COM.").expect("first profile slot");
-        let second = state.try_acquire_owned_sni_session("example.com").expect("second profile slot");
-        assert!(state.try_acquire_owned_sni_session("example.com").is_none());
+        let first = state.limits.try_acquire_owned_sni_session("Example.COM.").expect("first profile slot");
+        let second = state.limits.try_acquire_owned_sni_session("example.com").expect("second profile slot");
+        assert!(state.limits.try_acquire_owned_sni_session("example.com").is_none());
         let pass_through = (0..8)
-            .map(|_| state.try_acquire_pass_through_sni_session("example.com").expect("pass-through slot"))
+            .map(|_| state.limits.try_acquire_pass_through_sni_session("example.com").expect("pass-through slot"))
             .collect::<Vec<_>>();
-        assert!(state.try_acquire_pass_through_sni_session("example.com").is_none());
+        assert!(state.limits.try_acquire_pass_through_sni_session("example.com").is_none());
         let exit_ip = IpAddr::V4(Ipv4Addr::new(198, 51, 100, 7));
-        let exit_guard = state.try_acquire_exit_session(exit_ip).expect("exit-IP admission remains independent");
+        let exit_guard = state.limits.try_acquire_exit_session(exit_ip).expect("exit-IP admission remains independent");
         drop((first, second, pass_through, exit_guard));
     }
 
@@ -506,8 +511,8 @@ mod state_coverage_tests {
             std::sync::Arc::new(EmbeddedProxyControl::new_with_context(None, None)),
         );
 
-        assert_eq!(vpn.ws_tunnel_config(None).as_adapter().protect_path.as_deref(), Some("/data/vp-test"));
-        assert_eq!(proxy_mode.ws_tunnel_config(None).as_adapter().protect_path, None);
+        assert_eq!(vpn.relay.ws_tunnel_config(None).as_adapter().protect_path.as_deref(), Some("/data/vp-test"));
+        assert_eq!(proxy_mode.relay.ws_tunnel_config(None).as_adapter().protect_path, None);
     }
 
     #[test]
@@ -520,29 +525,29 @@ mod state_coverage_tests {
         RuntimeState::ensure_config_default_ttl(&mut ttl_config, || Ok(77)).expect("default ttl detected");
         assert_eq!(ttl_config.network.default_ttl, 77);
 
-        assert!(state.listener_client_capacity() > 0);
-        assert!(state.listener_route_group_count() > 0);
-        let slot = state.acquire_client_slot(1).expect("slot available");
-        assert!(state.acquire_client_slot(1).is_none());
+        assert!(state.listener.client_capacity() > 0);
+        assert!(state.listener.route_group_count() > 0);
+        let slot = state.listener.acquire_client_slot(1).expect("slot available");
+        assert!(state.listener.acquire_client_slot(1).is_none());
         drop(slot);
-        assert!(state.acquire_client_slot(1).is_some());
+        assert!(state.listener.acquire_client_slot(1).is_some());
 
-        assert!(matches!(state.proxy_protocol_mode(), RuntimeProxyProtocolMode::BytePrefixed { .. }));
-        assert_eq!(state.proxy_auth_token(), None);
-        let _ = state.udp_associate_enabled();
-        assert_eq!(state.handshake_protect_path(), None);
-        assert!(!state.delayed_connect_enabled());
-        assert!(state.delayed_connect_buffer_size() > 0);
-        assert!(RuntimeState::upstream_socks_connect_succeeded(&[S_VER5, 0, 0, S_ATP_I4, 127, 0, 0, 1, 0, 80]));
+        assert!(matches!(state.handshake.proxy_protocol_mode(), RuntimeProxyProtocolMode::BytePrefixed { .. }));
+        assert_eq!(state.handshake.proxy_auth_token(), None);
+        let _ = state.handshake.udp_associate_enabled();
+        assert_eq!(state.handshake.protect_path(), None);
+        assert!(!state.handshake.delayed_connect_enabled());
+        assert!(state.handshake.delayed_connect_buffer_size() > 0);
+        assert!(crate::socks::upstream_socks_connect_succeeded(&[S_VER5, 0, 0, S_ATP_I4, 127, 0, 0, 1, 0, 80]));
         // Reply VER must be SOCKS5 even when REP signals success.
-        assert!(!RuntimeState::upstream_socks_connect_succeeded(&[0x04, 0, 0, S_ATP_I4, 127, 0, 0, 1, 0, 80]));
-        assert!(RuntimeState::upstream_socks_connect_succeeded(&[S_VER5, 0, 0, 1, 127, 0, 0, 1, 0, 1]));
-        assert_eq!(RuntimeState::socks5_auth_selection(None, &[S_AUTH_NONE]), ([S_VER5, S_AUTH_NONE], true));
-        assert!(RuntimeState::socks5_auth_selection(Some("token"), &[S_AUTH_USERPASS]).1);
-        assert!(RuntimeState::is_socks5_version(S_VER5));
-        assert_eq!(RuntimeState::socks5_fixed_address_tail_len(S_ATP_I4), Some(6));
-        assert_eq!(RuntimeState::socks5_fixed_address_tail_len(S_ATP_I6), Some(18));
-        assert!(RuntimeState::is_socks5_domain_address_type(0x03));
+        assert!(!crate::socks::upstream_socks_connect_succeeded(&[0x04, 0, 0, S_ATP_I4, 127, 0, 0, 1, 0, 80]));
+        assert!(crate::socks::upstream_socks_connect_succeeded(&[S_VER5, 0, 0, 1, 127, 0, 0, 1, 0, 1]));
+        assert_eq!(crate::socks::socks5_auth_selection(None, &[S_AUTH_NONE]), ([S_VER5, S_AUTH_NONE], true));
+        assert!(crate::socks::socks5_auth_selection(Some("token"), &[S_AUTH_USERPASS]).1);
+        assert!(crate::socks::is_socks5_version(S_VER5));
+        assert_eq!(crate::socks::socks5_fixed_address_tail_len(S_ATP_I4), Some(6));
+        assert_eq!(crate::socks::socks5_fixed_address_tail_len(S_ATP_I6), Some(18));
+        assert!(crate::socks::is_socks5_domain_address_type(0x03));
         assert!(ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks4(true).as_bytes().len() >= 8);
         assert!(
             ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks5(
@@ -573,8 +578,8 @@ mod state_coverage_tests {
         assert!(state.resolve_proxy_name("localhost", SocketType::Stream).is_some());
         assert!(state.resolve_handshake_name("localhost", std::time::Instant::now() + HANDSHAKE_TIMEOUT).is_some());
         assert!(
-            RuntimeState::parse_http_connect_client_request(
-                super::HttpConnectHead::parse(b"CONNECT 127.0.0.1:443 HTTP/1.1\r\nHost: 127.0.0.1:443\r\n\r\n")
+            crate::negotiation::parse_http_connect_client_request(
+                HttpConnectHead::parse(b"CONNECT 127.0.0.1:443 HTTP/1.1\r\nHost: 127.0.0.1:443\r\n\r\n")
                     .expect("HTTP head"),
                 |host| host.parse::<IpAddr>().ok().map(|ip| SocketAddr::new(ip, 0))
             )
@@ -582,40 +587,42 @@ mod state_coverage_tests {
         );
         assert!(
             state
+                .handshake
                 .parse_shadowsocks_target(&[S_ATP_I4, 127, 0, 0, 1, 0, 80], |_| None)
                 .expect("valid address")
                 .is_some()
         );
 
-        let mut session = RuntimeSessionState::new();
-        assert!(!session.has_inbound_payload());
-        session.observe_inbound_payload(b"hello");
-        assert!(session.has_inbound_payload());
-        let progress = session.observe_outbound_payload(b"GET / HTTP/1.1\r\n\r\n");
+        let mut session = SessionState::default();
+        assert!(session.recv_count == 0);
+        session.observe_inbound(b"hello");
+        assert!(session.recv_count > 0);
+        let progress = session.observe_outbound(b"GET / HTTP/1.1\r\n\r\n");
         assert_eq!(progress.payload_size, 18);
-        assert_eq!(RuntimeOutboundProgress::single_payload(7).payload_size, 7);
-        session.observe_datagram_outbound_payload(b"payload");
-        session.observe_first_response_payload(b"HTTP/1.1 200 OK\r\n\r\n");
-        session.observe_retry_response_payload(b"HTTP/1.1 403 Forbidden\r\n\r\n");
-        let _ = session.outbound_payload_count_this_round();
-        assert!(session.round_count() > 0);
+        assert_eq!(single_payload(7).payload_size, 7);
+        session.observe_datagram_outbound(b"payload");
+        session.observe_inbound(b"HTTP/1.1 200 OK\r\n\r\n");
+        session.observe_inbound(b"HTTP/1.1 403 Forbidden\r\n\r\n");
+        assert_eq!(session.sent_this_round, 0);
+        assert!(session.round_count > 0);
 
         let udp_payload = b"\0\0\0\x01\x7f\0\0\x01\0\x35abc";
         let parsed = state
+            .udp
             .parse_socks5_udp_packet(udp_payload, |host, _socket_type| {
                 host.parse::<IpAddr>().ok().map(|ip| SocketAddr::new(ip, 0))
             })
             .expect("parse udp packet");
         assert_eq!(parsed.1, b"abc");
         assert!(RuntimeState::encode_socks5_udp_packet(parsed.0, parsed.1).ends_with(b"abc"));
-        assert_eq!(state.classify_udp_payload(b"").host, None);
-        assert!(state.udp_flow_limit() > 0);
+        assert_eq!(state.udp.classify_udp_payload(b"").host, None);
+        assert!(state.udp.flow_limit() > 0);
         assert!(ripdpi_proxy_runtime_adapter::model::config::udp_flow_at_capacity(
             false,
-            state.udp_flow_limit(),
-            state.udp_flow_limit()
+            state.udp.flow_limit(),
+            state.udp.flow_limit()
         ));
-        let udp_policy = state.udp_flow_group_policy(0, DestinationEgress::Tunneled).expect("udp policy");
+        let udp_policy = state.udp.flow_group_policy(0, DestinationEgress::Tunneled).expect("udp policy");
         assert!(!RuntimeState::should_rebind_udp_flow_source_port(udp_policy.source_rebind, false, 0, b""));
     }
 
@@ -623,14 +630,14 @@ mod state_coverage_tests {
     fn socks5_reply_code_for_kind_maps_each_connect_failure() {
         use std::io::ErrorKind;
 
-        assert_eq!(RuntimeState::socks5_reply_code_for_kind(ErrorKind::ConnectionRefused), S_ER_CONN);
-        assert_eq!(RuntimeState::socks5_reply_code_for_kind(ErrorKind::HostUnreachable), S_ER_HOST);
-        assert_eq!(RuntimeState::socks5_reply_code_for_kind(ErrorKind::NetworkUnreachable), S_ER_NET);
-        assert_eq!(RuntimeState::socks5_reply_code_for_kind(ErrorKind::TimedOut), S_ER_GEN);
-        assert_eq!(RuntimeState::socks5_reply_code_for_kind(ErrorKind::WouldBlock), S_ER_GEN);
+        assert_eq!(crate::socks::socks5_reply_code_for_kind(ErrorKind::ConnectionRefused), S_ER_CONN);
+        assert_eq!(crate::socks::socks5_reply_code_for_kind(ErrorKind::HostUnreachable), S_ER_HOST);
+        assert_eq!(crate::socks::socks5_reply_code_for_kind(ErrorKind::NetworkUnreachable), S_ER_NET);
+        assert_eq!(crate::socks::socks5_reply_code_for_kind(ErrorKind::TimedOut), S_ER_GEN);
+        assert_eq!(crate::socks::socks5_reply_code_for_kind(ErrorKind::WouldBlock), S_ER_GEN);
         // Unclassified kinds fall back to general failure.
-        assert_eq!(RuntimeState::socks5_reply_code_for_kind(ErrorKind::PermissionDenied), S_ER_GEN);
-        assert_eq!(RuntimeState::socks5_reply_code_for_kind(ErrorKind::Other), S_ER_GEN);
+        assert_eq!(crate::socks::socks5_reply_code_for_kind(ErrorKind::PermissionDenied), S_ER_GEN);
+        assert_eq!(crate::socks::socks5_reply_code_for_kind(ErrorKind::Other), S_ER_GEN);
     }
 
     #[test]
@@ -645,16 +652,17 @@ mod state_coverage_tests {
             "reset",
         );
 
-        assert!(state.route_requires_delay_payload(0).is_ok());
-        assert!(state.delayed_route_matches_payload(
+        assert!(state.routes.requires_delay_payload(0).is_ok());
+        assert!(state.routes.delayed_route_matches_payload(
             0,
             target,
             b"GET / HTTP/1.1\r\nHost: example.com\r\n\r\n",
             Some("example.com")
         ));
-        assert!(!state.route_uses_direct_syn_data_tfo(&route, Some(b"GET / HTTP/1.1\r\n\r\n")));
+        assert!(!state.routes.uses_direct_syn_data_tfo(&route, Some(b"GET / HTTP/1.1\r\n\r\n")));
         let policy = state
-            .route_connect_policy(0, Some(b"GET / HTTP/1.1\r\n\r\n"), true, DestinationEgress::Tunneled)
+            .routes
+            .connect_policy(0, Some(b"GET / HTTP/1.1\r\n\r\n"), true, DestinationEgress::Tunneled)
             .expect("route policy");
         assert!(policy.connect_timeout.is_some());
         assert!(
@@ -707,18 +715,18 @@ mod state_coverage_tests {
         );
         state.store_udp_route_hint(target, route.group_index, route.attempted_mask, Some("example.com".to_string()));
 
-        assert!(state.relay_group(0).is_ok());
-        assert!(state.relay_rotation_seed(0).is_ok());
-        assert!(state.relay_first_response_buffer_size() > 0);
-        let tracker = state.relay_first_response_boundary_tracker(b"GET / HTTP/1.1\r\n\r\n");
-        let _ = state.relay_first_response_timeout(&tracker);
-        assert!(state.relay_first_response_timeout_count_limit() >= 0);
-        let _ = state.relay_first_response_reports_timeout_failure();
-        assert!(state.first_outbound_payload_buffer_size() > 0);
+        assert!(state.relay.group(0).is_ok());
+        assert!(state.relay.rotation_seed(0).is_ok());
+        assert!(state.relay.first_response_buffer_size() > 0);
+        let tracker = state.relay.first_response_boundary_tracker(b"GET / HTTP/1.1\r\n\r\n");
+        let _ = state.relay.first_response_timeout(&tracker);
+        assert!(state.relay.first_response_timeout_count_limit() >= 0);
+        let _ = state.relay.first_response_reports_timeout_failure();
+        assert!(state.relay.first_outbound_payload_buffer_size() > 0);
         assert!(state.first_response_exchange_required().is_ok());
-        assert!(state.primary_tcp_strategy_family(0).is_none_or(|family| !family.is_empty()));
+        assert!(state.relay.primary_tcp_strategy_family(0).is_none_or(|family| !family.is_empty()));
         assert_eq!(
-            state.extract_relay_payload_host(b"GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"),
+            state.relay.extract_relay_payload_host(b"GET / HTTP/1.1\r\nHost: example.com\r\n\r\n"),
             Some("example.com".to_string())
         );
         assert_eq!(
@@ -734,7 +742,7 @@ mod state_coverage_tests {
             .class,
             FailureClass::ConnectionFreeze
         );
-        assert!(state.relay_timeouts(0).is_ok());
+        assert!(state.relay.timeouts(0).is_ok());
 
         assert!(matches!(
             runtime_classify_probe_connect_error(&io::Error::new(io::ErrorKind::TimedOut, "timeout")),
@@ -752,8 +760,8 @@ mod state_coverage_tests {
             runtime_classify_probe_tls_response([0x16, 0x03, 0x03, 0, 1], Some(0x02)),
             RuntimeProbeResult::Success
         );
-        assert!(state.warmup_probe_response_buffer_size() > 0);
-        assert!(!state.warmup_probe_scheduler_enabled());
+        assert!(state.control.warmup_probe_response_buffer_size() > 0);
+        assert!(!state.control.warmup_probe_scheduler_enabled());
         assert_eq!(
             ripdpi_proxy_runtime_adapter::failure::classify_warmup_send_error(&io::Error::new(
                 io::ErrorKind::BrokenPipe,
@@ -819,44 +827,50 @@ mod state_coverage_tests {
         let target = SocketAddr::new(IpAddr::V4(Ipv4Addr::new(149, 154, 175, 50)), 443);
         let ipv6_target =
             SocketAddr::new(IpAddr::V6("2001:b28:f23f::1".parse::<Ipv6Addr>().expect("parse Telegram v6")), 443);
-        let _ = state.network_reprobe_enabled();
-        assert_eq!(state.network_reprobe_protect_path(), None);
-        assert!(!state.shutdown_requested());
-        assert!(!state.has_embedded_control());
-        assert_eq!(state.current_network_snapshot(), None);
-        assert!(state.block_signal_confirmation_allowed());
-        let _ = state.should_reprobe_network(&NetworkSnapshot {
+        let _ = state.control.network_reprobe_enabled();
+        assert_eq!(state.control.network_reprobe_protect_path(), None);
+        assert!(!state.control.shutdown_requested());
+        assert!(!state.control.has_embedded_control());
+        assert_eq!(state.control.current_network_snapshot(), None);
+        assert!(state.control.block_signal_confirmation_allowed());
+        let _ = state.control.should_reprobe_network(&NetworkSnapshot {
             transport: "wifi".to_string(),
             validated: true,
             private_dns_mode: "system".to_string(),
             ..Default::default()
         });
-        assert_eq!(state.should_ws_tunnel_first(target), None);
-        assert_eq!(state.should_ws_tunnel_fallback(target), None);
-        let ws_config = state.ws_tunnel_config(Some(target));
+        assert_eq!(state.relay.should_ws_tunnel_first(target), None);
+        assert_eq!(state.relay.should_ws_tunnel_fallback(target), None);
+        let ws_config = state.relay.ws_tunnel_config(Some(target));
         assert_eq!(ws_config.resolved_addr, Some(target));
-        assert!(matches!(state.classify_mtproto_seed(b"GET / HTTP/1.1\r\n"), WsSeedClassification::NotMtproto));
+        assert!(matches!(state.relay.classify_mtproto_seed(b"GET / HTTP/1.1\r\n"), WsSeedClassification::NotMtproto));
         assert!(ripdpi_proxy_runtime_adapter::ws_bootstrap::detect_telegram_dc(target).is_some());
         assert_eq!(ripdpi_proxy_runtime_adapter::ws_bootstrap::detect_telegram_dc(ipv6_target), Some(3));
         assert!(ripdpi_proxy_runtime_adapter::ws_bootstrap::telegram_dc_host(2).contains("2"));
         assert!(state.telegram_dc_host_hint(target).is_some());
         assert_eq!(state.telegram_dc_host_hint(ipv6_target).as_deref(), Some("telegram-dc3"));
         state.note_telegram_dc_detected(target, 2);
-        state.note_ws_tunnel_escalation(target, 2, false);
-        let _cleared_entries = state.clear_connection_cache();
-        state.drain_autolearn_events();
-        state.flush_autolearn_telemetry();
-        state.flush_host_store();
-        state.reprobe_reset_handle().reset_strategy_state();
-        state.note_retry_paced(target, 0, "test", 10);
-        state.note_route_selected(target, 0, None, "test");
-        state.note_failure_classified(
+        state.control.note_ws_tunnel_escalation(target, 2, false);
+        let _cleared_entries = state.control.clear_connection_cache();
+        state.control.drain_autolearn_events();
+        state.control.flush_autolearn_telemetry();
+        state.control.flush_host_store();
+        state.control.reprobe_reset_handle().reset_strategy_state();
+        state.control.retry().note_paced(target, 0, "test", 10);
+        state.control.note_route_selected(target, 0, None, "test");
+        state.control.note_failure_classified(
             target,
             &ClassifiedFailure::new(FailureClass::Unknown, FailureStage::Connect, FailureAction::None, "unknown"),
             None,
         );
-        state.note_route_advanced(target, 0, 1, ripdpi_proxy_runtime_adapter::model::config::DETECT_CONNECT, None);
-        state.note_adaptive_override(
+        state.control.note_route_advanced(
+            target,
+            0,
+            1,
+            ripdpi_proxy_runtime_adapter::model::config::DETECT_CONNECT,
+            None,
+        );
+        state.control.note_adaptive_override(
             target,
             0,
             ripdpi_proxy_runtime_adapter::model::config::DETECT_CONNECT,
@@ -864,9 +878,9 @@ mod state_coverage_tests {
             None,
             "test",
         );
-        state.note_upstream_connected(target, Some(1));
-        state.note_quic_migration_status(target, "not_attempted", "test");
-        state.note_tls_handshake_completed(target, 1);
+        state.control.note_upstream_connected(target, Some(1));
+        state.control.note_quic_migration_status(target, "not_attempted", "test");
+        state.control.note_tls_handshake_completed(target, 1);
 
         let _ = DesyncGroup::new(0);
     }

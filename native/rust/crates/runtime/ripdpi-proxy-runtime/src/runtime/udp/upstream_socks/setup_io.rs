@@ -23,7 +23,7 @@ impl<'a> UdpSetupIo<'a> {
     }
 
     pub(super) fn check_running(&self) -> io::Result<()> {
-        if !self.running.load(Ordering::Relaxed) || self.state.shutdown_requested() {
+        if !self.running.load(Ordering::Relaxed) || self.state.control.shutdown_requested() {
             return Err(io::Error::new(io::ErrorKind::ConnectionAborted, "UDP association stopped"));
         }
         if self.deadline.is_some_and(|deadline| Instant::now() >= deadline) {

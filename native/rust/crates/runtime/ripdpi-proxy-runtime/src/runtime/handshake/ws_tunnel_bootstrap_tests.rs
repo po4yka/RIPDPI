@@ -1,7 +1,7 @@
 use super::tests::{build_test_init_packet, connected_pair};
 use super::*;
 use crate::runtime::state::model::config::RuntimeConfig;
-use ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl;
+use crate::runtime_api::EmbeddedProxyControl;
 use ripdpi_ws_transport_port::ClientStream;
 use std::net::{Ipv4Addr, TcpListener, TcpStream};
 use std::sync::Arc;
@@ -93,7 +93,7 @@ fn dns_and_real_tls_bootstrap_share_one_budget() {
             thread::sleep(Duration::from_millis(300));
             Ok(address)
         },
-        RuntimeState::relay_ws_tunnel,
+        crate::runtime::state::RelayContext::run_ws_tunnel,
     );
     let elapsed = started.elapsed();
     backend.join().unwrap();

@@ -1,11 +1,11 @@
 use super::*;
+use crate::ports::AdaptiveHintPort;
 use crate::runtime::udp::feedback::note_udp_first_response_success;
 use crate::runtime::udp::upstream_send::send_udp_flow_payload;
 use ripdpi_proxy_runtime_adapter::desync_platform::EvolutionHintContext;
 use ripdpi_proxy_runtime_adapter::model::config::{
     ActivationFilter, NumericRange, QuicFakeProfile, UdpChainStep, UdpChainStepKind,
 };
-use ripdpi_proxy_runtime_adapter::model::ports::AdaptiveHintPort;
 
 const REQUEST: &[u8] = ripdpi_packets::test_support::quic::RFC9001_CLIENT_INITIAL;
 const RESPONSE: &[u8] = ripdpi_packets::test_support::quic::RFC9001_SERVER_INITIAL;

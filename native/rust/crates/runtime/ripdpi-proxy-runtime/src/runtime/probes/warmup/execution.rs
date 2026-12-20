@@ -10,7 +10,7 @@ use crate::runtime::routing::{classify_response_failure, connect_target, emit_fa
 use crate::runtime::state::RuntimeState;
 use crate::runtime::state::model::desync::{DesyncSendRequest, FakeTtlAttempt};
 use crate::runtime::state::model::failure::RuntimeClassifiedFailure;
-use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeOutboundProgress};
+use crate::runtime::state::model::types::{RuntimeConnectionRoute, single_payload};
 
 /// Probe a single domain by resolving it, connecting through the desync
 /// pipeline, sending a TLS ClientHello, and reading the first response.
@@ -27,8 +27,8 @@ pub(crate) fn probe_domain(state: &RuntimeState, domain: &str) -> io::Result<boo
     let _ = upstream.set_write_timeout(Some(PROBE_TIMEOUT));
     let _ = upstream.set_read_timeout(Some(PROBE_TIMEOUT));
 
-    let lua_flow = state.new_lua_flow();
-    let progress = RuntimeOutboundProgress::single_payload(payload.len());
+    let lua_flow = state.desync.new_lua_flow();
+    let progress = single_payload(payload.len());
     let mut fake_ttl_attempt = None;
     let send_result = state.send_tcp_desync_payload(
         &mut upstream,
@@ -39,7 +39,7 @@ pub(crate) fn probe_domain(state: &RuntimeState, domain: &str) -> io::Result<boo
             group_index: route.group_index,
             group_override: None,
             payload: &payload,
-            progress: progress.into_adapter(),
+            progress,
             host: Some(domain),
             target,
         },
@@ -53,7 +53,7 @@ pub(crate) fn probe_domain(state: &RuntimeState, domain: &str) -> io::Result<boo
     }
 
     let _ = warmup_platform::enable_recv_ttl(&upstream);
-    let mut response_buf = vec![0u8; state.warmup_probe_response_buffer_size()];
+    let mut response_buf = vec![0u8; state.control.warmup_probe_response_buffer_size()];
     let read_result = upstream.read(&mut response_buf);
 
     match read_result {

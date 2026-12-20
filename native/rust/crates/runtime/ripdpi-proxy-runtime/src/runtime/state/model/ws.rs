@@ -4,11 +4,9 @@ use std::net::SocketAddr;
 
 use ripdpi_proxy_runtime_adapter::model::config::{WsTunnelSettings, ws_tunnel_config_with};
 use ripdpi_proxy_runtime_adapter::ws_bootstrap::{
-    EncryptedDnsIpAnswers, MtprotoSeedClassification, TelegramDc, WsTransport, WsTunnelConfig,
-    should_tunnel_fallback_with, should_tunnel_first_with,
+    MtprotoSeedClassification, TelegramDc, WsTransport, WsTunnelConfig, should_tunnel_fallback_with,
+    should_tunnel_first_with,
 };
-
-pub(in crate::runtime) type RuntimeEncryptedDnsIpAnswers = EncryptedDnsIpAnswers;
 
 pub(in crate::runtime::state) fn runtime_should_ws_tunnel_first(
     target: SocketAddr,
@@ -208,7 +206,8 @@ mod tests {
         .expect("fallback host addr");
         let state =
             crate::runtime::state::RuntimeState::test_with_context(RuntimeConfig::default(), Some(runtime_context));
-        let answers = state.encrypted_dns_ip_answers_for_host("kws2.web.telegram.org").expect("fallback dns answers");
+        let answers =
+            state.control.encrypted_dns_ip_answers_for_host("kws2.web.telegram.org").expect("fallback dns answers");
         let tunnel_addr =
             state.resolve_ws_tunnel_addr(RuntimeTelegramDc::production(2), &|| false).expect("fallback bootstrap addr");
 

@@ -3,10 +3,8 @@ use std::net::SocketAddr;
 #[cfg(test)]
 pub(in crate::runtime) use ripdpi_proxy_runtime_adapter::model::session::encode_socks5_udp_packet;
 pub(in crate::runtime) use ripdpi_proxy_runtime_adapter::model::session::{
-    ClientRequest, FirstOutboundPayloadPolicy, HttpConnectFailure, HttpConnectHead, OutboundPayloadInfo,
-    ParsedSocks5UdpPacket, PayloadHostExtractor, ProxyReply, S_ATP_I4, S_ATP_I6, S_AUTH_BAD, S_AUTH_NONE,
-    S_AUTH_USERPASS, S_ER_CONN, S_ER_GEN, S_ER_HOST, S_ER_NET, S_VER5, SocketType, UdpPacketParser,
-    UdpPayloadClassifier, UdpPayloadInfo, extract_payload_host_with, parse_shadowsocks_target,
+    FirstOutboundPayloadPolicy, OutboundPayloadInfo, ParsedSocks5UdpPacket, PayloadHostExtractor, SocketType,
+    UdpPacketParser, UdpPayloadClassifier, UdpPayloadInfo, extract_payload_host_with,
 };
 
 use ripdpi_proxy_runtime_adapter::model::config::RuntimeConfig;

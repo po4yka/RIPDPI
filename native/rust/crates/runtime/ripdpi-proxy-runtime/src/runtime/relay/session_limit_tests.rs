@@ -110,9 +110,9 @@ fn retry_session(fail_replacement: bool) {
         peer.read_exact(&mut request).expect("replayed request");
         assert_eq!(request, REQUEST);
         old_closed_rx.recv_timeout(TIMEOUT).expect("old descriptor and registry clone closed");
-        assert_eq!(state.active_exit_sessions(preferred_ip), 0, "the closed preferred IP must have no permit");
-        assert_eq!(state.active_exit_sessions(target.ip()), 1, "the live fallback must own its permit");
-        assert_eq!(state.active_upstream_socket_count(), 1);
+        assert_eq!(state.limits.active_exit_sessions(preferred_ip), 0, "the closed preferred IP must have no permit");
+        assert_eq!(state.limits.active_exit_sessions(target.ip()), 1, "the live fallback must own its permit");
+        assert_eq!(state.listener.active_upstream_socket_count(), 1);
         peer.write_all(RESPONSE).expect("successful fallback response");
         let mut response = vec![0; RESPONSE.len()];
         app.read_exact(&mut response).expect("relay response");
@@ -124,7 +124,7 @@ fn retry_session(fail_replacement: bool) {
     } else {
         let result = finished_rx.recv_timeout(TIMEOUT);
         let _ = app.shutdown(Shutdown::Both);
-        state.shutdown_active_tcp_sockets();
+        state.listener.shutdown_active_tcp_sockets();
         relay.join().expect("join failed relay");
         assert!(
             result.expect("failed relay finishes before the deadline").is_err(),
@@ -133,9 +133,9 @@ fn retry_session(fail_replacement: bool) {
         old_closed_rx.recv_timeout(TIMEOUT).expect("failed relay closes old physical socket");
     }
     first_peer.join().expect("join preferred peer");
-    assert_eq!(state.active_exit_sessions(preferred_ip), 0);
-    assert_eq!(state.active_exit_sessions(target.ip()), 0);
-    assert_eq!(state.active_upstream_socket_count(), 0);
+    assert_eq!(state.limits.active_exit_sessions(preferred_ip), 0);
+    assert_eq!(state.limits.active_exit_sessions(target.ip()), 0);
+    assert_eq!(state.listener.active_upstream_socket_count(), 0);
 }
 
 #[test]

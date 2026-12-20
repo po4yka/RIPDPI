@@ -66,7 +66,7 @@ pub(super) fn handle_first_write_failure(
         fake_ttl_attempt,
         evolution_attempt,
     } = context;
-    if state.shutdown_requested() {
+    if state.control.shutdown_requested() {
         return Err(err.into_io_error());
     }
     let socket_used_tfo = ripdpi_proxy_runtime_adapter::platform::connect::tcp_fast_open_connect_active(upstream);
@@ -77,7 +77,7 @@ pub(super) fn handle_first_write_failure(
     let failure =
         if send_bounded { classify_bounded_first_write_failure(&err) } else { classify_first_write_failure(&err) };
     if !state.automatic_retries_paused() && should_retry_syn_data(socket_used_tfo, &failure, retry_state) {
-        state.discard_evolver_attempt(evolution_attempt);
+        state.control.adaptive().discard_evolver_attempt(evolution_attempt);
         tracing::debug!(
             group_index = route.group_index,
             "retrying first outbound connect without TCP Fast Open for SynData"
@@ -97,7 +97,7 @@ pub(super) fn handle_first_write_failure(
         evolution_attempt,
     )?
     else {
-        state.note_upstream_timeout(failure.class == RuntimeFailureClass::SilentDrop);
+        state.silent_retries.note_upstream_timeout(failure.class == RuntimeFailureClass::SilentDrop);
         return Err(err.into_io_error());
     };
     reconnect_route(state, target, next_route, host, original_request)
@@ -150,7 +150,7 @@ pub(super) fn handle_first_response_failure(
     if let Some(bytes) = context.response_bytes {
         session_state.observe_retry_response_payload(&bytes);
         client.write_all(&bytes)?;
-        context.state.note_application_traffic(0, bytes.len() as u64);
+        context.state.control.note_application_traffic(0, bytes.len() as u64);
         return Ok(None);
     }
     if context.failure.class == RuntimeFailureClass::SilentDrop {
@@ -227,8 +227,8 @@ mod tests {
 
     #[test]
     fn stopped_first_write_failure_does_not_start_tfo_retry() {
+        use crate::runtime_api::EmbeddedProxyControl;
         use ripdpi_proxy_runtime_adapter::model::config::{DesyncGroup, OffsetExpr, TcpChainStep, TcpChainStepKind};
-        use ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl;
         let mut config = RuntimeConfig::default();
         let mut group = DesyncGroup::new(0);
         group.actions.tcp_chain.push(TcpChainStep::new(TcpChainStepKind::SynData, OffsetExpr::absolute(1)));

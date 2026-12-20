@@ -1,4 +1,4 @@
-use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
+use crate::runtime_api::AttemptCorrelationId;
 
 const APP_SCOPE_PREFIX: &str = "vpn08:";
 

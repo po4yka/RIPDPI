@@ -39,7 +39,7 @@ pub(super) fn send_udp_flow_payload_with_host(
         && let Some(plan) =
             flow.plan_udp(entry.upstream.local_addr()?, entry.current_target, payload, lua_host, hello)?
     {
-        state.discard_evolver_attempt(entry.evolution_attempt);
+        state.control.adaptive().discard_evolver_attempt(entry.evolution_attempt);
         entry.remote_feedback.poison();
         ensure_udp_flow_active(state, entry)?;
         let outcome = RuntimeState::execute_lua_udp_plan(
@@ -96,7 +96,7 @@ pub(super) fn send_udp_flow_payload_with_host(
                 entry.session.register_sent_initial(context);
             }
             entry.remote_feedback.execution_failed(error.outcome.real_writes_committed);
-            state.discard_evolver_attempt(entry.evolution_attempt);
+            state.control.adaptive().discard_evolver_attempt(entry.evolution_attempt);
             state.record_udp_desync_failure_evidence(
                 entry.attempt_token.as_ref(),
                 entry.execution_family,
@@ -110,7 +110,7 @@ pub(super) fn send_udp_flow_payload_with_host(
         || outcome.fallback_reason.is_some()
         || (!had_evolution_attempt && outcome.technique_actions_completed == 0)
     {
-        state.discard_evolver_attempt(entry.evolution_attempt);
+        state.control.adaptive().discard_evolver_attempt(entry.evolution_attempt);
     }
     if outcome.real_writes_committed > 0 {
         entry.session.register_sent_initial(context);
@@ -118,7 +118,7 @@ pub(super) fn send_udp_flow_payload_with_host(
     entry.awaiting_response =
         !entry.answered && entry.session.feedback_is_eligible() && outcome.real_writes_committed > 0;
     if !entry.awaiting_response {
-        state.discard_evolver_attempt(entry.evolution_attempt);
+        state.control.adaptive().discard_evolver_attempt(entry.evolution_attempt);
     }
     entry.remote_feedback.record_send(payload);
     state.record_udp_desync_execution_evidence(entry.attempt_token.as_ref(), entry.execution_family, outcome);

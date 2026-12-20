@@ -59,7 +59,7 @@ fn accepted_continuation_enables_rotation_for_the_next_real_request() {
         None,
     )
     .expect("prepare must hand off unread continuation");
-    let rotation = RelaySession::rotation_controller(state.relay_rotation_seed(0).expect("seed"))
+    let rotation = RelaySession::rotation_controller(state.relay.rotation_seed(0).expect("seed"))
         .expect("controller exists before the pending response is accepted");
     let pending = prepared.session_state.take_pending_response().expect("pending response");
     let session = prepared.session_state.into_shared();

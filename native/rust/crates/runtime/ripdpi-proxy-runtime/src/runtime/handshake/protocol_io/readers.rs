@@ -5,7 +5,7 @@ use std::time::Instant;
 use ripdpi_proxy_runtime_adapter::platform::handshake as handshake_platform;
 
 use crate::runtime::handshake::client_identity::Socks5ClientIdentity;
-use crate::runtime::state::{HANDSHAKE_TIMEOUT, RuntimeState};
+use crate::runtime::state::HANDSHAKE_TIMEOUT;
 
 // Both fields share this budget; a final NUL can use one additional byte.
 const MAX_SOCKS4_UNTERMINATED_REQUEST_LEN: usize = 4096;
@@ -35,7 +35,7 @@ fn negotiate_socks5_inner(
     let mut methods = vec![0u8; count[0] as usize];
     read_exact_by(client, &mut methods, deadline)?;
 
-    let (reply, accepted) = RuntimeState::socks5_auth_selection(auth_token, &methods);
+    let (reply, accepted) = crate::socks::socks5_auth_selection(auth_token, &methods);
     client.write_all(&reply)?;
     if let Some(token) = auth_token {
         if !accepted {
@@ -68,11 +68,11 @@ fn read_socks5_request_inner(client: &mut ClientStream, deadline: Instant) -> io
         return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid SOCKS5 request header"));
     }
     let mut out = header.to_vec();
-    if let Some(tail_len) = RuntimeState::socks5_fixed_address_tail_len(header[3]) {
+    if let Some(tail_len) = crate::socks::socks5_fixed_address_tail_len(header[3]) {
         let mut tail = vec![0u8; tail_len];
         read_exact_by(client, &mut tail, deadline)?;
         out.extend_from_slice(&tail);
-    } else if RuntimeState::is_socks5_domain_address_type(header[3]) {
+    } else if crate::socks::is_socks5_domain_address_type(header[3]) {
         let mut len = [0u8; 1];
         read_exact_by(client, &mut len, deadline)?;
         if len[0] == 0 {
@@ -82,7 +82,7 @@ fn read_socks5_request_inner(client: &mut ClientStream, deadline: Instant) -> io
         let mut tail = vec![0u8; len[0] as usize + 2];
         read_exact_by(client, &mut tail, deadline)?;
         out.extend_from_slice(&tail);
-    } else if RuntimeState::is_socks5_resolved_domain_address_type(header[3]) {
+    } else if crate::socks::is_socks5_resolved_domain_address_type(header[3]) {
         let mut len = [0u8; 1];
         read_exact_by(client, &mut len, deadline)?;
         if len[0] == 0 {
@@ -95,7 +95,7 @@ fn read_socks5_request_inner(client: &mut ClientStream, deadline: Instant) -> io
         let mut ip_type = [0u8; 1];
         read_exact_by(client, &mut ip_type, deadline)?;
         out.extend_from_slice(&ip_type);
-        let tail_len = RuntimeState::socks5_fixed_address_tail_len(ip_type[0])
+        let tail_len = crate::socks::socks5_fixed_address_tail_len(ip_type[0])
             .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "invalid resolved SOCKS5 IP type"))?;
         let mut tail = vec![0u8; tail_len];
         read_exact_by(client, &mut tail, deadline)?;

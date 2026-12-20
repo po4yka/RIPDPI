@@ -16,10 +16,10 @@ use crate::runtime::state::model::failure::RuntimeProbeResult;
 /// The function is intentionally fire-and-forget: the spawned thread runs
 /// independently and logs results via tracing.
 pub(crate) fn maybe_spawn_reprobe(state: &RuntimeState) {
-    if !state.network_reprobe_enabled() {
+    if !state.control.network_reprobe_enabled() {
         return;
     }
-    let Some(snapshot) = state.current_network_snapshot() else {
+    let Some(snapshot) = state.control.current_network_snapshot() else {
         return;
     };
 
@@ -33,7 +33,7 @@ pub(crate) fn maybe_spawn_reprobe(state: &RuntimeState) {
         return;
     }
 
-    if !state.should_reprobe_network(&snapshot) {
+    if !state.control.should_reprobe_network(&snapshot) {
         return;
     }
 
@@ -41,8 +41,8 @@ pub(crate) fn maybe_spawn_reprobe(state: &RuntimeState) {
 
     tracing::info!("network_reprobe: network identity changed, scheduling reprobe");
 
-    let reset_handle = state.reprobe_reset_handle();
-    let protect_path = state.network_reprobe_protect_path();
+    let reset_handle = state.control.reprobe_reset_handle();
+    let protect_path = state.control.network_reprobe_protect_path();
 
     thread::Builder::new()
         .name("ripdpi-reprobe".into())

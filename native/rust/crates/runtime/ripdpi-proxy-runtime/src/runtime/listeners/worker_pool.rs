@@ -84,7 +84,7 @@ impl ClientWorkerPool {
             }
         }
         // Even an immediate EOF must be counted after admission.
-        job.state.note_client_accepted();
+        job.state.control.note_client_accepted();
         state.jobs.push_back(job);
         self.shared.available.notify_one();
         Ok(())
@@ -104,7 +104,7 @@ impl ClientWorkerPool {
         };
         for job in queued {
             let _ = job.client.shutdown(Shutdown::Both);
-            job.state.note_client_finished();
+            job.state.control.note_client_finished();
             drop(job);
         }
     }
@@ -115,7 +115,7 @@ impl ClientWorkerPool {
         let forced_abort = self.has_live_workers();
         if forced_abort {
             tracing::debug!("graceful drain timeout reached; shutting down active client sockets");
-            state.shutdown_active_tcp_sockets();
+            state.listener.shutdown_active_tcp_sockets();
             self.wait_for_workers(Instant::now() + FORCED_DRAIN_TIMEOUT);
         }
         let worker_panicked = self.join_finished_worker_handles() | self.reaped_worker_panicked.load(Ordering::Relaxed);
@@ -294,7 +294,7 @@ mod tests {
         let mut peer = TcpStream::connect(listener.local_addr().expect("listener address")).expect("connect peer");
         let (queued, _) = listener.accept().expect("accept queued client");
         let queued = ClientStream::Tcp(queued);
-        let slot = state.acquire_client_slot(1).expect("client slot");
+        let slot = state.listener.acquire_client_slot(1).expect("client slot");
         assert!(pool.enqueue(ClientJob { client: queued, state, slot }).is_ok(), "queue client job");
 
         let queued = serde_json::to_value(telemetry.snapshot()).expect("queued telemetry");
@@ -377,8 +377,8 @@ mod tests {
         let peer = TcpStream::connect(listener.local_addr().expect("listener address")).expect("connect peer");
         let (queued, _) = listener.accept().expect("accept queued client");
         let queued = ClientStream::Tcp(queued);
-        let slot = state.acquire_client_slot(2).expect("client slot");
-        let next_slot = state.acquire_client_slot(2).expect("next slot");
+        let slot = state.listener.acquire_client_slot(2).expect("client slot");
+        let next_slot = state.listener.acquire_client_slot(2).expect("next slot");
         let next_peer = TcpStream::connect(listener.local_addr().expect("listener address")).expect("connect next");
         let (next, _) = listener.accept().expect("accept next client");
         {
@@ -413,7 +413,7 @@ mod tests {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
         let mut peer = TcpStream::connect(listener.local_addr().expect("address")).expect("connect");
         let (client, _) = listener.accept().expect("accept");
-        let slot = state.acquire_client_slot(1).expect("slot");
+        let slot = state.listener.acquire_client_slot(1).expect("slot");
         peer.shutdown(Shutdown::Write).expect("immediate EOF");
         assert!(pool.enqueue(ClientJob { client: ClientStream::Tcp(client), state, slot }).is_ok());
         peer.set_read_timeout(Some(Duration::from_secs(2))).expect("read timeout");

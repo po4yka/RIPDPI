@@ -52,7 +52,7 @@ pub(super) fn pump_udp_upstream_responses(
             continue;
         };
         if ensure_udp_flow_active(state, entry).is_err() {
-            state.discard_evolver_attempt(entry.evolution_attempt);
+            state.control.adaptive().discard_evolver_attempt(entry.evolution_attempt);
             flow_state.remove(&key);
             continue;
         }
@@ -93,7 +93,7 @@ pub(super) fn pump_udp_upstream_responses(
                     );
                 }
                 if ensure_udp_flow_active(state, entry).is_err() {
-                    state.discard_evolver_attempt(entry.evolution_attempt);
+                    state.control.adaptive().discard_evolver_attempt(entry.evolution_attempt);
                     flow_state.remove(&key);
                     continue;
                 }
@@ -108,7 +108,7 @@ pub(super) fn pump_udp_upstream_responses(
                     encode_buffer.as_slice()
                 };
                 match client_relay.send_client(encoded, key.client) {
-                    Ok(_) => state.note_application_traffic(0, response.len() as u64),
+                    Ok(_) => state.control.note_application_traffic(0, response.len() as u64),
                     Err(err)
                         if err.kind() != io::ErrorKind::WouldBlock
                             && OsError::of(&err) != Some(OsError::MessageTooLong) =>

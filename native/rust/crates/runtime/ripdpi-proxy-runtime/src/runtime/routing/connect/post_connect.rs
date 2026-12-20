@@ -63,7 +63,7 @@ pub(super) fn record_connect_telemetry(
             .flatten()
             .or_else(|| Some(started.elapsed().as_millis() as u64))
     };
-    state.note_upstream_connected(upstream_addr, upstream_rtt_ms);
+    state.control.note_upstream_connected(upstream_addr, upstream_rtt_ms);
 }
 
 #[cfg(all(test, any(target_os = "linux", target_os = "android")))]

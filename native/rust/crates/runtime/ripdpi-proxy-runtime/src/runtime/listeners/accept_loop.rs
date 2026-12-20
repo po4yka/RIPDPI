@@ -50,7 +50,7 @@ pub(crate) fn run_accept_loop(
 ) -> io::Result<AcceptLoopOutcome> {
     let worker_pool = ClientWorkerPool::new(client_capacity)?;
     let result = poll_accept_loop(listener, state.clone(), shutdown, &worker_pool, client_capacity);
-    state.note_listener_stopped();
+    state.control.note_listener_stopped();
     let drain_outcome = worker_pool.drain_gracefully(&state);
     Ok(AcceptLoopOutcome { drain_outcome, poll_error_kind: result.err().map(|error| error.kind()) })
 }
@@ -98,7 +98,7 @@ fn accept_ready_clients(
         |err| {
             if let Some(suppressed) = transient_reports.should_report(Instant::now()) {
                 tracing::warn!(suppressed, "transient accept failure; retrying: {err}");
-                state.note_client_error(err);
+                state.control.note_client_error(err);
             }
         },
     )
@@ -163,7 +163,7 @@ fn accept_client(
     };
     if let Err(err) = blocking {
         // A per-client setup failure rejects that client only, never the listener.
-        state.note_client_error(&err);
+        state.control.note_client_error(&err);
         close_rejected_client(&client);
         return Ok(());
     }
@@ -172,16 +172,16 @@ fn accept_client(
     {
         tracing::debug!("set_nodelay on client socket failed (non-fatal): {err}");
     }
-    let Some(slot) = state.acquire_client_slot(client_capacity) else {
+    let Some(slot) = state.listener.acquire_client_slot(client_capacity) else {
         tracing::warn!("client connection rejected: at capacity");
-        state.note_client_slot_exhausted();
+        state.control.note_client_slot_exhausted();
         close_rejected_client(&client);
         drop(client);
         return Ok(());
     };
     if let Err(rejected) = worker_pool.enqueue(ClientJob { client, state: state.clone(), slot }) {
         let (job, error) = *rejected;
-        state.note_client_error(&error);
+        state.control.note_client_error(&error);
         close_rejected_client(&job.client);
         drop(job);
         return Ok(());

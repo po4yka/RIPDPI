@@ -20,26 +20,30 @@ pub(crate) fn record_stream_relay_success(
 ) -> io::Result<()> {
     let AdaptiveFeedbackAttempts { fake_ttl: fake_ttl_attempt, server_ttl, evolution: evolution_attempt } = attempts;
     if !ripdpi_proxy_runtime_adapter::failure::should_track_strategy_target(target) {
-        state.discard_evolver_attempt(evolution_attempt);
+        state.control.adaptive().discard_evolver_attempt(evolution_attempt);
         return Ok(());
     }
     if let Some(request) = success_payload {
         let targets = preferred_targets_for_transport(state, target, success_host, RuntimeTransportProtocol::Tcp);
-        state.note_adaptive_tcp_success(target, route.group_index, success_host, request)?;
-        state.note_retry_success(
+        state.control.adaptive().note_tcp_success(target, route.group_index, success_host, request)?;
+        state.control.retry().note_success(
             target,
             route.group_index,
             success_host,
             Some(request),
             RuntimeTransportProtocol::Tcp,
         )?;
-        state.note_direct_path_tcp_success(success_host, &targets, strategy_family.or(primary_strategy_family));
+        state.control.direct_path().note_tcp_success(
+            success_host,
+            &targets,
+            strategy_family.or(primary_strategy_family),
+        );
     }
     if let Some(ttl) = server_ttl {
-        state.note_server_ttl(target, route.group_index, success_host, ttl, fake_ttl_attempt)?;
+        state.control.adaptive().note_server_ttl(target, route.group_index, success_host, ttl, fake_ttl_attempt)?;
     }
-    state.note_adaptive_fake_ttl_success(target, route.group_index, success_host, fake_ttl_attempt)?;
-    state.note_evolver_success(evolution_attempt);
+    state.control.adaptive().note_fake_ttl_success(target, route.group_index, success_host, fake_ttl_attempt)?;
+    state.control.adaptive().note_evolver_success(evolution_attempt);
     note_route_success(state, target, route, success_host)?;
     Ok(())
 }

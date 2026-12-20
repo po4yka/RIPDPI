@@ -14,14 +14,14 @@ fn cloned_app_scopes_keep_same_ip_learning_independent() {
     let app_a_tcp = listener.with_app_scope(Some(APP_A.to_string()));
     let app_b = listener.with_app_scope(Some(APP_B.to_string()));
     let target = [SocketAddr::from(([203, 0, 113, 7], 443))];
-    app_a_udp.note_direct_path_udp_failure(Some("same.example"), &target);
-    app_b.note_direct_path_tcp_success(Some("same.example"), &target, None);
+    app_a_udp.control.direct_path().note_udp_failure(Some("same.example"), &target);
+    app_b.control.direct_path().note_tcp_success(Some("same.example"), &target, None);
     assert!(
         telemetry.scoped_signals.lock().expect("scope events").is_empty(),
         "another app's TCP must not settle UDP failure"
     );
-    app_a_tcp.note_direct_path_tcp_success(Some("same.example"), &target, None);
-    listener.note_direct_path_quic_success(Some("same.example"), &target);
+    app_a_tcp.control.direct_path().note_tcp_success(Some("same.example"), &target, None);
+    listener.control.direct_path().note_quic_success(Some("same.example"), &target);
     assert_eq!(
         *telemetry.scoped_signals.lock().expect("scope events"),
         vec![("QUIC_BLOCKED_TCP_OK".to_string(), Some(APP_A.to_string())), ("QUIC_SUCCESS".to_string(), None)],

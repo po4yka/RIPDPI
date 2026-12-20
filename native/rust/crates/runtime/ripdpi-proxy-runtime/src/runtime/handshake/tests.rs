@@ -10,8 +10,8 @@ mod udp_feedback;
 mod upstream_reply;
 
 use super::protocol_io::*;
+use crate::negotiation::RuntimeClientRequest;
 use crate::runtime::state::RuntimeState;
-use crate::runtime::state::model::types::RuntimeClientRequest;
 use local_network_fixture::{FixtureConfig, FixtureStack};
 use ripdpi_proxy_runtime_adapter::model::config::{DesyncGroup, RuntimeConfig};
 use ripdpi_proxy_runtime_adapter::model::protocol_auth::validate_http_proxy_auth;
@@ -141,7 +141,8 @@ fn read_socks5_request_reads_domain_target() {
 fn socks5_udp_associate_preserves_declared_client_endpoint() {
     let state = runtime_state(RuntimeConfig::default());
     let request = [S_VER5, S_CMD_AUDP, 0, S_ATP_I4, 127, 0, 0, 1, 0x12, 0x34];
-    let parsed = state.parse_socks5_client_request(&request, resolve_ip_literal).expect("parse UDP associate");
+    let parsed =
+        state.handshake.parse_socks5_client_request(&request, resolve_ip_literal).expect("parse UDP associate");
     assert_eq!(parsed, RuntimeClientRequest::Socks5UdpAssociate(SocketAddr::from(([127, 0, 0, 1], 0x1234))));
 }
 
@@ -236,6 +237,7 @@ fn parse_shadowsocks_target_handles_ipv4_and_resolved_domain_targets() {
     let state = runtime_state(config);
     let ipv4_packet = [S_ATP_I4, 127, 0, 0, 1, 0x01, 0xbb];
     let (ipv4_target, ipv4_header_len) = state
+        .handshake
         .parse_shadowsocks_target(&ipv4_packet, resolve_ip_literal)
         .expect("valid IPv4")
         .expect("parse ipv4 target");
@@ -245,6 +247,7 @@ fn parse_shadowsocks_target_handles_ipv4_and_resolved_domain_targets() {
 
     let domain_packet = [0x03, 9, b'1', b'2', b'7', b'.', b'0', b'.', b'0', b'.', b'1', 0x00, 0x50];
     let (domain_target, domain_header_len) = state
+        .handshake
         .parse_shadowsocks_target(&domain_packet, resolve_ip_literal)
         .expect("valid domain")
         .expect("parse domain target");
@@ -262,8 +265,8 @@ fn parse_shadowsocks_target_respects_ipv6_and_resolve_flags() {
     let ipv6_packet = [S_ATP_I6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 53];
     let domain_packet = [0x03, 9, b'1', b'2', b'7', b'.', b'0', b'.', b'0', b'.', b'1', 0, 80];
 
-    assert!(state.parse_shadowsocks_target(&ipv6_packet, resolve_ip_literal).is_err());
-    assert!(state.parse_shadowsocks_target(&domain_packet, resolve_ip_literal).is_err());
+    assert!(state.handshake.parse_shadowsocks_target(&ipv6_packet, resolve_ip_literal).is_err());
+    assert!(state.handshake.parse_shadowsocks_target(&domain_packet, resolve_ip_literal).is_err());
 }
 
 #[test]
@@ -328,7 +331,7 @@ fn domain_protocols_resolve_through_encrypted_dns_runtime_context() {
         0,
     ];
     let RuntimeClientRequest::Socks4Connect(socks4_target) =
-        state.parse_socks4_client_request(&socks4_request, resolver).expect("parse socks4 request")
+        state.handshake.parse_socks4_client_request(&socks4_request, resolver).expect("parse socks4 request")
     else {
         panic!("expected SOCKS4 connect request");
     };
@@ -339,14 +342,14 @@ fn domain_protocols_resolve_through_encrypted_dns_runtime_context() {
         0xbb,
     ];
     let RuntimeClientRequest::Socks5Connect(socks5_target) =
-        state.parse_socks5_client_request(&socks5_request, resolver).expect("parse socks5 request")
+        state.handshake.parse_socks5_client_request(&socks5_request, resolver).expect("parse socks5 request")
     else {
         panic!("expected SOCKS5 connect request");
     };
     assert_eq!(socks5_target.addr.ip(), expected_ip);
 
     let http_request = b"CONNECT fixture.test:443 HTTP/1.1\r\nHost: fixture.test:443\r\n\r\n";
-    let RuntimeClientRequest::HttpConnect(http_target) = RuntimeState::parse_http_connect_client_request(
+    let RuntimeClientRequest::HttpConnect(http_target) = crate::negotiation::parse_http_connect_client_request(
         super::HttpConnectHead::parse(http_request).expect("HTTP head"),
         resolver,
     )
@@ -357,6 +360,7 @@ fn domain_protocols_resolve_through_encrypted_dns_runtime_context() {
 
     let shadowsocks_request = [0x03, 12, b'f', b'i', b'x', b't', b'u', b'r', b'e', b'.', b't', b'e', b's', b't', 0, 80];
     let (shadowsocks_target, header_len) = state
+        .handshake
         .parse_shadowsocks_target(&shadowsocks_request, resolver)
         .expect("valid target")
         .expect("parse shadowsocks target");
@@ -428,7 +432,7 @@ fn handle_client_sends_socks5_failure_reply_when_upstream_connect_fails() {
     // The SOCKS5 reply code must mirror the actual connect-failure kind per
     // RFC 1928 §6 (e.g. ConnectionRefused -> 0x05), not a hard-coded generic
     // failure — the accepted kinds above map to distinct REP codes.
-    assert_eq!(failure[1], RuntimeState::socks5_reply_code_for_kind(err.kind()));
+    assert_eq!(failure[1], crate::socks::socks5_reply_code_for_kind(err.kind()));
 }
 
 #[test]
@@ -793,7 +797,7 @@ fn proxy_target_equal_to_the_listener_is_rejected_for_a_local_client() {
     let server_side = ClientStream::Tcp(server_side);
     let mut state = runtime_state(RuntimeConfig::default());
     let (bound_addr, ipv6_only) = listener_platform::tcp_listener_binding(&listener).expect("actual listener binding");
-    state.set_listener_binding(bound_addr, ipv6_only);
+    state.listener.set_tcp_binding(bound_addr, ipv6_only);
 
     let err =
         super::reject_forbidden_target(&server_side, listener_addr, &state).expect_err("self-connect must be refused");
@@ -821,8 +825,8 @@ fn proxy_target_equal_to_the_listener_is_rejected_for_a_local_client() {
             "an exact bind does not cover {lan_self}"
         );
         let mut wildcard_state = state.clone();
-        wildcard_state.set_listener_binding(wildcard_self, false);
-        assert!(wildcard_state.listener_covers_target(wildcard_self, lan_self), "a wildcard bind covers {lan_self}");
+        wildcard_state.listener.set_tcp_binding(wildcard_self, false);
+        assert!(wildcard_state.listener.covers_target(wildcard_self, lan_self), "a wildcard bind covers {lan_self}");
     }
     let foreign = SocketAddr::new(Ipv4Addr::new(192, 0, 2, 1).into(), listener_addr.port());
     assert!(super::reject_forbidden_target(&server_side, foreign, &state).is_ok(), "a foreign host may share the port");

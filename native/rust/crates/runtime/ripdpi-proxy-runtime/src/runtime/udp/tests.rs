@@ -863,7 +863,7 @@ fn lua_nonroot_udp_modify_uses_existing_datagram_socket() {
     upstream.connect(target).unwrap();
     let mut entry = UdpFlowActivationState {
         running: crate::sync::Arc::new(crate::sync::AtomicBool::new(true)),
-        lua_flow: state.new_lua_flow(),
+        lua_flow: state.desync.new_lua_flow(),
         session: UdpFlowSession::new(),
         last_used: Instant::now(),
         route: RuntimeConnectionRoute { group_index: 0, attempted_mask: 1, route_advances: 0 },

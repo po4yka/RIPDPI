@@ -21,7 +21,7 @@ pub(super) fn wait_for_readiness(
     deadline: Option<Instant>,
 ) -> io::Result<Readiness> {
     loop {
-        if state.shutdown_requested() {
+        if state.control.shutdown_requested() {
             return Err(io::Error::new(io::ErrorKind::Interrupted, "proxy stopped during first response"));
         }
         let remaining = deadline.map(|deadline| deadline.saturating_duration_since(Instant::now()));

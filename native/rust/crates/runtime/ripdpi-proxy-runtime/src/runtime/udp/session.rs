@@ -3,7 +3,7 @@ use ripdpi_proxy_runtime_adapter::udp_desync::{
     classify_quic_initial_response_context, parse_quic_initial_response_context,
 };
 
-use crate::runtime::state::model::types::{RuntimeOutboundProgress, RuntimeSessionState};
+use ripdpi_proxy_runtime_adapter::model::session::{OutboundProgress, SessionState};
 
 struct TrackedInitial {
     context: QuicInitialResponseContext,
@@ -18,7 +18,7 @@ pub(super) enum UpstreamResponse {
 }
 
 pub(super) struct UdpFlowSession {
-    state: RuntimeSessionState,
+    state: SessionState,
     quic_contexts: Vec<TrackedInitial>,
     quic_context_overflow: bool,
     quic_confirmed: bool,
@@ -31,7 +31,7 @@ pub(super) struct UdpFlowSession {
 impl UdpFlowSession {
     pub(super) fn new() -> Self {
         Self {
-            state: RuntimeSessionState::new(),
+            state: SessionState::default(),
             quic_contexts: Vec::new(),
             quic_context_overflow: false,
             quic_confirmed: false,
@@ -110,11 +110,11 @@ impl UdpFlowSession {
         let quic_confirmed = self.quic_confirmed || !self.quic_contexts.is_empty();
         self.reset_response_evidence();
         self.quic_confirmed = quic_confirmed;
-        self.state.observe_inbound_payload(payload);
+        self.state.observe_inbound(payload);
     }
 
-    pub(super) fn observe_datagram_outbound(&mut self, payload: &[u8]) -> RuntimeOutboundProgress {
-        self.state.observe_datagram_outbound_payload(payload)
+    pub(super) fn observe_datagram_outbound(&mut self, payload: &[u8]) -> OutboundProgress {
+        self.state.observe_datagram_outbound(payload)
     }
 
     pub(super) fn prepare_initial(
@@ -164,7 +164,7 @@ impl UdpFlowSession {
         !self.quic_context_overflow
     }
     pub(super) fn round_count(&self) -> u32 {
-        self.state.round_count()
+        self.state.round_count
     }
 }
 

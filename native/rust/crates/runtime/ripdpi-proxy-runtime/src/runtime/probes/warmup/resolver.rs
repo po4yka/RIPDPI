@@ -6,14 +6,14 @@ use crate::runtime::state::RuntimeState;
 /// Resolve a probe domain to a `SocketAddr` on port 443.
 pub(crate) fn resolve_probe_target(state: &RuntimeState, domain: &str) -> io::Result<SocketAddr> {
     // Try encrypted DNS first (respects protect_path for VPN bypass).
-    match state.resolve_warmup_probe_host(domain) {
+    match state.control.resolve_warmup_probe_host(domain) {
         Ok(mut addr) => {
             addr.set_port(443);
             return Ok(addr);
         }
         // In VPN mode the system resolver is the underlying network's resolver. It would send
         // the probe domain in plaintext, and a poisoned answer would then be learned as a block.
-        Err(err) if state.warmup_runs_under_vpn() => return Err(err),
+        Err(err) if state.control.warmup_runs_under_vpn() => return Err(err),
         Err(_) => {}
     }
 

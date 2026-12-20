@@ -71,7 +71,7 @@ pub(super) fn copy_inbound_half(
     }
     loop {
         let read_result = reader.read(&mut buffer);
-        if state.shutdown_requested() {
+        if state.control.shutdown_requested() {
             retire_local_observation(state, &session, rotation.as_ref())?;
             return Err(io::Error::new(io::ErrorKind::Interrupted, "proxy stopped during relay"));
         }
@@ -106,7 +106,7 @@ pub(super) fn copy_inbound_half(
                     retire_local_observation(state, &session, rotation.as_ref())?;
                     return Err(err);
                 }
-                state.note_application_traffic(0, n as u64);
+                state.control.note_application_traffic(0, n as u64);
                 linger.on_data();
                 let now = Instant::now();
                 signals.activity.touch(now);
@@ -187,7 +187,7 @@ pub(super) fn flush_outbound_payload(
     let (is_new_round, progress) = session.observe_outbound_payload(payload)?;
     let mut remembered = remembered_host.lock().map_err(|_| io::Error::other("remembered host mutex poisoned"))?;
     if progress.stream_start == 0
-        && let Some(host) = state.extract_relay_payload_host(payload)
+        && let Some(host) = state.relay.extract_relay_payload_host(payload)
     {
         *remembered = Some(host);
     }
@@ -199,7 +199,7 @@ pub(super) fn flush_outbound_payload(
         let retrans_baseline =
             if is_new_round { relay_platform::relay_tcp_total_retransmissions(writer).ok().flatten() } else { None };
         if is_new_round {
-            state.start_relay_rotation_round(
+            state.relay.start_relay_rotation_round(
                 &mut rotation,
                 progress,
                 payload,
@@ -208,7 +208,7 @@ pub(super) fn flush_outbound_payload(
                 Some(peer_addr),
             );
         } else {
-            state.append_relay_rotation_request_chunk(&mut rotation, progress.round, payload);
+            state.relay.append_relay_rotation_request_chunk(&mut rotation, progress.round, payload);
         }
         Some(rotation.current_send_group())
     } else {
@@ -224,14 +224,14 @@ pub(super) fn flush_outbound_payload(
             group_index,
             group_override: group.as_ref(),
             payload,
-            progress: progress.into_adapter(),
+            progress,
             host: host.as_deref(),
             target: peer_addr,
         },
     )?;
-    state.note_upstream_application_send_result(&send_result);
+    state.control.note_upstream_application_send_result(&send_result);
     let send_outcome = send_result.map_err(OutboundSendError::into_io_error)?;
-    state.note_application_traffic(send_outcome.bytes_committed as u64, 0);
+    state.control.note_application_traffic(send_outcome.bytes_committed as u64, 0);
     tracing::trace!(
         strategy_family = send_outcome.strategy_family.unwrap_or("plain"),
         bytes_committed = send_outcome.bytes_committed,
@@ -256,7 +256,7 @@ pub(super) fn copy_outbound_half(
     loop {
         let _ = reader.set_read_timeout(Some(RELAY_IDLE_TIMEOUT));
         let read_result = reader.read(&mut buffer);
-        if context.state.shutdown_requested() {
+        if context.state.control.shutdown_requested() {
             retire_local_observation(&context.state, &session, rotation.as_ref())?;
             return Err(io::Error::new(io::ErrorKind::Interrupted, "proxy stopped during relay"));
         }

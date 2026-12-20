@@ -79,7 +79,8 @@ impl EvolutionFixture {
     fn held_split_hint(&self, payload: &[u8]) -> Option<OffsetBase> {
         self.state
             .control
-            .services()
+            .policy_inputs()
+            .services
             .resolve_tcp_hints_with_evolver(
                 &self.config,
                 EvolutionHintContext { runtime_context: None, existing_attempt: self.attempt },
@@ -111,7 +112,7 @@ fn applied_attempt_survives_round_two_activation_skip() {
     assert_eq!(&wire, b"continuation");
     assert_eq!(fixture.attempt, Some(held));
     assert_eq!(fixture.held_split_hint(b"continuation"), Some(OffsetBase::AutoHost));
-    fixture.state.note_evolver_success(Some(held));
+    fixture.state.control.adaptive().note_evolver_success(Some(held));
     assert_eq!(fixture.held_split_hint(b"continuation"), None, "completed observation must use fallback hints");
 }
 
@@ -124,6 +125,6 @@ fn fresh_activation_skip_cannot_credit_a_response() {
     assert_eq!(wire, hello);
     let held = fixture.attempt.expect("dead identity prevents replacement");
     assert_eq!(fixture.held_split_hint(&hello), None);
-    fixture.state.note_evolver_success(Some(held));
+    fixture.state.control.adaptive().note_evolver_success(Some(held));
     assert_eq!(fixture.held_split_hint(&hello), None);
 }

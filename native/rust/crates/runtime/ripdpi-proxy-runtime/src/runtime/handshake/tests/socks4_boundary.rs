@@ -28,6 +28,7 @@ fn socks4_reader_preserves_application_bytes_after_exact_request_boundary() {
 
         let state = runtime_state(RuntimeConfig::default());
         let RuntimeClientRequest::Socks4Connect(target) = state
+            .handshake
             .parse_socks4_client_request(&consumed, |_| Some(SocketAddr::from(([198, 51, 100, 10], 0))))
             .expect("parse complete request")
         else {

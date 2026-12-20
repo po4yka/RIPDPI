@@ -13,8 +13,8 @@ use super::remote_feedback::{FeedbackBudget, Nonce, udp_feedback};
 use super::sockets::ClientDatagrams;
 use super::upstream_send::send_udp_flow_payload_with_host;
 use crate::runtime::state::{RuntimeState, is_device_local_target_for};
+use crate::runtime_api::AttemptCorrelationId;
 use crate::sync::{Arc, AtomicBool, Ordering};
-use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
 
 pub(super) struct UdpClientReceiveConfig<'a> {
     pub(super) running: Arc<AtomicBool>,
@@ -79,7 +79,7 @@ pub(super) fn receive_and_forward_udp_client_packet(
             )? {
                 return Ok(true);
             }
-            if !config.running.load(Ordering::Relaxed) || state.shutdown_requested() {
+            if !config.running.load(Ordering::Relaxed) || state.control.shutdown_requested() {
                 return Ok(false);
             }
             let entry = flow_state
@@ -99,7 +99,7 @@ pub(super) fn receive_and_forward_udp_client_packet(
                 packet.host.as_deref(),
             );
             if send_result.is_ok() {
-                state.note_application_traffic(packet.payload.len() as u64, 0);
+                state.control.note_application_traffic(packet.payload.len() as u64, 0);
             }
             if let Err(err) = send_result {
                 if drain_errors(state, client_relay, &packet.flow_key(), entry, config.feedback_nonce)? {
@@ -137,7 +137,7 @@ fn decode_udp_client_packet<'a>(
         return None;
     }
 
-    let cancelled = || !running.load(Ordering::Relaxed) || state.shutdown_requested();
+    let cancelled = || !running.load(Ordering::Relaxed) || state.control.shutdown_requested();
     if cancelled() {
         return None;
     }
@@ -168,10 +168,10 @@ impl UdpClientPacket<'_> {
         now: Instant,
     ) -> Option<QuicClientHello> {
         if self.payload.first().is_some_and(|byte| byte & 0xc0 == 0xc0) {
-            if state.udp_quic_observation_enabled() {
+            if state.quic_observation_enabled() {
                 let hello = tracker.observe(self.flow_key(), self.payload, now)?;
-                let mode = state.udp_quic_mode(hello.version);
-                if mode == QuicInitialMode::Disabled && !state.has_socket_lua() {
+                let mode = state.udp.quic_mode(hello.version);
+                if mode == QuicInitialMode::Disabled && !state.desync.has_socket_lua() {
                     return None;
                 }
                 if mode != QuicInitialMode::Disabled
@@ -187,7 +187,7 @@ impl UdpClientPacket<'_> {
                 return Some(hello);
             }
         } else if !self.host_is_authoritative {
-            let observed = state.classify_udp_payload(self.payload);
+            let observed = state.udp.classify_udp_payload(self.payload);
             self.host = observed.host;
             self.cache_host = observed.cache_host;
         }

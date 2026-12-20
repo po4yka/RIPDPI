@@ -25,11 +25,11 @@ pub(in crate::runtime::routing) fn connect_domain_addresses(
     allow_unknown_payload: bool,
 ) -> io::Result<(TcpStream, RuntimeConnectionRoute, Option<ExitIpSessionGuard>)> {
     let policy_for = |address, route: &RuntimeConnectionRoute| {
-        let egress = state.destination_egress(address, host, RuntimeTransportProtocol::Tcp);
+        let egress = state.routes.destination_egress(address, host, RuntimeTransportProtocol::Tcp);
         if provisional {
-            state.route_provisional_connect_policy(route, egress)
+            state.routes.provisional_connect_policy(route, egress)
         } else {
-            state.route_connect_policy(route.group_index, payload, false, egress)
+            state.routes.connect_policy(route.group_index, payload, false, egress)
         }
     };
     let mut routes = HashMap::new();
@@ -58,14 +58,16 @@ pub(in crate::runtime::routing) fn connect_domain_addresses(
             address_race::first_connected(
                 &addresses,
                 deadline.saturating_duration_since(Instant::now()),
-                &|| state.shutdown_requested(),
+                &|| state.control.shutdown_requested(),
                 |candidate, stop, timeout| {
                     let (route, failure) = &routes[&candidate];
                     let mut policy = policy_for(candidate, route).ok_or_else(missing_group_error)?;
                     policy.tfo_enabled = false;
                     policy.connect_timeout = Some(policy.connect_timeout.map_or(timeout, |limit| limit.min(timeout)));
                     let permit = if capped && policy.upstream_socks_addr.is_none() {
-                        let Some(guard) = state.try_acquire_exit_session(candidate.ip()) else { return Ok(None) };
+                        let Some(guard) = state.limits.try_acquire_exit_session(candidate.ip()) else {
+                            return Ok(None);
+                        };
                         Some(guard)
                     } else {
                         None
@@ -98,8 +100,8 @@ pub(in crate::runtime::routing) fn connect_domain_addresses(
         let error = match result {
             Ok(Some((addr, (stream, started, permit)))) => {
                 let (route, _) = routes.remove(&addr).ok_or_else(|| missing_group_error().into_io_error())?;
-                state.note_connected_domain_candidate(addr, true);
-                state.note_route_selected(addr, route.group_index, host, "dns_address");
+                state.handshake.note_connected_domain_candidate(addr, true);
+                state.control.note_route_selected(addr, route.group_index, host, "dns_address");
                 record_connect_telemetry(state, &stream, addr, route.group_index, started);
                 return Ok((stream, route, permit));
             }
@@ -127,8 +129,8 @@ pub(in crate::runtime::routing) fn connect_domain_addresses(
             }
         }
         if next.is_empty() {
-            state.note_upstream_timeout(error.source.kind() == std::io::ErrorKind::TimedOut);
-            state.note_direct_path_all_ips_failed(host, targets);
+            state.silent_retries.note_upstream_timeout(error.source.kind() == std::io::ErrorKind::TimedOut);
+            state.control.direct_path().note_all_ips_failed(host, targets);
             return Err(error.into_io_error());
         }
         addresses.retain(|addr| next.contains_key(addr));

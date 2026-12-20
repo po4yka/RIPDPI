@@ -1,5 +1,5 @@
 use super::*;
-use ripdpi_proxy_runtime_adapter::model::runtime_api::{
+use crate::runtime_api::{
     AttemptCorrelationId, DesyncExecutionDisposition, DesyncExecutionEvidence, DesyncExecutionReceipt,
     DesyncExecutionTransport, DesyncFallbackReason, DesyncOffsetMarkerBase, DesyncStrategyFamily, DesyncTerminalReason,
     DesyncTlsPreludeEvidence, DesyncTlsPreludeKind,
@@ -8,7 +8,7 @@ use ripdpi_proxy_runtime_adapter::model::runtime_api::{
 type LuaStrategies = ripdpi_proxy_runtime_adapter::desync_platform::SocketLuaStrategies;
 
 #[derive(Clone)]
-pub(super) struct DesyncContext {
+pub(in crate::runtime) struct DesyncContext {
     tcp_executor: TcpDesyncExecutor,
     udp_planner: UdpDesyncPlanner,
     lua_strategies: Option<std::sync::Arc<LuaStrategies>>,
@@ -17,6 +17,27 @@ pub(super) struct DesyncContext {
 }
 
 impl DesyncContext {
+    fn udp_desync_plan_context<'a>(&'a self, inputs: control::PolicyInputs<'a>) -> UdpDesyncPlanContext<'a> {
+        UdpDesyncPlanContext {
+            planner: &self.udp_planner,
+            runtime_context: inputs.runtime_context,
+            telemetry: inputs.telemetry.map(std::sync::Arc::as_ref),
+            adaptive_hints: inputs.services,
+        }
+    }
+
+    fn tcp_desync_execution_context<'a>(&'a self, inputs: control::PolicyInputs<'a>) -> TcpDesyncExecutionContext<'a> {
+        TcpDesyncExecutionContext {
+            executor: &self.tcp_executor,
+            runtime_context: inputs.runtime_context,
+            telemetry: inputs.telemetry.map(std::sync::Arc::as_ref),
+            adaptive_hints: inputs.services,
+            adaptive_feedback: inputs.services,
+            ttl_unavailable: &self.ttl_unavailable,
+            pcap_hook: self.pcap_hook.as_ref(),
+        }
+    }
+
     pub(super) fn new(config: &RuntimeConfig, lua_strategies: Option<std::sync::Arc<LuaStrategies>>) -> Self {
         let RuntimeDesyncProjection { tcp_desync_executor, udp_desync_planner } = runtime_desync_projection(config);
         Self {
@@ -29,28 +50,31 @@ impl DesyncContext {
     }
 }
 
-impl RuntimeState {
+impl DesyncContext {
     pub(in crate::runtime) fn has_socket_lua(&self) -> bool {
-        self.desync.lua_strategies.is_some()
+        self.lua_strategies.is_some()
     }
     pub(in crate::runtime) fn new_lua_flow(
         &self,
     ) -> Option<std::sync::Arc<ripdpi_proxy_runtime_adapter::desync_platform::SocketLuaFlow>> {
-        self.desync.lua_strategies.as_ref().map(|strategies| std::sync::Arc::new(strategies.open_flow()))
+        self.lua_strategies.as_ref().map(|strategies| std::sync::Arc::new(strategies.open_flow()))
     }
+}
+
+impl RuntimeState {
     pub(in crate::runtime) fn send_tcp_desync_payload(
         &self,
         writer: &mut TcpStream,
         request: DesyncSendRequest<'_>,
     ) -> Result<OutboundSendOutcome, OutboundSendError> {
-        send_tcp_desync_payload(writer, self.tcp_desync_execution_context(), request)
+        send_tcp_desync_payload(writer, self.desync.tcp_desync_execution_context(self.control.policy_inputs()), request)
     }
     pub(in crate::runtime) fn record_desync_execution_evidence(
         &self,
         attempt_token: Option<&AttemptCorrelationId>,
         receipt: &TcpExecutionReceipt,
     ) -> bool {
-        let Some(control) = self.control.embedded() else {
+        let Some(control) = self.control.policy_inputs().embedded else {
             return false;
         };
         let Some(attempt_token) = attempt_token.cloned() else {
@@ -100,7 +124,7 @@ impl RuntimeState {
         outcome: UdpExecutionOutcome,
         terminal_reason: Option<DesyncTerminalReason>,
     ) -> bool {
-        let Some(control) = self.control.embedded() else {
+        let Some(control) = self.control.policy_inputs().embedded else {
             return false;
         };
         let Some(attempt_token) = attempt_token.cloned() else {
@@ -161,25 +185,14 @@ impl RuntimeState {
         };
         control.record_desync_execution_evidence(evidence)
     }
-    fn tcp_desync_execution_context(&self) -> TcpDesyncExecutionContext<'_> {
-        TcpDesyncExecutionContext {
-            executor: &self.desync.tcp_executor,
-            runtime_context: self.control.runtime_context(),
-            telemetry: self.control.telemetry().map(std::sync::Arc::as_ref),
-            adaptive_hints: self.control.services(),
-            adaptive_feedback: self.control.services(),
-            ttl_unavailable: &self.desync.ttl_unavailable,
-            pcap_hook: self.desync.pcap_hook.as_ref(),
-        }
-    }
     fn plan_udp_desync_actions(&self, request: UdpDesyncPlanRequest<'_>) -> io::Result<UdpDesyncPlan> {
-        plan_udp_actions_for_runtime(self.udp_desync_plan_context(), request)
+        plan_udp_actions_for_runtime(self.desync.udp_desync_plan_context(self.control.policy_inputs()), request)
     }
     pub(in crate::runtime) fn plan_udp_flow_actions(
         &self,
         group_index: usize,
         payload: &[u8],
-        progress: RuntimeOutboundProgress,
+        progress: OutboundProgress,
         host: Option<&str>,
         target: SocketAddr,
         default_ttl: u8,
@@ -189,7 +202,7 @@ impl RuntimeState {
             evolution_attempt,
             group_index,
             payload,
-            progress: progress.into_adapter(),
+            progress,
             host,
             target,
             default_ttl,
@@ -235,14 +248,6 @@ impl RuntimeState {
             },
             plan,
         )
-    }
-    fn udp_desync_plan_context(&self) -> UdpDesyncPlanContext<'_> {
-        UdpDesyncPlanContext {
-            planner: &self.desync.udp_planner,
-            runtime_context: self.control.runtime_context(),
-            telemetry: self.control.telemetry().map(std::sync::Arc::as_ref),
-            adaptive_hints: self.control.services(),
-        }
     }
 }
 
@@ -382,9 +387,9 @@ fn runtime_desync_terminal_reason(reason: TcpTerminalReason) -> Option<DesyncTer
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::runtime_api::DesyncUdpIpv6ExtensionProfile;
+    use crate::runtime_api::EmbeddedProxyControl;
     use ripdpi_proxy_runtime_adapter::model::config::RuntimeConfig;
-    use ripdpi_proxy_runtime_adapter::model::runtime_api::DesyncUdpIpv6ExtensionProfile;
-    use ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl;
     use ripdpi_proxy_runtime_adapter::udp_desync::UdpExecutionFallbackReason;
     use std::sync::Arc;
 

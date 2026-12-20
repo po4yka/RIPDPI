@@ -72,7 +72,7 @@ pub(super) fn relay(
     request: &[u8],
     reply: SuccessReply,
 ) -> io::Result<bool> {
-    let Some(upstream) = state.remote_dns_upstream() else {
+    let Some(upstream) = state.handshake.remote_dns_upstream() else {
         return Ok(false);
     };
     let connected = (|| {
@@ -93,7 +93,7 @@ pub(super) fn relay(
                     let code = match error.kind() {
                         io::ErrorKind::PermissionDenied => 2,
                         io::ErrorKind::Unsupported => 7,
-                        _ => RuntimeState::socks5_reply_code_for_error(&error),
+                        _ => crate::socks::socks5_reply_code_for_error(&error),
                     };
                     client.write_all(&[5, code, 0, 1, 0, 0, 0, 0, 0, 0])?;
                 }
@@ -103,14 +103,14 @@ pub(super) fn relay(
                         io::ErrorKind::InvalidInput => HttpConnectFailure::BadRequest,
                         kind => HttpConnectFailure::for_connect_error(kind),
                     };
-                    client.write_all(RuntimeState::encode_http_connect_failure(failure).as_bytes())?;
+                    client.write_all(crate::negotiation::encode_http_connect_failure(failure).as_bytes())?;
                 }
                 _ => {}
             }
             return Err(error);
         }
     };
-    let _active = state.register_active_upstream_tcp_socket(&remote)?;
+    let _active = state.listener.register_active_upstream_tcp_socket(&remote)?;
     super::connect_relay::write_remote_success_reply(client, &reply, &remote)?;
     let mut remote = ClientStream::Tcp(remote);
     client.set_read_timeout(Some(Duration::from_millis(100)))?;
@@ -146,7 +146,7 @@ fn copy(
     let result = (|| {
         let mut bytes = [0; 16384];
         loop {
-            if state.shutdown_requested() || stop.load(Ordering::Relaxed) {
+            if state.control.shutdown_requested() || stop.load(Ordering::Relaxed) {
                 return Ok(());
             }
             let now = started.elapsed().as_millis() as u64;
@@ -162,7 +162,7 @@ fn copy(
             activity.fetch_max(now, Ordering::Relaxed);
             let mut tail = &bytes[..len];
             while !tail.is_empty() {
-                if state.shutdown_requested() || stop.load(Ordering::Relaxed) {
+                if state.control.shutdown_requested() || stop.load(Ordering::Relaxed) {
                     return Ok(());
                 }
                 if (started.elapsed().as_millis() as u64).saturating_sub(activity.load(Ordering::Relaxed)) > 300_000 {
@@ -172,13 +172,13 @@ fn copy(
                     Ok(0) => return Err(io::ErrorKind::WriteZero.into()),
                     Ok(n) => {
                         if outbound {
-                            state.note_application_traffic(n as u64, 0);
-                            state.note_upstream_application_bytes_forwarded(
+                            state.control.note_application_traffic(n as u64, 0);
+                            state.control.note_upstream_application_bytes_forwarded(
                                 n as u64,
                                 crate::runtime::state::now_epoch_ms(),
                             );
                         } else {
-                            state.note_application_traffic(0, n as u64);
+                            state.control.note_application_traffic(0, n as u64);
                         }
                         tail = &tail[n..];
                         activity.fetch_max(started.elapsed().as_millis() as u64, Ordering::Relaxed);

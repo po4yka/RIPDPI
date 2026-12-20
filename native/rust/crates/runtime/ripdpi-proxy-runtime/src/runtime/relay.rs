@@ -46,12 +46,12 @@ pub(super) fn relay(
         success_strategy_family,
     } = prepared;
 
-    let _active_upstream = state.register_active_tcp_socket(&upstream)?;
+    let _active_upstream = state.listener.register_active_tcp_socket(&upstream)?;
 
     let relay_result =
         relay_established_streams(client, upstream, state, route.clone(), session_state, success_host.clone());
-    let relay_timeouts = state.relay_timeouts(route.group_index)?;
-    let primary_strategy_family = state.primary_tcp_strategy_family(route.group_index);
+    let relay_timeouts = state.relay.timeouts(route.group_index)?;
+    let primary_strategy_family = state.relay.primary_tcp_strategy_family(route.group_index);
     record_relay_result(
         &relay_result,
         state,

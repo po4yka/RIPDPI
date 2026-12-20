@@ -1,3 +1,4 @@
+mod control;
 mod handshake;
 mod listeners;
 mod probes;
@@ -19,7 +20,7 @@ pub use crate::runtime::state::model::geo::{
     RuntimeGeoDatabaseVersions, RuntimeGeoIpMetadata, load_geo_database_versions, load_geoip_metadata,
     load_runtime_geo_matcher,
 };
-use ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl;
+use crate::runtime_api::EmbeddedProxyControl;
 
 pub fn run_proxy(config: RuntimeConfig, ws_transport: Arc<dyn WsTransport>) -> io::Result<()> {
     let listener = create_listener(&config)?;
@@ -560,7 +561,7 @@ mod tests {
         config.network.listen.listen_port = 0;
         let listener = create_listener(&config).expect("create proxy listener");
         let proxy_addr = listener.local_addr().expect("proxy address");
-        let control = Arc::new(ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl::new(None));
+        let control = Arc::new(crate::runtime_api::EmbeddedProxyControl::new(None));
         let worker_control = control.clone();
         let proxy = thread::spawn(move || {
             run_proxy_with_embedded_control_receipt(

@@ -10,14 +10,14 @@ use crate::runtime::state::model::ws::{
 
 /// Check if WS tunnel should be tried first (Always mode).
 pub(super) fn should_ws_tunnel_first(target: SocketAddr, state: &RuntimeState) -> Option<RuntimeTelegramDc> {
-    let dc = state.should_ws_tunnel_first(target)?;
+    let dc = state.relay.should_ws_tunnel_first(target)?;
     tracing::info!("WS tunnel: sniffing MTProto for known Telegram DC {}", dc.number());
     Some(dc)
 }
 
 /// Check if WS tunnel should be tried as a last resort (Fallback mode).
 pub(super) fn should_ws_tunnel_fallback(target: SocketAddr, state: &RuntimeState) -> Option<RuntimeTelegramDc> {
-    state.should_ws_tunnel_fallback(target)
+    state.relay.should_ws_tunnel_fallback(target)
 }
 
 /// Result of a WS tunnel attempt.
@@ -39,7 +39,7 @@ pub(super) fn run_ws_tunnel(client: ClientStream, target: SocketAddr, state: &Ru
         state,
         read_mtproto_seed,
         RuntimeState::resolve_ws_tunnel_addr,
-        RuntimeState::relay_ws_tunnel,
+        crate::runtime::state::RelayContext::run_ws_tunnel,
     )
 }
 
@@ -64,7 +64,7 @@ pub(super) fn run_ws_tunnel_prepared(
         drop(prepared);
         return run_ws_tunnel_with_seed(client, target, seed_request, state);
     }
-    if state.shutdown_requested() {
+    if state.control.shutdown_requested() {
         return WsTunnelResult::WsOpenOrRelayFailed {
             dc: provisional_dc,
             seed_request,
@@ -91,7 +91,7 @@ pub(super) fn run_ws_tunnel_with_seed(
         seed_request,
         state,
         RuntimeState::resolve_ws_tunnel_addr,
-        RuntimeState::relay_ws_tunnel,
+        crate::runtime::state::RelayContext::run_ws_tunnel,
     )
 }
 
@@ -107,7 +107,7 @@ where
     ReadSeed: FnOnce(&mut ClientStream) -> Result<Vec<u8>, SeedReadError>,
     ResolveAddr: FnOnce(&RuntimeState, RuntimeTelegramDc, &dyn Fn() -> bool) -> io::Result<SocketAddr>,
     RelayWs: FnOnce(
-        &RuntimeState,
+        &crate::runtime::state::RelayContext,
         ClientStream,
         RuntimeTelegramDc,
         Vec<u8>,
@@ -136,7 +136,7 @@ fn run_ws_tunnel_with_seed_impl<ResolveAddr, RelayWs>(
 where
     ResolveAddr: FnOnce(&RuntimeState, RuntimeTelegramDc, &dyn Fn() -> bool) -> io::Result<SocketAddr>,
     RelayWs: FnOnce(
-        &RuntimeState,
+        &crate::runtime::state::RelayContext,
         ClientStream,
         RuntimeTelegramDc,
         Vec<u8>,
@@ -172,7 +172,7 @@ pub(super) fn classify_seed_for_target(
     target: SocketAddr,
     state: &RuntimeState,
 ) -> WsSeedClassification {
-    let classification = state.classify_mtproto_seed(seed_request);
+    let classification = state.relay.classify_mtproto_seed(seed_request);
     if !matches!(classification, WsSeedClassification::NotMtproto)
         && let Some(dc) = runtime_exact_telegram_dc(target)
     {
@@ -192,7 +192,7 @@ fn open_ws_tunnel_for_dc<ResolveAddr, RelayWs>(
 where
     ResolveAddr: FnOnce(&RuntimeState, RuntimeTelegramDc, &dyn Fn() -> bool) -> io::Result<SocketAddr>,
     RelayWs: FnOnce(
-        &RuntimeState,
+        &crate::runtime::state::RelayContext,
         ClientStream,
         RuntimeTelegramDc,
         Vec<u8>,
@@ -200,11 +200,12 @@ where
         &dyn Fn() -> bool,
     ) -> io::Result<()>,
 {
-    let timeout = state.ws_tunnel_config(None).connect_timeout();
+    let timeout = state.relay.ws_tunnel_config(None).connect_timeout();
     let started = Instant::now();
-    let dns_cancelled = || state.shutdown_requested() || timeout.is_some_and(|limit| started.elapsed() >= limit);
+    let dns_cancelled =
+        || state.control.shutdown_requested() || timeout.is_some_and(|limit| started.elapsed() >= limit);
     let check_stage = || {
-        if state.shutdown_requested() {
+        if state.control.shutdown_requested() {
             Err(io::Error::new(io::ErrorKind::Interrupted, "runtime stopped during WS bootstrap"))
         } else if timeout.is_some_and(|limit| started.elapsed() >= limit) {
             Err(io::Error::new(io::ErrorKind::TimedOut, "WS bootstrap deadline expired"))
@@ -224,12 +225,12 @@ where
             return WsTunnelResult::BootstrapFailed { dc, seed_request, error };
         }
     };
-    let config = state.ws_tunnel_config(Some(resolved_addr));
+    let config = state.relay.ws_tunnel_config(Some(resolved_addr));
     let config = match timeout {
         Some(limit) => config.with_connect_timeout(limit.saturating_sub(started.elapsed())),
         None => config,
     };
-    match relay_ws(state, client, dc, seed_request.clone(), &config, &|| state.shutdown_requested()) {
+    match relay_ws(&state.relay, client, dc, seed_request.clone(), &config, &|| state.control.shutdown_requested()) {
         Ok(()) => WsTunnelResult::ValidatedMtproto { dc },
         Err(error) => {
             tracing::warn!("WS tunnel relay failed for raw DC {} (class {:?}): {error}", dc.raw(), dc.class());
@@ -484,7 +485,7 @@ pub(super) mod tests {
             seed_request,
             &state,
             |_state, _dc, _cancel| unreachable!("should not resolve"),
-            |_state, _client, _dc, _seed_request, _config, _cancel| unreachable!("should not relay"),
+            |_relay, _client, _dc, _seed_request, _config, _cancel| unreachable!("should not relay"),
         );
 
         assert!(matches!(result, WsTunnelResult::NotMtproto { .. }));
@@ -501,7 +502,7 @@ pub(super) mod tests {
             build_test_init_packet(-3),
             &state,
             |_state, _dc, _cancel| unreachable!("should not resolve"),
-            |_state, _client, _dc, _seed_request, _config, _cancel| unreachable!("should not relay"),
+            |_relay, _client, _dc, _seed_request, _config, _cancel| unreachable!("should not relay"),
         );
 
         assert!(matches!(
@@ -532,7 +533,7 @@ pub(super) mod tests {
                 assert_eq!(dc, RuntimeTelegramDc::from_raw(10_002).expect("test dc"));
                 Ok(resolved_addr)
             },
-            |_state, _client, dc, forwarded_seed, config, _cancel| {
+            |_relay, _client, dc, forwarded_seed, config, _cancel| {
                 assert_eq!(dc, RuntimeTelegramDc::from_raw(10_002).expect("test dc"));
                 assert_eq!(forwarded_seed, seed_request);
                 assert_eq!(config.resolved_addr, Some(resolved_addr));
@@ -564,7 +565,7 @@ pub(super) mod tests {
             seed_request.clone(),
             &state,
             |_state, _dc, _cancel| Err(io::Error::new(io::ErrorKind::TimedOut, "bootstrap timed out")),
-            |_state, _client, _dc, _seed_request, _config, _cancel| {
+            |_relay, _client, _dc, _seed_request, _config, _cancel| {
                 unreachable!("relay must not run without a resolved address")
             },
         );
@@ -590,7 +591,7 @@ pub(super) mod tests {
             seed_request.clone(),
             &state,
             |_state, _dc, _cancel| Ok(SocketAddr::from((Ipv4Addr::LOCALHOST, 443))),
-            |_state, _client, _dc, _forwarded_seed, _config, _cancel| {
+            |_relay, _client, _dc, _forwarded_seed, _config, _cancel| {
                 Err(io::Error::new(io::ErrorKind::ConnectionRefused, "boom"))
             },
         );
@@ -620,7 +621,7 @@ pub(super) mod tests {
                 seed[..split].to_vec(),
                 &runtime_state(),
                 |_state, _dc, _cancel| Ok(SocketAddr::from(([127, 0, 0, 1], 443))),
-                |_state, mut client, _dc, mut seed, _config, _cancel| {
+                |_relay, mut client, _dc, mut seed, _config, _cancel| {
                     client.read_to_end(&mut seed)?;
                     client.write_all(&seed)
                 },
@@ -644,7 +645,7 @@ pub(super) mod tests {
             vec![1, 2, 3],
             &runtime_state(),
             |_state, _dc, _cancel| unreachable!("short init must not resolve"),
-            |_state, _client, _dc, _seed, _config, _cancel| unreachable!("short init must not relay"),
+            |_relay, _client, _dc, _seed, _config, _cancel| unreachable!("short init must not relay"),
         );
         assert!(matches!(result, WsTunnelResult::ShortInit { seed_request, error }
             if seed_request == [1, 2, 3, 4, 5, 6] && error.kind() == io::ErrorKind::UnexpectedEof));
@@ -691,7 +692,7 @@ pub(super) mod tests {
             &state,
             read_mtproto_seed,
             |_state, _dc, _cancel| unreachable!("should not resolve"),
-            |_state, _client, _dc, _seed_request, _config, _cancel| unreachable!("should not relay"),
+            |_relay, _client, _dc, _seed_request, _config, _cancel| unreachable!("should not relay"),
         );
 
         writer.join().expect("join writer");

@@ -34,7 +34,7 @@ where
             Ok(result) => always_ws_outcome(result),
             Err(WsBeforeReplyError::Carrier(err))
                 if matches!(reply, SuccessReply::Socks4)
-                    && !state.shutdown_requested()
+                    && !state.control.shutdown_requested()
                     && !matches!(err.kind(), io::ErrorKind::Interrupted | io::ErrorKind::TimedOut) =>
             {
                 AlwaysWsOutcome::CarrierFailed(ConnectRelayError::new(err, false))
@@ -55,7 +55,7 @@ pub(super) fn normal_after_carrier_failure(
     host_hint: Option<String>,
     carrier_error: ConnectRelayError,
 ) -> Result<(), ConnectRelayError> {
-    if state.shutdown_requested() {
+    if state.control.shutdown_requested() {
         return Err(ConnectRelayError::new(io::Error::new(io::ErrorKind::Interrupted, "runtime stopped"), false));
     }
     let route = crate::runtime::routing::select_route(state, target, None, host_hint.as_deref(), true)
@@ -74,12 +74,7 @@ pub(super) fn normal_after_carrier_failure(
             use crate::runtime::state::model::ws::WsSeedClassification;
             let mut watched_upstream = Some(upstream);
             let mut seed = loop {
-                match read_first_client_payload(
-                    client,
-                    watched_upstream,
-                    buffer_size,
-                    state.destination_policy_may_need_host(),
-                )? {
+                match read_first_client_payload(client, watched_upstream, buffer_size, state.routes.may_need_host())? {
                     FirstOutboundRead::Payload(payload) => break payload,
                     FirstOutboundRead::ClientClosed => return Ok(FirstOutboundRead::ClientClosed),
                     FirstOutboundRead::DeferredIdle => return Ok(FirstOutboundRead::DeferredIdle),
@@ -155,11 +150,12 @@ where
     Write: FnMut(&mut ClientStream, &SuccessReply, Option<&TcpStream>) -> io::Result<()>,
 {
     use std::time::Instant;
-    let timeout = state.ws_tunnel_config(None).connect_timeout().unwrap_or(crate::runtime::state::HANDSHAKE_TIMEOUT);
+    let timeout =
+        state.relay.ws_tunnel_config(None).connect_timeout().unwrap_or(crate::runtime::state::HANDSHAKE_TIMEOUT);
     let deadline = Instant::now() + timeout;
-    let should_cancel = || state.shutdown_requested() || Instant::now() >= deadline;
+    let should_cancel = || state.control.shutdown_requested() || Instant::now() >= deadline;
     let check_stage = || {
-        if state.shutdown_requested() {
+        if state.control.shutdown_requested() {
             Err(io::Error::new(io::ErrorKind::Interrupted, "runtime stopped during WS bootstrap"))
         } else if Instant::now() >= deadline {
             Err(io::Error::new(io::ErrorKind::TimedOut, "WS bootstrap deadline expired"))
@@ -181,8 +177,8 @@ where
             check_stage()?;
             let addr = resolved?;
             let remaining = deadline.saturating_duration_since(Instant::now());
-            let config = state.ws_tunnel_config(Some(addr)).with_connect_timeout(remaining);
-            let prepared = state.open_ws_tunnel(dc, &config, &should_cancel);
+            let config = state.relay.ws_tunnel_config(Some(addr)).with_connect_timeout(remaining);
+            let prepared = state.relay.open_ws_tunnel(dc, &config, &should_cancel);
             check_stage()?;
             prepared
         },
@@ -379,8 +375,8 @@ mod tests {
     #[test]
     fn ws_dns_preparation_stops_on_owner_cancel_and_shared_deadline_before_ack() {
         use crate::runtime::state::model::config::RuntimeConfig;
+        use crate::runtime_api::EmbeddedProxyControl;
         use ripdpi_proxy_runtime_adapter::model::proxy_config::{ProxyEncryptedDnsContext, ProxyRuntimeContext};
-        use ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl;
         use std::sync::{Arc, mpsc};
         use std::time::Instant;
         for cancel_owner in [false, true] {

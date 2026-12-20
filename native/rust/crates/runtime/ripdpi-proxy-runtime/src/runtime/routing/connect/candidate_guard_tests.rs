@@ -73,7 +73,7 @@ fn advisory_cap_fallback_still_rejects_the_listener() {
     let address = target.local_addr().expect("address");
     let state = state(address, None);
     let _slots: Vec<_> = (0..DEFAULT_EXIT_IP_SESSION_CAP)
-        .map(|_| state.try_acquire_exit_session(address.ip()).expect("fill advisory cap"))
+        .map(|_| state.limits.try_acquire_exit_session(address.ip()).expect("fill advisory cap"))
         .collect();
     reject_candidates(&state, &[address], &target);
 }
@@ -222,7 +222,7 @@ fn a_direct_ipv6_address_wins_while_the_ipv4_socks_route_is_waiting() {
         crate::runtime::routing::connect_target(first, &state, None, false, Some("dual.test".into())).unwrap();
     assert_eq!(route.group_index, 1);
     winner.write_all(b"test").unwrap();
-    assert_eq!(state.connected_domain_target(first), second);
+    assert_eq!(state.handshake.connected_domain_target(first), second);
     let mut payload = [0; 4];
     origin.accept().unwrap().0.read_exact(&mut payload).unwrap();
     assert_eq!(&payload, b"test");
@@ -268,7 +268,7 @@ fn ipv6_uses_its_own_fallback_route_after_both_first_attempts_fail() {
     carrier.join().unwrap();
     let (mut winner, route, _) = connection.expect("IPv6 fallback must remain eligible");
     assert_eq!(route.group_index, 2);
-    assert_eq!(state.connected_domain_target(first), second);
+    assert_eq!(state.handshake.connected_domain_target(first), second);
     winner.write_all(b"once").unwrap();
     let mut payload = [0; 4];
     accept_service(&origin).read_exact(&mut payload).unwrap();

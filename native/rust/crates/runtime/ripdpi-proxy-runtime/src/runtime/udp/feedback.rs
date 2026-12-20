@@ -14,9 +14,14 @@ pub(super) fn note_udp_first_response_success(
     }
 
     let payload = entry.pending_payload();
-    state.note_direct_path_quic_success(entry.host.as_deref(), &entry.target_candidates);
-    state.note_adaptive_udp_success(entry.current_target, entry.route.group_index, entry.host.as_deref(), payload)?;
-    state.note_retry_success(
+    state.control.direct_path().note_quic_success(entry.host.as_deref(), &entry.target_candidates);
+    state.control.adaptive().note_udp_success(
+        entry.current_target,
+        entry.route.group_index,
+        entry.host.as_deref(),
+        payload,
+    )?;
+    state.control.retry().note_success(
         entry.current_target,
         entry.route.group_index,
         entry.host.as_deref(),
@@ -30,7 +35,7 @@ pub(super) fn note_udp_first_response_success(
         entry.host.as_deref(),
         RuntimeTransportProtocol::Udp,
     )?;
-    state.note_evolver_success(entry.evolution_attempt);
+    state.control.adaptive().note_evolver_success(entry.evolution_attempt);
     entry.awaiting_response = false;
     Ok(())
 }
@@ -44,7 +49,7 @@ pub(super) fn note_udp_flow_timeout_failure(state: &RuntimeState, entry: &UdpFlo
         note_block_signal_for_failure(state, entry.host.as_deref(), &failure, None);
     }
     let failed_target = entry.current_target;
-    state.note_retry_failure(
+    state.control.retry().note_failure(
         failed_target,
         entry.route.group_index,
         entry.host.as_deref(),
@@ -52,12 +57,19 @@ pub(super) fn note_udp_flow_timeout_failure(state: &RuntimeState, entry: &UdpFlo
         RuntimeTransportProtocol::Udp,
     )?;
     if quic_handshake {
-        state.note_direct_path_udp_failure(entry.host.as_deref(), &entry.target_candidates);
+        state.control.direct_path().note_udp_failure(entry.host.as_deref(), &entry.target_candidates);
     }
-    state.note_adaptive_udp_failure(failed_target, entry.route.group_index, entry.host.as_deref(), payload)?;
+    state.control.adaptive().note_udp_failure(
+        failed_target,
+        entry.route.group_index,
+        entry.host.as_deref(),
+        payload,
+    )?;
     state
+        .control
+        .adaptive()
         .note_evolver_failure(entry.evolution_attempt, ripdpi_proxy_runtime_adapter::failure::FailureClass::SilentDrop);
-    let retry_penalties = state.build_retry_selection_penalties(
+    let retry_penalties = state.control.retry().selection_penalties(
         failed_target,
         entry.host.as_deref(),
         Some(payload),
@@ -77,10 +89,10 @@ pub(super) fn note_udp_flow_timeout_failure(state: &RuntimeState, entry: &UdpFlo
         },
     )?;
     if let Some(next_route) = next.as_ref() {
-        state.maybe_emit_candidate_diversification(failed_target, next_route, &retry_penalties);
+        state.control.retry().maybe_emit_candidate_diversification(failed_target, next_route, &retry_penalties);
     }
     if let Some(next) = next {
-        state.note_route_advanced(
+        state.control.note_route_advanced(
             failed_target,
             entry.route.group_index,
             next.group_index,
@@ -88,7 +100,7 @@ pub(super) fn note_udp_flow_timeout_failure(state: &RuntimeState, entry: &UdpFlo
             entry.host.as_deref(),
         );
     } else {
-        state.note_direct_path_all_ips_failed(entry.host.as_deref(), &entry.target_candidates);
+        state.control.direct_path().note_all_ips_failed(entry.host.as_deref(), &entry.target_candidates);
     }
     Ok(())
 }
@@ -178,10 +190,10 @@ mod tests {
         }
     }
 
-    impl ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetrySink for RecordingLearnerSink {
+    impl crate::runtime_api::RuntimeTelemetrySink for RecordingLearnerSink {
         fn on_listener_started(
             &self,
-            _bind_addr: ripdpi_proxy_runtime_adapter::model::runtime_api::ListenerAddress,
+            _bind_addr: crate::runtime_api::ListenerAddress,
             _max_clients: usize,
             _group_count: usize,
         ) {
@@ -254,11 +266,15 @@ mod tests {
         let entry = flow_entry(true);
 
         // Records the UDP-path failure in the learner (previously discarded).
-        state.note_direct_path_udp_failure(entry.host.as_deref(), &entry.target_candidates);
+        state.control.direct_path().note_udp_failure(entry.host.as_deref(), &entry.target_candidates);
 
         // A subsequent direct-path TCP success only emits QUIC_BLOCKED_TCP_OK
         // when the prior UDP failure was actually recorded on the same authority.
-        state.note_direct_path_tcp_success(entry.host.as_deref(), &entry.target_candidates, Some("tlsrec_split"));
+        state.control.direct_path().note_tcp_success(
+            entry.host.as_deref(),
+            &entry.target_candidates,
+            Some("tlsrec_split"),
+        );
 
         assert!(
             sink.events().contains(&"QUIC_BLOCKED_TCP_OK"),
@@ -303,8 +319,12 @@ mod tests {
 
         note_udp_flow_timeout_failure(&state, &entry).expect("first silent flow");
         note_udp_flow_timeout_failure(&state, &entry).expect("second silent flow");
-        state.note_direct_path_tcp_success(entry.host.as_deref(), &entry.target_candidates, Some("tlsrec_split"));
-        state.flush_autolearn_telemetry();
+        state.control.direct_path().note_tcp_success(
+            entry.host.as_deref(),
+            &entry.target_candidates,
+            Some("tlsrec_split"),
+        );
+        state.control.flush_autolearn_telemetry();
 
         assert_eq!(*sink.blocked_host_count.lock().expect("blocked count lock"), Some(0));
         assert!(!sink.events().contains(&"QUIC_BLOCKED_TCP_OK"), "silence on non-QUIC UDP is not a QUIC verdict");
@@ -320,7 +340,7 @@ mod tests {
 
         note_udp_flow_timeout_failure(&state, &entry).expect("first unanswered handshake");
         note_udp_flow_timeout_failure(&state, &entry).expect("second unanswered handshake");
-        state.flush_autolearn_telemetry();
+        state.control.flush_autolearn_telemetry();
 
         assert_eq!(*sink.blocked_host_count.lock().expect("blocked count lock"), Some(1));
     }

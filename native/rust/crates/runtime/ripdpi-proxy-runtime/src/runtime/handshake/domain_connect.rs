@@ -3,10 +3,10 @@ use std::net::{IpAddr, SocketAddr};
 use std::time::Instant;
 
 use super::{ClientStream, ConnectRelayError, RuntimeState, SuccessReply, connect_and_relay, forbidden_target_reason};
-use crate::runtime::state::learning::direct_path::now_millis;
+use crate::feedback::now_millis;
 use crate::runtime::state::model::destination_routing::DestinationEgress;
 use crate::runtime::state::model::types::RuntimeTransportProtocol;
-use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
+use crate::runtime_api::AttemptCorrelationId;
 
 #[derive(Default)]
 pub(super) struct HandshakeAnswers(Cell<Vec<IpAddr>>);
@@ -55,7 +55,11 @@ impl HandshakeAnswers {
         }
         let mut batches = address_batches(client, state, first.port(), host.as_deref(), addresses)?.into_iter();
         let Some(mut addresses) = batches.next() else {
-            if state.owned_stack_required_for_transparent_target(first, host.as_deref(), now_millis()) {
+            if state.control.direct_path().owned_stack_required_for_transparent_target(
+                first,
+                host.as_deref(),
+                now_millis(),
+            ) {
                 return Err(ConnectRelayError::owned_stack_required());
             }
             return Err(ConnectRelayError::ruleset_denied("no eligible proxy destination"));
@@ -68,11 +72,11 @@ impl HandshakeAnswers {
                 Err(ref err)
                     if !err.success_reply_sent()
                         && !scoped.automatic_retries_paused()
-                        && !scoped.domain_connection_started()
-                        && !state.shutdown_requested() =>
+                        && !scoped.handshake.domain_connection_started()
+                        && !state.control.shutdown_requested() =>
                 {
                     let Some(next) = batches.next() else { return result };
-                    state.note_upstream_timeout(false);
+                    state.silent_retries.note_upstream_timeout(false);
                     addresses = next;
                 }
                 _ => return result,
@@ -96,8 +100,8 @@ fn address_batches(
     for ip in addresses {
         let addr = SocketAddr::new(ip, port);
         if forbidden_target_reason(peer, local, addr, state).is_some()
-            || !state.transparent_target_allowed(addr)
-            || state.destination_egress(addr, host, RuntimeTransportProtocol::Tcp) == DestinationEgress::Block
+            || !state.handshake.transparent_target_allowed(addr)
+            || state.routes.destination_egress(addr, host, RuntimeTransportProtocol::Tcp) == DestinationEgress::Block
             || state.select_initial_route(addr, None, host, true, RuntimeTransportProtocol::Tcp).is_none()
         {
             continue;
@@ -107,8 +111,8 @@ fn address_batches(
             continue;
         }
         if preferred != [addr]
-            || state.should_ws_tunnel_first(addr).is_some()
-            || state.should_ws_tunnel_fallback(addr).is_some()
+            || state.relay.should_ws_tunnel_first(addr).is_some()
+            || state.relay.should_ws_tunnel_fallback(addr).is_some()
         {
             if !ordinary.is_empty() {
                 batches.push(std::mem::take(&mut ordinary));

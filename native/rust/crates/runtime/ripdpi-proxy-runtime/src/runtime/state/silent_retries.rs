@@ -123,15 +123,29 @@ struct RetrySeries {
 }
 
 #[derive(Clone, Default)]
-pub(super) struct SilentRetryContext {
+pub(in crate::runtime) struct SilentRetryContext {
     history: Arc<Mutex<RetryHistory>>,
     series: Option<Arc<RetrySeries>>,
+}
+
+impl SilentRetryContext {
+    pub(in crate::runtime) fn note_upstream_timeout(&self, timed_out: bool) {
+        if let Some(series) = &self.series {
+            series.timeout.store(timed_out, Ordering::Relaxed);
+        }
+    }
+
+    pub(in crate::runtime) fn note_upstream_bytes(&self) {
+        if let Some(series) = &self.series {
+            series.received_bytes.store(true, Ordering::Relaxed);
+        }
+    }
 }
 
 impl RuntimeState {
     fn retry_history(&self) -> MutexGuard<'_, RetryHistory> {
         let mut history = self.silent_retries.history.lock().unwrap_or_else(PoisonError::into_inner);
-        history.select_network(self.current_network_snapshot().as_ref().map(network_snapshot_identity));
+        history.select_network(self.control.current_network_snapshot().as_ref().map(network_snapshot_identity));
         history
     }
 
@@ -158,18 +172,6 @@ impl RuntimeState {
         })
     }
 
-    pub(in crate::runtime) fn note_upstream_timeout(&self, timed_out: bool) {
-        if let Some(series) = &self.silent_retries.series {
-            series.timeout.store(timed_out, Ordering::Relaxed);
-        }
-    }
-
-    pub(in crate::runtime) fn note_upstream_bytes(&self) {
-        if let Some(series) = &self.silent_retries.series {
-            series.received_bytes.store(true, Ordering::Relaxed);
-        }
-    }
-
     pub(in crate::runtime) fn note_target_reply(&self, witness: &mut Weak<ReplyClock>) {
         let Some(series) = &self.silent_retries.series else { return };
         let now = Instant::now();
@@ -177,7 +179,7 @@ impl RuntimeState {
             clock.touch(now);
             return;
         }
-        self.note_upstream_bytes();
+        self.silent_retries.note_upstream_bytes();
         let mut history = self.retry_history();
         if series.generation == history.generation {
             *witness = history.reply(&series.target, now);
@@ -188,7 +190,7 @@ impl RuntimeState {
         let Some(series) = &self.silent_retries.series else { return };
         if series.timeout.load(Ordering::Relaxed)
             && !series.received_bytes.load(Ordering::Relaxed)
-            && !self.shutdown_requested()
+            && !self.control.shutdown_requested()
         {
             let mut history = self.retry_history();
             if series.generation == history.generation {
@@ -259,7 +261,8 @@ mod tests {
 
     #[test]
     fn a_new_network_isolated_from_old_completions_and_manual_rechecks_can_recover() {
-        use super::super::{EmbeddedProxyControl, NetworkSnapshot, RuntimeConfig};
+        use super::super::{EmbeddedProxyControl, RuntimeConfig};
+        use ripdpi_proxy_runtime_adapter::model::proxy_config::NetworkSnapshot;
         let control = Arc::new(EmbeddedProxyControl::new_with_context(None, None));
         let state = RuntimeState::test_with_control(RuntimeConfig::default(), control.clone());
         let address = ([192, 0, 2, 1], 443).into();
@@ -272,7 +275,7 @@ mod tests {
         let old = begin("a", false);
         for _ in 0..2 {
             let series = begin("a", false);
-            series.note_upstream_timeout(true);
+            series.silent_retries.note_upstream_timeout(true);
             series.finish_retry_series();
         }
         assert!(old.automatic_retries_paused());
@@ -282,12 +285,12 @@ mod tests {
         assert!(!old.automatic_retries_paused());
         change("cellular");
         let mobile = begin("a", false);
-        old.note_upstream_timeout(true);
+        old.silent_retries.note_upstream_timeout(true);
         old.finish_retry_series();
         old.note_target_reply(&mut Weak::new());
         for _ in 0..2 {
             let series = begin("a", false);
-            series.note_upstream_timeout(true);
+            series.silent_retries.note_upstream_timeout(true);
             series.finish_retry_series();
         }
         assert!(!mobile.automatic_retries_paused());

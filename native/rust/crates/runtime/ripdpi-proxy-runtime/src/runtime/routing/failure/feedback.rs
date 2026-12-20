@@ -17,10 +17,10 @@ pub(super) fn record_failure_feedback(
     fake_ttl_attempt: Option<FakeTtlAttempt>,
     evolution_attempt: Option<EvolutionAttempt>,
 ) -> io::Result<bool> {
-    state.note_retry_failure(target, route.group_index, host, payload, RuntimeTransportProtocol::Tcp)?;
+    state.control.retry().note_failure(target, route.group_index, host, payload, RuntimeTransportProtocol::Tcp)?;
     let penalize = ripdpi_proxy_runtime_adapter::response_triggers::failure_penalizes_strategy(failure);
     if !penalize {
-        state.discard_evolver_attempt(evolution_attempt);
+        state.control.adaptive().discard_evolver_attempt(evolution_attempt);
         return Ok(false);
     }
 
@@ -28,13 +28,13 @@ pub(super) fn record_failure_feedback(
         let targets = preferred_targets_for_transport(state, target, host, RuntimeTransportProtocol::Tcp);
         // The recorded failure lets a later TCP success emit
         // `TCP_POST_CLIENT_HELLO_FAILURE_TCP_OK`.
-        state.note_direct_path_tls_post_client_hello_failure(host, &targets);
+        state.control.direct_path().note_tls_post_client_hello_failure(host, &targets);
     }
     if let Some(payload) = payload {
-        state.note_adaptive_tcp_failure(target, route.group_index, host, payload)?;
+        state.control.adaptive().note_tcp_failure(target, route.group_index, host, payload)?;
     }
-    state.note_adaptive_fake_ttl_failure(target, route.group_index, host, fake_ttl_attempt)?;
-    state.note_evolver_failure(evolution_attempt, failure.class);
+    state.control.adaptive().note_fake_ttl_failure(target, route.group_index, host, fake_ttl_attempt)?;
+    state.control.adaptive().note_evolver_failure(evolution_attempt, failure.class);
     Ok(true)
 }
 
@@ -59,10 +59,10 @@ mod tests {
         }
     }
 
-    impl ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetrySink for RecordingLearnerSink {
+    impl crate::runtime_api::RuntimeTelemetrySink for RecordingLearnerSink {
         fn on_listener_started(
             &self,
-            _bind_addr: ripdpi_proxy_runtime_adapter::model::runtime_api::ListenerAddress,
+            _bind_addr: crate::runtime_api::ListenerAddress,
             _max_clients: usize,
             _group_count: usize,
         ) {
@@ -133,8 +133,8 @@ mod tests {
         let host = Some("example.com");
         let targets = [SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), 443)];
 
-        state.note_direct_path_tls_post_client_hello_failure(host, &targets);
-        state.note_direct_path_tcp_success(host, &targets, Some("tlsrec_split"));
+        state.control.direct_path().note_tls_post_client_hello_failure(host, &targets);
+        state.control.direct_path().note_tcp_success(host, &targets, Some("tlsrec_split"));
 
         assert!(
             sink.events().contains(&"TCP_POST_CLIENT_HELLO_FAILURE_TCP_OK"),

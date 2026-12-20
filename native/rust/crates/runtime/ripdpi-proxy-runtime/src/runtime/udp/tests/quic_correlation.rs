@@ -425,7 +425,7 @@ fn dpi24_unsent_lua_drop_initial_never_records_response_success() {
     let client = UdpSocket::bind("127.0.0.1:0").unwrap();
     client.set_read_timeout(Some(Duration::from_secs(1))).unwrap();
     let mut entry = flow_entry_for(upstream, target);
-    entry.lua_flow = state.new_lua_flow();
+    entry.lua_flow = state.desync.new_lua_flow();
     let (request, initial, retry) = rfc_packets(false);
     super::super::upstream_send::send_udp_flow_payload(&state, &mut entry, request, Instant::now(), None).unwrap();
     let mut wire = [0; 2048];

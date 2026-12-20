@@ -4,7 +4,6 @@ pub(in crate::runtime) mod desync;
 pub(in crate::runtime) mod failure;
 pub(in crate::runtime) mod geo;
 pub(in crate::runtime) mod payload;
-pub(super) mod ports;
 pub(in crate::runtime) mod response;
 pub(super) mod session;
 pub(in crate::runtime) mod types;

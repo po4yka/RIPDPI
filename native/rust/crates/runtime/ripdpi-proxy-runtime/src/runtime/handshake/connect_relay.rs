@@ -29,10 +29,10 @@ use super::ws_tunnel::{WsTunnelResult, run_ws_tunnel, run_ws_tunnel_with_seed};
 use crate::runtime::state::model::destination_routing::DestinationEgress;
 use crate::runtime::state::model::types::RuntimeConnectionRoute;
 use crate::runtime::state::model::types::RuntimeTransportProtocol;
+use crate::runtime_api::AttemptCorrelationId;
 use delay::maybe_delay_connect;
 use relay::{connect_after_ws_attempt, delayed_connect_relay, immediate_connect_relay};
 use reply::write_success_reply;
-use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
 use socks_delay::DelayConnect;
 use ws_fallback::run_ws_fallback_after_desync;
 use ws_first::{AlwaysWsOutcome, run_ws_always_first};
@@ -64,7 +64,7 @@ pub(super) fn connect_and_relay(
     attempt_token: Option<AttemptCorrelationId>,
     reply: SuccessReply,
 ) -> Result<(), ConnectRelayError> {
-    if !state.transparent_target_allowed(target) {
+    if !state.handshake.transparent_target_allowed(target) {
         return Err(ConnectRelayError::ruleset_denied("IPv6 is disabled for transparent proxy destinations"));
     }
     if let Some(reason) = super::forbidden_target_reason(client.peer()?, client.local_addr()?, target, state) {
@@ -143,19 +143,20 @@ where
     ConnectAfterWsAttempt:
         FnMut(&mut ClientStream, SocketAddr, &RuntimeState, Option<String>, Vec<u8>) -> Result<(), ConnectRelayError>,
 {
-    let destination_egress = state.destination_egress(target, host_hint.as_deref(), RuntimeTransportProtocol::Tcp);
+    let destination_egress =
+        state.routes.destination_egress(target, host_hint.as_deref(), RuntimeTransportProtocol::Tcp);
     if destination_egress == DestinationEgress::Block {
         return Err(ConnectRelayError::ruleset_denied("destination blocked by routing policy"));
     }
-    if state.owned_stack_required_for_transparent_target(
+    if state.control.direct_path().owned_stack_required_for_transparent_target(
         target,
         host_hint.as_deref(),
-        crate::runtime::state::learning::direct_path::now_millis(),
+        crate::feedback::now_millis(),
     ) {
         return Err(ConnectRelayError::owned_stack_required());
     }
-    let defer_ws_for_destination = destination_egress == DestinationEgress::Direct
-        || (host_hint.is_none() && state.destination_policy_may_need_host());
+    let defer_ws_for_destination =
+        destination_egress == DestinationEgress::Direct || (host_hint.is_none() && state.routes.may_need_host());
 
     if !matches!(reply, SuccessReply::PlainAddress)
         && !defer_ws_for_destination
@@ -196,7 +197,7 @@ where
             if matches!(reply, SuccessReply::PlainAddress)
                 || defer_ws_for_destination
                 || state.automatic_retries_paused()
-                || state.shutdown_requested() =>
+                || state.control.shutdown_requested() =>
         {
             Err(err)
         }

@@ -1,9 +1,27 @@
+use crate::feedback::{AdaptiveFeedback, DirectPath, RetryPacing, now_epoch_ms};
 use std::net::{Ipv4Addr, Ipv6Addr};
 use std::sync::mpsc::{self, RecvTimeoutError};
 use std::time::Instant;
 
-use super::*;
-use ripdpi_proxy_runtime_adapter::model::services::LearnedHostProbe;
+use crate::limits::ClientSlotGuard;
+use crate::ports::{PolicyLearningPort, PolicySelectionPort};
+use crate::runtime_api::{EmbeddedProxyControl, ListenerAddress, RuntimeTelemetrySink};
+use crate::sync::{Arc, AtomicUsize};
+use ripdpi_proxy_runtime_adapter::desync_platform::{OutboundSendError, OutboundSendOutcome};
+use ripdpi_proxy_runtime_adapter::failure::ClassifiedFailure;
+use ripdpi_proxy_runtime_adapter::model::config::{
+    NetworkReprobeSettings, ResponseFailureEvidenceSettings, WarmupProbeSettings,
+};
+use ripdpi_proxy_runtime_adapter::model::proxy_config::{NetworkReprobeTracker, NetworkSnapshot, ProxyRuntimeContext};
+use ripdpi_proxy_runtime_adapter::model::services::{
+    LearnedHostProbe, ReprobeResetHandle, ServicesStateHandle, reprobe_reset_handle,
+};
+use ripdpi_proxy_runtime_adapter::ws_bootstrap::{EncryptedDnsIpAnswers, ProxyDnsResolvers};
+use std::io;
+use std::net::{IpAddr, SocketAddr};
+use std::time::Duration;
+
+pub(super) const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(5);
 
 #[derive(Clone)]
 pub(super) struct ControlContext {
@@ -22,7 +40,46 @@ pub(super) struct ControlContext {
     local_lookups: Arc<AtomicUsize>,
 }
 
+pub(super) struct PolicyInputs<'a> {
+    pub(super) services: &'a ServicesStateHandle,
+    pub(super) telemetry: Option<&'a std::sync::Arc<dyn RuntimeTelemetrySink>>,
+    pub(super) runtime_context: Option<&'a ProxyRuntimeContext>,
+    pub(super) embedded: Option<&'a EmbeddedProxyControl>,
+}
+
 impl ControlContext {
+    pub(super) fn adaptive(&self) -> AdaptiveFeedback<'_> {
+        AdaptiveFeedback { services: &self.services }
+    }
+    pub(super) fn direct_path(&self) -> DirectPath<'_> {
+        DirectPath {
+            services: &self.services,
+            telemetry: self.telemetry.as_deref(),
+            runtime_context: self.runtime_context.as_ref(),
+            app_scope: self.app_scope.as_deref(),
+        }
+    }
+    pub(super) fn retry(&self) -> RetryPacing<'_> {
+        RetryPacing { services: &self.services, telemetry: self.telemetry.as_deref() }
+    }
+
+    pub(super) fn policy_inputs(&self) -> PolicyInputs<'_> {
+        PolicyInputs {
+            services: &self.services,
+            telemetry: self.telemetry.as_ref(),
+            runtime_context: self.runtime_context.as_ref(),
+            embedded: self.embedded.as_deref(),
+        }
+    }
+
+    pub(super) fn for_app(self, app_scope: Option<String>) -> Self {
+        Self { app_scope, ..self }
+    }
+
+    pub(super) fn for_background_probe(self) -> Self {
+        Self { reports_failures: false, ..self }
+    }
+
     pub(super) fn new(
         services: ServicesStateHandle,
         telemetry: Option<std::sync::Arc<dyn RuntimeTelemetrySink>>,
@@ -49,75 +106,40 @@ impl ControlContext {
         }
     }
 
-    pub(super) fn services(&self) -> &ServicesStateHandle {
-        &self.services
-    }
-
-    pub(super) fn telemetry(&self) -> Option<&std::sync::Arc<dyn RuntimeTelemetrySink>> {
-        self.telemetry.as_ref()
-    }
-
-    pub(super) fn runtime_context(&self) -> Option<&ProxyRuntimeContext> {
-        self.runtime_context.as_ref()
-    }
-
-    pub(super) fn app_scope(&self) -> Option<&str> {
-        self.app_scope.as_deref()
-    }
-
-    pub(super) fn embedded(&self) -> Option<&EmbeddedProxyControl> {
-        self.embedded.as_deref()
-    }
-}
-
-impl RuntimeState {
-    pub(in crate::runtime) fn with_app_scope(&self, app_scope: Option<String>) -> Self {
-        let mut state = self.clone();
-        state.control.app_scope = app_scope;
-        state
-    }
-
-    pub(in crate::runtime) fn for_background_probe(&self) -> Self {
-        let mut state = self.clone();
-        state.control.reports_failures = false;
-        state
-    }
-
     pub(in crate::runtime) fn reports_failures(&self) -> bool {
-        self.control.reports_failures
+        self.reports_failures
     }
 
     pub(in crate::runtime) fn network_reprobe_enabled(&self) -> bool {
-        self.control.network_reprobe_settings.enabled
+        self.network_reprobe_settings.enabled
     }
     pub(in crate::runtime) fn network_reprobe_protect_path(&self) -> Option<String> {
-        self.control.network_reprobe_settings.protect_path.clone()
+        self.network_reprobe_settings.protect_path.clone()
     }
-    pub(super) fn encrypted_dns_ip_answers_for_host(&self, host: &str) -> io::Result<RuntimeEncryptedDnsIpAnswers> {
+    pub(super) fn encrypted_dns_ip_answers_for_host(&self, host: &str) -> io::Result<EncryptedDnsIpAnswers> {
         self.require_public_name(host)?;
-        self.control
-            .evidence_dns_resolvers
+        self.evidence_dns_resolvers
             .for_host(
                 host,
-                self.control.runtime_context.as_ref(),
-                self.control.response_failure_evidence_settings.protect_path.as_deref(),
+                self.runtime_context.as_ref(),
+                self.response_failure_evidence_settings.protect_path.as_deref(),
                 self.current_network_snapshot(),
             )?
             .ipv4_answers(&|| self.shutdown_requested())
     }
     pub(in crate::runtime) fn shutdown_requested(&self) -> bool {
-        self.control
-            .embedded()
+        self.embedded
+            .as_deref()
             .map_or_else(crate::process::shutdown_requested, EmbeddedProxyControl::shutdown_requested)
     }
     pub(in crate::runtime) fn has_embedded_control(&self) -> bool {
-        self.control.embedded.is_some()
+        self.embedded.is_some()
     }
     pub(in crate::runtime) fn current_network_snapshot(&self) -> Option<NetworkSnapshot> {
-        self.control.embedded().and_then(EmbeddedProxyControl::current_network_snapshot)
+        self.embedded.as_deref().and_then(EmbeddedProxyControl::current_network_snapshot)
     }
     pub(in crate::runtime) fn should_reprobe_network(&self, snapshot: &NetworkSnapshot) -> bool {
-        self.control.reprobe_tracker.check_snapshot(snapshot)
+        self.reprobe_tracker.check_snapshot(snapshot)
     }
     pub(super) fn block_signal_confirmation_allowed(&self) -> bool {
         self.current_network_snapshot().is_none_or(|snapshot| snapshot.validated && !snapshot.captive_portal)
@@ -128,41 +150,36 @@ impl RuntimeState {
         protect_path: Option<&str>,
     ) -> io::Result<ripdpi_proxy_runtime_adapter::ws_bootstrap::ProxyHostLookup<'a>> {
         self.require_public_name(host)?;
-        self.control.dns_resolvers.for_host(
-            host,
-            self.control.runtime_context.as_ref(),
-            protect_path,
-            self.current_network_snapshot(),
-        )
+        self.dns_resolvers.for_host(host, self.runtime_context.as_ref(), protect_path, self.current_network_snapshot())
     }
 
     pub(in crate::runtime) fn warmup_probe_scheduler_enabled(&self) -> bool {
-        self.control.warmup_probe_settings.scheduler_enabled
+        self.warmup_probe_settings.scheduler_enabled
     }
     pub(in crate::runtime) fn warmup_probe_response_buffer_size(&self) -> usize {
-        self.control.warmup_probe_settings.response_buffer_size
+        self.warmup_probe_settings.response_buffer_size
     }
     pub(in crate::runtime) fn resolve_warmup_probe_host(&self, host: &str) -> io::Result<SocketAddr> {
-        let settings = &self.control.warmup_probe_settings;
+        let settings = &self.warmup_probe_settings;
         self.dns_lookup(host, settings.protect_path.as_deref())?.first_address(settings.ipv6_enabled, &|| false)
     }
     pub(in crate::runtime) fn warmup_runs_under_vpn(&self) -> bool {
-        self.control.warmup_probe_settings.protect_path.is_some()
+        self.warmup_probe_settings.protect_path.is_some()
     }
 
     pub(in crate::runtime) fn set_learned_host_probe(&self, probe: Option<&std::sync::Arc<dyn LearnedHostProbe>>) {
-        self.control.services.set_learned_host_probe(probe);
+        self.services.set_learned_host_probe(probe);
     }
 
     pub(in crate::runtime) fn clear_connection_cache(&self) -> usize {
-        PolicySelectionPort::clear_connection_cache(&self.control.services)
+        PolicySelectionPort::clear_connection_cache(&self.services)
     }
     pub(in crate::runtime) fn drain_autolearn_events(&self) {
-        let _ = PolicyLearningPort::drain_autolearn_events(&self.control.services);
+        let _ = PolicyLearningPort::drain_autolearn_events(&self.services);
     }
     pub(in crate::runtime) fn flush_autolearn_telemetry(&self) {
-        if let Some(telemetry) = &self.control.telemetry {
-            let autolearn = PolicyLearningPort::autolearn_state(&self.control.services);
+        if let Some(telemetry) = &self.telemetry {
+            let autolearn = PolicyLearningPort::autolearn_state(&self.services);
             telemetry.on_host_autolearn_state(
                 autolearn.enabled,
                 autolearn.learned_host_count,
@@ -171,7 +188,7 @@ impl RuntimeState {
                 autolearn.last_block_signal.as_deref(),
                 autolearn.last_block_provider.as_deref(),
             );
-            for event in PolicyLearningPort::drain_autolearn_events(&self.control.services) {
+            for event in PolicyLearningPort::drain_autolearn_events(&self.services) {
                 telemetry.on_host_autolearn_event(event.action, event.host.as_deref(), event.group_index);
             }
         } else {
@@ -179,21 +196,55 @@ impl RuntimeState {
         }
     }
     pub(in crate::runtime) fn flush_host_store(&self) {
-        PolicyLearningPort::flush_host_store(&self.control.services);
+        PolicyLearningPort::flush_host_store(&self.services);
     }
     pub(in crate::runtime) fn reprobe_reset_handle(&self) -> ReprobeResetHandle {
-        reprobe_reset_handle(&self.control.services)
+        reprobe_reset_handle(&self.services)
     }
 
-    pub(super) fn note_retry_paced(
+    pub(in crate::runtime) fn note_listener_started(
         &self,
-        target: SocketAddr,
-        group_index: usize,
-        reason: &'static str,
-        backoff_ms: u64,
+        bind_addr: ListenerAddress,
+        max_clients: usize,
+        group_count: usize,
     ) {
-        if let Some(telemetry) = &self.control.telemetry {
-            telemetry.on_retry_paced(target, group_index, reason, backoff_ms);
+        if let Some(telemetry) = self.telemetry.as_ref() {
+            telemetry.on_listener_started(bind_addr, max_clients, group_count);
+        }
+    }
+    pub(in crate::runtime) fn note_listener_stopped(&self) {
+        if let Some(telemetry) = self.telemetry.as_ref() {
+            telemetry.on_listener_stopped();
+        }
+    }
+    pub(in crate::runtime) fn note_client_slot_exhausted(&self) {
+        if let Some(telemetry) = self.telemetry.as_ref() {
+            telemetry.on_client_slot_exhausted();
+        }
+    }
+    pub(in crate::runtime) fn note_client_accepted(&self) {
+        if let Some(telemetry) = self.telemetry.as_ref() {
+            telemetry.on_client_accepted();
+        }
+    }
+    pub(in crate::runtime) fn note_client_finished(&self) {
+        if let Some(telemetry) = self.telemetry.as_ref() {
+            telemetry.on_client_finished();
+        }
+    }
+    pub(in crate::runtime) fn note_client_error(&self, error: &io::Error) {
+        if let Some(telemetry) = self.telemetry.as_ref() {
+            telemetry.on_client_error(error);
+        }
+    }
+    pub(in crate::runtime) fn note_ws_tunnel_escalation(&self, target: SocketAddr, dc: u8, success: bool) {
+        if let Some(telemetry) = self.telemetry.as_ref() {
+            telemetry.on_ws_tunnel_escalation(target, dc, success);
+        }
+    }
+    pub(in crate::runtime) fn note_ws_tunnel_fake_sni_active(&self, target: SocketAddr, dc: u8) {
+        if let Some(telemetry) = self.telemetry.as_ref() {
+            telemetry.on_ws_tunnel_fake_sni_active(target, dc);
         }
     }
     pub(in crate::runtime) fn note_route_selected(
@@ -203,17 +254,17 @@ impl RuntimeState {
         host: Option<&str>,
         reason: &'static str,
     ) {
-        if let Some(telemetry) = &self.control.telemetry {
+        if let Some(telemetry) = &self.telemetry {
             telemetry.on_route_selected(target, group_index, host, reason);
         }
     }
     pub(in crate::runtime) fn note_failure_classified(
         &self,
         target: SocketAddr,
-        failure: &RuntimeClassifiedFailure,
+        failure: &ClassifiedFailure,
         host: Option<&str>,
     ) {
-        if let Some(telemetry) = &self.control.telemetry {
+        if let Some(telemetry) = &self.telemetry {
             telemetry.on_failure_classified(target, failure, host);
         }
     }
@@ -225,7 +276,7 @@ impl RuntimeState {
         trigger: u32,
         host: Option<&str>,
     ) {
-        if let Some(telemetry) = &self.control.telemetry {
+        if let Some(telemetry) = &self.telemetry {
             telemetry.on_route_advanced(target, previous_group_index, next_group_index, trigger, host);
         }
     }
@@ -238,52 +289,52 @@ impl RuntimeState {
         host: Option<&str>,
         reason: &'static str,
     ) {
-        if let Some(telemetry) = &self.control.telemetry {
+        if let Some(telemetry) = &self.telemetry {
             telemetry.on_adaptive_override(target, group_index, trigger, failure_class, host, reason);
         }
     }
     pub(in crate::runtime) fn note_upstream_connected(&self, upstream_addr: SocketAddr, upstream_rtt_ms: Option<u64>) {
-        if let Some(telemetry) = &self.control.telemetry {
+        if let Some(telemetry) = &self.telemetry {
             telemetry.on_upstream_connected(upstream_addr, upstream_rtt_ms);
         }
     }
     pub(in crate::runtime) fn note_upstream_connect_failed(&self, addr: SocketAddr, rtt_ms: u64, kind: io::ErrorKind) {
-        if let Some(telemetry) = &self.control.telemetry {
+        if let Some(telemetry) = &self.telemetry {
             telemetry.on_upstream_connect_failed(addr, rtt_ms, kind);
         }
     }
     pub(in crate::runtime) fn note_upstream_socket_created(&self) {
-        if let Some(telemetry) = &self.control.telemetry {
+        if let Some(telemetry) = &self.telemetry {
             telemetry.on_upstream_socket_created();
         }
     }
     pub(in crate::runtime) fn note_upstream_protect_attempted(&self) {
-        if let Some(telemetry) = &self.control.telemetry {
+        if let Some(telemetry) = &self.telemetry {
             telemetry.on_upstream_protect_attempted();
         }
     }
     pub(in crate::runtime) fn note_upstream_protect_succeeded(&self) {
-        if let Some(telemetry) = &self.control.telemetry {
+        if let Some(telemetry) = &self.telemetry {
             telemetry.on_upstream_protect_succeeded();
         }
     }
     pub(in crate::runtime) fn note_upstream_protect_rejected(&self) {
-        if let Some(telemetry) = &self.control.telemetry {
+        if let Some(telemetry) = &self.telemetry {
             telemetry.on_upstream_protect_rejected();
         }
     }
     pub(in crate::runtime) fn note_upstream_protect_error(&self) {
-        if let Some(telemetry) = &self.control.telemetry {
+        if let Some(telemetry) = &self.telemetry {
             telemetry.on_upstream_protect_error();
         }
     }
     pub(in crate::runtime) fn note_upstream_application_bytes_forwarded(&self, bytes: u64, epoch_ms: u64) {
-        if let Some(telemetry) = &self.control.telemetry {
+        if let Some(telemetry) = &self.telemetry {
             telemetry.on_upstream_application_bytes_forwarded(bytes, epoch_ms);
         }
     }
     pub(in crate::runtime) fn note_application_traffic(&self, sent: u64, received: u64) {
-        if let Some(telemetry) = &self.control.telemetry {
+        if let Some(telemetry) = &self.telemetry {
             telemetry.on_application_traffic(sent, received);
         }
     }
@@ -305,12 +356,12 @@ impl RuntimeState {
         status: &'static str,
         reason: &'static str,
     ) {
-        if let Some(telemetry) = &self.control.telemetry {
+        if let Some(telemetry) = &self.telemetry {
             telemetry.on_quic_migration_status(target, status, reason);
         }
     }
     pub(in crate::runtime) fn note_tls_handshake_completed(&self, target: SocketAddr, elapsed_ms: u64) {
-        if let Some(telemetry) = &self.control.telemetry {
+        if let Some(telemetry) = &self.telemetry {
             telemetry.on_tls_handshake_completed(target, elapsed_ms);
         }
     }
@@ -330,10 +381,10 @@ fn is_private_name(host: &str) -> bool {
             .any(|zone| in_zone(host, zone))
 }
 
-impl RuntimeState {
+impl ControlContext {
     fn uses_selected_network_dns(&self) -> bool {
         cfg!(target_os = "android")
-            || self.control.embedded().is_some_and(|control| control.local_name_resolver().is_some())
+            || self.embedded.as_deref().is_some_and(|control| control.local_name_resolver().is_some())
     }
 
     pub(super) fn require_public_name(&self, host: &str) -> io::Result<()> {
@@ -381,8 +432,8 @@ impl RuntimeState {
     }
 
     fn lookup_on_selected_network(&self, host: &str, ipv6: bool, cancelled: &dyn Fn() -> bool) -> Option<Vec<IpAddr>> {
-        let resolver = self.control.embedded()?.local_name_resolver()?;
-        let slot = ClientSlotGuard::acquire(self.control.local_lookups.clone(), 4)?;
+        let resolver = self.embedded.as_deref()?.local_name_resolver()?;
+        let slot = ClientSlotGuard::acquire(self.local_lookups.clone(), 4)?;
         let (tx, rx) = mpsc::sync_channel(1);
         let host = host.to_owned();
         let deadline = Instant::now() + HANDSHAKE_TIMEOUT;
@@ -415,7 +466,8 @@ impl RuntimeState {
 #[cfg(all(test, not(feature = "loom")))]
 mod tests {
     use super::*;
-    use crate::runtime::state::{EmbeddedProxyControl, RuntimeConfig};
+    use crate::runtime::state::RuntimeState;
+    use ripdpi_proxy_runtime_adapter::model::config::RuntimeConfig;
     use std::sync::Arc;
 
     #[test]
@@ -451,8 +503,8 @@ mod tests {
         assert_eq!(state.resolve_udp_name_with_cancel("printer", &|| false).unwrap().ip(), expected);
         assert!(state.resolve_udp_name_with_cancel("absent.HOME.ARPA.", &|| false).is_none());
         assert_eq!(visits.load(Ordering::Relaxed), 3);
-        assert!(state.dns_lookup("printer", None).is_err());
-        assert!(state.encrypted_dns_ip_answers_for_host("absent.HOME.ARPA.").is_err());
+        assert!(state.control.dns_lookup("printer", None).is_err());
+        assert!(state.control.encrypted_dns_ip_answers_for_host("absent.HOME.ARPA.").is_err());
         assert!(state.check_remote_domain_policy("printer", 80).is_err());
         assert_eq!(
             state.resolve_udp_name_with_cancel("printer.localhost.", &|| false).unwrap().ip(),

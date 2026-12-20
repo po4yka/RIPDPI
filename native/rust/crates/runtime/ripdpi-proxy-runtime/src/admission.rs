@@ -1,7 +1,13 @@
-use super::*;
+use super::limits::ClientSlotGuard;
+use crate::sync::{Arc, AtomicUsize};
+use ripdpi_proxy_runtime_adapter::model::config::ListenerSettings;
+use ripdpi_ws_transport_port::ClientStream;
+use std::collections::BTreeMap;
+use std::io;
+use std::net::{IpAddr, SocketAddr, TcpStream, UdpSocket};
 
 #[derive(Clone)]
-pub(super) struct ListenerContext {
+pub(crate) struct ListenerContext {
     settings: ListenerSettings,
     binding: Option<ListenerBinding>,
     active_clients: Arc<AtomicUsize>,
@@ -10,7 +16,7 @@ pub(super) struct ListenerContext {
 }
 
 impl ListenerContext {
-    pub(super) fn new(settings: ListenerSettings) -> Self {
+    pub(crate) fn new(settings: ListenerSettings) -> Self {
         Self {
             settings,
             binding: None,
@@ -52,7 +58,7 @@ struct ActiveSocketRegistryState {
 }
 
 #[derive(Clone, Default)]
-pub(in crate::runtime) struct ActiveSocketRegistry {
+pub(crate) struct ActiveSocketRegistry {
     inner: std::sync::Arc<std::sync::Mutex<ActiveSocketRegistryState>>,
 }
 
@@ -80,7 +86,7 @@ impl ActiveSocketRegistry {
     }
 }
 
-pub(in crate::runtime) struct ActiveSocketGuard {
+pub(crate) struct ActiveSocketGuard {
     id: u64,
     registry: ActiveSocketRegistry,
 }
@@ -92,25 +98,25 @@ impl Drop for ActiveSocketGuard {
     }
 }
 
-impl RuntimeState {
-    pub(in crate::runtime) fn set_listener_binding(&mut self, addr: SocketAddr, ipv6_only: bool) {
-        self.listener.binding = Some(ListenerBinding::Tcp { addr, ipv6_only });
+impl ListenerContext {
+    pub(crate) fn set_tcp_binding(&mut self, addr: SocketAddr, ipv6_only: bool) {
+        self.binding = Some(ListenerBinding::Tcp { addr, ipv6_only });
     }
-    pub(in crate::runtime) fn set_unix_listener_binding(&mut self) {
-        self.listener.binding = Some(ListenerBinding::Unix);
+    pub(crate) fn set_unix_binding(&mut self) {
+        self.binding = Some(ListenerBinding::Unix);
     }
-    pub(super) fn listener_is_unix(&self) -> bool {
-        matches!(self.listener.binding, Some(ListenerBinding::Unix))
+    pub(crate) fn is_unix(&self) -> bool {
+        matches!(self.binding, Some(ListenerBinding::Unix))
     }
-    fn listener_bound_to_loopback(&self) -> bool {
-        match self.listener.binding {
+    fn bound_to_loopback(&self) -> bool {
+        match self.binding {
             Some(ListenerBinding::Unix) => true,
             Some(ListenerBinding::Tcp { addr, .. }) => addr.ip().to_canonical().is_loopback(),
-            None => self.listener.settings.bind_addr.ip().to_canonical().is_loopback(),
+            None => self.settings.bind_addr.ip().to_canonical().is_loopback(),
         }
     }
-    pub(in crate::runtime) fn listener_covers_target(&self, local: SocketAddr, target: SocketAddr) -> bool {
-        let (bind_addr, ipv6_only) = match self.listener.binding {
+    pub(crate) fn covers_target(&self, local: SocketAddr, target: SocketAddr) -> bool {
+        let (bind_addr, ipv6_only) = match self.binding {
             Some(ListenerBinding::Tcp { addr, ipv6_only }) => (addr, ipv6_only),
             Some(ListenerBinding::Unix) => return false,
             None => (local, false),
@@ -132,99 +138,58 @@ impl RuntimeState {
         }
         bind_ip.is_unspecified() && is_local_address(target)
     }
-    pub(in crate::runtime) fn reject_listener_target(&self, target: SocketAddr) -> io::Result<()> {
-        let local = match self.listener.binding {
+    pub(crate) fn reject_listener_target(&self, target: SocketAddr) -> io::Result<()> {
+        let local = match self.binding {
             Some(ListenerBinding::Tcp { addr, .. }) => addr,
             Some(ListenerBinding::Unix) => return Ok(()),
-            None => self.listener.settings.bind_addr,
+            None => self.settings.bind_addr,
         };
-        if self.listener_covers_target(local, target) {
+        if self.covers_target(local, target) {
             return Err(io::Error::new(io::ErrorKind::PermissionDenied, "proxy target is the proxy listener itself"));
         }
         Ok(())
     }
-    pub(super) fn listener_is_private_endpoint(&self) -> bool {
-        self.listener_bound_to_loopback() && (self.listener_is_unix() || self.listener.settings.bind_addr.port() == 0)
+    pub(crate) fn is_private_endpoint(&self) -> bool {
+        self.bound_to_loopback() && (self.is_unix() || self.settings.bind_addr.port() == 0)
     }
-    pub(in crate::runtime) fn listener_client_capacity(&self) -> usize {
-        self.listener.settings.client_capacity
+    pub(crate) fn client_capacity(&self) -> usize {
+        self.settings.client_capacity
     }
-    pub(in crate::runtime) fn listener_route_group_count(&self) -> usize {
-        self.listener.settings.route_group_count
+    pub(crate) fn route_group_count(&self) -> usize {
+        self.settings.route_group_count
     }
-    pub(in crate::runtime) fn acquire_client_slot(&self, client_capacity: usize) -> Option<ClientSlotGuard> {
-        ClientSlotGuard::acquire(self.listener.active_clients.clone(), client_capacity)
+    pub(crate) fn acquire_client_slot(&self, client_capacity: usize) -> Option<ClientSlotGuard> {
+        ClientSlotGuard::acquire(self.active_clients.clone(), client_capacity)
     }
-    pub(in crate::runtime) fn register_active_client_socket(
-        &self,
-        socket: &ClientStream,
-    ) -> io::Result<ActiveSocketGuard> {
-        self.listener.active_tcp_sockets.register(socket.try_clone()?)
+    pub(crate) fn register_active_client_socket(&self, socket: &ClientStream) -> io::Result<ActiveSocketGuard> {
+        self.active_tcp_sockets.register(socket.try_clone()?)
     }
-    pub(in crate::runtime) fn register_active_tcp_socket(&self, socket: &TcpStream) -> io::Result<ActiveSocketGuard> {
-        self.listener.active_tcp_sockets.register(ClientStream::Tcp(socket.try_clone()?))
+    pub(crate) fn register_active_tcp_socket(&self, socket: &TcpStream) -> io::Result<ActiveSocketGuard> {
+        self.active_tcp_sockets.register(ClientStream::Tcp(socket.try_clone()?))
     }
     /// Keeps the upstream half cancellable while a connection handler owns it.
     /// The registry stores only duplicated descriptors, never endpoint data.
-    pub(in crate::runtime) fn register_active_upstream_tcp_socket(
-        &self,
-        socket: &TcpStream,
-    ) -> io::Result<ActiveSocketGuard> {
-        self.listener.active_upstream_tcp_sockets.register(ClientStream::Tcp(socket.try_clone()?))
+    pub(crate) fn register_active_upstream_tcp_socket(&self, socket: &TcpStream) -> io::Result<ActiveSocketGuard> {
+        self.active_upstream_tcp_sockets.register(ClientStream::Tcp(socket.try_clone()?))
     }
-    pub(in crate::runtime) fn shutdown_active_tcp_sockets(&self) {
-        self.listener.active_tcp_sockets.shutdown_all();
-        self.listener.active_upstream_tcp_sockets.shutdown_all();
+    pub(crate) fn shutdown_active_tcp_sockets(&self) {
+        self.active_tcp_sockets.shutdown_all();
+        self.active_upstream_tcp_sockets.shutdown_all();
     }
 
     #[cfg(test)]
-    pub(in crate::runtime) fn active_upstream_socket_count(&self) -> usize {
-        self.listener.active_upstream_tcp_sockets.len()
-    }
-    pub(in crate::runtime) fn note_listener_started(
-        &self,
-        bind_addr: ListenerAddress,
-        max_clients: usize,
-        group_count: usize,
-    ) {
-        if let Some(telemetry) = self.control.telemetry() {
-            telemetry.on_listener_started(bind_addr, max_clients, group_count);
-        }
-    }
-    pub(in crate::runtime) fn note_listener_stopped(&self) {
-        if let Some(telemetry) = self.control.telemetry() {
-            telemetry.on_listener_stopped();
-        }
-    }
-    pub(in crate::runtime) fn note_client_slot_exhausted(&self) {
-        if let Some(telemetry) = self.control.telemetry() {
-            telemetry.on_client_slot_exhausted();
-        }
-    }
-    pub(in crate::runtime) fn note_client_accepted(&self) {
-        if let Some(telemetry) = self.control.telemetry() {
-            telemetry.on_client_accepted();
-        }
-    }
-    pub(in crate::runtime) fn note_client_finished(&self) {
-        if let Some(telemetry) = self.control.telemetry() {
-            telemetry.on_client_finished();
-        }
-    }
-    pub(in crate::runtime) fn note_client_error(&self, error: &io::Error) {
-        if let Some(telemetry) = self.control.telemetry() {
-            telemetry.on_client_error(error);
-        }
+    pub(crate) fn active_upstream_socket_count(&self) -> usize {
+        self.active_upstream_tcp_sockets.len()
     }
 }
 
-pub(in crate::runtime) fn close_rejected_client(client: &ClientStream) {
+pub(crate) fn close_rejected_client(client: &ClientStream) {
     if let ClientStream::Tcp(tcp) = client {
         ripdpi_proxy_runtime_adapter::platform::listener::close_rejected_client(tcp);
     }
 }
 
-pub(in crate::runtime) fn is_device_local_target_for(peer_ip: IpAddr, target_ip: IpAddr) -> bool {
+pub(crate) fn is_device_local_target_for(peer_ip: IpAddr, target_ip: IpAddr) -> bool {
     if peer_ip.to_canonical().is_loopback() {
         return false;
     }
@@ -243,7 +208,8 @@ mod tests {
     use ripdpi_proxy_runtime_adapter::model::config::RuntimeConfig;
     use socket2::{Domain, Protocol, SockAddr, Socket, Type};
 
-    use super::RuntimeState;
+    use super::ListenerContext;
+    use ripdpi_proxy_runtime_adapter::model::config::listener_settings;
 
     #[test]
     fn actual_mapped_listener_has_loopback_identity() {
@@ -257,47 +223,47 @@ mod tests {
             .expect("read actual listener binding");
         let mut config = RuntimeConfig::default();
         config.network.listen.listen_ip = std::net::Ipv6Addr::UNSPECIFIED.into();
-        let mut state = RuntimeState::test(config);
-        state.set_listener_binding(addr, ipv6_only);
+        let mut admission = ListenerContext::new(listener_settings(&config));
+        admission.set_tcp_binding(addr, ipv6_only);
 
-        assert!(state.listener_bound_to_loopback(), "actual mapped bind is a loopback identity");
+        assert!(admission.bound_to_loopback(), "actual mapped bind is a loopback identity");
     }
 
     #[test]
     fn unix_listener_has_no_ip_endpoint_to_loop_back_to() {
-        let mut state = RuntimeState::test(RuntimeConfig::default());
-        let configured = state.listener.settings.bind_addr;
-        assert!(state.reject_listener_target(configured).is_err(), "a TCP listener rejects its own address");
+        let mut admission = ListenerContext::new(listener_settings(&RuntimeConfig::default()));
+        let configured = admission.settings.bind_addr;
+        assert!(admission.reject_listener_target(configured).is_err(), "a TCP listener rejects its own address");
 
-        state.set_unix_listener_binding();
+        admission.set_unix_binding();
 
-        assert!(state.reject_listener_target(configured).is_ok());
-        assert!(state.listener_bound_to_loopback());
+        assert!(admission.reject_listener_target(configured).is_ok());
+        assert!(admission.bound_to_loopback());
     }
 
     #[test]
     fn exact_scoped_listener_keeps_interface_zones_distinct() {
         let ip = "fe80::1".parse().expect("link-local address");
         let local = SocketAddr::V6(SocketAddrV6::new(ip, 1080, 0, 42));
-        let mut state = RuntimeState::test(RuntimeConfig::default());
-        state.set_listener_binding(local, true);
+        let mut admission = ListenerContext::new(listener_settings(&RuntimeConfig::default()));
+        admission.set_tcp_binding(local, true);
 
         let same_zone = SocketAddr::V6(SocketAddrV6::new(ip, 1080, 123, 42));
         let other_zone = SocketAddr::V6(SocketAddrV6::new(ip, 1080, 0, 43));
-        assert!(state.listener_covers_target(local, same_zone), "flow info does not select another listener");
-        assert!(!state.listener_covers_target(local, other_zone), "another interface is a separate endpoint");
+        assert!(admission.covers_target(local, same_zone), "flow info does not select another listener");
+        assert!(!admission.covers_target(local, other_zone), "another interface is a separate endpoint");
     }
 
     #[test]
     fn forced_shutdown_closes_tracked_upstream_socket() {
-        let state = RuntimeState::test(RuntimeConfig::default());
+        let admission = ListenerContext::new(listener_settings(&RuntimeConfig::default()));
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("bind upstream pair");
         let mut peer = TcpStream::connect(listener.local_addr().expect("listener address")).expect("connect peer");
         let (upstream, _) = listener.accept().expect("accept upstream");
-        let _guard = state.register_active_upstream_tcp_socket(&upstream).expect("register upstream");
+        let _guard = admission.register_active_upstream_tcp_socket(&upstream).expect("register upstream");
 
-        assert_eq!(state.active_upstream_socket_count(), 1);
-        state.shutdown_active_tcp_sockets();
+        assert_eq!(admission.active_upstream_socket_count(), 1);
+        admission.shutdown_active_tcp_sockets();
 
         peer.set_read_timeout(Some(Duration::from_secs(1))).expect("set peer timeout");
         let mut byte = [0_u8; 1];

@@ -47,28 +47,28 @@ pub(super) fn handle_first_response(
         }))),
         FirstResponse::Forward(bytes, server_ttl) => {
             if let Some(start) = context.tls_send_start {
-                context.state.note_tls_handshake_completed(context.target, start.elapsed().as_millis() as u64);
+                context.state.control.note_tls_handshake_completed(context.target, start.elapsed().as_millis() as u64);
             }
             let has_inbound_payload = session_state.observe_first_response_payload(&bytes);
             client.write_all(&bytes)?;
-            context.state.note_application_traffic(0, bytes.len() as u64);
+            context.state.control.note_application_traffic(0, bytes.len() as u64);
             if has_inbound_payload {
                 session_state.accept_first_response(server_ttl);
-                context.state.note_evolver_answered(session_state.evolution_attempt);
+                context.state.control.adaptive().note_evolver_answered(session_state.evolution_attempt);
             }
             Ok(FirstResponseDecision::Complete)
         }
         FirstResponse::Neutral(bytes) => {
             session_state.neutral_first_response();
-            context.state.discard_evolver_attempt(session_state.evolution_attempt);
+            context.state.control.adaptive().discard_evolver_attempt(session_state.evolution_attempt);
             session_state.observe_retry_response_payload(&bytes);
             client.write_all(&bytes)?;
-            context.state.note_application_traffic(0, bytes.len() as u64);
+            context.state.control.note_application_traffic(0, bytes.len() as u64);
             Ok(FirstResponseDecision::Complete)
         }
         FirstResponse::NoData => {
             session_state.neutral_first_response();
-            context.state.discard_evolver_attempt(session_state.evolution_attempt);
+            context.state.control.adaptive().discard_evolver_attempt(session_state.evolution_attempt);
             Ok(FirstResponseDecision::Complete)
         }
         FirstResponse::Failure { failure, response_bytes } => {
@@ -80,15 +80,15 @@ pub(super) fn handle_first_response(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ports::AdaptiveHintPort;
     use crate::runtime::relay::execution::{RelayResultContext, record_relay_result};
     use crate::runtime::routing::select_route;
     use crate::runtime::state::model::config::RuntimeConfig;
     use crate::runtime::state::model::payload::RUNTIME_DEFAULT_FAKE_TLS;
     use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
+    use crate::runtime_api::{ListenerAddress, RuntimeTelemetrySink};
     use ripdpi_proxy_runtime_adapter::desync_platform::EvolutionHintContext;
     use ripdpi_proxy_runtime_adapter::model::config::{DETECT_TLS_ALERT, DesyncGroup};
-    use ripdpi_proxy_runtime_adapter::model::ports::AdaptiveHintPort;
-    use ripdpi_proxy_runtime_adapter::model::runtime_api::{ListenerAddress, RuntimeTelemetrySink};
     use std::io::Read;
     use std::net::{Ipv4Addr, TcpListener};
 
@@ -182,10 +182,10 @@ mod tests {
             app.read_exact(&mut bytes).expect("forwarded closure");
             assert_eq!(bytes, response);
             assert_eq!(resolve(Some(canceled)).hints.split_offset_base, None);
-            state.note_evolver_success(Some(canceled));
-            state.note_evolver_success(Some(canceled));
+            state.control.adaptive().note_evolver_success(Some(canceled));
+            state.control.adaptive().note_evolver_success(Some(canceled));
             assert_eq!(resolve(Some(other)).hints.split_offset_base, expected_hint);
-            state.note_evolver_success(Some(other));
+            state.control.adaptive().note_evolver_success(Some(other));
             assert_eq!(resolve(Some(other)).hints.split_offset_base, None);
             assert!(!session.into_relay_session().permits_success(), "late relay completion must stay neutral");
         }
@@ -227,7 +227,7 @@ mod tests {
             let selected = || select_route(&state, target, None, None, true).expect("next route").group_index;
             assert_eq!(selected(), 0, "an open relay cannot commit a strategy");
             let context = || RelayResultContext {
-                relay_timeouts: state.relay_timeouts(1).expect("timeouts"),
+                relay_timeouts: state.relay.timeouts(1).expect("timeouts"),
                 target,
                 route: &route,
                 success_host: None,
@@ -294,7 +294,7 @@ mod tests {
                 &Ok(relay_session),
                 &state,
                 RelayResultContext {
-                    relay_timeouts: state.relay_timeouts(1).expect("timeouts"),
+                    relay_timeouts: state.relay.timeouts(1).expect("timeouts"),
                     target,
                     route: &route,
                     success_host: None,

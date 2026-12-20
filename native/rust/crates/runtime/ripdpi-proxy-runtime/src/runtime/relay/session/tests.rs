@@ -79,8 +79,8 @@ fn an_overlapping_attempt_claims_fake_feedback_once_with_the_observed_ttl() {
 
 #[test]
 fn neutral_evolution_response_closes_only_its_delayed_receipt() {
+    use crate::ports::AdaptiveHintPort;
     use crate::runtime::state::model::config::RuntimeConfig;
-    use ripdpi_proxy_runtime_adapter::model::ports::AdaptiveHintPort;
     let mut config = RuntimeConfig::default();
     config.adaptive.strategy_evolution = true;
     config.adaptive.evolution_epsilon_permil = 0;
@@ -116,7 +116,7 @@ fn neutral_evolution_response_closes_only_its_delayed_receipt() {
     assert!(!shared.snapshot().unwrap().permits_success());
     assert_eq!(resolve(Some(canceled)).hints.split_offset_base, None);
     assert_eq!(resolve(Some(other)).hints.split_offset_base, expected_hint);
-    state.note_evolver_success(Some(canceled));
-    state.note_evolver_success(Some(other));
+    state.control.adaptive().note_evolver_success(Some(canceled));
+    state.control.adaptive().note_evolver_success(Some(other));
     assert_eq!(resolve(Some(other)).hints.split_offset_base, None);
 }

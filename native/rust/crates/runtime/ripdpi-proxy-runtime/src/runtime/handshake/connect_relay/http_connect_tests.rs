@@ -223,9 +223,9 @@ impl ripdpi_ws_transport_port::PreparedWsTunnel for LoopbackConnected {
 
 #[test]
 fn http_ws_connect_establishes_the_port_before_success_and_relays_the_validated_seed() {
+    use crate::runtime_api::EmbeddedProxyControl;
     use local_network_fixture::{FixtureConfig, FixtureStack};
     use ripdpi_proxy_runtime_adapter::model::config::WsTunnelMode;
-    use ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl;
     use std::sync::Arc;
     let fixture = FixtureStack::start(FixtureConfig {
         tcp_echo_port: 0,

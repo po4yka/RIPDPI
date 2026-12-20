@@ -23,7 +23,8 @@ pub(in crate::runtime::routing) fn connect_target_candidates_via_group(
     acquire_cap_slot: bool,
     egress: DestinationEgress,
 ) -> Result<(TcpStream, Option<ripdpi_session_limit::ExitIpSessionGuard>), ConnectAttemptError> {
-    let policy = state.route_connect_policy(group_index, payload, allow_tfo, egress).ok_or_else(missing_group_error)?;
+    let policy =
+        state.routes.connect_policy(group_index, payload, allow_tfo, egress).ok_or_else(missing_group_error)?;
     connect_target_candidates_with_policy(targets, logical_target, state, group_index, &policy, acquire_cap_slot)
 }
 
@@ -47,7 +48,7 @@ pub(in crate::runtime) fn connect_target_candidates_with_policy(
     let acquire_cap_slot = acquire_cap_slot && policy.upstream_socks_addr.is_none();
     let connect = |candidate| {
         let (stream, started) = connect_target_via_group_with_policy(candidate, logical_target, state, policy, None)?;
-        state.note_connected_domain_candidate(candidate, false);
+        state.handshake.note_connected_domain_candidate(candidate, false);
         record_connect_telemetry(state, &stream, candidate, group_index, started);
         Ok(stream)
     };
@@ -58,7 +59,7 @@ pub(in crate::runtime) fn connect_target_candidates_with_policy(
         // is already at cap, skip to the next candidate rather than opening
         // another concurrent session to it.
         let guard = if acquire_cap_slot {
-            match state.try_acquire_exit_session(candidate.ip()) {
+            match state.limits.try_acquire_exit_session(candidate.ip()) {
                 Some(guard) => Some(guard),
                 None => {
                     any_capped = true;
@@ -77,7 +78,7 @@ pub(in crate::runtime) fn connect_target_candidates_with_policy(
             Ok(stream) => return Ok((stream, guard)),
             Err(err) => {
                 last_error = Some(err); // guard drops here -> slot freed for the failed candidate
-                if state.shutdown_requested() || state.automatic_retries_paused() {
+                if state.control.shutdown_requested() || state.automatic_retries_paused() {
                     // Each additional candidate can consume a full connect timeout.
                     break;
                 }
@@ -114,7 +115,7 @@ fn connect_target_via_group_with_policy(
     race_cancelled: Option<&dyn Fn() -> bool>,
 ) -> Result<(TcpStream, Instant), ConnectAttemptError> {
     for endpoint in std::iter::once(target).chain(policy.upstream_socks_addr) {
-        state.reject_listener_target(endpoint).map_err(|source| ConnectAttemptError {
+        state.listener.reject_listener_target(endpoint).map_err(|source| ConnectAttemptError {
             source,
             tcp_total_retransmissions: None,
             tcp_fast_open_enabled: false,
@@ -146,21 +147,22 @@ fn connect_target_via_group_with_policy(
             policy.connect_timeout,
             policy.pre_connect_rcvbuf,
             state,
-            &|| state.shutdown_requested() || race_cancelled.is_some_and(|cancel| cancel()),
+            &|| state.control.shutdown_requested() || race_cancelled.is_some_and(|cancel| cancel()),
         )
     };
     let stream = match connect_result {
         Ok(stream) => stream,
         Err(err) => {
-            if race_cancelled.is_some_and(|cancel| cancel()) || err.is_local_failure(state.shutdown_requested()) {
+            if race_cancelled.is_some_and(|cancel| cancel()) || err.is_local_failure(state.control.shutdown_requested())
+            {
                 return Err(err);
             }
             // Emit failure-path timing symmetrically with the success-path
             // `record_connect_telemetry` path so QualityWindow sees both arms.
             let rtt_ms = started.elapsed().as_millis() as u64;
             let kind = err.source.kind();
-            state.note_candidate_upstream_connect_failed(target, logical_target, kind);
-            state.note_upstream_connect_failed(target, rtt_ms, kind);
+            state.limits.note_candidate_upstream_connect_failed(target, logical_target, kind);
+            state.control.note_upstream_connect_failed(target, rtt_ms, kind);
             return Err(err);
         }
     };
@@ -168,8 +170,8 @@ fn connect_target_via_group_with_policy(
     if let Err(err) = apply_group_socket_options(&stream, policy) {
         let rtt_ms = started.elapsed().as_millis() as u64;
         let kind = err.source.kind();
-        state.note_candidate_upstream_connect_failed(target, logical_target, kind);
-        state.note_upstream_connect_failed(target, rtt_ms, kind);
+        state.limits.note_candidate_upstream_connect_failed(target, logical_target, kind);
+        state.control.note_upstream_connect_failed(target, rtt_ms, kind);
         return Err(err);
     }
     bound_deferred_first_write(&stream, policy.connect_timeout);
@@ -247,11 +249,11 @@ mod exit_ip_cap_wiring_tests {
         )
         .expect("connect candidate");
         assert!(guard.is_some(), "acquire_cap_slot=true must yield a slot guard on a clear path");
-        assert_eq!(state.active_exit_sessions(exit_ip), 1, "an acquired slot must be counted in-flight");
+        assert_eq!(state.limits.active_exit_sessions(exit_ip), 1, "an acquired slot must be counted in-flight");
 
         // Dropping the guard (end of relay session) frees the slot.
         drop(guard);
-        assert_eq!(state.active_exit_sessions(exit_ip), 0, "dropping the guard frees the slot");
+        assert_eq!(state.limits.active_exit_sessions(exit_ip), 0, "dropping the guard frees the slot");
 
         drop(stream);
         release_tx.send(()).expect("release accept thread");
@@ -270,10 +272,10 @@ mod exit_ip_cap_wiring_tests {
 
         // Saturate candidate A's exit IP at the default cap so every slot is taken.
         let held: Vec<_> = (0..DEFAULT_EXIT_IP_SESSION_CAP)
-            .map(|_| state.try_acquire_exit_session(addr_a.ip()).expect("pre-acquire A slot"))
+            .map(|_| state.limits.try_acquire_exit_session(addr_a.ip()).expect("pre-acquire A slot"))
             .collect();
-        assert_eq!(state.active_exit_sessions(addr_a.ip()), DEFAULT_EXIT_IP_SESSION_CAP);
-        assert!(state.try_acquire_exit_session(addr_a.ip()).is_none(), "candidate A must be at cap");
+        assert_eq!(state.limits.active_exit_sessions(addr_a.ip()), DEFAULT_EXIT_IP_SESSION_CAP);
+        assert!(state.limits.try_acquire_exit_session(addr_a.ip()).is_none(), "candidate A must be at cap");
 
         // A is first in the candidate list but at cap, so the loop must skip it
         // and connect to B instead, holding a slot on B.
@@ -290,9 +292,9 @@ mod exit_ip_cap_wiring_tests {
         .expect("connect prefers alternate candidate");
         assert_eq!(stream.peer_addr().expect("peer addr"), addr_b, "must connect to the alternate candidate B");
         assert!(guard.is_some(), "a slot must be held on the alternate candidate");
-        assert_eq!(state.active_exit_sessions(addr_b.ip()), 1, "the slot is counted for candidate B");
+        assert_eq!(state.limits.active_exit_sessions(addr_b.ip()), 1, "the slot is counted for candidate B");
         // Candidate A's count is unchanged (no new session opened to it).
-        assert_eq!(state.active_exit_sessions(addr_a.ip()), DEFAULT_EXIT_IP_SESSION_CAP);
+        assert_eq!(state.limits.active_exit_sessions(addr_a.ip()), DEFAULT_EXIT_IP_SESSION_CAP);
 
         drop(guard);
         drop(held);
@@ -313,9 +315,9 @@ mod exit_ip_cap_wiring_tests {
 
         // Saturate the only candidate's exit IP at the default cap.
         let held: Vec<_> = (0..DEFAULT_EXIT_IP_SESSION_CAP)
-            .map(|_| state.try_acquire_exit_session(exit_ip).expect("pre-acquire slot"))
+            .map(|_| state.limits.try_acquire_exit_session(exit_ip).expect("pre-acquire slot"))
             .collect();
-        assert!(state.try_acquire_exit_session(exit_ip).is_none(), "candidate must be at cap");
+        assert!(state.limits.try_acquire_exit_session(exit_ip).is_none(), "candidate must be at cap");
 
         let (stream, guard) = connect_target_candidates_via_group(
             &[addr],
@@ -331,7 +333,7 @@ mod exit_ip_cap_wiring_tests {
         assert!(guard.is_none(), "the advisory-fallback connection must NOT hold a slot");
         // The count is unchanged: the fallback did not open a counted session.
         assert_eq!(
-            state.active_exit_sessions(exit_ip),
+            state.limits.active_exit_sessions(exit_ip),
             DEFAULT_EXIT_IP_SESSION_CAP,
             "advisory fallback must not push the count past the cap",
         );
@@ -356,7 +358,7 @@ mod exit_ip_cap_wiring_tests {
         let state = state_with_one_group();
 
         let held: Vec<_> = (0..DEFAULT_EXIT_IP_SESSION_CAP)
-            .map(|_| state.try_acquire_exit_session(addr_a.ip()).expect("pre-acquire A slot"))
+            .map(|_| state.limits.try_acquire_exit_session(addr_a.ip()).expect("pre-acquire A slot"))
             .collect();
 
         let result = connect_target_candidates_via_group(
@@ -371,7 +373,7 @@ mod exit_ip_cap_wiring_tests {
         );
         assert!(result.is_err(), "a real connect error must propagate, not be masked by an at-cap sibling candidate");
         // B's failed attempt must not leak a slot.
-        assert_eq!(state.active_exit_sessions(addr_b.ip()), 0, "a failed connect frees its slot");
+        assert_eq!(state.limits.active_exit_sessions(addr_b.ip()), 0, "a failed connect frees its slot");
 
         drop(held);
     }
@@ -431,9 +433,9 @@ mod exit_ip_cap_wiring_tests {
         assert_eq!(peers.len(), flows);
         assert!(connections.iter().all(|(_, guard)| guard.is_none()), "upstream destinations are not direct peers");
         for octet in 1..=flows as u8 {
-            assert_eq!(state.active_exit_sessions(IpAddr::V4(Ipv4Addr::new(198, 51, 100, octet))), 0);
+            assert_eq!(state.limits.active_exit_sessions(IpAddr::V4(Ipv4Addr::new(198, 51, 100, octet))), 0);
         }
-        assert_eq!(state.active_exit_sessions(upstream.ip()), 0, "the relay owner has a separate budget");
+        assert_eq!(state.limits.active_exit_sessions(upstream.ip()), 0, "the relay owner has a separate budget");
     }
 
     #[test]
@@ -458,11 +460,11 @@ mod exit_ip_cap_wiring_tests {
         .expect("connect directly");
         assert_eq!(stream.peer_addr().expect("direct peer"), target);
         assert!(guard.is_some());
-        assert_eq!(state.active_exit_sessions(target.ip()), 1);
+        assert_eq!(state.limits.active_exit_sessions(target.ip()), 1);
         assert_eq!(unused_upstream.accept().expect_err("upstream must be unused").kind(), io::ErrorKind::WouldBlock);
         drop(stream);
         drop(guard);
-        assert_eq!(state.active_exit_sessions(target.ip()), 0);
+        assert_eq!(state.limits.active_exit_sessions(target.ip()), 0);
         release.send(()).expect("release direct peer");
         server.join().expect("direct peer finished");
     }

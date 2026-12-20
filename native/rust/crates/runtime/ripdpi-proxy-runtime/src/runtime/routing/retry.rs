@@ -19,12 +19,12 @@ pub(in crate::runtime) fn connect_target(
     allow_unknown_payload: bool,
     host: Option<String>,
 ) -> io::Result<(TcpStream, RuntimeConnectionRoute, Option<ExitIpSessionGuard>)> {
-    let egress = state.destination_egress(target, host.as_deref(), RuntimeTransportProtocol::Tcp);
+    let egress = state.routes.destination_egress(target, host.as_deref(), RuntimeTransportProtocol::Tcp);
     if egress == DestinationEgress::Block {
         return Err(io::Error::new(io::ErrorKind::PermissionDenied, "destination blocked by routing policy"));
     }
     let route = select_route(state, target, payload, host.as_deref(), allow_unknown_payload)?;
-    state.note_route_selected(target, route.group_index, host.as_deref(), "initial");
+    state.control.note_route_selected(target, route.group_index, host.as_deref(), "initial");
     connect_target_with_route_and_egress_mode(target, state, route, payload, host, egress, false, allow_unknown_payload)
 }
 
@@ -35,7 +35,7 @@ pub(in crate::runtime) fn connect_target_with_route(
     payload: Option<&[u8]>,
     host: Option<String>,
 ) -> io::Result<(TcpStream, RuntimeConnectionRoute, Option<ExitIpSessionGuard>)> {
-    let egress = state.destination_egress(target, host.as_deref(), RuntimeTransportProtocol::Tcp);
+    let egress = state.routes.destination_egress(target, host.as_deref(), RuntimeTransportProtocol::Tcp);
     if egress == DestinationEgress::Block {
         return Err(io::Error::new(io::ErrorKind::PermissionDenied, "destination blocked by routing policy"));
     }
@@ -50,7 +50,7 @@ pub(in crate::runtime) fn connect_provisional_target_with_route(
     route: RuntimeConnectionRoute,
     host: Option<String>,
 ) -> io::Result<(TcpStream, RuntimeConnectionRoute, Option<ExitIpSessionGuard>)> {
-    let egress = state.destination_egress(target, host.as_deref(), RuntimeTransportProtocol::Tcp);
+    let egress = state.routes.destination_egress(target, host.as_deref(), RuntimeTransportProtocol::Tcp);
     if egress == DestinationEgress::Block {
         return Err(io::Error::new(io::ErrorKind::PermissionDenied, "destination blocked by routing policy"));
     }
@@ -71,8 +71,12 @@ fn connect_target_with_route_and_egress_mode(
         refuse_after_shutdown(state)?;
         let attempt_targets =
             preferred_targets_for_transport(state, target, host.as_deref(), RuntimeTransportProtocol::Tcp);
-        state.note_direct_path_transport_attempt(host.as_deref(), &attempt_targets, RuntimeTransportProtocol::Tcp);
-        if state.is_domain_candidate_race(&attempt_targets) {
+        state.control.direct_path().note_transport_attempt(
+            host.as_deref(),
+            &attempt_targets,
+            RuntimeTransportProtocol::Tcp,
+        );
+        if state.handshake.is_domain_candidate_race(&attempt_targets) {
             return connect_domain_addresses(
                 &attempt_targets,
                 state,
@@ -85,7 +89,7 @@ fn connect_target_with_route_and_egress_mode(
             );
         }
         let first_attempt = if provisional_syn_data {
-            state.route_provisional_connect_policy(&route, egress).ok_or_else(missing_group_error).and_then(|policy| {
+            state.routes.provisional_connect_policy(&route, egress).ok_or_else(missing_group_error).and_then(|policy| {
                 connect_target_candidates_with_policy(
                     &attempt_targets,
                     host.as_deref(),
@@ -110,7 +114,7 @@ fn connect_target_with_route_and_egress_mode(
         match first_attempt {
             Ok((stream, guard)) => return Ok((stream, route, guard)),
             Err(mut err) => {
-                if err.is_local_failure(state.shutdown_requested()) {
+                if err.is_local_failure(state.control.shutdown_requested()) {
                     return Err(err.into_io_error());
                 }
                 let mut failure = ripdpi_proxy_runtime_adapter::failure::classify_transport_error(
@@ -133,7 +137,7 @@ fn connect_target_with_route_and_egress_mode(
                     ) {
                         Ok((stream, guard)) => return Ok((stream, route, guard)),
                         Err(fallback_err) => {
-                            if fallback_err.is_local_failure(state.shutdown_requested()) {
+                            if fallback_err.is_local_failure(state.control.shutdown_requested()) {
                                 return Err(fallback_err.into_io_error());
                             }
                             err = fallback_err;
@@ -149,8 +153,8 @@ fn connect_target_with_route_and_egress_mode(
                 let next =
                     advance_route_for_failure(state, target, &route, host.clone(), payload, &failure, None, None)?;
                 let Some(next) = next else {
-                    state.note_upstream_timeout(err.source.kind() == io::ErrorKind::TimedOut);
-                    state.note_direct_path_all_ips_failed(host.as_deref(), &attempt_targets);
+                    state.silent_retries.note_upstream_timeout(err.source.kind() == io::ErrorKind::TimedOut);
+                    state.control.direct_path().note_all_ips_failed(host.as_deref(), &attempt_targets);
                     return Err(err.into_io_error());
                 };
                 route = next;
@@ -187,14 +191,14 @@ fn reconnect_target_with_tfo_mode(
     payload: Option<&[u8]>,
     allow_tfo: bool,
 ) -> io::Result<(TcpStream, RuntimeConnectionRoute, Option<ExitIpSessionGuard>)> {
-    state.note_upstream_timeout(false);
-    let egress = state.destination_egress(target, host.as_deref(), RuntimeTransportProtocol::Tcp);
+    state.silent_retries.note_upstream_timeout(false);
+    let egress = state.routes.destination_egress(target, host.as_deref(), RuntimeTransportProtocol::Tcp);
     if egress == DestinationEgress::Block {
         return Err(io::Error::new(io::ErrorKind::PermissionDenied, "destination blocked by routing policy"));
     }
     loop {
         refuse_after_shutdown(state)?;
-        state.apply_retry_pacing_before_connect(target, &route, host.as_deref(), payload)?;
+        state.control.retry().pace_before_connect(target, &route, host.as_deref(), payload)?;
         let attempt_targets =
             preferred_targets_for_transport(state, target, host.as_deref(), RuntimeTransportProtocol::Tcp);
         match connect_target_candidates_via_group(
@@ -209,7 +213,7 @@ fn reconnect_target_with_tfo_mode(
         ) {
             Ok((stream, guard)) => return Ok((stream, route, guard)),
             Err(mut err) => {
-                if err.is_local_failure(state.shutdown_requested()) {
+                if err.is_local_failure(state.control.shutdown_requested()) {
                     return Err(err.into_io_error());
                 }
                 let mut failure = ripdpi_proxy_runtime_adapter::failure::classify_transport_error(
@@ -233,7 +237,7 @@ fn reconnect_target_with_tfo_mode(
                     ) {
                         Ok((stream, guard)) => return Ok((stream, route, guard)),
                         Err(fallback_err) => {
-                            if fallback_err.is_local_failure(state.shutdown_requested()) {
+                            if fallback_err.is_local_failure(state.control.shutdown_requested()) {
                                 return Err(fallback_err.into_io_error());
                             }
                             err = fallback_err;
@@ -248,7 +252,7 @@ fn reconnect_target_with_tfo_mode(
                 let next =
                     advance_route_for_failure(state, target, &route, host.clone(), payload, &failure, None, None)?;
                 let Some(next) = next else {
-                    state.note_upstream_timeout(err.source.kind() == io::ErrorKind::TimedOut);
+                    state.silent_retries.note_upstream_timeout(err.source.kind() == io::ErrorKind::TimedOut);
                     return Err(err.into_io_error());
                 };
                 route = next;
@@ -414,10 +418,14 @@ mod tests {
 
         assert_eq!(actual_route.group_index, 0);
         assert_eq!(stream.peer_addr().expect("peer addr"), target);
-        assert_eq!(state.active_exit_sessions(target.ip()), 1, "the physical replacement must hold its own slot");
+        assert_eq!(
+            state.limits.active_exit_sessions(target.ip()),
+            1,
+            "the physical replacement must hold its own slot"
+        );
         drop(stream);
         drop(cap_guard);
-        assert_eq!(state.active_exit_sessions(target.ip()), 0);
+        assert_eq!(state.limits.active_exit_sessions(target.ip()), 0);
         release_tx.send(()).expect("release accept thread");
         accept_thread.join().expect("accept thread finished");
     }
@@ -530,9 +538,13 @@ mod tests {
         });
 
         for target in [first, second] {
-            state.note_candidate_upstream_connect_failed(target, Some("Example.COM"), io::ErrorKind::ConnectionRefused);
+            state.limits.note_candidate_upstream_connect_failed(
+                target,
+                Some("Example.COM"),
+                io::ErrorKind::ConnectionRefused,
+            );
         }
-        let same_host = state.candidate_refusal_counters();
+        let same_host = state.limits.candidate_refusal_counters();
         assert_eq!(same_host.connection_refused_count, 2);
         assert_eq!(same_host.duplicate_refusal_count, 1);
 
@@ -542,13 +554,13 @@ mod tests {
             ..Default::default()
         });
         for host in ["one.example", "two.example"] {
-            shared_address_state.note_candidate_upstream_connect_failed(
+            shared_address_state.limits.note_candidate_upstream_connect_failed(
                 first,
                 Some(host),
                 io::ErrorKind::ConnectionRefused,
             );
         }
-        let distinct_hosts = shared_address_state.candidate_refusal_counters();
+        let distinct_hosts = shared_address_state.limits.candidate_refusal_counters();
         assert_eq!(distinct_hosts.connection_refused_count, 2);
         assert_eq!(distinct_hosts.duplicate_refusal_count, 0);
     }
@@ -558,8 +570,7 @@ mod tests {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("bind target listener");
         listener.set_nonblocking(true).expect("nonblocking listener");
         let target = listener.local_addr().expect("listener addr");
-        let control =
-            std::sync::Arc::new(ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl::new(None));
+        let control = std::sync::Arc::new(crate::runtime_api::EmbeddedProxyControl::new(None));
         let state = RuntimeState::test_with_control(RuntimeConfig::default(), control.clone());
         control.request_shutdown();
 

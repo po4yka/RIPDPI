@@ -16,9 +16,9 @@ use std::os::unix::net::UnixDatagram;
 use std::thread;
 use std::time::{Duration, Instant};
 
+use crate::runtime_api::AttemptCorrelationId;
 use crate::sync::{Arc, AtomicBool, Ordering};
 use ripdpi_proxy_runtime_adapter::model::protocol_auth::validate_http_connect_auth;
-use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
 use ripdpi_proxy_runtime_adapter::model::session::{HttpConnectFailure, HttpConnectHead, S_ER_DENY, descriptor};
 use ripdpi_proxy_runtime_adapter::platform::handshake as handshake_platform;
 
@@ -29,7 +29,7 @@ use protocol_io::{
 };
 
 use super::state::{HANDSHAKE_TIMEOUT, RuntimeState, is_device_local_target_for};
-use crate::runtime::state::model::types::{RuntimeClientRequest, RuntimeProxyProtocolMode, RuntimeSessionError};
+use crate::negotiation::{RuntimeClientRequest, RuntimeProxyProtocolMode, RuntimeSessionError};
 
 const OWNED_STACK_REQUIRED_HTTP_REPLY: &[u8] =
     b"HTTP/1.1 403 Forbidden\r\nX-RIPDPI-Reason: OWNED_STACK_REQUIRED\r\nContent-Length: 0\r\n\r\n";
@@ -40,7 +40,7 @@ pub(super) fn handle_client(mut client: ClientStream, state: &RuntimeState) -> i
     // One absolute deadline covers the whole pre-relay handshake, so a peer
     // that sends a byte per timeout period cannot hold the client slot.
     let deadline = Instant::now() + HANDSHAKE_TIMEOUT;
-    match state.proxy_protocol_mode() {
+    match state.handshake.proxy_protocol_mode() {
         RuntimeProxyProtocolMode::Transparent => handle_transparent(client, state),
         RuntimeProxyProtocolMode::HttpConnect => handle_http_connect(client, state, deadline),
         RuntimeProxyProtocolMode::Mixed { shadowsocks_enabled } => {
@@ -141,7 +141,7 @@ fn handle_transparent(mut client: ClientStream, state: &RuntimeState) -> io::Res
 }
 
 fn handle_socks4(mut client: ClientStream, state: &RuntimeState, version: u8, deadline: Instant) -> io::Result<()> {
-    if state.proxy_auth_token().is_some() {
+    if state.handshake.proxy_auth_token().is_some() {
         client.write_all(ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks4(false).as_bytes())?;
         return Err(io::Error::new(io::ErrorKind::PermissionDenied, "socks4 cannot authenticate"));
     }
@@ -159,7 +159,7 @@ fn handle_socks4(mut client: ClientStream, state: &RuntimeState, version: u8, de
     }
     let answers = domain_connect::HandshakeAnswers::default();
     let resolver = |host: &str| answers.resolve(state, host, deadline);
-    let parsed = state.parse_socks4_client_request(&request, resolver);
+    let parsed = state.handshake.parse_socks4_client_request(&request, resolver);
     match parsed {
         Ok(RuntimeClientRequest::Socks4Connect(target)) => {
             let dc_host = state.telegram_dc_host_hint(target.addr);
@@ -181,10 +181,10 @@ fn handle_socks4(mut client: ClientStream, state: &RuntimeState, version: u8, de
 }
 
 fn handle_socks5(mut client: ClientStream, state: &RuntimeState, version: u8, deadline: Instant) -> io::Result<()> {
-    if !RuntimeState::is_socks5_version(version) {
+    if !crate::socks::is_socks5_version(version) {
         return Err(io::Error::new(io::ErrorKind::InvalidData, "invalid socks version"));
     }
-    let identity = negotiate_socks5(&mut client, state.proxy_auth_token(), deadline)?;
+    let identity = negotiate_socks5(&mut client, state.handshake.proxy_auth_token(), deadline)?;
     let scoped_state = state.with_app_scope(identity.app_scope);
     let state = &scoped_state;
     let attempt_token = identity.attempt_token;
@@ -196,7 +196,7 @@ fn handle_socks5(mut client: ClientStream, state: &RuntimeState, version: u8, de
         }
         request[1] = 3;
     }
-    if request.get(3).copied().is_some_and(RuntimeState::is_socks5_resolved_domain_address_type)
+    if request.get(3).copied().is_some_and(crate::socks::is_socks5_resolved_domain_address_type)
         && (!client.peer()?.is_local() || !state.resolved_domain_targets_allowed())
     {
         return Err(io::Error::new(
@@ -216,7 +216,7 @@ fn handle_socks5(mut client: ClientStream, state: &RuntimeState, version: u8, de
         }
     };
 
-    match state.parse_socks5_client_request(&request, resolver) {
+    match state.handshake.parse_socks5_client_request(&request, resolver) {
         Ok(RuntimeClientRequest::Socks5Connect(target)) => {
             let dc_host = state.telegram_dc_host_hint(target.addr);
             let host_hint = target.host.or(dc_host);
@@ -226,7 +226,7 @@ fn handle_socks5(mut client: ClientStream, state: &RuntimeState, version: u8, de
             }
         }
         Ok(RuntimeClientRequest::Socks5UdpAssociate(requested_udp_source)) => {
-            if !state.udp_associate_enabled() {
+            if !state.handshake.udp_associate_enabled() {
                 let fail = SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 0);
                 client.write_all(
                     ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks5(
@@ -265,17 +265,17 @@ fn handle_socks5(mut client: ClientStream, state: &RuntimeState, version: u8, de
 fn handle_http_connect(mut client: ClientStream, state: &RuntimeState, deadline: Instant) -> io::Result<()> {
     let Some(request) = read_http_connect_request(&mut client, deadline)? else {
         client.write_all(
-            RuntimeState::encode_http_connect_failure(HttpConnectFailure::HeaderFieldsTooLarge).as_bytes(),
+            crate::negotiation::encode_http_connect_failure(HttpConnectFailure::HeaderFieldsTooLarge).as_bytes(),
         )?;
         // Send FIN before closing with unread request bytes.
         client.shutdown(std::net::Shutdown::Write)?;
         return Err(io::Error::new(io::ErrorKind::InvalidData, "http connect request too large"));
     };
     let Ok(head) = HttpConnectHead::parse(&request) else {
-        client.write_all(RuntimeState::encode_http_connect_failure(HttpConnectFailure::BadRequest).as_bytes())?;
+        client.write_all(crate::negotiation::encode_http_connect_failure(HttpConnectFailure::BadRequest).as_bytes())?;
         return Ok(());
     };
-    if let Some(token) = state.proxy_auth_token()
+    if let Some(token) = state.handshake.proxy_auth_token()
         && !validate_http_connect_auth(head, token)
     {
         let reply = b"HTTP/1.1 407 Proxy Authentication Required\r\nProxy-Authenticate: Basic realm=\"ripdpi\"\r\nContent-Length: 0\r\n\r\n";
@@ -287,7 +287,7 @@ fn handle_http_connect(mut client: ClientStream, state: &RuntimeState, deadline:
     }
     let answers = domain_connect::HandshakeAnswers::default();
     let resolver = |host: &str| answers.resolve(state, host, deadline);
-    match RuntimeState::parse_http_connect_client_request(head, resolver) {
+    match crate::negotiation::parse_http_connect_client_request(head, resolver) {
         Ok(RuntimeClientRequest::HttpConnect(target)) => {
             let dc_host = state.telegram_dc_host_hint(target.addr);
             let host_hint = target.host.or(dc_host);
@@ -297,12 +297,14 @@ fn handle_http_connect(mut client: ClientStream, state: &RuntimeState, deadline:
             }
         }
         Ok(_) => {
-            client.write_all(RuntimeState::encode_http_connect_failure(HttpConnectFailure::BadRequest).as_bytes())?;
+            client.write_all(
+                crate::negotiation::encode_http_connect_failure(HttpConnectFailure::BadRequest).as_bytes(),
+            )?;
             Ok(())
         }
         Err(RuntimeSessionError { code }) => {
             let failure = HttpConnectFailure::for_request_error(code);
-            client.write_all(RuntimeState::encode_http_connect_failure(failure).as_bytes())?;
+            client.write_all(crate::negotiation::encode_http_connect_failure(failure).as_bytes())?;
             Ok(())
         }
     }
@@ -316,12 +318,13 @@ fn handle_shadowsocks(
 ) -> io::Result<()> {
     let answers = domain_connect::HandshakeAnswers::default();
     let resolver = |host: &str| answers.resolve(state, host, deadline);
-    let target = if first_byte == 3 && state.remote_dns_upstream().is_some() {
+    let target = if first_byte == 3 && state.handshake.remote_dns_upstream().is_some() {
         let request = remote_dns::plain_domain_request(&mut client, deadline)?;
         if remote_dns::relay(&mut client, state, &request, SuccessReply::PlainAddress)? {
             return Ok(());
         }
         state
+            .handshake
             .parse_shadowsocks_target(&request, resolver)?
             .map(|(target, _)| target)
             .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidData, "incomplete plaintext address"))?
@@ -341,7 +344,7 @@ fn handle_socks5_udp_associate(
     private_udp: bool,
     deadline: Instant,
 ) -> io::Result<()> {
-    let protect_path = state.handshake_protect_path();
+    let protect_path = state.handshake.protect_path();
     let feedback_nonce = private_udp.then(udp_feedback::new_nonce).transpose()?;
     if client.peer()? == ClientPeer::LocalPrivate {
         let Some(nonce) = &feedback_nonce else { return udp_feedback::reject(&mut client) };
@@ -430,7 +433,7 @@ fn run_udp_association(
             Err(err) if matches!(err.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut) => {}
             Err(_) => break,
         }
-        if !running.load(Ordering::Relaxed) || state.shutdown_requested() {
+        if !running.load(Ordering::Relaxed) || state.control.shutdown_requested() {
             break;
         }
     }
@@ -459,8 +462,8 @@ fn forbidden_target_reason(
 ) -> Option<&'static str> {
     let target_ip = target.ip().to_canonical();
     let self_connect = match local {
-        Some(local) => state.listener_covers_target(local, target),
-        None => state.reject_listener_target(target).is_err(),
+        Some(local) => state.listener.covers_target(local, target),
+        None => state.listener.reject_listener_target(target).is_err(),
     };
     if self_connect {
         return Some("proxy target is the proxy listener itself");
@@ -484,7 +487,7 @@ fn handle_socks5_connect_error(client: &mut ClientStream, err: ConnectRelayError
     if !success_reply_sent {
         let fail = SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), 0);
         let code =
-            if policy_rejection.is_some() { S_ER_DENY } else { RuntimeState::socks5_reply_code_for_error(&error) };
+            if policy_rejection.is_some() { S_ER_DENY } else { crate::socks::socks5_reply_code_for_error(&error) };
         client.write_all(ripdpi_proxy_runtime_adapter::model::session::ProxyReply::socks5(code, fail).as_bytes())?;
     }
     Err(error)
@@ -500,7 +503,7 @@ fn handle_http_connect_error(client: &mut ClientStream, err: ConnectRelayError) 
             Some(ConnectPolicyRejection::RulesetDenied) => HttpConnectFailure::Forbidden,
             None => HttpConnectFailure::for_connect_error(err.kind()),
         };
-        client.write_all(RuntimeState::encode_http_connect_failure(failure).as_bytes())?;
+        client.write_all(crate::negotiation::encode_http_connect_failure(failure).as_bytes())?;
     }
     Err(err.into_io_error())
 }

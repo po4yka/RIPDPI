@@ -56,12 +56,12 @@ pub(super) fn prepare_first_payload(
         None => read_first_client_payload(
             client,
             Some(upstream),
-            state.first_outbound_payload_buffer_size(),
-            state.destination_policy_may_need_host(),
+            state.relay.first_outbound_payload_buffer_size(),
+            state.routes.may_need_host(),
         )?,
     };
     Ok(read.map(|original_request| {
-        let info = state.classify_first_outbound_payload(&original_request);
+        let info = state.relay.classify_first_outbound_payload(&original_request);
         FirstPayload { original_request, host: info.host, is_tls: info.is_tls }
     }))
 }

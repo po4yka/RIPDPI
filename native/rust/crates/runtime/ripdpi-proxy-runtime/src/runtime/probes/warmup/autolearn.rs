@@ -11,7 +11,7 @@ pub(crate) fn flush_updates(state: &RuntimeState) {
     // The policy port handles autolearn flushing internally on every mutating
     // call. A final explicit drain ensures any accumulated events are emitted
     // even when no route mutations occurred during warmup.
-    state.flush_autolearn_telemetry();
+    state.control.flush_autolearn_telemetry();
 }
 
 pub(crate) fn record_route_success(

@@ -4,8 +4,8 @@ use crate::runtime::state::RuntimeState;
 use crate::runtime::state::model::config::{RuntimeConfig, WsTunnelMode};
 use crate::runtime::state::model::failure::RuntimeClassifiedFailure;
 use crate::runtime::state::model::ws::RuntimeTelegramDc;
+use crate::runtime_api::{ListenerAddress, RuntimeTelemetrySink};
 use ripdpi_proxy_runtime_adapter::model::proxy_config::{ProxyDirectPathCapability, ProxyRuntimeContext};
-use ripdpi_proxy_runtime_adapter::model::runtime_api::{ListenerAddress, RuntimeTelemetrySink};
 use std::net::Ipv4Addr;
 use std::sync::atomic::{AtomicUsize, Ordering as StdOrdering};
 use std::sync::{Arc as StdArc, Mutex as StdMutex};
@@ -221,7 +221,7 @@ fn owned_stack_rejection_emits_structured_runtime_signal() {
         Some(owned_stack_context()),
     );
 
-    assert!(state.owned_stack_required_for_transparent_target(target, Some("example.org"), 0));
+    assert!(state.control.direct_path().owned_stack_required_for_transparent_target(target, Some("example.org"), 0));
     let signals = telemetry.direct_path_signals.lock().expect("direct path signals lock");
     assert_eq!(signals.len(), 1);
     assert_eq!(signals[0].0, "example.org:443");
@@ -236,7 +236,7 @@ fn hostless_transparent_target_does_not_apply_owned_stack_domain_policy() {
     context.direct_path_capabilities[0].authority = target.to_string();
     let state = RuntimeState::test_with_context(RuntimeConfig::default(), Some(context));
 
-    assert!(!state.owned_stack_required_for_transparent_target(target, None, 0));
+    assert!(!state.control.direct_path().owned_stack_required_for_transparent_target(target, None, 0));
 }
 
 #[test]
@@ -246,7 +246,7 @@ fn mismatched_ip_set_does_not_apply_owned_stack_policy() {
     context.direct_path_capabilities[0].ip_set_digest = "different-ip-set".to_string();
     let state = RuntimeState::test_with_context(RuntimeConfig::default(), Some(context));
 
-    assert!(!state.owned_stack_required_for_transparent_target(target, Some("example.org"), 0));
+    assert!(!state.control.direct_path().owned_stack_required_for_transparent_target(target, Some("example.org"), 0));
 }
 
 #[test]
@@ -256,7 +256,11 @@ fn hostname_target_does_not_apply_ip_scoped_owned_stack_policy() {
     context.direct_path_capabilities[0].authority = target.to_string();
     let state = RuntimeState::test_with_context(RuntimeConfig::default(), Some(context));
 
-    assert!(!state.owned_stack_required_for_transparent_target(target, Some("unrelated.example"), 0));
+    assert!(!state.control.direct_path().owned_stack_required_for_transparent_target(
+        target,
+        Some("unrelated.example"),
+        0
+    ));
 }
 
 #[test]
@@ -270,7 +274,7 @@ fn hostname_owned_stack_policy_outranks_earlier_ip_capability() {
     context.direct_path_capabilities.insert(0, ip_capability);
     let state = RuntimeState::test_with_context(RuntimeConfig::default(), Some(context));
 
-    assert!(state.owned_stack_required_for_transparent_target(target, Some("example.org"), 0));
+    assert!(state.control.direct_path().owned_stack_required_for_transparent_target(target, Some("example.org"), 0));
 }
 
 #[test]
@@ -280,7 +284,7 @@ fn ip_literal_hostname_does_not_apply_ip_scoped_owned_stack_policy() {
     context.direct_path_capabilities[0].authority = target.ip().to_string();
     let state = RuntimeState::test_with_context(RuntimeConfig::default(), Some(context));
 
-    assert!(!state.owned_stack_required_for_transparent_target(target, Some("198.51.100.42"), 0));
+    assert!(!state.control.direct_path().owned_stack_required_for_transparent_target(target, Some("198.51.100.42"), 0));
 }
 
 fn fallback_validated_mtproto_with_fake_sni(fake_sni: Option<&str>, allow_insecure_sni: bool) -> StdArc<TestTelemetry> {
@@ -327,9 +331,7 @@ fn stopped_runtime_opens_no_ws_fallback_after_a_refused_connect() {
     let mut config = RuntimeConfig::default();
     config.adaptive.ws_tunnel_mode = WsTunnelMode::Fallback;
     let telemetry = StdArc::new(TestTelemetry::default());
-    let control = StdArc::new(ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl::new(Some(
-        telemetry.clone(),
-    )));
+    let control = StdArc::new(crate::runtime_api::EmbeddedProxyControl::new(Some(telemetry.clone())));
     let state = RuntimeState::test_with_control(config, control.clone());
     control.request_shutdown();
     let target = SocketAddr::from(([149, 154, 167, 91], 443));

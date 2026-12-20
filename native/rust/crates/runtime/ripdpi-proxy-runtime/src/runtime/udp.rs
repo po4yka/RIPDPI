@@ -18,8 +18,8 @@ use std::net::{IpAddr, SocketAddr};
 use std::thread;
 use std::time::{Duration, Instant};
 
+use crate::runtime_api::AttemptCorrelationId;
 use crate::sync::{Arc, AtomicBool, Ordering};
-use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
 
 use self::client_receive::{UdpClientReceiveConfig, receive_and_forward_udp_client_packet};
 use self::flow::{UdpFlowActivationState, UdpFlowExpirySchedule, UdpFlowKey};
@@ -44,7 +44,7 @@ pub(crate) fn encode_socks5_udp_packet_with_resolved_host_into(
 
 #[cfg(test)]
 pub(crate) fn parse_socks5_udp_packet<'a>(packet: &'a [u8], state: &RuntimeState) -> Option<(SocketAddr, &'a [u8])> {
-    state.parse_socks5_udp_packet(packet, |host, socket_type| state.resolve_proxy_name(host, socket_type))
+    state.udp.parse_socks5_udp_packet(packet, |host, socket_type| state.resolve_proxy_name(host, socket_type))
 }
 
 fn parse_socks5_udp_packet_with_host<'a>(
@@ -52,7 +52,7 @@ fn parse_socks5_udp_packet_with_host<'a>(
     state: &RuntimeState,
     should_cancel: &dyn Fn() -> bool,
 ) -> Option<ripdpi_proxy_runtime_adapter::model::session::ParsedSocks5UdpPacket<'a>> {
-    state.parse_socks5_udp_packet_with_host(packet, |host, _socket_type| {
+    state.udp.parse_socks5_udp_packet_with_host(packet, |host, _socket_type| {
         state.resolve_udp_name_with_cancel(host, should_cancel)
     })
 }
@@ -78,13 +78,13 @@ pub(super) fn udp_associate_loop(
     let mut expiry_schedule = UdpFlowExpirySchedule::default();
     let mut expired_flow_keys = Vec::new();
     let mut upstream_poll_scratch = UdpUpstreamPollScratch::default();
-    let flow_limit = state.udp_flow_limit();
+    let flow_limit = state.udp.flow_limit();
     let feedback_budget = remote_feedback::new_budget();
     let mut last_feedback_id = 0;
     let mut quic_hellos = ripdpi_proxy_runtime_adapter::udp_desync::QuicClientHelloTracker::default();
 
-    while running.load(Ordering::Relaxed) && !state.shutdown_requested() {
-        state.emit_due_direct_path_learning_timeouts();
+    while running.load(Ordering::Relaxed) && !state.control.shutdown_requested() {
+        state.control.direct_path().emit_due_timeouts();
         flow_state
             .retain(|_, entry| entry.upstream_socks.as_ref().is_none_or(upstream_socks::UpstreamUdpSocks::is_open));
         let now = Instant::now();
@@ -112,7 +112,7 @@ pub(super) fn udp_associate_loop(
             protect_path.as_deref(),
             attempt_token.as_ref(),
         )?;
-        if !running.load(Ordering::Relaxed) || state.shutdown_requested() {
+        if !running.load(Ordering::Relaxed) || state.control.shutdown_requested() {
             break;
         }
 

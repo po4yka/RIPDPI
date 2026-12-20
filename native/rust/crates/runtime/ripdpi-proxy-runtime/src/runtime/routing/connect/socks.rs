@@ -41,7 +41,7 @@ pub(in crate::runtime) fn connect_remote_domain(
     if !upstream.ip().is_loopback() {
         return Err(io::Error::new(io::ErrorKind::PermissionDenied, "Tor listener must be loopback"));
     }
-    state.reject_listener_target(upstream)?;
+    state.listener.reject_listener_target(upstream)?;
     let len = u8::try_from(host.len())
         .ok()
         .filter(|len| *len > 0)
@@ -54,7 +54,7 @@ pub(in crate::runtime) fn connect_remote_domain(
         IpAddr::V4(std::net::Ipv4Addr::UNSPECIFIED),
         None,
         false,
-        Some(state.remote_dns_connect_timeout()),
+        Some(state.handshake.remote_dns_connect_timeout()),
         state,
         request,
         None,
@@ -78,7 +78,7 @@ fn connect_via_socks_request(
             })
         })
         .transpose()?;
-    let stopped = || state.shutdown_requested() || cancelled.is_some_and(|stop| stop());
+    let stopped = || state.control.shutdown_requested() || cancelled.is_some_and(|stop| stop());
     let mut stream = super::socket::connect_socket_detailed_observed(
         upstream,
         bind_ip,
@@ -90,20 +90,20 @@ fn connect_via_socks_request(
         &stopped,
     )
     .map_err(ConnectAttemptError::into_io_error)?;
-    let _active_upstream = state.register_active_upstream_tcp_socket(&stream)?;
+    let _active_upstream = state.listener.register_active_upstream_tcp_socket(&stream)?;
     refuse_after_shutdown(state)?;
     {
         let mut setup =
             setup_io::SocksSetupIo::new(&mut stream, deadline, cancelled.map(|_| &stopped as &dyn Fn() -> bool));
-        state.negotiate_upstream_socks_auth(&mut setup, upstream)?;
+        crate::socks::negotiate_upstream_socks_auth(&mut setup, state.routes.upstream_socks_auth(upstream))?;
 
         refuse_after_shutdown(state)?;
         setup.write_all(&request)?;
         let reply = ripdpi_proxy_runtime_adapter::model::session::read_upstream_socks_reply(&mut setup)?;
         setup.check_deadline()?;
         refuse_after_shutdown(state)?;
-        if !RuntimeState::upstream_socks_connect_succeeded(&reply) {
-            return Err(RuntimeState::upstream_socks_connect_error(&reply));
+        if !crate::socks::upstream_socks_connect_succeeded(&reply) {
+            return Err(crate::socks::upstream_socks_connect_error(&reply));
         }
     }
     stream.set_read_timeout(None)?;
@@ -121,7 +121,7 @@ mod tests {
 
     #[test]
     fn shutdown_during_upstream_auth_sends_no_connect() {
-        use ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl;
+        use crate::runtime_api::EmbeddedProxyControl;
         use std::sync::Arc;
 
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("bind upstream");

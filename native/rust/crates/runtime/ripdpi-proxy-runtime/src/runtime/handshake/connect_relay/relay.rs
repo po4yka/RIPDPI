@@ -7,7 +7,7 @@ use super::reply::{SuccessReply, write_success_reply};
 use super::routes::{UpstreamRoute, connect_delayed_route, connect_immediate_route, connect_ws_seed_route};
 use crate::runtime::relay::RelayFlow;
 use crate::runtime::state::model::types::RuntimeConnectionRoute;
-use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
+use crate::runtime_api::AttemptCorrelationId;
 
 pub(super) fn immediate_connect_relay(
     client: &mut ClientStream,
@@ -84,7 +84,7 @@ fn relay_upstream(
         client,
         upstream_route.upstream,
         state,
-        state.connected_domain_target(target),
+        state.handshake.connected_domain_target(target),
         upstream_route.route,
         upstream_route.seed_request,
         RelayFlow { attempt_token, host_hint: upstream_route.host_hint },

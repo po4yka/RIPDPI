@@ -1,12 +1,17 @@
 use std::collections::HashSet;
 use std::hash::{BuildHasher, Hash, Hasher};
 
-use super::*;
+use crate::sync::{Arc, AtomicUsize, Ordering};
+use crate::{SameSniProfileCaps, SameSniProfileGuard, SameSniProfileLimiter};
+use ripdpi_proxy_runtime_adapter::model::proxy_config::ProxyRuntimeContext;
+use ripdpi_session_limit::{ExitIpSessionCaps, ExitIpSessionGuard, ExitIpSessionLimiter};
+use std::io;
+use std::net::{IpAddr, SocketAddr};
 
 const EXIT_SESSION_TRANSPORT_TCP: &str = "tcp";
 
 #[derive(Clone)]
-pub(super) struct LimitsContext {
+pub(crate) struct LimitsContext {
     exit_ip_session_limiter: ExitIpSessionLimiter,
     same_sni_profile_limiter: SameSniProfileLimiter,
     #[allow(
@@ -18,7 +23,7 @@ pub(super) struct LimitsContext {
 }
 
 impl LimitsContext {
-    pub(super) fn new(runtime_context: Option<&ProxyRuntimeContext>) -> Self {
+    pub(crate) fn new(runtime_context: Option<&ProxyRuntimeContext>) -> Self {
         let policy = runtime_context.and_then(|context| context.connection_concurrency.as_ref());
         let selected_tls_profile =
             policy.map_or_else(|| "unknown".to_string(), |policy| policy.selected_profile_id.clone());
@@ -36,41 +41,41 @@ impl LimitsContext {
     }
 }
 
-impl RuntimeState {
-    pub(in crate::runtime) fn try_acquire_exit_session(&self, exit_ip: IpAddr) -> Option<ExitIpSessionGuard> {
-        self.limits.exit_ip_session_limiter.try_acquire(exit_ip, EXIT_SESSION_TRANSPORT_TCP)
+impl LimitsContext {
+    pub(crate) fn try_acquire_exit_session(&self, exit_ip: IpAddr) -> Option<ExitIpSessionGuard> {
+        self.exit_ip_session_limiter.try_acquire(exit_ip, EXIT_SESSION_TRANSPORT_TCP)
     }
 
     #[allow(
         dead_code,
         reason = "owned-stack connectors use this entry point; browser pass-through routes intentionally retain the fallback cap"
     )]
-    pub(super) fn try_acquire_owned_sni_session(&self, sni: &str) -> Option<SameSniProfileGuard> {
-        self.limits.same_sni_profile_limiter.try_acquire(sni, &self.limits.selected_tls_profile)
+    pub(crate) fn try_acquire_owned_sni_session(&self, sni: &str) -> Option<SameSniProfileGuard> {
+        self.same_sni_profile_limiter.try_acquire(sni, &self.selected_tls_profile)
     }
 
-    pub(in crate::runtime) fn try_acquire_pass_through_sni_session(&self, sni: &str) -> Option<SameSniProfileGuard> {
-        self.limits.same_sni_profile_limiter.try_acquire(sni, "pass-through")
+    pub(crate) fn try_acquire_pass_through_sni_session(&self, sni: &str) -> Option<SameSniProfileGuard> {
+        self.same_sni_profile_limiter.try_acquire(sni, "pass-through")
     }
 
     #[cfg(test)]
-    pub(in crate::runtime) fn active_exit_sessions(&self, exit_ip: IpAddr) -> usize {
-        self.limits.exit_ip_session_limiter.active(exit_ip, EXIT_SESSION_TRANSPORT_TCP)
+    pub(crate) fn active_exit_sessions(&self, exit_ip: IpAddr) -> usize {
+        self.exit_ip_session_limiter.active(exit_ip, EXIT_SESSION_TRANSPORT_TCP)
     }
 
-    pub(in crate::runtime) fn note_candidate_upstream_connect_failed(
+    pub(crate) fn note_candidate_upstream_connect_failed(
         &self,
         addr: SocketAddr,
         logical_target: Option<&str>,
         kind: io::ErrorKind,
     ) {
         if kind == io::ErrorKind::ConnectionRefused {
-            self.limits.candidate_refusal_trials.note_connection_refused(addr, logical_target);
+            self.candidate_refusal_trials.note_connection_refused(addr, logical_target);
         }
     }
 
-    pub(in crate::runtime) fn candidate_refusal_counters(&self) -> CandidateRefusalCounters {
-        self.limits.candidate_refusal_trials.counters()
+    pub(crate) fn candidate_refusal_counters(&self) -> CandidateRefusalCounters {
+        self.candidate_refusal_trials.counters()
     }
 }
 
@@ -82,9 +87,9 @@ struct CandidateRefusalTrials {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(in crate::runtime) struct CandidateRefusalCounters {
-    pub(in crate::runtime) connection_refused_count: usize,
-    pub(in crate::runtime) duplicate_refusal_count: usize,
+pub(crate) struct CandidateRefusalCounters {
+    pub(crate) connection_refused_count: usize,
+    pub(crate) duplicate_refusal_count: usize,
 }
 
 impl Default for CandidateRefusalTrials {
@@ -127,12 +132,12 @@ impl CandidateRefusalTrials {
     }
 }
 
-pub(in crate::runtime) struct ClientSlotGuard {
+pub(crate) struct ClientSlotGuard {
     active: Arc<AtomicUsize>,
 }
 
 impl ClientSlotGuard {
-    pub(in crate::runtime) fn acquire(active: Arc<AtomicUsize>, limit: usize) -> Option<Self> {
+    pub(crate) fn acquire(active: Arc<AtomicUsize>, limit: usize) -> Option<Self> {
         loop {
             let current = active.load(Ordering::Relaxed);
             if current >= limit {

@@ -57,15 +57,15 @@ pub(super) struct FirstResponseReader {
 
 impl FirstResponseReader {
     pub(super) fn new(state: &RuntimeState, request: &[u8]) -> Self {
-        let tls_partial = state.relay_first_response_boundary_tracker(request);
-        let timeout = [state.relay_first_response_timeout(&tls_partial), tls_partial.inspection_timeout()]
+        let tls_partial = state.relay.first_response_boundary_tracker(request);
+        let timeout = [state.relay.first_response_timeout(&tls_partial), tls_partial.inspection_timeout()]
             .into_iter()
             .flatten()
             .min();
         let deadline = timeout.map(|timeout| Instant::now() + timeout);
         Self {
             collected: Vec::new(),
-            chunk: vec![0u8; state.relay_first_response_buffer_size()],
+            chunk: vec![0u8; state.relay.first_response_buffer_size()],
             tls_partial,
             timeout_count: 0,
             observed_server_ttl: None,
@@ -114,7 +114,7 @@ impl FirstResponseReader {
     }
 
     fn restart_deadline(&mut self, state: &RuntimeState) {
-        self.deadline = state.relay_first_response_timeout(&self.tls_partial).map(|timeout| Instant::now() + timeout);
+        self.deadline = state.relay.first_response_timeout(&self.tls_partial).map(|timeout| Instant::now() + timeout);
     }
 }
 
@@ -167,7 +167,7 @@ impl FirstResponseReader {
             } else {
                 upstream.read(&mut self.chunk[..capacity])
             };
-            if state.shutdown_requested() {
+            if state.control.shutdown_requested() {
                 return Err(io::Error::new(io::ErrorKind::Interrupted, "proxy stopped during first response"));
             }
             // A local read shutdown can yield EOF. Check causal ownership before HTTP EOF finalization.
@@ -188,7 +188,7 @@ impl FirstResponseReader {
                     response_bytes: None,
                 }),
                 Ok(n) => {
-                    state.note_upstream_bytes();
+                    state.silent_retries.note_upstream_bytes();
                     self.collected.extend_from_slice(&self.chunk[..n]);
                     self.tls_partial.observe(&self.chunk[..n]);
 
@@ -215,7 +215,7 @@ impl FirstResponseReader {
                         Ok(FirstResponse::Failure { failure, response_bytes: None })
                     } else if self.tls_partial.waiting_for_tls_record() {
                         self.timeout_count += 1;
-                        if self.timeout_count >= state.relay_first_response_timeout_count_limit() {
+                        if self.timeout_count >= state.relay.first_response_timeout_count_limit() {
                             Ok(FirstResponse::Failure {
                                 failure:
                                     ripdpi_proxy_runtime_adapter::failure::classify_first_response_partial_tls_timeout(),
@@ -225,7 +225,7 @@ impl FirstResponseReader {
                             self.restart_deadline(state);
                             continue;
                         }
-                    } else if state.relay_first_response_reports_timeout_failure()
+                    } else if state.relay.first_response_reports_timeout_failure()
                         // A TFO socket still unconnected here never got a SYN-ACK: report the
                         // silent drop so the no-TFO retry can run.
                         || ripdpi_proxy_runtime_adapter::platform::connect::tcp_fast_open_deferred(upstream)
@@ -263,7 +263,7 @@ impl FirstResponseReader {
                 state.note_target_reply(&mut std::sync::Weak::new());
             }
             if let Ok(FirstResponse::Failure { failure, .. }) = &result {
-                state.note_upstream_timeout(no_reply_timeout);
+                state.silent_retries.note_upstream_timeout(no_reply_timeout);
                 // The only block-signal emission for a first-response failure: autolearn confirms a
                 // block on two signals, so the failure handlers must not note it again.
                 let retransmissions = relay_platform::first_response_tcp_total_retransmissions(upstream).ok().flatten();

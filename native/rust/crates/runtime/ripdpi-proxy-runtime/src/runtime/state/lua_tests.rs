@@ -69,7 +69,7 @@ fn send(
 fn lua_nonroot_tcp_split_uses_existing_socket() {
     let (state, _dir) = lua_runtime("function candidate(d) d.split(2,false); return VERDICT_MODIFY end");
     let (mut writer, mut reader) = connected_pair();
-    let flow = state.new_lua_flow().unwrap();
+    let flow = state.desync.new_lua_flow().unwrap();
     let result = send(&state, &mut writer, &flow, b"abcdef");
     let mut bytes = [0; 6];
     reader.read_exact(&mut bytes).unwrap();
@@ -83,10 +83,10 @@ fn lua_nonroot_tcp_keeps_state_and_releases_closed_flows() {
     let (state, _dir) =
         lua_runtime("function candidate(d) d.conn.n=(d.conn.n or 0)+1; return tostring(d.conn.n)..d.dis.payload end");
     let (mut writer, mut reader) = connected_pair();
-    let flow = state.new_lua_flow().unwrap();
+    let flow = state.desync.new_lua_flow().unwrap();
     send(&state, &mut writer, &flow, b"ab");
     send(&state, &mut writer, &flow, b"cd");
-    let other = state.new_lua_flow().unwrap();
+    let other = state.desync.new_lua_flow().unwrap();
     send(&state, &mut writer, &other, b"ef");
     let mut bytes = [0; 9];
     reader.read_exact(&mut bytes).unwrap();
@@ -94,7 +94,7 @@ fn lua_nonroot_tcp_keeps_state_and_releases_closed_flows() {
     drop(flow);
     drop(other);
     for _ in 0..1100 {
-        let flow = state.new_lua_flow().unwrap();
+        let flow = state.desync.new_lua_flow().unwrap();
         send(&state, &mut writer, &flow, b"x");
         let mut bytes = [0; 2];
         reader.read_exact(&mut bytes).unwrap();
@@ -106,7 +106,7 @@ fn lua_nonroot_tcp_keeps_state_and_releases_closed_flows() {
 fn lua_nonroot_tcp_unsupported_plan_sends_only_plain_payload() {
     let (state, _dir) = lua_runtime("function candidate(d) d.split(2,false); d.fake(3); return VERDICT_MODIFY end");
     let (mut writer, mut reader) = connected_pair();
-    let flow = state.new_lua_flow().unwrap();
+    let flow = state.desync.new_lua_flow().unwrap();
     let result = send(&state, &mut writer, &flow, b"abcdef");
     let mut bytes = [0; 6];
     reader.read_exact(&mut bytes).unwrap();
@@ -124,7 +124,7 @@ fn lua_nonroot_tcp_keeps_logical_destination_after_socks_first_write() {
     );
     let (mut writer, mut reader) = connected_pair();
     assert_ne!(writer.peer_addr().unwrap().port(), 443);
-    let flow = state.new_lua_flow().unwrap();
+    let flow = state.desync.new_lua_flow().unwrap();
     state
         .send_tcp_desync_payload(
             &mut writer,
@@ -153,7 +153,7 @@ fn lua_nonroot_tcp_keeps_live_state_and_bypasses_overflow_for_the_session() {
     let (state, _dir) =
         lua_runtime("function candidate(d) d.conn.n=(d.conn.n or 0)+1; return tostring(d.conn.n)..d.dis.payload end");
     let (mut writer, mut reader) = connected_pair();
-    let first = state.new_lua_flow().unwrap();
+    let first = state.desync.new_lua_flow().unwrap();
     let mut received = [0; 3];
     send(&state, &mut writer, &first, b"ab");
     reader.read_exact(&mut received).unwrap();
@@ -161,16 +161,16 @@ fn lua_nonroot_tcp_keeps_live_state_and_bypasses_overflow_for_the_session() {
 
     let mut admitted = Vec::new();
     for _ in 1..1024 {
-        let flow = state.new_lua_flow().unwrap();
+        let flow = state.desync.new_lua_flow().unwrap();
         send(&state, &mut writer, &flow, b"ab");
         reader.read_exact(&mut received).unwrap();
         assert_eq!(&received, b"1ab");
         admitted.push(flow);
     }
-    let bypassed = state.new_lua_flow().unwrap();
+    let bypassed = state.desync.new_lua_flow().unwrap();
     let mut plain = [0; 2];
     for _ in 0..2049 {
-        let flow = state.new_lua_flow().unwrap();
+        let flow = state.desync.new_lua_flow().unwrap();
         send(&state, &mut writer, &flow, b"ab");
         reader.read_exact(&mut plain).unwrap();
         assert_eq!(&plain, b"ab");
@@ -198,7 +198,7 @@ fn lua_nonroot_tcp_reads_physical_socket_mss_on_each_send() {
         "function candidate(d) return tostring(d.tcp_mss)..':'..d.dis.payload end",
         "    match:\n      port: [443]\n",
     );
-    let flow = state.new_lua_flow().unwrap();
+    let flow = state.desync.new_lua_flow().unwrap();
     for requested in [536, 1200] {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
         socket2::SockRef::from(&listener).set_tcp_mss(requested).unwrap();

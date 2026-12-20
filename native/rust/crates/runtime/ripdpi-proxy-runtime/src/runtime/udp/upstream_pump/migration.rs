@@ -42,7 +42,7 @@ pub(in crate::runtime::udp) fn maybe_rebind_udp_source_port(
             entry.remote_feedback.reset_socket();
             entry.upstream = new_socket;
             entry.quic_migrated = true;
-            state.note_quic_migration_status(
+            state.control.note_quic_migration_status(
                 entry.current_target,
                 "rebind_only",
                 "udp_source_port_rebind_after_handshake",

@@ -29,7 +29,7 @@ fn read_shadowsocks_request_inner(
     let mut request = vec![first_byte];
     let mut chunk = [0u8; 259];
     loop {
-        if let Some((target, _header_len)) = state.parse_shadowsocks_target(&request, &mut resolver)? {
+        if let Some((target, _header_len)) = state.handshake.parse_shadowsocks_target(&request, &mut resolver)? {
             return Ok(target);
         }
         // Leave application bytes in the socket for the common first-request assembler.

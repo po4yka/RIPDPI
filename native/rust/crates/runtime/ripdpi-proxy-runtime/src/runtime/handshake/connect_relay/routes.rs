@@ -50,7 +50,7 @@ pub(super) fn connect_delayed_route(
     route: RuntimeConnectionRoute,
     payload: Vec<u8>,
 ) -> Result<UpstreamRoute, ConnectRelayError> {
-    let host = state.extract_relay_payload_host(&payload).or(host_hint);
+    let host = state.relay.extract_relay_payload_host(&payload).or(host_hint);
     let same_sni_guard = acquire_same_sni_guard(state, host.as_deref());
     let (upstream, route, cap_guard) =
         super::super::super::routing::connect_target_with_route(target, state, route, Some(&payload), host.clone())
@@ -76,7 +76,7 @@ pub(super) fn connect_ws_seed_route(
 /// same-SNI/profile cap (which targets owned-stack fingerprints) is advisory
 /// here, like the per-exit-IP cap: at cap the flow proceeds without a slot.
 pub(super) fn acquire_same_sni_guard(state: &RuntimeState, host: Option<&str>) -> Option<SameSniProfileGuard> {
-    let guard = state.try_acquire_pass_through_sni_session(host?);
+    let guard = state.limits.try_acquire_pass_through_sni_session(host?);
     if guard.is_none() {
         // Privacy: never log the host (network-fingerprint-privacy rule).
         tracing::debug!(

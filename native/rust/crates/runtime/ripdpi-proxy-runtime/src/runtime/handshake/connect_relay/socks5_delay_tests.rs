@@ -423,7 +423,7 @@ fn ipv6_payload_group_is_selected_after_the_ipv4_candidate_refuses() {
         let mut client = ClientStream::Tcp(client);
         let outcome = maybe_delay_connect(&mut client, &state, first, Some(host), handshake).unwrap();
         let DelayConnect::Connected(upstream) = outcome else { panic!("expected connected TLS route") };
-        assert_eq!(state.connected_domain_target(first), winner);
+        assert_eq!(state.handshake.connected_domain_target(first), winner);
         assert_eq!(upstream.route.group_index, 1);
         assert_eq!(upstream.seed_request.as_deref(), Some(hello.as_slice()));
     }

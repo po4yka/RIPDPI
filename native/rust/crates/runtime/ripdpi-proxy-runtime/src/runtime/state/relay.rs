@@ -1,7 +1,7 @@
 use super::*;
 
 #[derive(Clone)]
-pub(super) struct RelayContext {
+pub(in crate::runtime) struct RelayContext {
     group_settings: RelayGroupSettingsTable,
     host_extractor: PayloadHostExtractor,
     first_response: FirstResponseSettings,
@@ -12,6 +12,27 @@ pub(super) struct RelayContext {
 }
 
 impl RelayContext {
+    pub(in crate::runtime) fn resolve_ws_tunnel_addr(
+        &self,
+        control: &control::ControlContext,
+        dc: RuntimeTelegramDc,
+        should_cancel: &dyn Fn() -> bool,
+    ) -> io::Result<SocketAddr> {
+        let (host, port) = if let Some(route) = &self.ws_tunnel_settings.worker_route {
+            (route.host().to_owned(), route.port())
+        } else {
+            let host = dc
+                .into_adapter()
+                .ws_host()
+                .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "WS carrier requires a tunnelable DC"))?;
+            (host, 443)
+        };
+        let resolved = control
+            .dns_lookup(&host, self.ws_tunnel_settings.protect_path.as_deref())?
+            .first_address(false, should_cancel)?;
+        Ok(SocketAddr::new(resolved.ip(), port))
+    }
+
     pub(super) fn new(
         config: &RuntimeConfig,
         group_settings: RelayGroupSettingsTable,
@@ -34,50 +55,47 @@ impl RelayContext {
     }
 }
 
-impl RuntimeState {
-    pub(in crate::runtime) fn relay_group(&self, group_index: usize) -> io::Result<RuntimeRelayGroupSettings> {
-        relay_group_settings_with(&self.relay.group_settings, group_index)
+impl RelayContext {
+    pub(in crate::runtime) fn group(&self, group_index: usize) -> io::Result<RuntimeRelayGroupSettings> {
+        relay_group_settings_with(&self.group_settings, group_index)
             .map(RuntimeRelayGroupSettings::from_adapter)
             .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "missing desync group"))
     }
-    pub(in crate::runtime) fn relay_rotation_seed(
-        &self,
-        group_index: usize,
-    ) -> io::Result<Option<RuntimeRelayRotationSeed>> {
-        tcp_rotation_seed_with(&self.relay.group_settings, group_index)
+    pub(in crate::runtime) fn rotation_seed(&self, group_index: usize) -> io::Result<Option<RuntimeRelayRotationSeed>> {
+        tcp_rotation_seed_with(&self.group_settings, group_index)
     }
-    pub(in crate::runtime) fn relay_first_response_buffer_size(&self) -> usize {
-        self.relay.first_response.buffer_size
+    pub(in crate::runtime) fn first_response_buffer_size(&self) -> usize {
+        self.first_response.buffer_size
     }
-    pub(in crate::runtime) fn relay_first_response_boundary_tracker(
+    pub(in crate::runtime) fn first_response_boundary_tracker(
         &self,
         request: &[u8],
     ) -> RuntimeFirstResponseBoundaryTracker {
-        runtime_first_response_boundary_tracker(request, self.relay.first_response)
+        runtime_first_response_boundary_tracker(request, self.first_response)
     }
-    pub(in crate::runtime) fn relay_first_response_timeout(
+    pub(in crate::runtime) fn first_response_timeout(
         &self,
         tls_partial: &RuntimeFirstResponseBoundaryTracker,
     ) -> Option<Duration> {
-        first_response_timeout(self.relay.first_response, tls_partial.active())
+        first_response_timeout(self.first_response, tls_partial.active())
     }
-    pub(in crate::runtime) fn relay_first_response_timeout_count_limit(&self) -> i32 {
-        first_response_timeout_count_limit(self.relay.first_response)
+    pub(in crate::runtime) fn first_response_timeout_count_limit(&self) -> i32 {
+        first_response_timeout_count_limit(self.first_response)
     }
-    pub(in crate::runtime) fn relay_first_response_reports_timeout_failure(&self) -> bool {
-        self.relay.first_response.timeout_ms != 0
+    pub(in crate::runtime) fn first_response_reports_timeout_failure(&self) -> bool {
+        self.first_response.timeout_ms != 0
     }
     pub(in crate::runtime) fn start_relay_rotation_round(
         &self,
         rotation: &mut CircularTcpRotationController,
-        progress: RuntimeOutboundProgress,
+        progress: OutboundProgress,
         payload: &[u8],
         retrans_baseline: Option<u32>,
         host: Option<&str>,
         target: Option<SocketAddr>,
     ) {
         rotation.start_round(
-            self.relay.first_response,
+            self.first_response,
             progress.round,
             progress.stream_start,
             payload,
@@ -92,42 +110,31 @@ impl RuntimeState {
         round: u32,
         payload: &[u8],
     ) {
-        rotation.append_request_chunk(self.relay.first_response, round, payload);
+        rotation.append_request_chunk(self.first_response, round, payload);
     }
     pub(in crate::runtime) fn first_outbound_payload_buffer_size(&self) -> usize {
-        self.relay.first_outbound_payload_policy.buffer_size
-    }
-    pub(in crate::runtime) fn first_response_exchange_required(&self) -> io::Result<bool> {
-        runtime_first_response_exchange_required(self.relay.first_response_exchange_policy, |trigger| {
-            Ok(PolicySelectionPort::supports_trigger(self.control.services(), trigger))
-        })
+        self.first_outbound_payload_policy.buffer_size
     }
     pub(in crate::runtime) fn primary_tcp_strategy_family(&self, group_index: usize) -> Option<&'static str> {
-        primary_tcp_strategy_family_with(&self.relay.group_settings, group_index)
+        primary_tcp_strategy_family_with(&self.group_settings, group_index)
     }
     pub(in crate::runtime) fn extract_relay_payload_host(&self, payload: &[u8]) -> Option<String> {
-        extract_payload_host_with(&self.relay.host_extractor, payload)
+        extract_payload_host_with(&self.host_extractor, payload)
     }
-    pub(in crate::runtime) fn classify_relay_connection_freeze(
-        stall: RuntimeFreezeStallPoint,
-        timeouts: RuntimeRelayTimeouts,
-    ) -> RuntimeClassifiedFailure {
-        runtime_classify_relay_connection_freeze(stall, timeouts.into_adapter())
-    }
-    pub(in crate::runtime) fn relay_timeouts(&self, group_index: usize) -> io::Result<RuntimeRelayTimeouts> {
-        self.relay_group(group_index).map(|group| group.timeouts())
+    pub(in crate::runtime) fn timeouts(&self, group_index: usize) -> io::Result<RuntimeRelayTimeouts> {
+        self.group(group_index).map(|group| group.timeouts())
     }
     pub(in crate::runtime) fn should_ws_tunnel_first(&self, target: SocketAddr) -> Option<RuntimeTelegramDc> {
-        runtime_should_ws_tunnel_first(target, &self.relay.ws_tunnel_settings)
+        runtime_should_ws_tunnel_first(target, &self.ws_tunnel_settings)
     }
     pub(in crate::runtime) fn should_ws_tunnel_fallback(&self, target: SocketAddr) -> Option<RuntimeTelegramDc> {
-        runtime_should_ws_tunnel_fallback(target, &self.relay.ws_tunnel_settings)
+        runtime_should_ws_tunnel_fallback(target, &self.ws_tunnel_settings)
     }
     pub(in crate::runtime) fn ws_tunnel_config(&self, resolved_addr: Option<SocketAddr>) -> RuntimeWsTunnelConfig {
-        runtime_ws_tunnel_config(&self.relay.ws_tunnel_settings, resolved_addr)
+        runtime_ws_tunnel_config(&self.ws_tunnel_settings, resolved_addr)
     }
     pub(in crate::runtime) fn classify_mtproto_seed(&self, seed: &[u8]) -> WsSeedClassification {
-        runtime_classify_mtproto_seed(self.relay.ws_transport.as_ref(), seed)
+        runtime_classify_mtproto_seed(self.ws_transport.as_ref(), seed)
     }
     pub(in crate::runtime) fn open_ws_tunnel(
         &self,
@@ -135,9 +142,9 @@ impl RuntimeState {
         config: &RuntimeWsTunnelConfig,
         should_cancel: &dyn Fn() -> bool,
     ) -> io::Result<Box<dyn ripdpi_ws_transport_port::PreparedWsTunnel>> {
-        self.relay.ws_transport.open(dc.into_adapter(), config.as_adapter(), should_cancel)
+        self.ws_transport.open(dc.into_adapter(), config.as_adapter(), should_cancel)
     }
-    pub(in crate::runtime) fn relay_ws_tunnel(
+    pub(in crate::runtime) fn run_ws_tunnel(
         &self,
         client: ClientStream,
         dc: RuntimeTelegramDc,
@@ -145,10 +152,38 @@ impl RuntimeState {
         config: &RuntimeWsTunnelConfig,
         should_cancel: &dyn Fn() -> bool,
     ) -> io::Result<()> {
-        runtime_relay_ws_tunnel(self.relay.ws_transport.as_ref(), client, dc, seed_request, config, should_cancel)
+        runtime_relay_ws_tunnel(self.ws_transport.as_ref(), client, dc, seed_request, config, should_cancel)
+    }
+    pub(in crate::runtime) fn ws_tunnel_fake_sni_active(&self) -> bool {
+        self.ws_tunnel_settings.allow_insecure_sni && self.ws_tunnel_settings.fake_sni.is_some()
+    }
+    pub(in crate::runtime) fn classify_first_outbound_payload(&self, payload: &[u8]) -> OutboundPayloadInfo {
+        runtime_classify_first_outbound_payload(&self.first_outbound_payload_policy, payload)
+    }
+}
+
+impl RuntimeState {
+    pub(in crate::runtime) fn resolve_ws_tunnel_addr(
+        &self,
+        dc: RuntimeTelegramDc,
+        should_cancel: &dyn Fn() -> bool,
+    ) -> io::Result<SocketAddr> {
+        self.relay.resolve_ws_tunnel_addr(&self.control, dc, should_cancel)
+    }
+
+    pub(in crate::runtime) fn first_response_exchange_required(&self) -> io::Result<bool> {
+        runtime_first_response_exchange_required(self.relay.first_response_exchange_policy, |trigger| {
+            Ok(PolicySelectionPort::supports_trigger(self.control.policy_inputs().services, trigger))
+        })
+    }
+    pub(in crate::runtime) fn classify_relay_connection_freeze(
+        stall: RuntimeFreezeStallPoint,
+        timeouts: RuntimeRelayTimeouts,
+    ) -> RuntimeClassifiedFailure {
+        runtime_classify_relay_connection_freeze(stall, timeouts.into_adapter())
     }
     pub(super) fn note_telegram_dc_detected(&self, target: SocketAddr, dc: u8) {
-        if let Some(telemetry) = self.control.telemetry() {
+        if let Some(telemetry) = self.control.policy_inputs().telemetry {
             telemetry.on_telegram_dc_detected(target, dc);
         }
     }
@@ -156,40 +191,5 @@ impl RuntimeState {
         let dc = ripdpi_proxy_runtime_adapter::ws_bootstrap::detect_telegram_dc(target)?;
         self.note_telegram_dc_detected(target, dc);
         Some(ripdpi_proxy_runtime_adapter::ws_bootstrap::telegram_dc_host(dc))
-    }
-    pub(in crate::runtime) fn note_ws_tunnel_escalation(&self, target: SocketAddr, dc: u8, success: bool) {
-        if let Some(telemetry) = self.control.telemetry() {
-            telemetry.on_ws_tunnel_escalation(target, dc, success);
-        }
-    }
-    pub(in crate::runtime) fn ws_tunnel_fake_sni_active(&self) -> bool {
-        self.relay.ws_tunnel_settings.allow_insecure_sni && self.relay.ws_tunnel_settings.fake_sni.is_some()
-    }
-    pub(in crate::runtime) fn note_ws_tunnel_fake_sni_active(&self, target: SocketAddr, dc: u8) {
-        if let Some(telemetry) = self.control.telemetry() {
-            telemetry.on_ws_tunnel_fake_sni_active(target, dc);
-        }
-    }
-    pub(in crate::runtime) fn resolve_ws_tunnel_addr(
-        &self,
-        dc: RuntimeTelegramDc,
-        should_cancel: &dyn Fn() -> bool,
-    ) -> io::Result<SocketAddr> {
-        let (host, port) = if let Some(route) = &self.relay.ws_tunnel_settings.worker_route {
-            (route.host().to_owned(), route.port())
-        } else {
-            let host = dc
-                .into_adapter()
-                .ws_host()
-                .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "WS carrier requires a tunnelable DC"))?;
-            (host, 443)
-        };
-        let resolved = self
-            .dns_lookup(&host, self.relay.ws_tunnel_settings.protect_path.as_deref())?
-            .first_address(false, should_cancel)?;
-        Ok(SocketAddr::new(resolved.ip(), port))
-    }
-    pub(in crate::runtime) fn classify_first_outbound_payload(&self, payload: &[u8]) -> OutboundPayloadInfo {
-        runtime_classify_first_outbound_payload(&self.relay.first_outbound_payload_policy, payload)
     }
 }

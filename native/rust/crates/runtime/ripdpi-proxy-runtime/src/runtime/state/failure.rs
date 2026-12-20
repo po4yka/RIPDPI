@@ -1,6 +1,29 @@
 use super::*;
+fn tfo_retry_class(failure: &RuntimeClassifiedFailure) -> bool {
+    matches!(
+        failure.class,
+        RuntimeFailureClass::ConnectFailure | RuntimeFailureClass::TcpReset | RuntimeFailureClass::SilentDrop
+    )
+}
 
 impl RuntimeState {
+    pub(in crate::runtime) fn first_write_failure_retries_syn_data_without_tfo(
+        socket_used_tfo: bool,
+        failure: &RuntimeClassifiedFailure,
+        already_retried: bool,
+    ) -> bool {
+        !already_retried
+            && socket_used_tfo
+            && failure.action != RuntimeFailureAction::SurfaceOnly
+            && tfo_retry_class(failure)
+    }
+    pub(in crate::runtime) fn connect_failure_retries_without_tfo(
+        tcp_fast_open_enabled: bool,
+        failure: &RuntimeClassifiedFailure,
+    ) -> bool {
+        tcp_fast_open_enabled && tfo_retry_class(failure)
+    }
+
     pub(in crate::runtime) fn udp_flow_timeout_failure() -> Option<RuntimeClassifiedFailure> {
         runtime_classify_quic_probe("quic_timeout", Some("UDP flow expired before first response"))
     }
@@ -59,7 +82,7 @@ impl RuntimeState {
         host: Option<&str>,
     ) -> Option<RuntimeClassifiedFailure> {
         let answer_set = if runtime_response_requires_dns_tampering_evidence(request, response) {
-            host.and_then(|value| self.encrypted_dns_ip_answers_for_host(value).ok())
+            host.and_then(|value| self.control.encrypted_dns_ip_answers_for_host(value).ok())
         } else {
             None
         };

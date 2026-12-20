@@ -1,9 +1,9 @@
 use super::*;
+use crate::ports::AdaptiveHintPort;
 use crate::runtime::relay::first_exchange::FirstResponseReader;
 use crate::runtime::relay::session::FirstOutboundSession;
 use crate::runtime::state::model::config::RuntimeConfig;
 use ripdpi_proxy_runtime_adapter::desync_platform::EvolutionHintContext;
-use ripdpi_proxy_runtime_adapter::model::ports::AdaptiveHintPort;
 use std::io::Read;
 use std::net::TcpListener;
 use std::time::{Duration, Instant};
@@ -100,8 +100,8 @@ fn dpi38_pending_closure_keeps_rotation_and_late_success_neutral() {
         assert_eq!(bytes, expected);
         assert_eq!(resolve(Some(neutral_attempt)).hints.split_offset_base, None);
         assert_eq!(resolve(Some(other)).hints.split_offset_base, expected_hint);
-        state.note_evolver_success(Some(neutral_attempt));
-        state.note_evolver_success(Some(other));
+        state.control.adaptive().note_evolver_success(Some(neutral_attempt));
+        state.control.adaptive().note_evolver_success(Some(other));
         assert_eq!(resolve(Some(other)).hints.split_offset_base, None);
         assert!(!session.rotation_eligible(), "a canceled handshake cannot activate rotation");
         assert!(!session.snapshot().expect("snapshot").permits_success(), "late completion cannot reward cancellation");
@@ -111,14 +111,8 @@ fn dpi38_pending_closure_keeps_rotation_and_late_success_neutral() {
 #[derive(Default)]
 struct HttpFailureRecorder(std::sync::Mutex<Vec<String>>);
 
-impl ripdpi_proxy_runtime_adapter::model::runtime_api::RuntimeTelemetrySink for HttpFailureRecorder {
-    fn on_listener_started(
-        &self,
-        _: ripdpi_proxy_runtime_adapter::model::runtime_api::ListenerAddress,
-        _: usize,
-        _: usize,
-    ) {
-    }
+impl crate::runtime_api::RuntimeTelemetrySink for HttpFailureRecorder {
+    fn on_listener_started(&self, _: crate::runtime_api::ListenerAddress, _: usize, _: usize) {}
     fn on_listener_stopped(&self) {}
     fn on_client_accepted(&self) {}
     fn on_client_finished(&self) {}
@@ -172,7 +166,7 @@ fn dpi38_pending_close_delimited_body_distinguishes_real_client_rst_from_write_f
         };
         let mut seed = FirstOutboundSession::new();
         seed.defer_first_response(pending);
-        let settings = RelayStreamSettings { group: state.relay_group(0).expect("group"), rotation_seed: None };
+        let settings = RelayStreamSettings { group: state.relay.group(0).expect("group"), rotation_seed: None };
         let (continuation_tx, continuation_rx) = mpsc::sync_channel(1);
         let (release_tx, release_rx) = mpsc::sync_channel(1);
         let origin_worker = thread::spawn(move || {
@@ -255,7 +249,7 @@ fn dpi38_partial_method_timeout_keeps_body_framing_and_learning_neutral() {
         config.groups.push(DesyncGroup::new(1));
         let recorder = std::sync::Arc::new(HttpFailureRecorder::default());
         let state = RuntimeState::test_with_telemetry(config, Some(recorder.clone()));
-        assert!(!state.destination_policy_may_need_host(), "no hostname policy forbids the assembly fallback");
+        assert!(!state.routes.may_need_host(), "no hostname policy forbids the assembly fallback");
         assert!(state.first_response_exchange_required().expect("response policy"));
         let (upstream, mut origin) = pair();
         let (client, mut app) = pair();
@@ -293,7 +287,7 @@ fn dpi38_partial_method_timeout_keeps_body_framing_and_learning_neutral() {
         assert_eq!(prepared.success_payload.as_deref(), Some(prefix), "the pending reader owns the incomplete method");
         assert!(!prepared.session_state.permits_success(), "the first response remains pending");
         let final_route = prepared.route.clone();
-        let settings = RelayStreamSettings { group: state.relay_group(1).expect("group"), rotation_seed: None };
+        let settings = RelayStreamSettings { group: state.relay.group(1).expect("group"), rotation_seed: None };
         let result = relay_streams(client, prepared.upstream, &state, 1, settings, prepared.session_state, None);
         origin_worker.join().expect("owned origin worker");
         let forwarded = app_worker.join().expect("owned client worker");
@@ -301,7 +295,7 @@ fn dpi38_partial_method_timeout_keeps_body_framing_and_learning_neutral() {
             &result,
             &state,
             RelayResultContext {
-                relay_timeouts: state.relay_timeouts(1).expect("timeouts"),
+                relay_timeouts: state.relay.timeouts(1).expect("timeouts"),
                 target,
                 route: &final_route,
                 success_host: prepared.success_host.as_deref(),

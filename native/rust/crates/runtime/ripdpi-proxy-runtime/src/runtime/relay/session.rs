@@ -11,7 +11,10 @@ use ripdpi_proxy_runtime_adapter::model::tcp_rotation::CircularTcpRotationContro
 
 use super::first_exchange::{PendingFirstResponse, ResponseOwner};
 use crate::runtime::state::RuntimeState;
-use crate::runtime::state::model::types::{RuntimeOutboundProgress, RuntimeRelayRotationSeed, RuntimeSessionState};
+use crate::runtime::state::model::types::RuntimeRelayRotationSeed;
+use ripdpi_proxy_runtime_adapter::model::session::{
+    OutboundProgress, SessionState, has_inbound_payload, observe_first_response_payload,
+};
 
 mod evolution_feedback;
 mod fake_ttl_feedback;
@@ -51,7 +54,7 @@ pub(crate) struct AdaptiveFeedbackAttempts {
 }
 
 pub(super) struct RelaySession {
-    state: RuntimeSessionState,
+    state: SessionState,
     first_response: FirstResponseOutcome,
     pending_response: Option<PendingFirstResponse>,
     pub(super) fake_ttl_attempt: Option<FakeTtlAttempt>,
@@ -61,7 +64,7 @@ pub(super) struct RelaySession {
 }
 
 pub(super) struct FirstOutboundSession {
-    state: RuntimeSessionState,
+    state: SessionState,
     first_response: FirstResponseOutcome,
     pending_response: Option<PendingFirstResponse>,
     pub(super) fake_ttl_attempt: Option<FakeTtlAttempt>,
@@ -73,7 +76,7 @@ pub(super) struct FirstOutboundSession {
 impl FirstOutboundSession {
     pub(super) fn new() -> Self {
         Self {
-            state: RuntimeSessionState::new(),
+            state: SessionState::default(),
             first_response: FirstResponseOutcome::Unobserved,
             pending_response: None,
             fake_ttl_attempt: None,
@@ -96,11 +99,11 @@ impl FirstOutboundSession {
     }
 
     pub(super) fn start_lua_flow(&mut self, state: &RuntimeState) {
-        self.lua_flow = state.new_lua_flow();
+        self.lua_flow = state.desync.new_lua_flow();
     }
 
     pub(super) fn discard_evolution_attempt(&mut self, state: &RuntimeState) {
-        state.discard_evolver_attempt(self.evolution_attempt.take());
+        state.control.adaptive().discard_evolver_attempt(self.evolution_attempt.take());
     }
 
     pub(super) fn defer_first_response(&mut self, pending: PendingFirstResponse) {
@@ -121,16 +124,16 @@ impl FirstOutboundSession {
         self.first_response = FirstResponseOutcome::Neutral;
     }
 
-    pub(super) fn observe_first_outbound_payload(&mut self, original_request: &[u8]) -> RuntimeOutboundProgress {
-        self.state.observe_outbound_payload(original_request)
+    pub(super) fn observe_first_outbound_payload(&mut self, original_request: &[u8]) -> OutboundProgress {
+        self.state.observe_outbound(original_request)
     }
 
     pub(super) fn observe_first_response_payload(&mut self, bytes: &[u8]) -> bool {
-        self.state.observe_first_response_payload(bytes)
+        observe_first_response_payload(&mut self.state, bytes)
     }
 
     pub(super) fn observe_retry_response_payload(&mut self, bytes: &[u8]) {
-        self.state.observe_retry_response_payload(bytes);
+        self.state.observe_inbound(bytes);
     }
 }
 
@@ -161,7 +164,7 @@ impl RelaySession {
     }
 
     pub(super) fn has_inbound_payload(&self) -> bool {
-        self.state.has_inbound_payload()
+        has_inbound_payload(&self.state)
     }
 
     pub(super) fn rotation_controller(
@@ -181,7 +184,7 @@ pub(super) struct RelaySharedSession {
     // then perform socket I/O, cache feedback, or acquire another session lock.
     fake_ttl_feedback: Arc<Mutex<FakeTtlFeedbackLedger>>,
     evolution_feedback: Arc<Mutex<EvolutionFeedbackLedger>>,
-    state: Arc<Mutex<RuntimeSessionState>>,
+    state: Arc<Mutex<SessionState>>,
     first_response: Arc<Mutex<FirstResponseOutcome>>,
     lua_flow: Option<std::sync::Arc<ripdpi_proxy_runtime_adapter::desync_platform::SocketLuaFlow>>,
 }
@@ -310,30 +313,30 @@ impl RelaySharedSession {
 
     pub(super) fn rotation_eligible(&self) -> bool {
         self.first_response.lock().is_ok_and(|outcome| outcome.permits_rotation())
-            && self.state.lock().is_ok_and(|state| state.has_inbound_payload())
+            && self.state.lock().is_ok_and(|state| has_inbound_payload(&state))
     }
 
     pub(super) fn observe_first_response_payload(&self, payload: &[u8]) -> io::Result<bool> {
         let mut state = self.state.lock().map_err(|_| io::Error::other("session mutex poisoned"))?;
-        Ok(state.observe_first_response_payload(payload))
+        Ok(observe_first_response_payload(&mut state, payload))
     }
 
     pub(super) fn observe_retry_response_payload(&self, payload: &[u8]) -> io::Result<()> {
         let mut state = self.state.lock().map_err(|_| io::Error::other("session mutex poisoned"))?;
-        state.observe_retry_response_payload(payload);
+        state.observe_inbound(payload);
         Ok(())
     }
 
     pub(super) fn observe_inbound_payload(&self, payload: &[u8]) {
         if let Ok(mut state) = self.state.lock() {
-            state.observe_inbound_payload(payload);
+            state.observe_inbound(payload);
         }
     }
 
-    pub(super) fn observe_outbound_payload(&self, payload: &[u8]) -> io::Result<(bool, RuntimeOutboundProgress)> {
+    pub(super) fn observe_outbound_payload(&self, payload: &[u8]) -> io::Result<(bool, OutboundProgress)> {
         let mut state = self.state.lock().map_err(|_| io::Error::other("session mutex poisoned"))?;
-        let is_new_round = state.outbound_payload_count_this_round() == 0;
-        let progress = state.observe_outbound_payload(payload);
+        let is_new_round = state.sent_this_round == 0;
+        let progress = state.observe_outbound(payload);
         Ok((is_new_round, progress))
     }
 }
@@ -348,8 +351,8 @@ impl ResponseOwner for RelaySharedSession {
 
 fn apply_evolution_feedback(state: &RuntimeState, feedback: Option<(EvolutionAttempt, bool)>) {
     match feedback {
-        Some((attempt, true)) => state.note_evolver_answered(Some(attempt)),
-        Some((attempt, false)) => state.discard_evolver_attempt(Some(attempt)),
+        Some((attempt, true)) => state.control.adaptive().note_evolver_answered(Some(attempt)),
+        Some((attempt, false)) => state.control.adaptive().discard_evolver_attempt(Some(attempt)),
         None => {}
     }
 }

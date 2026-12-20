@@ -16,7 +16,7 @@ use crate::runtime::state::model::destination_routing::DestinationEgress;
 use crate::runtime::state::model::types::{RuntimeConnectionRoute, RuntimeTransportProtocol};
 use crate::runtime::state::model::udp::UdpFlowGroupPolicy;
 use crate::runtime::state::{RuntimeState, UDP_FLOW_IDLE_TIMEOUT};
-use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
+use crate::runtime_api::AttemptCorrelationId;
 use std::collections::hash_map::Entry;
 
 struct UdpFlowSelection<U> {
@@ -72,7 +72,7 @@ pub(super) fn ensure_udp_flow_selected(
     }
     if udp_flow_at_capacity(flow_state, &flow_key, flow_limit) {
         tracing::warn!(flows = flow_state.len(), limit = flow_limit, "UDP flow rejected: at capacity");
-        state.note_client_slot_exhausted();
+        state.control.note_client_slot_exhausted();
         return Ok(false);
     }
 
@@ -114,8 +114,8 @@ fn select_udp_flow_target<U>(
             }
         };
         let Some(route) = route else { continue };
-        state.note_route_selected(target, route.group_index, host, phase);
-        let Some(policy) = state.udp_flow_group_policy(route.group_index, egress) else { continue };
+        state.control.note_route_selected(target, route.group_index, host, phase);
+        let Some(policy) = state.udp.flow_group_policy(route.group_index, egress) else { continue };
         if let Ok(upstream) = upstream_for(target, &policy) {
             return Some(UdpFlowSelection { target, target_index, route, policy, upstream });
         }
@@ -146,7 +146,7 @@ pub(super) fn try_advance_udp_preferred_target(
     let quic_sni = hello
         .as_ref()
         .filter(|hello| {
-            state.udp_quic_mode(hello.version) != ripdpi_proxy_runtime_adapter::model::config::QuicInitialMode::Disabled
+            state.udp.quic_mode(hello.version) != ripdpi_proxy_runtime_adapter::model::config::QuicInitialMode::Disabled
         })
         .and_then(|hello| std::str::from_utf8(hello.host()).ok())
         .filter(|sni| !sni.is_empty());
@@ -161,7 +161,7 @@ pub(super) fn try_advance_udp_preferred_target(
         entry.destination_egress,
         |target, policy| build_udp_flow_upstream(state, target, protect_path, policy, &entry.running),
     ) {
-        state.discard_evolver_attempt(entry.evolution_attempt.take());
+        state.control.adaptive().discard_evolver_attempt(entry.evolution_attempt.take());
         entry.route = selection.route;
         entry.socket_settings = selection.policy.socket;
         entry.packet_settings = selection.policy.packet;
@@ -195,7 +195,7 @@ fn build_initial_udp_flow_entry(
     running: &Arc<AtomicBool>,
 ) -> io::Result<Option<UdpFlowActivationState>> {
     let destination_egress =
-        state.destination_egress(packet.original_target, packet.host.as_deref(), RuntimeTransportProtocol::Udp);
+        state.routes.destination_egress(packet.original_target, packet.host.as_deref(), RuntimeTransportProtocol::Udp);
     if destination_egress == DestinationEgress::Block {
         return Ok(None);
     }
@@ -219,7 +219,7 @@ fn build_initial_udp_flow_entry(
     };
     let entry = UdpFlowActivationState {
         running: running.clone(),
-        lua_flow: state.new_lua_flow(),
+        lua_flow: state.desync.new_lua_flow(),
         session: UdpFlowSession::new(),
         last_used: now,
         route: selection.route,
@@ -263,8 +263,8 @@ fn update_udp_flow_selection(
     if entry.host.as_deref() == Some(host) && packet.quic_sni.is_none() {
         return Ok(entry.destination_egress != DestinationEgress::Block);
     }
-    let egress = state.destination_egress(packet.original_target, Some(host), RuntimeTransportProtocol::Udp);
-    let active_policy = state.udp_flow_group_policy(entry.route.group_index, entry.destination_egress);
+    let egress = state.routes.destination_egress(packet.original_target, Some(host), RuntimeTransportProtocol::Udp);
+    let active_policy = state.udp.flow_group_policy(entry.route.group_index, entry.destination_egress);
     let candidates =
         preferred_targets_for_transport(state, packet.original_target, Some(host), RuntimeTransportProtocol::Udp);
     let selection = select_udp_flow_target(
@@ -295,7 +295,7 @@ fn update_udp_flow_selection(
     let route_changed = entry.route.group_index != selection.route.group_index;
     let host_changed = entry.host.as_deref() != Some(host);
     if route_changed || host_changed {
-        state.discard_evolver_attempt(entry.evolution_attempt.take());
+        state.control.adaptive().discard_evolver_attempt(entry.evolution_attempt.take());
     }
     if let Some((upstream, socks)) = selection.upstream {
         entry.remote_feedback.reset_socket();
@@ -323,7 +323,7 @@ fn update_udp_flow_selection(
 }
 
 fn ensure_running(state: &RuntimeState, running: &AtomicBool) -> io::Result<()> {
-    if !running.load(Ordering::Relaxed) || state.shutdown_requested() {
+    if !running.load(Ordering::Relaxed) || state.control.shutdown_requested() {
         return Err(io::Error::new(io::ErrorKind::ConnectionAborted, "UDP association stopped"));
     }
     Ok(())
@@ -354,7 +354,7 @@ pub(super) fn expire_udp_flows(
             || entry.session.has_unverifiable_client_offer()
             || entry.session.has_provisional_retry()
         {
-            state.discard_evolver_attempt(entry.evolution_attempt);
+            state.control.adaptive().discard_evolver_attempt(entry.evolution_attempt);
             continue;
         }
         if try_advance_udp_preferred_target(state, protect_path, &mut entry, now)? {
@@ -377,7 +377,7 @@ pub(super) fn retire_failed_udp_flow(
         return Ok(());
     };
     if !entry.is_active(state) {
-        state.discard_evolver_attempt(entry.evolution_attempt);
+        state.control.adaptive().discard_evolver_attempt(entry.evolution_attempt);
         return Ok(());
     }
     if try_advance_udp_preferred_target(state, protect_path, &mut entry, now)? {

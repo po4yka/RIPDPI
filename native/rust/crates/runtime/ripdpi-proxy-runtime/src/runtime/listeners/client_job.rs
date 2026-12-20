@@ -13,22 +13,22 @@ pub(crate) struct ClientJob {
 pub(crate) fn process_client_job(job: ClientJob) {
     let ClientJob { client, state, slot } = job;
     let _slot = slot;
-    let _active_client = match state.register_active_client_socket(&client) {
+    let _active_client = match state.listener.register_active_client_socket(&client) {
         Ok(guard) => guard,
         Err(err) => {
-            state.note_client_error(&err);
-            state.note_client_finished();
+            state.control.note_client_error(&err);
+            state.control.note_client_finished();
             let _ = client.shutdown(Shutdown::Both);
             return;
         }
     };
     let result = super::super::handshake::handle_client(client, &state);
     if let Err(err) = &result {
-        let shutting_down = state.shutdown_requested();
+        let shutting_down = state.control.shutdown_requested();
         if shutting_down && is_connection_closed_error(err) {
             tracing::trace!(io_error_kind = ?err.kind(), os_error_code = err.raw_os_error(), "ripdpi client error during shutdown (expected)");
         } else if is_connection_closed_error(err) {
-            if state.has_embedded_control() {
+            if state.control.has_embedded_control() {
                 tracing::trace!(io_error_kind = ?err.kind(), os_error_code = err.raw_os_error(), "ripdpi client disconnected");
             } else {
                 tracing::debug!(io_error_kind = ?err.kind(), os_error_code = err.raw_os_error(), "ripdpi client disconnected");
@@ -39,10 +39,10 @@ pub(crate) fn process_client_job(job: ClientJob) {
             tracing::error!(io_error_kind = ?err.kind(), os_error_code = err.raw_os_error(), "ripdpi client error");
         }
         if counts_as_client_error(shutting_down, err) {
-            state.note_client_error(err);
+            state.control.note_client_error(err);
         }
     }
-    state.note_client_finished();
+    state.control.note_client_finished();
 }
 
 /// Returns `true` for I/O errors that are expected when the proxy shuts down

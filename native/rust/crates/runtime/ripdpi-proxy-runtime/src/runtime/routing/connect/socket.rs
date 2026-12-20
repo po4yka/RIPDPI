@@ -13,18 +13,18 @@ struct RuntimeConnectObserver<'a> {
 
 impl connect_platform::TcpConnectObserver for RuntimeConnectObserver<'_> {
     fn on_socket_created(&self) {
-        self.state.note_upstream_socket_created();
+        self.state.control.note_upstream_socket_created();
     }
 
     fn on_protect_attempted(&self) {
-        self.state.note_upstream_protect_attempted();
+        self.state.control.note_upstream_protect_attempted();
     }
 
     fn on_protect_finished(&self, outcome: ProtectObservationOutcome) {
         match outcome {
-            ProtectObservationOutcome::Succeeded => self.state.note_upstream_protect_succeeded(),
-            ProtectObservationOutcome::Rejected => self.state.note_upstream_protect_rejected(),
-            ProtectObservationOutcome::Error => self.state.note_upstream_protect_error(),
+            ProtectObservationOutcome::Succeeded => self.state.control.note_upstream_protect_succeeded(),
+            ProtectObservationOutcome::Rejected => self.state.control.note_upstream_protect_rejected(),
+            ProtectObservationOutcome::Error => self.state.control.note_upstream_protect_error(),
         }
     }
 }

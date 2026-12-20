@@ -478,8 +478,8 @@ mod tests {
         let client = ClientStream::Tcp(client);
         let state = RuntimeState::test(crate::runtime::state::model::config::RuntimeConfig::default());
         let settings = RelayStreamSettings {
-            group: state.relay_group(0).expect("relay group"),
-            rotation_seed: state.relay_rotation_seed(0).expect("rotation seed"),
+            group: state.relay.group(0).expect("relay group"),
+            rotation_seed: state.relay.rotation_seed(0).expect("rotation seed"),
         };
         feeder.set_write_timeout(Some(Duration::from_millis(500))).expect("feeder timeout");
         let feed = thread::spawn(move || {

@@ -64,8 +64,8 @@ fn compatible_payload_group_and_discovered_host_keep_the_accepted_socket() {
         assert_eq!(connected.route.group_index, 0, "relay must use the payload group");
         assert_eq!(connected.seed_request.as_deref(), Some(payload.as_slice()));
         assert!(connected.same_sni_guard.is_some());
-        assert!(state.try_acquire_pass_through_sni_session("payload.example").is_none());
-        assert!(state.try_acquire_pass_through_sni_session("authority.example").is_some());
+        assert!(state.limits.try_acquire_pass_through_sni_session("payload.example").is_none());
+        assert!(state.limits.try_acquire_pass_through_sni_session("authority.example").is_some());
         connected.upstream.write_all(connected.seed_request.as_deref().unwrap()).unwrap();
         let mut reply = [0; 20];
         connected.upstream.read_exact(&mut reply).unwrap();

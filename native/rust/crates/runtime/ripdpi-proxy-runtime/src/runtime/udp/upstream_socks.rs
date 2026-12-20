@@ -50,11 +50,11 @@ pub(super) fn open_upstream_udp_associate(
         SocketAddr::V6(_) => IpAddr::V6(Ipv6Addr::UNSPECIFIED),
     };
     let deadline = connect_timeout.map(|timeout| Instant::now() + timeout);
-    let cancelled = || !running.load(Ordering::Relaxed) || state.shutdown_requested();
+    let cancelled = || !running.load(Ordering::Relaxed) || state.control.shutdown_requested();
     let mut control =
         connect_platform::connect_tcp_stream_cancellable(upstream, bind_ip, protect_path, connect_timeout, &cancelled)
             .map_err(|err| err.source)?;
-    let _active_upstream = state.register_active_upstream_tcp_socket(&control)?;
+    let _active_upstream = state.listener.register_active_upstream_tcp_socket(&control)?;
     let control_peer_ip = control.peer_addr()?.ip();
     let mut checked = UdpSetupIo::new(&mut control, state, running, deadline);
     let setup_cancelled = || cancelled() || deadline.is_some_and(|deadline| Instant::now() >= deadline);
@@ -78,11 +78,11 @@ fn run_udp_associate_handshake(
     control_peer_ip: IpAddr,
     should_cancel: &dyn Fn() -> bool,
 ) -> io::Result<SocketAddr> {
-    state.negotiate_upstream_socks_auth(control, upstream)?;
+    crate::socks::negotiate_upstream_socks_auth(control, state.routes.upstream_socks_auth(upstream))?;
 
     control.write_all(&encode_udp_associate_request())?;
     let reply = ripdpi_proxy_runtime_adapter::model::session::read_upstream_socks_reply(control)?;
-    if !RuntimeState::upstream_socks_connect_succeeded(&reply) {
+    if !crate::socks::upstream_socks_connect_succeeded(&reply) {
         return Err(io::Error::new(io::ErrorKind::ConnectionRefused, "upstream socks udp associate failed"));
     }
     parse_associate_relay_endpoint(&reply, state, control_peer_ip, should_cancel)

@@ -4,7 +4,7 @@ use crate::runtime::relay::session::FirstOutboundSession;
 use crate::runtime::state::RuntimeState;
 use crate::runtime::state::model::desync::{DesyncSendRequest, OutboundSendError};
 use crate::runtime::state::model::types::RuntimeConnectionRoute;
-use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
+use crate::runtime_api::AttemptCorrelationId;
 
 impl FirstOutboundSession {
     pub(super) fn execute_first_write(
@@ -29,12 +29,12 @@ impl FirstOutboundSession {
                 group_index: route.group_index,
                 group_override: None,
                 payload: original_request,
-                progress: progress.into_adapter(),
+                progress,
                 host,
                 target,
             },
         );
-        state.note_upstream_application_send_result(&send_result);
+        state.control.note_upstream_application_send_result(&send_result);
         let execution_receipt = match &send_result {
             Ok(outcome) => Some(&outcome.execution_receipt),
             Err(error) => error.execution_receipt(),

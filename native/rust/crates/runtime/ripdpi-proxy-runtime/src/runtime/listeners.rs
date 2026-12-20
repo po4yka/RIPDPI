@@ -6,12 +6,10 @@ mod worker_pool;
 use std::io;
 use std::sync::Arc as StdArc;
 
-use ripdpi_proxy_runtime_adapter::model::runtime_api::DesyncExecutionEvidence;
-use ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl;
+use crate::runtime_api::{DesyncExecutionEvidence, EmbeddedProxyControl, ListenerAddress};
 use ripdpi_proxy_runtime_adapter::platform::listener as listener_platform;
 #[cfg(all(feature = "privileged-packets", any(target_os = "linux", target_os = "android")))]
 use ripdpi_proxy_runtime_adapter::platform::root_helper::RootHelperGeneration;
-use ripdpi_runtime_api::ListenerAddress;
 use ripdpi_ws_transport_port::WsTransport;
 
 use crate::process;
@@ -109,16 +107,16 @@ pub(super) fn run_proxy_with_listener_internal(
     let embedded_candidate_runtime = control.is_some();
     let mut state = RuntimeState::new(config, control.clone(), ws_transport)?;
     match listener_addr {
-        ListenerAddress::Tcp(addr) => state.set_listener_binding(addr, ipv6_only),
-        ListenerAddress::Unix => state.set_unix_listener_binding(),
+        ListenerAddress::Tcp(addr) => state.listener.set_tcp_binding(addr, ipv6_only),
+        ListenerAddress::Unix => state.listener.set_unix_binding(),
     }
     let _host_probe = super::probes::HostRecheck::install(&state);
-    let client_capacity = state.listener_client_capacity();
-    state.note_listener_started(listener_addr, client_capacity, state.listener_route_group_count());
+    let client_capacity = state.listener.client_capacity();
+    state.control.note_listener_started(listener_addr, client_capacity, state.listener.route_group_count());
     // Drain any autolearn events accumulated during policy load so that
     // telemetry reflects the initial state before any connections arrive.
     // The policy port's ServicesState::drop handles persistence on shutdown.
-    state.drain_autolearn_events();
+    state.control.drain_autolearn_events();
 
     // Candidate diagnostics runtimes are stage-owned: they must not start
     // fire-and-forget warmup or reprobe work that could outlive their
@@ -142,14 +140,14 @@ pub(super) fn run_proxy_with_listener_internal(
                 outcome.drain_outcome.worker_panicked,
                 evidence,
                 evidence_overflowed,
-                state.candidate_refusal_counters().connection_refused_count,
-                state.candidate_refusal_counters().duplicate_refusal_count,
+                state.limits.candidate_refusal_counters().connection_refused_count,
+                state.limits.candidate_refusal_counters().duplicate_refusal_count,
                 outcome.poll_error_kind,
             )
         },
     );
-    state.set_learned_host_probe(None);
-    state.flush_host_store();
+    state.control.set_learned_host_probe(None);
+    state.control.flush_host_store();
     result
 }
 

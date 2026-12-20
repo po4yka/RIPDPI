@@ -2,7 +2,7 @@ use super::*;
 use ripdpi_proxy_runtime_adapter::model::config::UpstreamSocksAuth;
 
 #[derive(Clone)]
-pub(super) struct RouteContext {
+pub(in crate::runtime) struct RouteContext {
     syn_data: TcpRouteSynDataSettings,
     connect: TcpRouteConnectSettingsTable,
     payload_matcher: RoutePayloadMatcher,
@@ -33,7 +33,7 @@ impl RouteContext {
         self.geo_matcher.as_deref().map(|matcher| matcher as &dyn GeoMatcher)
     }
 
-    fn upstream_socks_auth(&self, upstream: SocketAddr) -> Option<&UpstreamSocksAuth> {
+    pub(in crate::runtime) fn upstream_socks_auth(&self, upstream: SocketAddr) -> Option<&UpstreamSocksAuth> {
         self.connect.upstream_socks_auth(upstream)
     }
 
@@ -48,12 +48,12 @@ impl RouteContext {
         Ok(())
     }
 
-    fn requires_delay_payload(&self, group_index: usize) -> io::Result<bool> {
+    pub(in crate::runtime) fn requires_delay_payload(&self, group_index: usize) -> io::Result<bool> {
         route_requires_delay_payload_with(&self.payload_matcher, group_index)
             .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "missing desync group"))
     }
 
-    fn delayed_route_matches_payload(
+    pub(in crate::runtime) fn delayed_route_matches_payload(
         &self,
         group_index: usize,
         target: SocketAddr,
@@ -63,11 +63,15 @@ impl RouteContext {
         delayed_route_matches_payload_with(&self.payload_matcher, group_index, target, payload, host_hint)
     }
 
-    fn uses_direct_syn_data_tfo(&self, route: &RuntimeConnectionRoute, payload: Option<&[u8]>) -> bool {
+    pub(in crate::runtime) fn uses_direct_syn_data_tfo(
+        &self,
+        route: &RuntimeConnectionRoute,
+        payload: Option<&[u8]>,
+    ) -> bool {
         connection_route_requests_direct_syn_data_tfo_with(&self.syn_data, route, payload)
     }
 
-    fn connect_policy(
+    pub(in crate::runtime) fn connect_policy(
         &self,
         group_index: usize,
         payload: Option<&[u8]>,
@@ -94,7 +98,7 @@ impl RouteContext {
 
     /// Policy of the provisional SOCKS5 delayed connect, opened before any payload exists.
     /// A direct SYN-data group opens it with TFO so the payload can reuse the socket.
-    fn provisional_connect_policy(
+    pub(in crate::runtime) fn provisional_connect_policy(
         &self,
         route: &RuntimeConnectionRoute,
         egress: DestinationEgress,
@@ -104,7 +108,7 @@ impl RouteContext {
         Some(policy)
     }
 
-    fn destination_egress(
+    pub(in crate::runtime) fn destination_egress(
         &self,
         target: SocketAddr,
         host: Option<&str>,
@@ -121,67 +125,18 @@ impl RouteContext {
         }
     }
 
-    fn may_need_host(&self) -> bool {
+    pub(in crate::runtime) fn may_need_host(&self) -> bool {
         self.destination_routing.is_active() && self.destination_routing.may_need_host()
     }
 }
 
 impl RuntimeState {
-    pub(super) fn upstream_socks_auth(&self, upstream: SocketAddr) -> Option<&UpstreamSocksAuth> {
-        self.routes.upstream_socks_auth(upstream)
-    }
     pub(in crate::runtime) fn select_recheck_group(&self, target: SocketAddr, payload: &[u8]) -> Option<usize> {
-        self.control.services().select_recheck_group(target, payload, self.routes.geo())
+        self.control.policy_inputs().services.select_recheck_group(target, payload, self.routes.geo())
     }
     pub(in crate::runtime) fn check_remote_domain_policy(&self, host: &str, port: u16) -> io::Result<()> {
-        self.require_public_name(host)?;
+        self.control.require_public_name(host)?;
         self.routes.check_unresolved_domain(host, port)
-    }
-    pub(in crate::runtime) fn route_requires_delay_payload(&self, group_index: usize) -> io::Result<bool> {
-        self.routes.requires_delay_payload(group_index)
-    }
-    pub(in crate::runtime) fn delayed_route_matches_payload(
-        &self,
-        group_index: usize,
-        target: SocketAddr,
-        payload: &[u8],
-        host_hint: Option<&str>,
-    ) -> bool {
-        self.routes.delayed_route_matches_payload(group_index, target, payload, host_hint)
-    }
-    pub(in crate::runtime) fn route_uses_direct_syn_data_tfo(
-        &self,
-        route: &RuntimeConnectionRoute,
-        payload: Option<&[u8]>,
-    ) -> bool {
-        self.routes.uses_direct_syn_data_tfo(route, payload)
-    }
-    pub(in crate::runtime) fn route_provisional_connect_policy(
-        &self,
-        route: &RuntimeConnectionRoute,
-        egress: DestinationEgress,
-    ) -> Option<RouteConnectPolicy> {
-        self.routes.provisional_connect_policy(route, egress)
-    }
-    pub(in crate::runtime) fn route_connect_policy(
-        &self,
-        group_index: usize,
-        payload: Option<&[u8]>,
-        allow_tfo: bool,
-        egress: DestinationEgress,
-    ) -> Option<RouteConnectPolicy> {
-        self.routes.connect_policy(group_index, payload, allow_tfo, egress)
-    }
-    pub(in crate::runtime) fn destination_egress(
-        &self,
-        target: SocketAddr,
-        host: Option<&str>,
-        transport: RuntimeTransportProtocol,
-    ) -> DestinationEgress {
-        self.routes.destination_egress(target, host, transport)
-    }
-    pub(in crate::runtime) fn destination_policy_may_need_host(&self) -> bool {
-        self.routes.may_need_host()
     }
     pub(in crate::runtime) fn select_initial_route(
         &self,
@@ -192,7 +147,7 @@ impl RuntimeState {
         transport: RuntimeTransportProtocol,
     ) -> Option<RuntimeConnectionRoute> {
         PolicySelectionPort::select_initial(
-            self.control.services(),
+            self.control.policy_inputs().services,
             target,
             payload,
             host,
@@ -207,7 +162,7 @@ impl RuntimeState {
         payload: &[u8],
         sni: &str,
     ) -> Option<RuntimeConnectionRoute> {
-        self.control.services().select_observed_quic(target, payload, sni, self.routes.geo())
+        self.control.policy_inputs().services.select_observed_quic(target, payload, sni, self.routes.geo())
     }
     #[allow(clippy::too_many_arguments)]
     pub(in crate::runtime) fn select_next_route(
@@ -222,7 +177,7 @@ impl RuntimeState {
         retry_penalties: Option<&BTreeMap<usize, RuntimeRetrySelectionPenalty>>,
     ) -> Option<RuntimeConnectionRoute> {
         PolicySelectionPort::select_next(
-            self.control.services(),
+            self.control.policy_inputs().services,
             route,
             target,
             payload,
@@ -241,10 +196,10 @@ impl RuntimeState {
         host: Option<&str>,
         transport: RuntimeTransportProtocol,
     ) -> io::Result<()> {
-        PolicyLearningPort::note_success(self.control.services(), target, route, host, transport)
+        PolicyLearningPort::note_success(self.control.policy_inputs().services, target, route, host, transport)
     }
     pub(super) fn runtime_supports_trigger(&self, trigger: u32) -> bool {
-        PolicySelectionPort::supports_trigger(self.control.services(), trigger)
+        PolicySelectionPort::supports_trigger(self.control.policy_inputs().services, trigger)
     }
     pub(in crate::runtime) fn retry_trigger_for_failure(&self, failure: &RuntimeClassifiedFailure) -> Option<u32> {
         let trigger = runtime_failure_trigger_mask(failure);
@@ -272,7 +227,7 @@ impl RuntimeState {
             host,
             signal.signal,
             signal.provider.as_deref(),
-            self.block_signal_confirmation_allowed(),
+            self.control.block_signal_confirmation_allowed(),
         );
     }
     pub(in crate::runtime) fn note_block_signal(
@@ -282,14 +237,20 @@ impl RuntimeState {
         provider: Option<&str>,
         confirmation_allowed: bool,
     ) {
-        PolicyLearningPort::note_block_signal(self.control.services(), host, signal, provider, confirmation_allowed);
+        PolicyLearningPort::note_block_signal(
+            self.control.policy_inputs().services,
+            host,
+            signal,
+            provider,
+            confirmation_allowed,
+        );
     }
     pub(in crate::runtime) fn advance_route(
         &self,
         route: &RuntimeConnectionRoute,
         advance: RuntimeRouteAdvance<'_>,
     ) -> io::Result<Option<RuntimeConnectionRoute>> {
-        PolicySelectionPort::advance_route(self.control.services(), route, advance)
+        PolicySelectionPort::advance_route(self.control.policy_inputs().services, route, advance)
     }
     pub(in crate::runtime) fn store_udp_route_hint(
         &self,
@@ -298,7 +259,13 @@ impl RuntimeState {
         attempted_mask: u64,
         host: Option<String>,
     ) {
-        PolicySelectionPort::store_route(self.control.services(), dest, group_index, attempted_mask, host);
+        PolicySelectionPort::store_route(
+            self.control.policy_inputs().services,
+            dest,
+            group_index,
+            attempted_mask,
+            host,
+        );
     }
 }
 
@@ -348,14 +315,14 @@ mod awg_dns_tests {
             for port in [53, 853] {
                 for transport in [RuntimeTransportProtocol::Tcp, RuntimeTransportProtocol::Udp] {
                     let target = SocketAddr::new(ip.parse().unwrap(), port);
-                    let egress = state.destination_egress(target, None, transport);
+                    let egress = state.routes.destination_egress(target, None, transport);
                     assert_eq!(egress, DestinationEgress::Tunneled);
                     let expected = Some("127.0.0.1:10809".parse().unwrap());
                     assert_eq!(
-                        state.route_connect_policy(0, None, false, egress).unwrap().upstream_socks_addr,
+                        state.routes.connect_policy(0, None, false, egress).unwrap().upstream_socks_addr,
                         expected
                     );
-                    assert_eq!(state.udp_flow_group_policy(0, egress).unwrap().upstream_socks_addr, expected);
+                    assert_eq!(state.udp.flow_group_policy(0, egress).unwrap().upstream_socks_addr, expected);
                 }
             }
         }
@@ -372,10 +339,10 @@ mod awg_dns_tests {
             };
             for target in targets {
                 for transport in [RuntimeTransportProtocol::Tcp, RuntimeTransportProtocol::Udp] {
-                    let egress = state.destination_egress(target.parse().unwrap(), None, transport);
+                    let egress = state.routes.destination_egress(target.parse().unwrap(), None, transport);
                     assert_eq!(egress, DestinationEgress::Direct);
-                    assert!(state.route_connect_policy(0, None, false, egress).unwrap().upstream_socks_addr.is_none());
-                    assert!(state.udp_flow_group_policy(0, egress).unwrap().upstream_socks_addr.is_none());
+                    assert!(state.routes.connect_policy(0, None, false, egress).unwrap().upstream_socks_addr.is_none());
+                    assert!(state.udp.flow_group_policy(0, egress).unwrap().upstream_socks_addr.is_none());
                 }
             }
         }
@@ -390,11 +357,11 @@ mod awg_dns_tests {
             let state = state(&actions, true);
             for target in ["10.77.0.1:53", "[fd77::1]:853"] {
                 for transport in [RuntimeTransportProtocol::Tcp, RuntimeTransportProtocol::Udp] {
-                    let egress = state.destination_egress(target.parse().unwrap(), None, transport);
+                    let egress = state.routes.destination_egress(target.parse().unwrap(), None, transport);
                     assert_eq!(egress, expected);
                     if egress == DestinationEgress::Block {
-                        assert!(state.route_connect_policy(0, None, false, egress).is_none());
-                        assert!(state.udp_flow_group_policy(0, egress).is_none());
+                        assert!(state.routes.connect_policy(0, None, false, egress).is_none());
+                        assert!(state.udp.flow_group_policy(0, egress).is_none());
                     }
                 }
             }

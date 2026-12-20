@@ -15,7 +15,7 @@ use crate::runtime::state::model::udp::{
     RuntimeUdpPacketSettings, RuntimeUdpSocketSettings, RuntimeUdpSourceRebindPolicy,
 };
 use crate::runtime::state::{RuntimeState, UDP_FLOW_IDLE_TIMEOUT};
-use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
+use crate::runtime_api::AttemptCorrelationId;
 use ripdpi_proxy_runtime_adapter::platform::udp_error_queue;
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -102,7 +102,7 @@ impl UdpFlowActivationState {
 
     pub(super) fn is_active(&self, state: &RuntimeState) -> bool {
         self.running.load(Ordering::Relaxed)
-            && !state.shutdown_requested()
+            && !state.control.shutdown_requested()
             && self.upstream_socks.as_ref().is_none_or(super::upstream_socks::UpstreamUdpSocks::is_open)
     }
 }

@@ -2,7 +2,7 @@ use super::tests::pair;
 use super::*;
 use crate::runtime::state::model::config::RuntimeConfig;
 use crate::runtime::state::model::payload::RUNTIME_DEFAULT_FAKE_TLS;
-use ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl;
+use crate::runtime_api::EmbeddedProxyControl;
 use std::io::{self, Read, Write};
 use std::sync::Arc;
 use std::time::{Duration, Instant};

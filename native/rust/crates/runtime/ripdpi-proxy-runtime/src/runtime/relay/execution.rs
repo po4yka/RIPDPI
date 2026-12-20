@@ -19,15 +19,15 @@ pub(super) fn relay_established_streams(
     session_state: RelaySession,
     success_host: Option<String>,
 ) -> io::Result<RelaySession> {
-    let _active_upstream = state.register_active_upstream_tcp_socket(&upstream)?;
+    let _active_upstream = state.listener.register_active_upstream_tcp_socket(&upstream)?;
     let relay_settings = relay_stream_settings(state, route.group_index)?;
     relay_streams(client, upstream, state, route.group_index, relay_settings, session_state, success_host)
 }
 
 fn relay_stream_settings(state: &RuntimeState, group_index: usize) -> io::Result<RelayStreamSettings> {
     Ok(RelayStreamSettings {
-        group: state.relay_group(group_index)?,
-        rotation_seed: state.relay_rotation_seed(group_index)?,
+        group: state.relay.group(group_index)?,
+        rotation_seed: state.relay.rotation_seed(group_index)?,
     })
 }
 

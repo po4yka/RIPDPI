@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 use super::*;
 use crate::runtime::state::model::config::RuntimeConfig;
 use crate::runtime::state::model::payload::RUNTIME_DEFAULT_FAKE_TLS;
-use ripdpi_proxy_runtime_adapter::model::runtime_api::EmbeddedProxyControl;
+use crate::runtime_api::EmbeddedProxyControl;
 
 pub(super) fn pair() -> (TcpStream, TcpStream) {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("bind owned pair");

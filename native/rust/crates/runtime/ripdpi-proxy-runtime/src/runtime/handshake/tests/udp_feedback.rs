@@ -128,7 +128,7 @@ fn remote_udp_errors_and_data_share_the_authenticated_association() {
         else {
             panic!("data must retain its own frame kind");
         };
-        let (source, payload) = state.parse_socks5_udp_packet(payload, |_, _| None).expect("SOCKS response");
+        let (source, payload) = state.udp.parse_socks5_udp_packet(payload, |_, _| None).expect("SOCKS response");
         assert_eq!(source, target);
         assert_eq!(payload, b"reply");
 

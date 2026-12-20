@@ -20,11 +20,11 @@ pub(in crate::runtime) fn advance_route_for_failure(
     evolution_attempt: Option<EvolutionAttempt>,
 ) -> io::Result<Option<RuntimeConnectionRoute>> {
     if !ripdpi_proxy_runtime_adapter::failure::should_track_strategy_target(target) {
-        state.discard_evolver_attempt(evolution_attempt);
+        state.control.adaptive().discard_evolver_attempt(evolution_attempt);
         return Ok(None);
     }
     let Some(trigger) = state.retry_trigger_for_failure(failure) else {
-        state.discard_evolver_attempt(evolution_attempt);
+        state.control.adaptive().discard_evolver_attempt(evolution_attempt);
         return Ok(None);
     };
 
@@ -35,7 +35,7 @@ pub(in crate::runtime) fn advance_route_for_failure(
         return Ok(None);
     }
     let retry_penalties =
-        state.build_retry_selection_penalties(target, host_ref, payload, RuntimeTransportProtocol::Tcp)?;
+        state.control.retry().selection_penalties(target, host_ref, payload, RuntimeTransportProtocol::Tcp)?;
     let next = advance_cache_route(state, target, route, host.clone(), payload, trigger, penalize, &retry_penalties)?;
     emit_route_advance_telemetry(state, target, route, next.as_ref(), trigger, failure, host_ref, &retry_penalties);
     Ok(next)

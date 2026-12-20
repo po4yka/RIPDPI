@@ -16,7 +16,7 @@ use crate::runtime::relay::session::{FirstOutboundSession, RelaySession};
 use crate::runtime::routing::reconnect_target_without_tfo;
 use crate::runtime::state::RuntimeState;
 use crate::runtime::state::model::types::RuntimeConnectionRoute;
-use ripdpi_proxy_runtime_adapter::model::runtime_api::AttemptCorrelationId;
+use crate::runtime_api::AttemptCorrelationId;
 use ripdpi_proxy_runtime_adapter::platform::connect::tcp_fast_open_connect_active;
 use ripdpi_session_limit::ExitIpSessionGuard;
 
@@ -151,7 +151,7 @@ impl<'a> FirstOutboundCoordinator<'a> {
         let inspect_first_response = needs_first_exchange(self.state)?;
 
         loop {
-            let active_upstream = self.state.register_active_upstream_tcp_socket(&upstream)?;
+            let active_upstream = self.state.listener.register_active_upstream_tcp_socket(&upstream)?;
             session_state = FirstOutboundSession::new();
             let tls_send_start = first_payload.is_tls.then(Instant::now);
             match session_state.execute_first_write(
@@ -169,7 +169,7 @@ impl<'a> FirstOutboundCoordinator<'a> {
                     // A retry resends this payload; the client sent it once.
                     if !first_payload_counted {
                         first_payload_counted = true;
-                        self.state.note_application_traffic(first_payload.original_request.len() as u64, 0);
+                        self.state.control.note_application_traffic(first_payload.original_request.len() as u64, 0);
                     }
                 }
                 Err(err) => {
@@ -212,7 +212,7 @@ impl<'a> FirstOutboundCoordinator<'a> {
                     tls_send_start,
                 },
             )
-            .inspect_err(|_| self.state.discard_evolver_attempt(session_state.evolution_attempt))?
+            .inspect_err(|_| self.state.control.adaptive().discard_evolver_attempt(session_state.evolution_attempt))?
             {
                 FirstResponseDecision::Continue(pending) => {
                     // No route retry can run after this move. The outbound copy may

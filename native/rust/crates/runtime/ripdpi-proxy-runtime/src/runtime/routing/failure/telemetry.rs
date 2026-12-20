@@ -12,10 +12,11 @@ pub(in crate::runtime) fn emit_failure_classified(
     failure: &RuntimeClassifiedFailure,
     host: Option<&str>,
 ) {
-    if !ripdpi_proxy_runtime_adapter::failure::should_track_strategy_target(target) || !state.reports_failures() {
+    if !ripdpi_proxy_runtime_adapter::failure::should_track_strategy_target(target) || !state.control.reports_failures()
+    {
         return;
     }
-    state.note_failure_classified(target, failure, host);
+    state.control.note_failure_classified(target, failure, host);
 }
 
 pub(super) fn emit_route_advance_telemetry(
@@ -29,11 +30,11 @@ pub(super) fn emit_route_advance_telemetry(
     retry_penalties: &BTreeMap<usize, RuntimeRetrySelectionPenalty>,
 ) {
     if let Some(next_route) = next_route {
-        state.maybe_emit_candidate_diversification(target, next_route, retry_penalties);
+        state.control.retry().maybe_emit_candidate_diversification(target, next_route, retry_penalties);
     }
     if let Some(next_route) = next_route {
-        state.note_route_advanced(target, previous_route.group_index, next_route.group_index, trigger, host);
-        state.note_adaptive_override(
+        state.control.note_route_advanced(target, previous_route.group_index, next_route.group_index, trigger, host);
+        state.control.note_adaptive_override(
             target,
             next_route.group_index,
             trigger,
@@ -48,8 +49,8 @@ pub(super) fn emit_route_advance_telemetry(
 mod tests {
     use std::sync::{Arc, Mutex};
 
+    use crate::runtime_api::{ListenerAddress, RuntimeTelemetrySink};
     use ripdpi_proxy_runtime_adapter::failure::ClassifiedFailure;
-    use ripdpi_proxy_runtime_adapter::model::runtime_api::{ListenerAddress, RuntimeTelemetrySink};
 
     use super::*;
     use crate::runtime::state::model::config::RuntimeConfig;
