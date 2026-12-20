@@ -174,6 +174,7 @@ dependencies {
     implementation(libs.kermit)
 
     testImplementation(libs.bundles.unit.test)
+    testImplementation(testFixtures(project(":core:engine-api")))
 
     // When linking is ON, put the gomobile AAR on both the main and unit-test
     // classpaths. AGP unpacks the .aar: classes.jar onto the classpath and merges

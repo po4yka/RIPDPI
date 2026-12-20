@@ -13,9 +13,9 @@
     },
     {
       "id": "kotlin_relay_constant",
-      "path": "core/data/settings/src/main/kotlin/com/poyka/ripdpi/data/RelaySettings.kt",
+      "path": "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/RelayKinds.kt",
       "marker": "const val RelayKindOff = \"off\"",
-      "fixHint": "Define the new RelayKind* constant alongside the existing ones in RelaySettings.kt. Constant must equal the wire string."
+      "fixHint": "Define the new RelayKind* constant alongside the existing ones in RelayKinds.kt. Constant must equal the wire string."
     },
     {
       "id": "kotlin_descriptor",
@@ -26,7 +26,7 @@
   ],
   "checklist": [
     "core/data/model/src/main/proto/app_settings.proto — add the new kind string to the trailing comment of `string relay_kind = 171;`.",
-    "core/data/settings/src/main/kotlin/com/poyka/ripdpi/data/RelaySettings.kt — define the `RelayKind<Name>` constant.",
+    "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/RelayKinds.kt — define the `RelayKind<Name>` constant.",
     "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/kind/RelayKindDescriptor.kt — add a RelayKindDescriptor row (kindId, capability bits, finalmask, config-backing).",
     "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/kind/RelayKindResolverRegistry.kt — register a resolver in buildRelayKindRegistrations(); the drift test fails if a descriptor has no resolver.",
     "core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/RelayNativeConfig.kt — add any new fields to the wire DTO if the kind needs parameters.",

@@ -54,8 +54,8 @@ these breaks something downstream:
 | Side | Location |
 |------|----------|
 | Proto | `core/data/model/src/main/proto/app_settings.proto` — `StrategyTcpStep` / `StrategyUdpStep` (new *per-step parameter* only; a new step *kind* is a free-form string and needs no proto field) |
-| Kotlin model | `core/data/model/src/main/kotlin/com/poyka/ripdpi/data/StrategyChain{Model,Protobuf,Parser,Validation,Dsl}.kt`; defaults in `core/data/settings/.../DefaultStrategyChains.kt` |
-| Kotlin → native | `core/engine/.../core/RipDpiProxyJsonCodec.kt` and `core/engine/.../core/codec/ChainsCodec.kt` (TCP/UDP), `FakePacketCodec.kt`; preference mappers `NativeProxyDesyncPreferencesMapper.kt` / `NativeProxyQuicPreferencesMapper.kt` |
+| Kotlin model | `core/data/model/src/main/kotlin/com/poyka/ripdpi/data/strategy/StrategyChain{Model,Protobuf,Parser,Validation,Dsl}.kt` |
+| Kotlin → native | `core/engine/.../core/preferences/RipDpiProxyJsonCodec.kt` and `core/engine/.../core/codec/ChainsCodec.kt` (TCP/UDP), `FakePacketCodec.kt`; preference mappers `NativeProxyDesyncPreferencesMapper.kt` / `NativeProxyQuicPreferencesMapper.kt` |
 | Rust config model | `native/rust/crates/dpi/ripdpi-config/src/model/tcp.rs`, `model/udp.rs`, `model/group.rs` |
 | Rust planning | `native/rust/crates/dpi/ripdpi-desync` (chain planning), `ripdpi-strategy-*` impl crates registered via `ripdpi-strategy-registry` |
 | Rust execution | `native/rust/crates/dpi/ripdpi-desync-runtime`; TUN-egress mutation in `ripdpi-tunnel-intercept` |
@@ -421,7 +421,7 @@ validated recommendations drive remembered-policy persistence.
 |------|----------|
 | Proto | `core/data/model/src/main/proto/app_settings.proto` — `AppSettings` |
 | Kotlin settings | `:core:data:model` / `:core:data:settings` settings models; protobuf mapping |
-| Kotlin → native | `core/engine/.../core/RipDpiProxyJsonCodec.kt`, the `core/engine/.../core/codec/*Codec.kt` section codecs, and the `NativeProxy*PreferencesMapper.kt` mappers |
+| Kotlin → native | `core/engine/.../core/preferences/RipDpiProxyJsonCodec.kt`, the `core/engine/.../core/codec/*Codec.kt` section codecs, and the `NativeProxy*PreferencesMapper.kt` mappers |
 | Rust | `ripdpi-config` / `ripdpi-proxy-config` (config model the JSON deserializes into) → consumed by `ripdpi-proxy-runtime` / `ripdpi-runtime-*` |
 | UI | `:app` Compose screens + localized resources (every locale in `app/src/main/res/xml/locales_config.xml`) |
 

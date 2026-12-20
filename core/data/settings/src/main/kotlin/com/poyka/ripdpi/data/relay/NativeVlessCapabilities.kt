@@ -5,9 +5,7 @@ import com.poyka.ripdpi.data.RelaySecurityLayerTls
 import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
 import com.poyka.ripdpi.data.RelayVlessTransportXhttp
 
-const val RelayVlessFlowVision = "xtls-rprx-vision"
 const val RelayVlessFlowVisionUdp443 = "xtls-rprx-vision-udp443"
-const val RelayXhttpModeAuto = "auto"
 const val RelayXhttpModeStreamUp = "stream-up"
 const val RelayXhttpModeStreamOne = "stream-one"
 const val RelayXhttpModePacketUp = "packet-up"

@@ -134,3 +134,14 @@ fun AppSettings.effectiveUdpChainSteps(): List<UdpChainStepModel> =
     }
 
 fun AppSettings.effectiveChainSummary(): String = formatChainSummary(effectiveTcpChainSteps(), effectiveUdpChainSteps())
+
+fun canonicalDefaultTcpChainSteps(): List<TcpChainStepModel> =
+    listOf(
+        TcpChainStepModel(
+            kind = TcpChainStepKind.Split,
+            marker = CanonicalDefaultSplitMarker,
+        ),
+    )
+
+fun AppSettings.Builder.setCanonicalDefaultStrategyChains(): AppSettings.Builder =
+    setStrategyChains(canonicalDefaultTcpChainSteps(), emptyList())

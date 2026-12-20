@@ -107,3 +107,7 @@ data class ResolvedRipDpiAmneziaWgConfig(
 }
 
 internal const val DefaultAmneziaWgTunnelMtu = 1330
+
+interface RipDpiAmneziaWgFactory {
+    fun create(): RipDpiAmneziaWgRuntime
+}

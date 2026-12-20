@@ -1,11 +1,11 @@
 package com.poyka.ripdpi.service.runtime.vpn
 
 import com.poyka.ripdpi.core.ProxyForwardingEvidence
+import com.poyka.ripdpi.core.ProxyRuntimeConfig
 import com.poyka.ripdpi.core.ResolvedRipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiHostAutolearnConfig
 import com.poyka.ripdpi.core.RipDpiProtocolConfig
 import com.poyka.ripdpi.core.RipDpiProxyFactory
-import com.poyka.ripdpi.core.RipDpiProxyPreferences
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.RipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiWarpConfig
@@ -3611,7 +3611,7 @@ private class DelayedStopVpnProxyRuntime(
             listenerAddress = "127.0.0.1:18080",
         )
 
-    override suspend fun startProxy(preferences: RipDpiProxyPreferences): Int {
+    override suspend fun startProxy(preferences: ProxyRuntimeConfig): Int {
         events += "proxy:start"
         return exitCode.await()
     }

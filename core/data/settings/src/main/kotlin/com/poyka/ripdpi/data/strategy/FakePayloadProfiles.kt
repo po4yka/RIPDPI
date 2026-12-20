@@ -2,8 +2,6 @@ package com.poyka.ripdpi.data.strategy
 
 import com.poyka.ripdpi.proto.AppSettings
 
-const val FakePayloadProfileCompatDefault = "compat_default"
-
 const val HttpFakeProfileIanaGet = "iana_get"
 const val HttpFakeProfileCloudflareGet = "cloudflare_get"
 

@@ -512,7 +512,7 @@ class FakeInstrumentedServiceStateStore(
 }
 
 class StubInstrumentedRipDpiProxyRuntime : RipDpiProxyRuntime {
-    override suspend fun startProxy(preferences: com.poyka.ripdpi.core.RipDpiProxyPreferences): Int = 0
+    override suspend fun startProxy(preferences: com.poyka.ripdpi.core.ProxyRuntimeConfig): Int = 0
 
     override suspend fun awaitReady(timeoutMillis: Long) = Unit
 

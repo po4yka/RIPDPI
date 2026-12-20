@@ -5,9 +5,9 @@ import android.net.LocalSocketAddress
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
-import com.poyka.ripdpi.core.LocalSocks5Client
-import com.poyka.ripdpi.core.LocalSocksConnectRejectedException
 import com.poyka.ripdpi.core.LocalSocksCredentials
+import com.poyka.ripdpi.core.runtime.LocalSocks5Client
+import com.poyka.ripdpi.core.runtime.LocalSocksConnectRejectedException
 import com.poyka.ripdpi.service.protect.isProxyUnixPath
 import okhttp3.OkHttpClient
 import java.io.FileDescriptor

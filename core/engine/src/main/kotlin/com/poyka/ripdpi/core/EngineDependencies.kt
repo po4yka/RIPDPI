@@ -21,10 +21,6 @@ import javax.inject.Inject
 import javax.inject.Qualifier
 import javax.inject.Singleton
 
-interface RipDpiProxyFactory {
-    fun create(): RipDpiProxyRuntime
-}
-
 @Singleton
 class DefaultRipDpiProxyFactory
     @Inject
@@ -33,10 +29,6 @@ class DefaultRipDpiProxyFactory
     ) : RipDpiProxyFactory {
         override fun create(): RipDpiProxyRuntime = RipDpiProxy(nativeBindings)
     }
-
-interface RipDpiWarpFactory {
-    fun create(): RipDpiWarpRuntime
-}
 
 @Singleton
 class DefaultRipDpiWarpFactory
@@ -47,10 +39,6 @@ class DefaultRipDpiWarpFactory
         override fun create(): RipDpiWarpRuntime = RipDpiWarp(nativeBindings)
     }
 
-interface RipDpiAmneziaWgFactory {
-    fun create(): RipDpiAmneziaWgRuntime
-}
-
 @Singleton
 class DefaultRipDpiAmneziaWgFactory
     @Inject
@@ -60,10 +48,6 @@ class DefaultRipDpiAmneziaWgFactory
         override fun create(): RipDpiAmneziaWgRuntime = RipDpiAmneziaWg(nativeBindings)
     }
 
-interface RipDpiRelayFactory {
-    fun create(): RipDpiRelayRuntime
-}
-
 @Singleton
 class DefaultRipDpiRelayFactory
     @Inject
@@ -72,24 +56,6 @@ class DefaultRipDpiRelayFactory
     ) : RipDpiRelayFactory {
         override fun create(): RipDpiRelayRuntime = RipDpiRelay(nativeBindings)
     }
-
-interface Tun2SocksBridge {
-    suspend fun start(
-        config: Tun2SocksConfig,
-        tunFd: Int,
-        flowAttributionBridge: Any? = null,
-    )
-
-    suspend fun stop()
-
-    suspend fun stats(): TunnelStats
-
-    suspend fun telemetry(): NativeRuntimeSnapshot
-
-    suspend fun forwardingEvidence(): TunForwardingEvidence = TunForwardingEvidence()
-
-    suspend fun <T> withSessionHandle(block: suspend (Long) -> T): T? = null
-}
 
 class NativeTun2SocksBridge
     @Inject
@@ -119,10 +85,6 @@ class NativeTun2SocksBridge
         override suspend fun <T> withSessionHandle(block: suspend (Long) -> T): T? = tunnel.withSessionHandle(block)
     }
 
-interface Tun2SocksBridgeFactory {
-    fun create(): Tun2SocksBridge
-}
-
 @Singleton
 class DefaultTun2SocksBridgeFactory
     @Inject
@@ -131,10 +93,6 @@ class DefaultTun2SocksBridgeFactory
     ) : Tun2SocksBridgeFactory {
         override fun create(): Tun2SocksBridge = NativeTun2SocksBridge(nativeBindings)
     }
-
-interface NetworkDiagnosticsBridgeFactory {
-    fun create(): NetworkDiagnosticsBridge
-}
 
 @Singleton
 class DefaultNetworkDiagnosticsBridgeFactory

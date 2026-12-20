@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.data.relay.wstunnel
 
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.CloudflareWorkerTransportConfig
 import com.poyka.ripdpi.data.SecretString
+import com.poyka.ripdpi.data.relay.CloudflareWorkerTransportConfig
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive

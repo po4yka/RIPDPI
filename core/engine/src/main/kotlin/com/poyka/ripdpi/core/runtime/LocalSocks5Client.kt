@@ -1,48 +1,13 @@
-package com.poyka.ripdpi.core
+package com.poyka.ripdpi.core.runtime
 
+import com.poyka.ripdpi.core.LocalSocksCredentials
 import java.io.DataInputStream
 import java.io.InputStream
 import java.io.OutputStream
 import java.net.InetSocketAddress
 import java.net.ProtocolException
 import java.net.Socket
-import java.security.SecureRandom
 import java.util.concurrent.ConcurrentHashMap
-
-data class LocalSocksCredentials(
-    val username: String,
-    val password: String,
-) {
-    init {
-        require(username.toByteArray(Charsets.UTF_8).size in CredentialFieldBytes) { "invalid SOCKS username" }
-        require(password.toByteArray(Charsets.UTF_8).size in CredentialFieldBytes) { "invalid SOCKS password" }
-    }
-
-    override fun toString(): String = "LocalSocksCredentials([REDACTED])"
-
-    companion object {
-        private val random = SecureRandom()
-
-        fun generate(): LocalSocksCredentials = LocalSocksCredentials(randomToken(), randomToken())
-
-        private fun randomToken(): String {
-            val bytes = ByteArray(TokenBytes).also(random::nextBytes)
-            return bytes.joinToString("") { "%02x".format(it) }
-        }
-    }
-}
-
-fun localSocksCredentialsOrNull(
-    username: String?,
-    password: String?,
-): LocalSocksCredentials? =
-    if (username != null &&
-        password != null
-    ) {
-        LocalSocksCredentials(username, password)
-    } else {
-        null
-    }
 
 object LocalSocksCredentialRegistry {
     private val entries = ConcurrentHashMap<String, LocalSocksCredentials>()
@@ -140,7 +105,7 @@ object LocalSocks5Client {
                 byteArrayOf(if (bytes.size == Ipv4Bytes) AddressIpv4 else AddressIpv6) + bytes
             } else {
                 val host = target.hostString.toByteArray(Charsets.UTF_8)
-                if (host.size !in CredentialFieldBytes) throw ProtocolException("SOCKS target host length is invalid")
+                if (host.size !in DomainLengthBytes) throw ProtocolException("SOCKS target host length is invalid")
                 byteArrayOf(AddressDomain, host.size.toByte()) + host
             }
         val port = target.port
@@ -149,8 +114,7 @@ object LocalSocks5Client {
     }
 }
 
-private val CredentialFieldBytes = 1..255
-private const val TokenBytes = 16
+private val DomainLengthBytes = 1..255
 private const val SocksVersion: Byte = 5
 private const val MethodNoAuth: Byte = 0
 private const val MethodUserPass: Byte = 2

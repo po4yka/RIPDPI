@@ -42,10 +42,10 @@ class FakeRipDpiProxyRuntime : RipDpiProxyRuntime {
     var startResult: Int = 0
     var stopCount: Int = 0
     var startCount: Int = 0
-    var lastPreferences: RipDpiProxyPreferences? = null
+    var lastPreferences: ProxyRuntimeConfig? = null
     var telemetryValue: NativeRuntimeSnapshot = NativeRuntimeSnapshot.idle(source = "proxy")
 
-    override suspend fun startProxy(preferences: RipDpiProxyPreferences): Int {
+    override suspend fun startProxy(preferences: ProxyRuntimeConfig): Int {
         startCount += 1
         lastPreferences = preferences
         return startResult

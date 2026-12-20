@@ -5,8 +5,6 @@ import com.poyka.ripdpi.proto.AppSettings
 
 const val QuicInitialModeDisabled = "disabled"
 const val QuicInitialModeRoute = "route"
-const val QuicInitialModeRouteAndCache = "route_and_cache"
-const val QuicFakeProfileDisabled = "disabled"
 const val QuicFakeProfileCompatDefault = "compat_default"
 const val QuicFakeProfileRealisticInitial = "realistic_initial"
 const val DefaultQuicFakeHost = "www.wikipedia.org"

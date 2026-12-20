@@ -1,0 +1,35 @@
+package com.poyka.ripdpi.data
+
+const val RelayKindOff = "off"
+const val RelayKindVlessReality = "vless_reality"
+const val RelayKindVless = "vless"
+const val RelayKindHysteria2 = "hysteria2"
+const val RelayKindChainRelay = "chain_relay"
+const val RelayKindMasque = "masque"
+const val RelayKindAnyTls = "anytls"
+const val RelayKindCloudflareTunnel = "cloudflare_tunnel"
+const val RelayKindTuicV5 = "tuic_v5"
+const val RelayKindShadowTlsV3 = "shadowtls_v3"
+const val RelayKindShadowsocks = "shadowsocks"
+const val RelayKindTrojan = "trojan"
+const val RelayKindSnell = "snell"
+const val RelayKindNaiveProxy = "naiveproxy"
+const val RelayKindTor = "tor"
+const val RelayKindGoogleAppsScript = "google_apps_script"
+const val RelayKindSnowflake = "snowflake"
+const val RelayKindWebTunnel = "webtunnel"
+const val RelayKindObfs4 = "obfs4"
+const val RelayKindMieru = "mieru"
+const val RelayKindSsh = "ssh"
+
+const val RelayVlessTransportRealityTcp = "reality_tcp"
+const val RelayCongestionControlBbr = "bbr"
+const val DefaultRelayLocalSocksHost = "127.0.0.1"
+const val DefaultRelayLocalSocksPort = 11980
+const val RelayMieruMultiplexingMiddle = "middle"
+const val RelayMieruMtuDefault = 1400
+const val RelayMieruProtocolTcp = "tcp"
+const val RelayCloudflareTunnelModeConsumeExisting = "consume_existing"
+const val RelayFinalmaskTypeOff = "off"
+const val DefaultRelayAppsScriptVerifySsl = true
+const val RelaySshAuthTypePassword: String = "password"

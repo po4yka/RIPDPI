@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.data.relay.wstunnel
 
 import android.content.Context
-import com.poyka.ripdpi.data.CloudflareWorkerTransportConfig
 import com.poyka.ripdpi.data.SecretString
 import com.poyka.ripdpi.data.profile.KeystoreEncryptedPreferences
+import com.poyka.ripdpi.data.relay.CloudflareWorkerTransportConfig
 import com.poyka.ripdpi.proto.AppSettings
 import dagger.Binds
 import dagger.Module

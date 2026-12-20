@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.data
 
+import com.poyka.ripdpi.data.relay.CloudflareWorkerTransportConfig
 import org.junit.Assert.assertTrue
 import org.junit.Test
 

@@ -1,6 +1,6 @@
 package com.poyka.ripdpi.service.relay.health
 
-import com.poyka.ripdpi.core.LocalSocksConnectRejectedException
+import com.poyka.ripdpi.core.runtime.LocalSocksConnectRejectedException
 import com.poyka.ripdpi.data.diagnostics.FieldFailureStage
 import org.junit.Assert.assertEquals
 import org.junit.Test

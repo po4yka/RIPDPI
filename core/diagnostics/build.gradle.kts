@@ -68,6 +68,7 @@ dependencies {
     implementation(libs.zstd.jni)
 
     testImplementation(libs.bundles.unit.test)
+    testImplementation(testFixtures(project(":core:engine-api")))
     testImplementation(libs.androidx.room.testing)
     testImplementation(libs.androidx.test.core.ktx)
     testImplementation(libs.okhttp.mockwebserver)

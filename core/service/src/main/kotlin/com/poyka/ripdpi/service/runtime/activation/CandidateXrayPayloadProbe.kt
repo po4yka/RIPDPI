@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.runtime.activation
 
-import com.poyka.ripdpi.core.LocalSocksCredentialRegistry
 import com.poyka.ripdpi.core.LocalSocksCredentials
 import com.poyka.ripdpi.core.XrayProtectController
+import com.poyka.ripdpi.core.runtime.LocalSocksCredentialRegistry
 import com.poyka.ripdpi.core.xray.RipDpiXrayRuntime
 import com.poyka.ripdpi.core.xray.StopCause
 import com.poyka.ripdpi.core.xray.XrayRuntimeOwner

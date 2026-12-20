@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.service.relay.subprocess
 
-import com.poyka.ripdpi.core.LocalSocks5Client
 import com.poyka.ripdpi.core.LocalSocksCredentials
 import com.poyka.ripdpi.core.ResolvedRipDpiRelayConfig
 import com.poyka.ripdpi.core.localSocksCredentialsOrNull
+import com.poyka.ripdpi.core.runtime.LocalSocks5Client
 import com.poyka.ripdpi.service.relay.helper.ManagedClientSocksBridgeSpec
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull

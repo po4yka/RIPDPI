@@ -3,6 +3,7 @@ package com.poyka.ripdpi.core
 import com.poyka.ripdpi.core.runtime.RipDpiRelay
 import com.poyka.ripdpi.core.runtime.RipDpiWarp
 import com.poyka.ripdpi.core.runtime.probe.NetworkDiagnostics
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -20,6 +21,19 @@ import org.junit.Test
  * same implementations after the module split.
  */
 class EngineApiContractBindingTest {
+    @Test
+    fun proxyAcceptsApiConfigAfterEncodingFailure() =
+        runTest {
+            val factory: RipDpiProxyFactory = DefaultRipDpiProxyFactory(FakeRipDpiProxyBindings())
+            val proxy: RipDpiProxyRuntime = factory.create()
+            val failure = runCatching { proxy.startProxy { error("invalid config") } }.exceptionOrNull()
+            assertTrue(failure is IllegalStateException)
+            assertEquals("invalid config", failure?.message)
+
+            val config = ProxyRuntimeConfig { """{"kind":"command_line","args":["ripdpi"],"schemaVersion":2}""" }
+            assertEquals(0, proxy.startProxy(config))
+        }
+
     @Test
     fun ripDpiRelayImplementsMovedRuntimeContract() {
         val runtime: RipDpiRelayRuntime = RipDpiRelay(FakeRipDpiRelayBindings())

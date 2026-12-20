@@ -3,7 +3,6 @@ package com.poyka.ripdpi.core.preferences
 import com.poyka.ripdpi.core.RipDpiFakePacketConfig
 import com.poyka.ripdpi.core.RipDpiParserEvasionConfig
 import com.poyka.ripdpi.core.RipDpiProtocolConfig
-import com.poyka.ripdpi.core.RipDpiProxyJsonCodec
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.RipDpiQuicConfig
 import com.poyka.ripdpi.core.RipDpiWarpAmneziaConfig

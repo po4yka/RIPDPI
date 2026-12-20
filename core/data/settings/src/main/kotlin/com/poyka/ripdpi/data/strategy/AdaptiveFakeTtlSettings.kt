@@ -2,11 +2,6 @@ package com.poyka.ripdpi.data.strategy
 
 import com.poyka.ripdpi.proto.AppSettings
 
-const val DefaultAdaptiveFakeTtlDelta = -1
-const val DefaultAdaptiveFakeTtlMin = 3
-const val DefaultAdaptiveFakeTtlMax = 12
-const val DefaultAdaptiveFakeTtlFallback = 8
-
 fun normalizeAdaptiveFakeTtlDelta(value: Int): Int = value.coerceIn(Byte.MIN_VALUE.toInt(), Byte.MAX_VALUE.toInt())
 
 private const val MaxTtlValue = 255

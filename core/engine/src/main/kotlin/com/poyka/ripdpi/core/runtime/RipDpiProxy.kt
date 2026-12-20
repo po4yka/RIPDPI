@@ -2,17 +2,15 @@ package com.poyka.ripdpi.core.runtime
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.core.ProxyForwardingEvidence
+import com.poyka.ripdpi.core.ProxyRuntimeConfig
 import com.poyka.ripdpi.core.RipDpiProxyBindings
 import com.poyka.ripdpi.core.RipDpiProxyForwardingEvidenceBindings
-import com.poyka.ripdpi.core.RipDpiProxyJsonCodec
 import com.poyka.ripdpi.core.RipDpiProxyNativeForwardingEvidenceBindings
-import com.poyka.ripdpi.core.RipDpiProxyPreferences
 import com.poyka.ripdpi.core.RipDpiProxyRuntime
-import com.poyka.ripdpi.core.decodeNativeRuntimeSnapshot
-import com.poyka.ripdpi.core.decodeProxyForwardingEvidence
 import com.poyka.ripdpi.core.engine.BuildConfig
+import com.poyka.ripdpi.core.preferences.RipDpiProxyJsonCodec
+import com.poyka.ripdpi.core.preferences.withDebugProxyLogDefault
 import com.poyka.ripdpi.core.runtime.lifetime.HandleReservation
-import com.poyka.ripdpi.core.withDebugProxyLogDefault
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
@@ -58,7 +56,7 @@ class RipDpiProxy : RipDpiProxyRuntime {
 
     @Suppress("TooGenericExceptionCaught")
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
-    override suspend fun startProxy(preferences: RipDpiProxyPreferences): Int {
+    override suspend fun startProxy(preferences: ProxyRuntimeConfig): Int {
         val startupSignal = CompletableDeferred<Unit>()
         val handle =
             reservations.withExclusive {

@@ -1,5 +1,8 @@
-package com.poyka.ripdpi.core
+package com.poyka.ripdpi.core.codec
 
+import com.poyka.ripdpi.core.ProxyForwardingEvidence
+import com.poyka.ripdpi.core.runtime.decodeNativeRuntimeSnapshot
+import com.poyka.ripdpi.core.runtime.decodeProxyForwardingEvidence
 import com.poyka.ripdpi.data.NativeRuntimeTelemetrySchemaVersion
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json

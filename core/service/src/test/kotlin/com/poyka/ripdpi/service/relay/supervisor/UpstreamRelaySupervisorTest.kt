@@ -2,11 +2,11 @@
 
 package com.poyka.ripdpi.service.relay.supervisor
 
-import com.poyka.ripdpi.core.LocalSocksCredentialRegistry
 import com.poyka.ripdpi.core.LocalSocksCredentials
 import com.poyka.ripdpi.core.OwnedRelayQuicMigrationConfig
 import com.poyka.ripdpi.core.RelaySocketProtection
 import com.poyka.ripdpi.core.RipDpiRelayConfig
+import com.poyka.ripdpi.core.runtime.LocalSocksCredentialRegistry
 import com.poyka.ripdpi.data.InitialTransportRaceCandidateSnapshot
 import com.poyka.ripdpi.data.InitialTransportRaceSnapshot
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot

@@ -2,7 +2,6 @@ package com.poyka.ripdpi.data.strategy
 
 import com.poyka.ripdpi.proto.AppSettings
 
-const val DefaultFakeSni = "www.iana.org"
 const val FakeTlsSniModeFixed = "fixed"
 const val FakeTlsSniModeRandomized = "randomized"
 

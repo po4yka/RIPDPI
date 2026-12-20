@@ -4,7 +4,6 @@ import com.poyka.ripdpi.core.RelayNativeConfigSchemaVersion
 import com.poyka.ripdpi.core.ResolvedRipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiRelayBindings
 import com.poyka.ripdpi.core.RipDpiRelayRuntime
-import com.poyka.ripdpi.core.decodeNativeRuntimeSnapshot
 import com.poyka.ripdpi.core.runtime.lifetime.HandleReservation
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.status.NativeError

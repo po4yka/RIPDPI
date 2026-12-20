@@ -63,6 +63,10 @@ moduleGraphConfig {
     excludedConfigurationsRegex = ".*(test|androidTest|ksp|kapt).*"
 }
 
+tasks.named("createModuleGraph") {
+    inputs.files(allprojects.map { it.buildFile }, "settings.gradle.kts").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 @CacheableTask
 abstract class CheckFileLocLimitsTask
     @Inject

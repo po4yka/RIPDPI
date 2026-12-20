@@ -1,6 +1,8 @@
 package com.poyka.ripdpi.data
 
 import com.poyka.ripdpi.proto.AppSettings
+import com.poyka.ripdpi.serialization.LegacyPacketBackendField
+import com.poyka.ripdpi.serialization.withoutSettingsFields
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean

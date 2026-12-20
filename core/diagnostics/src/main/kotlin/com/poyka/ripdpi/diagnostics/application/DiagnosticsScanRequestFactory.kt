@@ -2,7 +2,6 @@ package com.poyka.ripdpi.diagnostics.application
 
 import android.content.Context
 import co.touchlab.kermit.Logger
-import com.poyka.ripdpi.core.LocalSocksCredentialRegistry
 import com.poyka.ripdpi.core.RipDpiProxyPreferences
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.codec.RipDpiLogContext
@@ -10,6 +9,7 @@ import com.poyka.ripdpi.core.codec.RipDpiRuntimeContext
 import com.poyka.ripdpi.core.codec.toRipDpiRuntimeContext
 import com.poyka.ripdpi.core.decodeRipDpiProxyUiPreferences
 import com.poyka.ripdpi.core.relayConfigOrNull
+import com.poyka.ripdpi.core.runtime.LocalSocksCredentialRegistry
 import com.poyka.ripdpi.core.withRelayRuntimeSelection
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
 import com.poyka.ripdpi.data.diagnostics.schema.scan.DiagnosticContextEntity

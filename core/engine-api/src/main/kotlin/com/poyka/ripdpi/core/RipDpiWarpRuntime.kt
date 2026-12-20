@@ -78,3 +78,19 @@ data class WarpEndpointProbeNativeResult(
 )
 
 internal const val DefaultWarpTunnelMtu = 1330
+
+@Serializable
+data class WarpKeyPair(
+    val privateKey: String,
+    val publicKey: String,
+) {
+    override fun toString(): String = "WarpKeyPair([REDACTED])"
+}
+
+interface WarpKeyPairGenerator {
+    suspend fun generate(): WarpKeyPair
+}
+
+interface RipDpiWarpFactory {
+    fun create(): RipDpiWarpRuntime
+}

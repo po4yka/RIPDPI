@@ -4,15 +4,14 @@ import com.poyka.ripdpi.core.codec.LocalProxySessionOverrides
 import com.poyka.ripdpi.core.codec.RipDpiLogContext
 import com.poyka.ripdpi.core.codec.RipDpiRuntimeContext
 import com.poyka.ripdpi.core.preferences.NativeProxyCreateRequest
+import com.poyka.ripdpi.core.preferences.RipDpiProxyJsonCodec
 import com.poyka.ripdpi.core.routing.DestinationRoutingPolicy
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.warp.WarpRouteModeRules
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.utility.shellSplit
 
-sealed interface RipDpiProxyPreferences {
-    fun toNativeConfigJson(): String
-
+sealed interface RipDpiProxyPreferences : ProxyRuntimeConfig {
     val localAuthToken: String? get() = null
 
     val localListenUnixPath: String? get() = null

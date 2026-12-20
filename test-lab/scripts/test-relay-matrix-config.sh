@@ -23,7 +23,7 @@ jq -e '.initialTransportRaceScenarios | map(.id) | sort == ["tcp_application_bla
 
 "$python_bin" - "$repo_root/docs/feature-test-manual-evidence-template.md" \
   "$tmpdir/required-paths.txt" \
-  "$repo_root/core/data/settings/src/main/kotlin/com/poyka/ripdpi/data/RelaySettings.kt" <<'PY'
+  "$repo_root/core/data/model/src/main/kotlin/com/poyka/ripdpi/data/RelayKinds.kt" <<'PY'
 import re
 import sys
 from pathlib import Path
@@ -34,7 +34,7 @@ required = {
     for line in Path(sys.argv[2]).read_text(encoding="utf-8").splitlines()
     if line.strip()
 }
-relay_settings = Path(sys.argv[3]).read_text(encoding="utf-8")
+relay_kinds = Path(sys.argv[3]).read_text(encoding="utf-8")
 
 section_match = re.search(
     r"## Provider Relay Matrix\n(?P<body>.*?)\n## TalkBack",
@@ -57,7 +57,7 @@ if missing:
         f"missing={sorted(missing)!r} documented={sorted(documented)!r}"
     )
 
-supported = set(re.findall(r'^const val RelayKind\w+ = "([a-z0-9_]+)"$', relay_settings, re.M))
+supported = set(re.findall(r'^const val RelayKind\w+ = "([a-z0-9_]+)"$', relay_kinds, re.M))
 supported.add("mock_relay")
 allowed = supported | required
 unknown = documented - allowed

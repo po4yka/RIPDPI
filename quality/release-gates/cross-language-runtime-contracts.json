@@ -158,6 +158,9 @@
         "core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiProxyUIPreferences.kt",
         "core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiRelay.kt",
         "core/engine/src/main/kotlin/com/poyka/ripdpi/core/Tun2SocksTunnel.kt",
+        "core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/Tun2SocksConfig.kt",
+        "core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/codec/RipDpiLogContext.kt",
+        "core/engine-api/src/test/kotlin/com/poyka/ripdpi/core/Tun2SocksConfigTest.kt",
         "core/service/src/main/kotlin/com/poyka/ripdpi/service/vpn/tunnel/VpnTun2SocksConfig.kt",
         "core/service/src/test/kotlin/com/poyka/ripdpi/services/RipDpiVpnServiceConfigTest.kt",
         "core/engine/src/test/kotlin/com/poyka/ripdpi/core/NativeConfigSchemaVersionTest.kt",
@@ -199,6 +202,11 @@
           "id": "kotlin-native-config-schema",
           "path": "core/engine/src/test/kotlin/com/poyka/ripdpi/core/NativeConfigSchemaVersionTest.kt",
           "command": "./gradlew :core:engine:testExtendedDebugUnitTest --tests 'com.poyka.ripdpi.core.NativeConfigSchemaVersionTest' -Pripdpi.skipNativeBuild=true"
+        },
+        {
+          "id": "kotlin-tunnel-config-schema",
+          "path": "core/engine-api/src/test/kotlin/com/poyka/ripdpi/core/Tun2SocksConfigTest.kt",
+          "command": "./gradlew :core:engine-api:testDebugUnitTest --tests 'com.poyka.ripdpi.core.Tun2SocksConfigTest'"
         },
         {
           "id": "rust-proxy-config-round-trip",
@@ -255,6 +263,8 @@
       "sourcePaths": [
         "docs/architecture/JNI_CONTRACT.md",
         "core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiProxy.kt",
+        "core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/RipDpiProxyRuntime.kt",
+        "core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/Tun2SocksConfig.kt",
         "core/engine/src/main/kotlin/com/poyka/ripdpi/core/Tun2SocksTunnel.kt",
         "core/engine/src/test/kotlin/com/poyka/ripdpi/core/EngineApiContractBindingTest.kt",
         "core/engine/src/test/kotlin/com/poyka/ripdpi/core/NativeBinaryContractTest.kt",
@@ -316,8 +326,10 @@
         "native/rust/crates/android/ripdpi-warp-android/src/telemetry.rs",
         "native/rust/crates/android/ripdpi-amneziawg-android/src/telemetry.rs",
         "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/NativeRuntimeSnapshot.kt",
-        "core/engine/src/main/kotlin/com/poyka/ripdpi/core/NativeRuntimeTelemetryCodec.kt",
-        "core/engine/src/test/kotlin/com/poyka/ripdpi/core/NativeRuntimeTelemetryCodecTest.kt",
+        "core/engine/src/main/kotlin/com/poyka/ripdpi/core/runtime/NativeRuntimeTelemetryCodec.kt",
+        "core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/RipDpiProxyRuntime.kt",
+        "core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/Tun2SocksConfig.kt",
+        "core/engine/src/test/kotlin/com/poyka/ripdpi/core/codec/NativeRuntimeTelemetryCodecTest.kt",
         "core/engine/src/test/kotlin/com/poyka/ripdpi/core/NativeTelemetryGoldenTest.kt",
         "core/service/src/test/kotlin/com/poyka/ripdpi/services/ServiceTelemetryGoldenTest.kt"
       ],
@@ -349,8 +361,8 @@
         },
         {
           "id": "kotlin-native-telemetry-schema",
-          "path": "core/engine/src/test/kotlin/com/poyka/ripdpi/core/NativeRuntimeTelemetryCodecTest.kt",
-          "command": "./gradlew :core:engine:testExtendedDebugUnitTest --tests 'com.poyka.ripdpi.core.NativeRuntimeTelemetryCodecTest' -Pripdpi.skipNativeBuild=true"
+          "path": "core/engine/src/test/kotlin/com/poyka/ripdpi/core/codec/NativeRuntimeTelemetryCodecTest.kt",
+          "command": "./gradlew :core:engine:testExtendedDebugUnitTest --tests 'com.poyka.ripdpi.core.codec.NativeRuntimeTelemetryCodecTest' -Pripdpi.skipNativeBuild=true"
         },
         {
           "id": "kotlin-service-telemetry-goldens",

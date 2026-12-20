@@ -3,7 +3,6 @@ package com.poyka.ripdpi.core.runtime
 import com.poyka.ripdpi.core.ResolvedRipDpiAmneziaWgConfig
 import com.poyka.ripdpi.core.RipDpiAmneziaWgBindings
 import com.poyka.ripdpi.core.RipDpiAmneziaWgRuntime
-import com.poyka.ripdpi.core.decodeNativeRuntimeSnapshot
 import com.poyka.ripdpi.core.runtime.lifetime.HandleReservation
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.status.NativeError

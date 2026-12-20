@@ -34,15 +34,6 @@ data class RipDpiEncryptedDnsContext(
 )
 
 @Serializable
-data class RipDpiLogContext(
-    val runtimeId: String? = null,
-    val mode: String? = null,
-    val policySignature: String? = null,
-    val fingerprintHash: String? = null,
-    val diagnosticsSessionId: String? = null,
-)
-
-@Serializable
 data class RipDpiDirectPathCapability(
     val authority: String,
     val quicUsable: Boolean? = null,

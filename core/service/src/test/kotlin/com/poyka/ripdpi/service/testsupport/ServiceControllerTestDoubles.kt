@@ -2,6 +2,7 @@ package com.poyka.ripdpi.service.testsupport
 
 import com.poyka.ripdpi.core.OwnedRelayQuicMigrationConfig
 import com.poyka.ripdpi.core.ProxyForwardingEvidence
+import com.poyka.ripdpi.core.ProxyRuntimeConfig
 import com.poyka.ripdpi.core.ResolvedRipDpiAmneziaWgConfig
 import com.poyka.ripdpi.core.ResolvedRipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiAmneziaWgFactory
@@ -814,7 +815,8 @@ internal class TestProxyRuntime(
     var updatedSnapshots: Int = 0
         private set
 
-    override suspend fun startProxy(preferences: RipDpiProxyPreferences): Int {
+    override suspend fun startProxy(preferences: ProxyRuntimeConfig): Int {
+        check(preferences is RipDpiProxyPreferences)
         lastPreferences = preferences
         events += "proxy:start"
         startFailure?.let {

@@ -141,11 +141,12 @@ class RecordingRipDpiProxyRuntime(
     var stopCount: Int = 0
         private set
 
-    override suspend fun startProxy(preferences: com.poyka.ripdpi.core.RipDpiProxyPreferences): Int {
+    override suspend fun startProxy(preferences: com.poyka.ripdpi.core.ProxyRuntimeConfig): Int {
         if (exitCode.isCompleted) {
             exitCode = CompletableDeferred()
             ready = CompletableDeferred()
         }
+        check(preferences is com.poyka.ripdpi.core.RipDpiProxyPreferences)
         lastPreferences = preferences
         events += "proxy:start"
         faults.next(ProxyRuntimeFaultTarget.START)?.throwOrIgnore()

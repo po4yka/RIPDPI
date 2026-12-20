@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.diagnostics.strategy.direct
 
-import com.poyka.ripdpi.core.LocalSocks5Client
-import com.poyka.ripdpi.core.LocalSocksCredentialRegistry
+import com.poyka.ripdpi.core.runtime.LocalSocks5Client
+import com.poyka.ripdpi.core.runtime.LocalSocksCredentialRegistry
 import com.poyka.ripdpi.data.NativeConfirmGoodDpiEvidence
 import com.poyka.ripdpi.data.NativeConfirmGoodDpiEvidenceSource
 import com.poyka.ripdpi.data.ServiceStateStore

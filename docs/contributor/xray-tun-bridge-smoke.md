@@ -2,10 +2,9 @@
 
 > **Status: UNVERIFIED IN CI** — this lane requires a real device or emulator
 > plus a reachable Xray server. It cannot run on the offline CI toolchain
-> (gomobile/libXray, NDK 29 native engine, and a server are all absent). The
-> orchestration logic (`XrayProviderOrchestrator`, `XrayTunnelHandoff`) is
-> covered by offline unit tests in `:core:engine-api`; this document is the
-> manual lane that proves *real traffic exits via the Xray outbound*.
+> (gomobile/libXray, native engine, and a server are all absent). Offline tests
+> cover `XrayTunnelHandoff` in `:core:engine-api` and `XrayProviderOrchestrator`
+> in `:core:engine`. This manual check verifies that traffic exits through Xray.
 
 ## What this proves
 
@@ -150,7 +149,7 @@ This split is enforced in code by `XrayTunnelHandoff`, which fixes
 ## Related
 
 - `core/engine-api/.../XrayTunnelHandoff.kt` — upstream + DNS-owner decision.
-- `core/engine-api/.../XrayProviderOrchestrator.kt` — dual-restart orchestration.
-- `core/engine-api/.../RipDpiXrayRuntime.kt` — protect-first Xray lifecycle.
+- `core/engine/.../xray/XrayProviderOrchestrator.kt` — dual-restart orchestration.
+- `core/engine/.../xray/RipDpiXrayRuntime.kt` — protect-first Xray lifecycle.
 - `.claude/rules/vpnservice-protect-invariant.md` — why protect-first matters.
 - `openspec/changes/archive/2026-08-28-out-1786264762917422-bridge-tun-traffic-through-xray-local-inbound/` — archived change at repository revision `7d9364421d`.

@@ -6,7 +6,6 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 
-const val FakeTlsSourceProfile = "profile"
 const val FakeTlsSourceCapturedClientHello = "captured_client_hello"
 const val AppRoutingPolicyModeOff = "off"
 const val AppRoutingPolicyModePrompt = "prompt"

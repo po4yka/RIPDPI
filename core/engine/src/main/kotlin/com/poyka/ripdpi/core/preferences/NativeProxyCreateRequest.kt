@@ -1,6 +1,5 @@
 package com.poyka.ripdpi.core.preferences
 
-import com.poyka.ripdpi.core.RipDpiProxyJsonCodec
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.codec.LocalProxySessionOverrides
 import com.poyka.ripdpi.data.network.EnvironmentKind

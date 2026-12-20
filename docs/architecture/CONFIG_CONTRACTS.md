@@ -21,11 +21,10 @@ AppSettings protobuf  ─┐
                        ▼
 Kotlin settings + strategy models
   core/data/model/.../StrategyChain{Protobuf,Model,Parser,Validation,Dsl}.kt
-  core/data/settings/.../DefaultStrategyChains.kt
                        ▼
 Native JSON codec  (Kotlin authoritative)
-  core/engine/.../core/RipDpiProxyJsonCodec.kt
-  core/engine/.../core/codec/{Adaptive,Chains,FakePacket,Network,Relay,RuntimeContext,WarpTunnel}SectionCodec.kt
+  core/engine/.../core/preferences/RipDpiProxyJsonCodec.kt
+  core/engine/.../core/codec/*Codec.kt
   core/engine/.../core/NativeProxy{Desync,Quic,Relay,Runtime,Warp}PreferencesMapper.kt
                        ▼   native config JSON (string over JNI)
 Rust deserialization → RuntimeConfig
@@ -38,8 +37,8 @@ Rust deserialization → RuntimeConfig
 |----------|---------------|
 | Protobuf settings schema | `core/data/model/src/main/proto/app_settings.proto` |
 | GeoSite schema for Rust and Android | `native/rust/crates/runtime/ripdpi-geo/proto/geosite.proto` |
-| Protobuf ↔ Kotlin model | `core/data/model/src/main/kotlin/com/poyka/ripdpi/data/StrategyChain{Protobuf,Model,Parser,Validation,Dsl}.kt`; defaults in `core/data/settings/.../DefaultStrategyChains.kt` |
-| Native config JSON | `core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiProxyJsonCodec.kt` + the seven `core/engine/.../core/codec/*SectionCodec.kt` |
+| Protobuf ↔ Kotlin model | `core/data/model/src/main/kotlin/com/poyka/ripdpi/data/strategy/StrategyChain{Protobuf,Model,Parser,Validation,Dsl}.kt` |
+| Native config JSON | `core/engine/src/main/kotlin/com/poyka/ripdpi/core/preferences/RipDpiProxyJsonCodec.kt` and `core/engine/.../core/codec/*Codec.kt` |
 | Settings → native mappers | `core/engine/.../core/NativeProxy{Desync,Quic,Relay,Runtime,Warp}PreferencesMapper.kt` |
 | Rust runtime config | `native/rust/crates/dpi/ripdpi-proxy-config`, `native/rust/crates/dpi/ripdpi-config` |
 | Tunnel config | `native/rust/crates/tunnel/ripdpi-tunnel-config` |

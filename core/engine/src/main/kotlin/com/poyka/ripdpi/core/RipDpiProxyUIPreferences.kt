@@ -6,6 +6,7 @@ import com.poyka.ripdpi.core.codec.RipDpiRuntimeContext
 import com.poyka.ripdpi.core.codec.normalizeLogContext
 import com.poyka.ripdpi.core.codec.normalizeRuntimeContext
 import com.poyka.ripdpi.core.preferences.NativeProxyCreateRequest
+import com.poyka.ripdpi.core.preferences.RipDpiProxyJsonCodec
 import com.poyka.ripdpi.core.preferences.buildAdaptiveFallbackConfig
 import com.poyka.ripdpi.core.preferences.buildChainConfig
 import com.poyka.ripdpi.core.preferences.buildFakePacketConfig

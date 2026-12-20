@@ -1,5 +1,7 @@
 package com.poyka.ripdpi.core
 
+import com.poyka.ripdpi.core.runtime.LocalSocks5Client
+import com.poyka.ripdpi.core.runtime.LocalSocksConnectRejectedException
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows

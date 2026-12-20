@@ -1,9 +1,8 @@
 package com.poyka.ripdpi.core.preferences
 
 import com.poyka.ripdpi.core.RipDpiProxyCmdPreferences
-import com.poyka.ripdpi.core.RipDpiProxyJsonCodec
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
-import com.poyka.ripdpi.core.withDebugProxyLogDefault
+import com.poyka.ripdpi.core.preferences.withDebugProxyLogDefault
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject

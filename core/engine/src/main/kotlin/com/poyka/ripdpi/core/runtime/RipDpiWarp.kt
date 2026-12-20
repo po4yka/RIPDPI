@@ -7,7 +7,6 @@ import com.poyka.ripdpi.core.RipDpiWarpAmneziaConfig
 import com.poyka.ripdpi.core.RipDpiWarpBindings
 import com.poyka.ripdpi.core.RipDpiWarpManualEndpointConfig
 import com.poyka.ripdpi.core.RipDpiWarpRuntime
-import com.poyka.ripdpi.core.decodeNativeRuntimeSnapshot
 import com.poyka.ripdpi.core.runtime.lifetime.HandleReservation
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.status.NativeError

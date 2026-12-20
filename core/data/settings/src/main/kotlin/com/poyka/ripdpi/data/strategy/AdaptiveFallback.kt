@@ -2,9 +2,6 @@ package com.poyka.ripdpi.data.strategy
 
 import com.poyka.ripdpi.proto.AppSettings
 
-const val DefaultAdaptiveFallbackCacheTtlSeconds = 90
-const val DefaultAdaptiveFallbackCachePrefixV4 = 24
-
 data class AdaptiveFallbackSettingsModel(
     val enabled: Boolean = true,
     val torst: Boolean = true,

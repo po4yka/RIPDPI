@@ -16,3 +16,7 @@ interface NetworkDiagnosticsBridge {
 
     suspend fun destroy()
 }
+
+interface NetworkDiagnosticsBridgeFactory {
+    fun create(): NetworkDiagnosticsBridge
+}

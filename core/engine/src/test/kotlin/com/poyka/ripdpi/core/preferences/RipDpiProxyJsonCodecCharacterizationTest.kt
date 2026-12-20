@@ -1,5 +1,20 @@
-package com.poyka.ripdpi.core
+package com.poyka.ripdpi.core.preferences
 
+import com.poyka.ripdpi.core.NativeConfigContractSnapshotTest
+import com.poyka.ripdpi.core.RipDpiChainConfig
+import com.poyka.ripdpi.core.RipDpiFakePacketConfig
+import com.poyka.ripdpi.core.RipDpiListenConfig
+import com.poyka.ripdpi.core.RipDpiProtocolConfig
+import com.poyka.ripdpi.core.RipDpiProxyCmdPreferences
+import com.poyka.ripdpi.core.RipDpiProxyJsonPreferences
+import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
+import com.poyka.ripdpi.core.RipDpiRelayConfig
+import com.poyka.ripdpi.core.RipDpiTcpRotationCandidateConfig
+import com.poyka.ripdpi.core.RipDpiTcpRotationConfig
+import com.poyka.ripdpi.core.RipDpiWarpAmneziaConfig
+import com.poyka.ripdpi.core.RipDpiWarpConfig
+import com.poyka.ripdpi.core.RipDpiWarpManualEndpointConfig
+import com.poyka.ripdpi.core.RipDpiWsTunnelConfig
 import com.poyka.ripdpi.core.codec.LocalProxySessionOverrides
 import com.poyka.ripdpi.core.codec.RipDpiDirectPathCapability
 import com.poyka.ripdpi.core.codec.RipDpiEncryptedDnsContext
@@ -7,7 +22,11 @@ import com.poyka.ripdpi.core.codec.RipDpiLogContext
 import com.poyka.ripdpi.core.codec.RipDpiMorphPolicy
 import com.poyka.ripdpi.core.codec.RipDpiRuntimeContext
 import com.poyka.ripdpi.core.codec.normalizeRuntimeContext
+import com.poyka.ripdpi.core.decodeRipDpiProxyUiPreferences
 import com.poyka.ripdpi.core.preferences.normalization.normalizeRelayConfig
+import com.poyka.ripdpi.core.relayConfigOrNull
+import com.poyka.ripdpi.core.stripRipDpiRuntimeContext
+import com.poyka.ripdpi.core.withRelayRuntimeSelection
 import com.poyka.ripdpi.data.SecretString
 import com.poyka.ripdpi.data.network.DirectDnsClassification
 import com.poyka.ripdpi.data.network.DirectModeOutcome

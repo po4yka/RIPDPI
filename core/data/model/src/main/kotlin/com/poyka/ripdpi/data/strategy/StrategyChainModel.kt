@@ -197,3 +197,15 @@ fun rewritePrimaryTcpMarker(
         this[index] = normalizeTcpChainStepModel(step.copy(marker = marker))
     }
 }
+
+const val DefaultAdaptiveFakeTtlDelta = -1
+const val DefaultAdaptiveFakeTtlMin = 3
+const val DefaultAdaptiveFakeTtlMax = 12
+const val DefaultAdaptiveFakeTtlFallback = 8
+const val DefaultAdaptiveFallbackCacheTtlSeconds = 90
+const val DefaultAdaptiveFallbackCachePrefixV4 = 24
+const val DefaultFakeSni = "www.iana.org"
+const val FakePayloadProfileCompatDefault = "compat_default"
+const val QuicInitialModeRouteAndCache = "route_and_cache"
+const val QuicFakeProfileDisabled = "disabled"
+const val FakeTlsSourceProfile = "profile"

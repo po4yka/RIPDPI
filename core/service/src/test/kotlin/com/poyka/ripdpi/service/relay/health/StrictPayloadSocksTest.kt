@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.relay.health
 
-import com.poyka.ripdpi.core.LocalSocksCredentialRegistry
 import com.poyka.ripdpi.core.LocalSocksCredentials
+import com.poyka.ripdpi.core.runtime.LocalSocksCredentialRegistry
 import com.poyka.ripdpi.data.diagnostics.FieldFailureStage
 import com.poyka.ripdpi.data.diagnostics.FieldStall
 import com.poyka.ripdpi.data.diagnostics.FieldStallBytesBucket

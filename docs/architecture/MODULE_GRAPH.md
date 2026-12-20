@@ -49,7 +49,6 @@ graph LR
   :core:service --> :core:diagnostics-data
   :core:engine-api --> :core:data:model
   :core:engine-api --> :quality:detekt-rules
-  :core:engine-api --> :core:data:settings
   :core:pcap-export --> :quality:detekt-rules
   :core:pcap-export --> :core:engine
   :core:pcap-export --> :core:data:model

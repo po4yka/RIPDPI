@@ -1,5 +1,7 @@
-package com.poyka.ripdpi.core
+package com.poyka.ripdpi.core.preferences
 
+import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
+import com.poyka.ripdpi.core.RipDpiRelayConfig
 import com.poyka.ripdpi.core.codec.AdaptiveSectionCodec
 import com.poyka.ripdpi.core.codec.ChainCodec
 import com.poyka.ripdpi.core.codec.DestinationRoutingSectionCodec
@@ -19,7 +21,6 @@ import com.poyka.ripdpi.core.codec.WarpSectionCodec
 import com.poyka.ripdpi.core.codec.WsTunnelSectionCodec
 import com.poyka.ripdpi.core.codec.decodeEnvironmentKind
 import com.poyka.ripdpi.core.codec.insertWireFields
-import com.poyka.ripdpi.core.preferences.NativeProxyCreateRequest
 import com.poyka.ripdpi.core.routing.DestinationRoutingPolicy
 import com.poyka.ripdpi.serialization.RipDpiNativeProxyJson
 import kotlinx.serialization.ExperimentalSerializationApi

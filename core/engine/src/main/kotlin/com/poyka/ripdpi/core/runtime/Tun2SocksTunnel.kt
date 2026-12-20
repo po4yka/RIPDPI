@@ -5,7 +5,6 @@ import com.poyka.ripdpi.core.Tun2SocksBindings
 import com.poyka.ripdpi.core.Tun2SocksConfig
 import com.poyka.ripdpi.core.Tun2SocksConfigSchemaVersion
 import com.poyka.ripdpi.core.TunForwardingEvidence
-import com.poyka.ripdpi.core.decodeNativeRuntimeSnapshot
 import com.poyka.ripdpi.core.encodeTunnelConfig
 import com.poyka.ripdpi.core.runtime.lifetime.HandleReservation
 import com.poyka.ripdpi.data.LogTags

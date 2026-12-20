@@ -5,31 +5,9 @@ import com.poyka.ripdpi.data.relay.RelayXhttpModeStreamOne
 import com.poyka.ripdpi.data.relay.RelayXhttpModeStreamUp
 import com.poyka.ripdpi.proto.AppSettings
 
-const val RelayKindOff = "off"
-const val RelayKindVlessReality = "vless_reality"
-const val RelayKindVless = "vless"
-const val RelayKindHysteria2 = "hysteria2"
-const val RelayKindChainRelay = "chain_relay"
-const val RelayKindMasque = "masque"
-const val RelayKindAnyTls = "anytls"
-const val RelayKindCloudflareTunnel = "cloudflare_tunnel"
-const val RelayKindTuicV5 = "tuic_v5"
-const val RelayKindShadowTlsV3 = "shadowtls_v3"
-const val RelayKindShadowsocks = "shadowsocks"
-const val RelayKindTrojan = "trojan"
-const val RelayKindSnell = "snell"
-const val RelayKindNaiveProxy = "naiveproxy"
-const val RelayKindTor = "tor"
-const val RelayKindGoogleAppsScript = "google_apps_script"
-const val RelayKindSnowflake = "snowflake"
-const val RelayKindWebTunnel = "webtunnel"
-const val RelayKindObfs4 = "obfs4"
-const val RelayKindMieru = "mieru"
-const val RelayMieruProtocolTcp = "tcp"
 const val RelayMieruProtocolUdp = "udp"
 const val RelayMieruMultiplexingOff = "off"
 const val RelayMieruMultiplexingLow = "low"
-const val RelayMieruMultiplexingMiddle = "middle"
 const val RelayMieruMultiplexingHigh = "high"
 const val RelayMieruMtuMin = 1280
 const val RelayMieruMtuMax = 1500
@@ -45,7 +23,6 @@ val NativeMieruMultiplexingLevels: List<String> =
         RelayMieruMultiplexingMiddle,
         RelayMieruMultiplexingHigh,
     )
-const val RelayMieruMtuDefault = 1400
 
 /** Upstream Mieru `MaxUserNameLen`: the longest accepted user name, in UTF-8 bytes. */
 const val RelayMieruUsernameMaxBytes = 64
@@ -53,10 +30,7 @@ const val RelayMieruUsernameMaxBytes = 64
 fun isValidRelayMieruUsername(value: String): Boolean =
     value.isNotBlank() && value.toByteArray(Charsets.UTF_8).size <= RelayMieruUsernameMaxBytes
 
-const val RelayKindSsh = "ssh"
-const val RelaySshAuthTypePassword: String = "password"
 const val RelaySshAuthTypePrivateKey = "private_key"
-const val RelayVlessTransportRealityTcp = "reality_tcp"
 const val RelayVlessTransportXhttp = "xhttp"
 const val RelaySecurityLayerTls = "tls"
 const val RelaySecurityLayerReality = "reality"
@@ -67,19 +41,13 @@ const val RelayMasqueAuthModePrivacyPass = "privacy_pass"
 const val RelayMasqueAuthModeCloudflareMtls = "cloudflare_mtls"
 const val RelayMasqueTcpProtocolHttp2 = "http2"
 const val RelayMasqueTcpProtocolHttp3 = "http3"
-const val RelayCloudflareTunnelModeConsumeExisting = "consume_existing"
 const val RelayCloudflareTunnelModePublishLocalOrigin = "publish_local_origin"
-const val RelayFinalmaskTypeOff = "off"
 const val RelayFinalmaskTypeHeaderCustom = "header_custom"
 const val RelayFinalmaskTypeSudoku = "sudoku"
 const val RelayFinalmaskTypeFragment = "fragment"
 const val RelayFinalmaskTypeNoise = "noise"
-const val RelayCongestionControlBbr = "bbr"
 const val RelayCongestionControlCubic = "cubic"
 const val DefaultRelayProfileId = "default"
-const val DefaultRelayLocalSocksHost = "127.0.0.1"
-const val DefaultRelayLocalSocksPort = 11980
-const val DefaultRelayAppsScriptVerifySsl = true
 
 // Tor Browser's built-in snowflake bridge line (tor-browser-build projects/tor-expert-bundle/pt_config.json).
 // The pinned client splits a comma-separated front list and picks one per rendezvous.

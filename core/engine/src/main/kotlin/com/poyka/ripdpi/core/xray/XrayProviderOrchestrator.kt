@@ -11,33 +11,6 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicReference
 
-interface ManagedTunnel {
-    suspend fun start(upstream: TunnelUpstream)
-
-    suspend fun quiesce()
-
-    suspend fun stop()
-
-    val isRunning: Boolean
-}
-
-data class ProviderRoute(
-    val kind: VpnProviderKind,
-    val xrayConfig: XrayProviderConfig = XrayProviderConfig(),
-)
-
-sealed interface HandoffOutcome {
-    data class Running(
-        val upstream: TunnelUpstream,
-    ) : HandoffOutcome
-
-    data object Stopped : HandoffOutcome
-
-    data class Failed(
-        val reason: String,
-    ) : HandoffOutcome
-}
-
 class XrayProviderOrchestrator(
     private val xrayRuntimeFactory: (XrayProviderConfig) -> RipDpiXrayRuntime,
     private val tunnel: ManagedTunnel,

@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.service.runtime.proxy
 
+import com.poyka.ripdpi.core.ProxyRuntimeConfig
 import com.poyka.ripdpi.core.RipDpiProtocolConfig
 import com.poyka.ripdpi.core.RipDpiProxyFactory
-import com.poyka.ripdpi.core.RipDpiProxyPreferences
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.RipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiWarpConfig
@@ -838,7 +838,7 @@ private class DelayedStopProxyRuntime(
             listenerAddress = "127.0.0.1:1080",
         )
 
-    override suspend fun startProxy(preferences: RipDpiProxyPreferences): Int {
+    override suspend fun startProxy(preferences: ProxyRuntimeConfig): Int {
         events += "proxy:start"
         return exitCode.await()
     }

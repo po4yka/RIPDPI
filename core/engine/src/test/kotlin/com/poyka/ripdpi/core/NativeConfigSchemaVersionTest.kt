@@ -2,6 +2,7 @@ package com.poyka.ripdpi.core
 
 import com.poyka.ripdpi.core.codec.NativeProxyConfig
 import com.poyka.ripdpi.core.codec.NativeProxyConfigSchemaVersion
+import com.poyka.ripdpi.core.preferences.RipDpiProxyJsonCodec
 import com.poyka.ripdpi.core.runtime.RipDpiRelay
 import com.poyka.ripdpi.core.runtime.Tun2SocksTunnel
 import com.poyka.ripdpi.data.status.NativeError
@@ -25,11 +26,6 @@ class NativeConfigSchemaVersionTest {
     private val proxyJson =
         Json {
             classDiscriminator = "kind"
-            encodeDefaults = true
-        }
-    private val tunnelJson =
-        Json {
-            ignoreUnknownKeys = true
             encodeDefaults = true
         }
     private val relayJson = Json { encodeDefaults = true }
@@ -85,29 +81,6 @@ class NativeConfigSchemaVersionTest {
                 """{"kind":"command_line","args":["ripdpi"],"schemaVersion":3}""",
             )
         }
-    }
-
-    @Test
-    fun `tunnel payload requires current schema version`() {
-        assertThrows(SerializationException::class.java) {
-            tunnelJson.decodeFromString(Tun2SocksConfig.serializer(), """{"socks5Port":1080}""")
-        }
-        val current =
-            tunnelJson.decodeFromString(Tun2SocksConfig.serializer(), """{"socks5Port":1080,"schemaVersion":4}""")
-
-        assertEquals(4, Tun2SocksConfigSchemaVersion)
-        assertEquals(Tun2SocksConfigSchemaVersion, current.schemaVersion)
-    }
-
-    @Test
-    fun `tunnel payload emits schemaVersion on the wire`() {
-        val encoded = tunnelJson.encodeToString(Tun2SocksConfig.serializer(), Tun2SocksConfig(socks5Port = 1080))
-
-        assertTrue("tunnel payload must carry schemaVersion", encoded.contains("\"schemaVersion\":4"))
-        assertTrue(
-            "tunnel payload must default ICMP UID policy to false",
-            encoded.contains("\"uidPolicyAllowIcmp\":false"),
-        )
     }
 
     @Test

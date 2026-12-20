@@ -174,7 +174,7 @@ class RelayCapabilityProbeTest {
         SocksUdpFixture(Behavior.Respond, credentials, probeTimeoutMillis = LivenessTimeoutMillis).use { fixture ->
             assertFalse("an unauthenticated probe must not open the association", fixture.probeUdp().succeeded)
 
-            com.poyka.ripdpi.core.LocalSocksCredentialRegistry
+            com.poyka.ripdpi.core.runtime.LocalSocksCredentialRegistry
                 .register("127.0.0.1", fixture.port, credentials)
             try {
                 val result = fixture.probeUdp()
@@ -182,7 +182,7 @@ class RelayCapabilityProbeTest {
                 assertTrue(result.succeeded)
                 assertNull(result.failure)
             } finally {
-                com.poyka.ripdpi.core.LocalSocksCredentialRegistry
+                com.poyka.ripdpi.core.runtime.LocalSocksCredentialRegistry
                     .unregister("127.0.0.1", fixture.port, credentials)
             }
         }

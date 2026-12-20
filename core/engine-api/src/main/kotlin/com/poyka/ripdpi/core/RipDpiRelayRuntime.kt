@@ -13,3 +13,7 @@ interface RipDpiRelayRuntime {
 }
 
 internal const val defaultRelayReadyTimeoutMs = 5_000L
+
+interface RipDpiRelayFactory {
+    fun create(): RipDpiRelayRuntime
+}

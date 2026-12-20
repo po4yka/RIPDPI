@@ -1,28 +1,11 @@
 package com.poyka.ripdpi.core
 
 import androidx.annotation.Keep
-import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.dns.LocalNetworkHostResolver
-import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
 import com.poyka.ripdpi.serialization.RipDpiJson
 import kotlinx.serialization.Serializable
 import javax.inject.Inject
 
-interface RipDpiProxyRuntime {
-    suspend fun startProxy(preferences: RipDpiProxyPreferences): Int
-
-    suspend fun awaitReady(timeoutMillis: Long = defaultProxyReadyTimeoutMs)
-
-    suspend fun stopProxy()
-
-    suspend fun pollTelemetry(): NativeRuntimeSnapshot
-
-    suspend fun pollForwardingEvidence(): ProxyForwardingEvidence = ProxyForwardingEvidence.Empty
-
-    suspend fun updateNetworkSnapshot(snapshot: NativeNetworkSnapshot)
-}
-
-internal const val defaultProxyReadyTimeoutMs = 5_000L
 private val geoDatabaseVersionsJson = RipDpiJson
 
 /**

@@ -3,9 +3,7 @@ package com.poyka.ripdpi.data.warp
 import com.poyka.ripdpi.data.wireguard.AmneziaWgWireProfile
 import com.poyka.ripdpi.proto.AppSettings
 
-const val WarpRouteModeOff = "off"
 const val WarpRouteModeRules = "rules"
-const val WarpEndpointSelectionAutomatic = "automatic"
 const val WarpEndpointSelectionManual = "manual"
 const val DefaultWarpProfileId = "default"
 const val WarpAccountKindConsumerFree = "consumer_free"
@@ -18,10 +16,6 @@ const val WarpSetupStateNeedsAttention = "needs_attention"
 const val WarpScannerModeAutomatic = "automatic"
 const val WarpScannerModeManual = "manual"
 const val WarpScannerModeRescan = "rescan"
-const val DefaultWarpLocalSocksPort = 11888
-const val DefaultWarpScannerParallelism = 10
-const val DefaultWarpScannerMaxRttMs = 1_500
-const val DefaultWarpManualEndpointPort = 2408
 const val MinWarpScannerParallelism = 1
 const val MaxWarpScannerParallelism = 64
 const val MinWarpScannerMaxRttMs = 50

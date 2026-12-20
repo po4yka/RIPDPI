@@ -12,8 +12,8 @@ The guiding split:
 - **Pure-Kotlin / Android-library lanes run in CI offline.** They cover the
   lifecycle state machine, config rendering and validation, the protect-fd
   contract, the DNS-loop invariant, telemetry redaction, and provider/handover
-  selection. None of these modules build native code (no `ripdpi.android.rust-native`
-  plugin), so they run on the offline toolchain.
+  selection. The `:core:engine-api` tests run without a native build. Use
+  `-Pripdpi.skipNativeBuild=true` for the engine unit tests below.
 - **Anything that touches gomobile/libXray, the NDK 29 native engine, a real
   device, or a reachable Xray server is a documented manual lane.** These
   cannot run on the offline CI toolchain (Go, gomobile, and NDK 29 are absent)
@@ -25,7 +25,7 @@ hostnames, and per-field synthetic secrets).
 
 ## CI (offline) lanes
 
-Run with `./gradlew :<module>:testDebugUnitTest --offline`.
+Use the commands below for each module.
 
 | Lane | Module | Test class | What it locks |
 |------|--------|-----------|---------------|
@@ -35,11 +35,12 @@ Run with `./gradlew :<module>:testDebugUnitTest --offline`.
 | Config validation | `:core:data:catalog` | `XrayConfigValidatorTest` | `VLESS_FLOW_MISSING`, `ALLOW_INSECURE_DISABLED`, `REALITY_XHTTP_BROKEN_AT_TAG`; tag-version gating |
 | Import parsing | `:core:data:catalog` | `XrayImportParserTest`, `XrayCapabilityTest` | Fail-closed `vless://` / raw-JSON import; capability labelling |
 | Telemetry redaction | `:core:data:catalog` | `XrayProfileRedactorTest`, **`XrayRedactionRegressionTest`** | No UUID / REALITY key / server / SNI survives in a redacted rendered config, typed summary, validation error, or tester error |
-| Runtime lifecycle | `:core:engine-api` | `RipDpiXrayRuntimeTest` | Protect-first ordering, blank-config reject, readiness success/timeout, crash→typed cause, idempotent/late/hung stop, secret-free telemetry |
-| Service lifecycle matrix | `:core:engine-api` | **`XrayServiceLifecycleMatrixTest`** | End-to-end matrix: startup failure, readiness timeout, clean stop (idempotent), restart, handover, crash-fast |
-| Protect-fd contract | `:core:engine-api` | **`XrayProtectFdContractTest`** | Every non-loopback outbound socket is offered to protect **before** connect; a denied protect aborts the socket; loopback inbound is never protected |
-| DNS-loop regression | `:core:engine-api` | **`XrayDnsLoopRegressionTest`** | The managed tunnel owns DNS. The upstream rejects a separate Xray DNS owner. |
-| Provider selection & handover | `:core:engine-api` | `XrayProviderOrchestratorTest`, `XrayTunnelHandoffTest` | Native default, Xray loopback upstream, invalid port rejection before startup, restart order, and teardown on failure |
+| Runtime lifecycle | `:core:engine` | `RipDpiXrayRuntimeTest` | Protect-first ordering, blank-config reject, readiness success/timeout, crash→typed cause, idempotent/late/hung stop, secret-free telemetry |
+| Service lifecycle matrix | `:core:engine` | **`XrayServiceLifecycleMatrixTest`** | End-to-end matrix: startup failure, readiness timeout, clean stop (idempotent), restart, handover, crash-fast |
+| Protect-fd contract | `:core:engine` | **`XrayProtectFdContractTest`** | Every non-loopback outbound socket is offered to protect **before** connect; a denied protect aborts the socket; loopback inbound is never protected |
+| DNS-loop regression | `:core:engine` | **`XrayDnsLoopRegressionTest`** | The managed tunnel owns DNS. The upstream rejects a separate Xray DNS owner. |
+| Tunnel upstream | `:core:engine-api` | `XrayTunnelHandoffTest` | Native default, Xray loopback upstream and invalid port rejection before startup |
+| Provider handover | `:core:engine` | `XrayProviderOrchestratorTest` | Restart order and teardown on failure |
 | Import/onboarding UX | `:app` | `XrayProfileImportScreenTest`, `XrayProfileImportViewModelTest` | Provider picker + fail-closed import surface (Robolectric; see app-module caveat below) |
 
 > **App-module caveat.** `:app` transitively configures the native engine, so
@@ -48,12 +49,13 @@ Run with `./gradlew :<module>:testDebugUnitTest --offline`.
 > during development; treat them as **UNVERIFIED IN CI** here and gate them in
 > the device/CI environment that has NDK 29.
 
-### The four offline modules, one command each
+### Unit test commands
 
 ```sh
 ./gradlew :core:data:runtime-state:testDebugUnitTest --offline
 ./gradlew :core:data:catalog:testDebugUnitTest        --offline
 ./gradlew :core:engine-api:testDebugUnitTest          --offline
+./gradlew :core:engine:testExtendedDebugUnitTest -Pripdpi.skipNativeBuild=true --offline
 # :app — only where NDK 29 is present:
 ./gradlew :app:testGithubDebugUnitTest
 ```

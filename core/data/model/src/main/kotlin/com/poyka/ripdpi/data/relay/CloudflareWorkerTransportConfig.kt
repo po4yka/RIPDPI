@@ -1,5 +1,6 @@
-package com.poyka.ripdpi.data
+package com.poyka.ripdpi.data.relay
 
+import com.poyka.ripdpi.data.SecretString
 import kotlinx.serialization.Serializable
 import java.net.URI
 

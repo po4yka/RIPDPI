@@ -1,4 +1,4 @@
-package com.poyka.ripdpi.data
+package com.poyka.ripdpi.serialization
 
 import com.google.protobuf.CodedInputStream
 import com.google.protobuf.InvalidProtocolBufferException

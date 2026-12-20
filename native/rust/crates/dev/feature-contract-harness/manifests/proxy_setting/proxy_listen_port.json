@@ -40,7 +40,7 @@
     "core/data/model/src/main/proto/app_settings.proto — add the proto field at the next free number.",
     "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/SettingsSections.kt — add the field to the matching *SettingsSection data class.",
     "core/data/model/src/main/kotlin/com/poyka/ripdpi/data/AppSettingsSectionMapper.kt — project the proto field into the section field.",
-    "core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiProxyJsonCodec.kt — surface the setting in the wire JSON if it should reach Rust.",
+    "core/engine/src/main/kotlin/com/poyka/ripdpi/core/preferences/RipDpiProxyJsonCodec.kt — surface the setting in the wire JSON if it should reach Rust.",
     "native/rust/crates/dpi/ripdpi-config/src/model/runtime.rs — add the consuming field with `#[serde(default)]`.",
     "native/rust/crates/dpi/ripdpi-config/src/model/defaults.rs — add a matching default to keep older configs loading.",
     "Existing tests to extend: AppSettingsSectionMapperTest, RipDpiProxyJsonCodecTest, ripdpi-config model tests."

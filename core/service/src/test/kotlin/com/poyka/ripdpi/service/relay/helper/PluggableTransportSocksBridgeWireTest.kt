@@ -1,7 +1,7 @@
 package com.poyka.ripdpi.service.relay.helper
 
-import com.poyka.ripdpi.core.LocalSocks5Client
 import com.poyka.ripdpi.core.LocalSocksCredentials
+import com.poyka.ripdpi.core.runtime.LocalSocks5Client
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

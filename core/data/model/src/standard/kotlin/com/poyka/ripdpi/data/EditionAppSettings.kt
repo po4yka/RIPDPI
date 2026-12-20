@@ -1,6 +1,8 @@
 package com.poyka.ripdpi.data
 
 import com.poyka.ripdpi.proto.AppSettings
+import com.poyka.ripdpi.serialization.LegacyPacketBackendField
+import com.poyka.ripdpi.serialization.withoutSettingsFields
 import kotlinx.serialization.json.JsonObject
 
 fun AppSettings.externalPacketOperationsEnabled(): Boolean = false

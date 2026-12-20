@@ -14,7 +14,6 @@ const val WarpAmneziaPresetRandom = "random"
 const val WarpAmneziaPresetQuicImitation = "quic_imitation"
 const val WarpAmneziaPresetTlsImitation = "tls_imitation"
 const val WarpAmneziaPresetDnsImitation = "dns_imitation"
-const val WarpAmneziaPresetOff = "off"
 const val WarpAmneziaPresetCustom = "custom"
 
 // Backward-compatible aliases for older persisted values.
