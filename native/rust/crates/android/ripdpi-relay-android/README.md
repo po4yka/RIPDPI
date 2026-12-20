@@ -12,7 +12,7 @@ separate from `libripdpi.so`.
 
 ## Rust crates it calls
 
-`ripdpi-relay-session` (config dispatch and telemetry snapshots), which
+`ripdpi-relay-telemetry` collects snapshots. `ripdpi-relay-session`
 selects `ripdpi-relay-core` (shared relay backend and capability surface) or
 `ripdpi-apps-script-core` (the Google Apps Script relay path), plus
 `android-support`, `ripdpi-ssh`, `ripdpi-native-protect`, and `ripdpi-protect-registry` for the host-key probe and the JNI-backed `VpnService.protect` callback. `ripdpi-relay-core` in turn pulls the relay transport stack through `ripdpi-relay-tls-transports` and related crates, including VLESS/xHTTP, TUIC, Hysteria2, MASQUE, ShadowTLS, Shadowsocks, Trojan, AnyTLS, Tor, Mieru, SSH, and relay chaining.

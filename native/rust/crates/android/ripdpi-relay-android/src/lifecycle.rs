@@ -17,9 +17,8 @@ use ripdpi_native_log::clear_relay_events_for_runtime;
 use tracing::Instrument;
 
 use crate::registry::{insert_session, remove_session, session_from_handle};
-use ripdpi_relay_session::{
-    IDLE_TELEMETRY_JSON, RelayCreateError, create_session, install_quality_observer, serialize_runtime_telemetry,
-};
+use ripdpi_relay_session::{RelayCreateError, create_session};
+use ripdpi_relay_telemetry::{IDLE_TELEMETRY_JSON, install_quality_observer, serialize_runtime_telemetry};
 
 /// `JNI_OnLoad` body: mask `SIGPIPE`, install Android logging and the panic
 /// hook, and install the default `rustls` crypto provider. Returns the JNI

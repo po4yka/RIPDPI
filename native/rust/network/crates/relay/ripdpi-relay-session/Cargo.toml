@@ -1,0 +1,18 @@
+[package]
+name = "ripdpi-relay-session"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+ripdpi-apps-script-core.workspace = true
+ripdpi-relay-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[features]
+snell = ["ripdpi-relay-core/snell"]
+tor = ["ripdpi-relay-core/tor"]

@@ -6391,6 +6391,7 @@ dependencies = [
  "ripdpi-protect-registry",
  "ripdpi-relay-core",
  "ripdpi-relay-session",
+ "ripdpi-relay-telemetry",
  "ripdpi-ssh",
  "rustls",
  "serde_json",
@@ -6432,12 +6433,22 @@ dependencies = [
 name = "ripdpi-relay-session"
 version = "0.1.0"
 dependencies = [
+ "ripdpi-apps-script-core",
+ "ripdpi-relay-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "ripdpi-relay-telemetry"
+version = "0.1.0"
+dependencies = [
  "golden-test-support",
  "repo-test-support",
- "ripdpi-apps-script-core",
  "ripdpi-native-log",
  "ripdpi-quality",
  "ripdpi-relay-core",
+ "ripdpi-relay-session",
  "serde",
  "serde_json",
  "tracing",

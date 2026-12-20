@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 use std::sync::Arc;
 
 use ripdpi_apps_script_core::{AppsScriptRuntimeConfig, RelayRuntime as AppsScriptRelayRuntime};
@@ -13,6 +15,8 @@ pub enum SessionRuntime {
 }
 
 impl SessionRuntime {
+    /// # Cancel safety:
+    /// NOT cancel-safe: use `stop` and await completion so the backend can finish reporting telemetry.
     pub async fn run(&self) -> std::io::Result<()> {
         match self {
             Self::Standard(session) => session.clone().run().await,
@@ -27,10 +31,8 @@ impl SessionRuntime {
         }
     }
 
-    /// Install a one-shot readiness observer (ADR 0003). Returns `true` if the
-    /// backend supports a native readiness event. The Apps Script relay has no
-    /// such event, so it returns `false` and the Kotlin wrapper keeps polling
-    /// telemetry for that backend.
+    /// Install a one-shot readiness observer (ADR 0003).
+    /// Apps Script returns `false`. Poll its telemetry for readiness.
     pub fn set_readiness_observer(&self, observer: Arc<dyn Fn() + Send + Sync>) -> bool {
         match self {
             Self::Standard(session) => {

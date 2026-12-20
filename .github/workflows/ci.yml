@@ -1707,8 +1707,8 @@ jobs:
         run: |
           cargo test --manifest-path native/rust/network/Cargo.toml -p ripdpi-relay-tls-transports --locked
           cargo check --manifest-path native/rust/network/Cargo.toml -p ripdpi-relay-core --locked
-          cargo check --manifest-path native/rust/Cargo.toml -p ripdpi-relay-session --locked
-          session_tree=$(cargo tree --manifest-path native/rust/Cargo.toml --locked -e normal --prefix none -p ripdpi-relay-session)
+          cargo test --manifest-path native/rust/network/Cargo.toml -p ripdpi-relay-session --locked
+          session_tree=$(cargo tree --manifest-path native/rust/network/Cargo.toml --locked -e normal --prefix none -p ripdpi-relay-session)
           android_tree=$(cargo tree --manifest-path native/rust/Cargo.toml --locked -e normal --prefix none -p ripdpi-relay-android)
           grep -q '^ripdpi-relay-core ' <<<"$session_tree"
           if grep -q '^ripdpi-snell ' <<<"$session_tree"; then

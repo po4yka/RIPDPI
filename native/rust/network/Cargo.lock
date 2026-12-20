@@ -4855,6 +4855,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ripdpi-relay-session"
+version = "0.1.0"
+dependencies = [
+ "ripdpi-apps-script-core",
+ "ripdpi-relay-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ripdpi-relay-tls-transports"
 version = "0.1.0"
 dependencies = [

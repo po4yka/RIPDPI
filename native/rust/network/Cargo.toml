@@ -18,6 +18,7 @@ members = [
     "crates/foundation/ripdpi-ws-transport-port",
     "crates/foundation/ripdpi-native-protect",
     "crates/relay/ripdpi-relay-core",
+    "crates/relay/ripdpi-relay-session",
     "crates/protocols/ripdpi-tor",
     "crates/relay/ripdpi-relay-tls-transports",
     "crates/protocols/ripdpi-anytls",
@@ -68,6 +69,8 @@ ripdpi-native-log = { path = "crates/host/ripdpi-native-log" }
 ripdpi-ws-transport-port = { path = "crates/foundation/ripdpi-ws-transport-port" }
 ripdpi-native-protect = { path = "crates/foundation/ripdpi-native-protect" }
 ripdpi-relay-core = { path = "crates/relay/ripdpi-relay-core" }
+ripdpi-relay-session = { path = "crates/relay/ripdpi-relay-session" }
+ripdpi-apps-script-core = { path = "crates/protocols/ripdpi-apps-script-core" }
 ripdpi-tor = { path = "crates/protocols/ripdpi-tor" }
 ripdpi-relay-tls-transports = { path = "crates/relay/ripdpi-relay-tls-transports" }
 ripdpi-relay-mux = { path = "crates/relay/ripdpi-relay-mux" }
@@ -265,6 +268,7 @@ crates = [
     "ripdpi-network-time",
     "ripdpi-packets",
     "ripdpi-relay-core",
+    "ripdpi-relay-session",
     "ripdpi-relay-mux",
     "ripdpi-relay-tls-transports",
     "ripdpi-session",

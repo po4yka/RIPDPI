@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 use std::sync::Arc;
 
 use ripdpi_native_log::{NativeEventRecord, drain_relay_events_for_runtime};
@@ -5,7 +7,7 @@ use ripdpi_quality::{ConnectionQualitySnapshot, QualitySample, QualityWindow, Tr
 use ripdpi_relay_core::TcpConnectObservation;
 use serde::Serialize;
 
-use crate::runtime::SessionRuntime;
+use ripdpi_relay_session::SessionRuntime;
 use std::sync::LazyLock;
 
 /// Process-wide quality window for the relay runtime. Receives observations

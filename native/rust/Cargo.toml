@@ -31,7 +31,7 @@ members = [
     "crates/host/ripdpi-ios-proof",
     "crates/host/ripdpi-owned-fetch",
     "crates/host/ripdpi-tunnel-session",
-    "crates/host/ripdpi-relay-session",
+    "crates/host/ripdpi-relay-telemetry",
     "crates/host/ripdpi-monitor-session",
     "crates/runtime/ripdpi-runtime-api",
     "crates/runtime/ripdpi-runtime-adaptive",
@@ -131,7 +131,8 @@ ripdpi-native-log = { path = "network/crates/host/ripdpi-native-log" }
 ripdpi-ffi-support = { path = "crates/host/ripdpi-ffi-support" }
 ripdpi-owned-fetch = { path = "crates/host/ripdpi-owned-fetch" }
 ripdpi-tunnel-session = { path = "crates/host/ripdpi-tunnel-session" }
-ripdpi-relay-session = { path = "crates/host/ripdpi-relay-session" }
+ripdpi-relay-session = { path = "network/crates/relay/ripdpi-relay-session" }
+ripdpi-relay-telemetry = { path = "crates/host/ripdpi-relay-telemetry" }
 ripdpi-monitor-session = { path = "crates/host/ripdpi-monitor-session" }
 ripdpi-runtime-api = { path = "crates/runtime/ripdpi-runtime-api" }
 ripdpi-runtime-adaptive = { path = "crates/runtime/ripdpi-runtime-adaptive" }
