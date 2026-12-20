@@ -1,0 +1,21 @@
+{
+  "android": {
+    "commit": "20dec3b3ec0cfabee028cccce26b97ab3f5b14e2",
+    "trees": {
+      "core/data/catalog": "664a9b4bc53de56cef7cb98d05dfd85eec8be13f",
+      "core/data/model": "838751cc710a2cbe780303a73d2688bfafbed07a",
+      "core/data/runtime-state": "7c0f66d633affa465cd123daf92484659fb73422",
+      "core/data/settings": "22f978a61df19f3dc463bcd0ceba11c3d43dc024",
+      "core/engine": "beb33c4f974915cc8eead8c22edffba605a71b7a",
+      "core/engine-api": "3e22678619e9e0d0b39e092cc54fe9418d748bb9"
+    },
+    "version": "0.1.0"
+  },
+  "network": {
+    "commit": "2c0a22a6025e59be7a3ac4d0bb7eb4587a4547c6",
+    "trees": {
+      "native/rust/network": "b04a8bf0c6e923753cb9248908c10e1d280ce67c"
+    },
+    "version": "0.1.0"
+  }
+}

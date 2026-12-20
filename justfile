@@ -303,6 +303,8 @@ ci: task-check lint lint-rust test test-rust ci-gates
 # verify_jni_readiness_mapping.py stays CI-only because it needs a release R8 mapping.
 [group('ci')]
 ci-gates:
+    python3 scripts/ci/library_sources.py check
+    python3 scripts/ci/test_library_sources.py
     python3 scripts/ci/check_architecture_health.py --check
     python3 scripts/ci/check_shipped_asset_secrets.py
     python3 scripts/ci/check_file_loc_limits.py

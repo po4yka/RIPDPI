@@ -48,6 +48,10 @@ Modules from [`settings.gradle.kts`](../../settings.gradle.kts). This table is a
 auto-generated Mermaid graph at
 [`MODULE_GRAPH.md`](MODULE_GRAPH.md) — regenerate with `just module-graph`.
 
+The [library source pins](ANDROID_LIBRARIES.md#update-a-library) identify the
+upstream revisions for the Rust network workspace and the six Android libraries.
+Change those modules in their own repositories.
+
 | Module | Owns |
 |--------|------|
 | `:app` | Jetpack Compose UI (Material 3), navigation, ViewModels |

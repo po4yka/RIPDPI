@@ -44,6 +44,19 @@
       "matchPackageNames": ["boring", "tokio-boring", "russh", "odoh-rs", "rand"],
       "matchCurrentValue": "/^=/",
       "enabled": false
+    },
+    {
+      "description": "Update pinned source trees from their upstream repositories",
+      "matchFileNames": [
+        "native/rust/network/**",
+        "core/engine/**",
+        "core/engine-api/**",
+        "core/data/catalog/**",
+        "core/data/model/**",
+        "core/data/runtime-state/**",
+        "core/data/settings/**"
+      ],
+      "enabled": false
     }
   ]
 }

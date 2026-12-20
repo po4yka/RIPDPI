@@ -2,7 +2,7 @@
 
 ## Inputs
 
-Use a new directory and one source revision for the libraries and their native archives.
+Use the library revision pinned by the application that produces the native archives.
 The producer builds `:core:engine-native` from Rust and the pinned helper sources.
 It includes the JNI libraries, edition assets and Rust notices in each AAR.
 Keep the commit and the checksums of the AARs with your build inputs.
@@ -14,16 +14,40 @@ Run these commands at the root of a clean checkout on an ARM64 host.
 
 ```sh
 out=$(mktemp -d)
-bash scripts/export-android-libraries.sh "$out/libraries"
+python3 scripts/ci/library_sources.py checkout android "$out/libraries"
 ./gradlew :core:engine-native:assembleStandardDebug :core:engine-native:assembleExtendedDebug \
   -Pripdpi.requireRustNotices=true -Pripdpi.nativeAbisOverride=arm64-v8a
 archives="$PWD/core/engine-native/build/outputs/aar"
 ```
 
-The exporter reads tracked files at HEAD. An optional second argument selects a Git revision.
-It includes the four data libraries, engine API, Kotlin engine, GeoSite schema, contract fixtures,
-build plugins, quality rules and Xray build inputs. It omits the app and the Rust source tree.
-Keep the module paths in this directory when you move it into its own repository.
+The command verifies the source trees and extracts the pinned upstream commit.
+It includes the sample consumer and standalone build files.
+
+## Update a library
+
+Use [ripdpi-network](https://github.com/po4yka/ripdpi-network) for `native/rust/network`.
+Use [ripdpi-android-libraries](https://github.com/po4yka/ripdpi-android-libraries) for
+`core/engine`, `core/engine-api` and the four data modules `catalog`, `model`, `runtime-state`
+and `settings`. Change these files upstream. Each project sets its own version in
+`Cargo.toml` or `gradle.properties`. Increment it there for a release.
+
+The application keeps the source trees in Git so that a source archive builds offline
+with cached dependencies. The application owns the native AAR producer and the
+application build configuration. It pins the version, commit and Git tree IDs in
+[`gradle/library-sources.json`](../../gradle/library-sources.json).
+Use the full commit SHA from the upstream main branch. Run the update for the
+library that changed, then review the staged diff.
+
+```sh
+python3 scripts/ci/library_sources.py update network "$network_sha"
+python3 scripts/ci/library_sources.py update android "$android_sha"
+python3 scripts/ci/library_sources.py check --remote
+git diff --cached --stat
+```
+
+Commit the source change and its pin together. Update the application and fuzz
+Cargo lock files if the network packages change. The local hook checks the index
+and working files offline. CI also checks the version and trees against GitHub.
 
 ## Consumer
 

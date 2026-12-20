@@ -724,11 +724,18 @@ def normalized_dependency(spec: object, manifest_directory: Path) -> object:
 
 
 def workspace_mirror_violations(application: dict, network: dict, application_lock: dict, network_lock: dict) -> list[Violation]:
-    """The two workspaces build the same crates, so the facts that both state must be equal."""
+    """The application and network release separately but share build and dependency policy."""
     violations = []
     for table in MIRRORED_TABLES:
-        if application.get(table) != network.get(table):
-            violations.append(Violation(path=NETWORK_MANIFEST.as_posix(), message=f"[workspace.{table}] must equal the table in {WORKSPACE_MANIFEST}"))
+        expected, actual = application.get(table), network.get(table)
+        if table == "package" and expected and actual and "version" in expected and "version" in actual:
+            expected = {**expected, "version": actual["version"]}
+        if expected != actual:
+            exception = " except for version" if table == "package" else ""
+            violations.append(Violation(
+                path=NETWORK_MANIFEST.as_posix(),
+                message=f"[workspace.{table}] must equal the table in {WORKSPACE_MANIFEST}{exception}",
+            ))
     application_dependencies = application.get("dependencies", {})
     for name, spec in sorted(network.get("dependencies", {}).items()):
         if name in application_dependencies and normalized_dependency(spec, NETWORK_ROOT) != normalized_dependency(

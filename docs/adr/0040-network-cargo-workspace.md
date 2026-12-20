@@ -29,14 +29,15 @@ Cargo applies only the `[patch.crates-io]` table of the workspace that it resolv
 - A Rust source file of a network crate names a path that points out of that directory (`include_str!`, `include_bytes!`, `#[path]`, a `..` path joined to `CARGO_MANIFEST_DIR`) or calls `repo_root()`. The rule has no exceptions.
 - A crate that the network workspace patches is in the lock file of the application or fuzz workspace, and that workspace does not patch it to the same fork directory.
 - `rust-toolchain.toml`, `clippy.toml`, `rustfmt.toml`, `deny.toml`, or `.config/nextest.toml` is different between the two workspaces.
-- `[workspace.package]` or `[workspace.lints]` is different between the two manifests.
+- `[workspace.package]` (except for `version`) or `[workspace.lints]` is different between the two manifests.
 - A `[workspace.dependencies]` entry that the two manifests share is different (the `network/` path prefix excluded).
 - A crate that is in the two lock files has no version in common.
 - A network group row in `group-dependencies` names a group that is not a network group, or one group has a row in the two manifests.
 
 ## How to change a dependency
 
-Change the version in the two manifests in one commit, then update the two lock files (and the fuzz lock file if it holds the crate). Dependabot groups the two directories into one pull request for this reason. Renovate groups all Cargo manifests already.
+Change the network manifest and lock file in [ripdpi-network](https://github.com/po4yka/ripdpi-network).
+Update the [source pin](../architecture/ANDROID_LIBRARIES.md#update-a-library), the shared dependency in the application manifest and the application lock file together. Update the fuzz lock file if it holds the crate. Dependency bots exclude the imported trees.
 
 ## Consequences
 
@@ -49,7 +50,7 @@ Change the version in the two manifests in one commit, then update the two lock 
 
 ## Independent checkout
 
-Run `git archive HEAD:native/rust/network | tar -x -C "$destination"` with an empty destination.
+Run `python3 scripts/ci/library_sources.py checkout network "$destination"` with a new destination.
 The archive contains the workspace, its lock file, forks, licenses and tests.
 Run `python3 test_workspace.py` and `cargo test --workspace --locked` there.
 On macOS with the iOS SDK and the Rust target installed, run `python3 check_ios_crates.py`.

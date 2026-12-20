@@ -3,6 +3,13 @@ version: 2
 updates:
   - package-ecosystem: "gradle"
     directory: "/"
+    exclude-paths:
+      - "core/engine/**"
+      - "core/engine-api/**"
+      - "core/data/catalog/**"
+      - "core/data/model/**"
+      - "core/data/runtime-state/**"
+      - "core/data/settings/**"
     schedule:
       interval: "weekly"
       day: "monday"
@@ -13,9 +20,9 @@ updates:
     open-pull-requests-limit: 10
 
   - package-ecosystem: "cargo"
-    directories:
-      - "/native/rust"
-      - "/native/rust/network"
+    directory: "/native/rust"
+    exclude-paths:
+      - "network/**"
     groups:
       rust-workspaces:
         patterns:

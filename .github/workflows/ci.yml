@@ -299,6 +299,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Verify the pinned library sources
+        run: |
+          python3 scripts/ci/test_library_sources.py
+          python3 scripts/ci/library_sources.py check --remote
+
       - name: Run architecture health unit tests
         run: python3 -m unittest scripts.tests.test_architecture_health
 
@@ -979,11 +984,11 @@ jobs:
               "${common_args[@]}" -Pripdpi.nativeAbisOverride=arm64-v8a
           fi
 
-      - name: Build an independent consumer of the exported Android libraries
+      - name: Build an independent consumer of the pinned Android libraries
         if: matrix.shard.id == 'github'
         run: |
           sdk="$RUNNER_TEMP/android-libraries"
-          bash scripts/export-android-libraries.sh "$sdk"
+          python3 scripts/ci/library_sources.py checkout android "$sdk"
           "$sdk/gradlew" -p "$sdk/consumer" assembleStandardDebug assembleExtendedDebug \
             --max-workers=2 --no-parallel -Pripdpi.nativeAbisOverride=arm64-v8a \
             -Pripdpi.nativeAarDir="$PWD/core/engine-native/build/outputs/aar" \
@@ -1807,8 +1812,8 @@ jobs:
       - name: Check the network workspace outside the application checkout
         run: |
           export CARGO_TARGET_DIR="$PWD/native/rust/network/target"
-          network=$(mktemp -d)
-          git archive HEAD:native/rust/network | tar -x -C "$network"
+          network="$RUNNER_TEMP/network"
+          python3 scripts/ci/library_sources.py checkout network "$network"
           cd "$network"
           python3 test_workspace.py
           python3 check_ios_crates.py

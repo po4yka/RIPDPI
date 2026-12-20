@@ -67,14 +67,15 @@ the `native/rust/crates/` and `native/rust/network/crates/` trees.
   `network/vendor/`.
 - These items must stay equal in the two workspaces: `rust-toolchain.toml`,
   `clippy.toml`, `rustfmt.toml`, `deny.toml`, `.config/nextest.toml`,
-  `[workspace.package]`, `[workspace.lints]`, and each shared
+  `[workspace.package]` except for `version`, `[workspace.lints]`, and each shared
   `[workspace.dependencies]` entry. A crate in the two lock files must have a
   version in common. `scripts/ci/check_native_architecture_contracts.py` fails
   on a difference, on a missing patch entry, and on a network crate manifest
   path that points out of `native/rust/network/`. It does not read the
   manifests of the vendored forks or the paths in Rust sources.
-- To change a dependency version, edit the two manifests and update the two
-  lock files in one commit.
+- Change shared dependencies in [ripdpi-network](https://github.com/po4yka/ripdpi-network)
+  first. Update the [source pin](ANDROID_LIBRARIES.md#update-a-library) and the
+  application manifest and lock files together.
 
 ---
 

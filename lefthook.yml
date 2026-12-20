@@ -8,6 +8,9 @@ min_version: 1.11.0
 pre-commit:
   parallel: true
   commands:
+    library-sources:
+      run: python3 scripts/ci/library_sources.py check
+
     kotlin-format:
       glob: "*.{kt,kts}"
       run: ktlint --format {staged_files}

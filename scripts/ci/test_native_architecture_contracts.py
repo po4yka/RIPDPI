@@ -634,6 +634,18 @@ class WorkspaceSplitTests(unittest.TestCase):
         self.assertEqual(found('PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../../../..")'), 1)
         self.assertEqual(found("repo_test_support::repo_root().join(name)"), 1)
 
+    def test_only_the_workspace_package_version_can_vary(self) -> None:
+        package = {"edition": "2024", "license": "AGPL-3.0-only", "version": "0.1.0"}
+        app = {"package": package}
+        network = {"package": {**package, "version": "2.0.0"}}
+        self.assertEqual(sut.workspace_mirror_violations(app, network, self.LOCK, self.LOCK), [])
+        for field, value in (("edition", "2021"), ("license", "MIT"), ("publish", False)):
+            with self.subTest(field=field):
+                changed = {"package": {**network["package"], field: value}}
+                violations = sut.workspace_mirror_violations(app, changed, self.LOCK, self.LOCK)
+                self.assertEqual(len(violations), 1)
+                self.assertIn("[workspace.package]", violations[0].message)
+
     def test_facts_that_both_workspaces_state_must_be_equal(self) -> None:
         application = {
             "package": {"edition": "2024"},
