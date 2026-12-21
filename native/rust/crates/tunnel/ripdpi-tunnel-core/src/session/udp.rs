@@ -9,7 +9,7 @@ use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use tokio_util::sync::CancellationToken;
 
 use super::ProxyUpstream;
-use super::protect::protect_socket_if_available;
+use super::protect::{self, Route};
 use super::socks5::{Auth, TargetAddr, decode_udp_target_frame, encode_udp_target_frame};
 #[cfg(test)]
 use super::socks5::{associate, decode_udp_frame, encode_udp_frame, handshake};
@@ -209,7 +209,7 @@ impl UdpSession {
     /// Establish a SOCKS5 UDP ASSOCIATE session to `proxy_addr`.
     ///
     /// Both the TCP control connection and the UDP relay socket are protected
-    /// via [`protect_socket_if_available`] *before* they issue `connect`/`bind`,
+    /// via [`protect::prepare`] *before* they issue `connect`/`bind`,
     /// honoring the `VpnService.protect()` invariant: the tunnel→proxy hop is
     /// loopback by default (a no-op for protect), but a non-loopback proxy
     /// address is a supported configuration whose sockets would otherwise loop

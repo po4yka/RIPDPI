@@ -17,7 +17,6 @@ ripdpi-packet-io = { workspace = true }
 ripdpi-dns-resolver = { workspace = true }
 socket2 = { workspace = true }
 ripdpi-socket-errors = { workspace = true }
-ripdpi-protect-registry = { workspace = true }
 rustls = { workspace = true }
 smoltcp = { workspace = true }
 tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "sync", "time"] }
@@ -33,6 +32,7 @@ ripdpi-packets = { workspace = true }
 ripdpi-geo = { workspace = true }
 
 [target.'cfg(not(target_os = "ios"))'.dependencies]
+ripdpi-protect-registry = { workspace = true }
 ripdpi-runtime-platform = { workspace = true }
 ripdpi-privileged-ops = { workspace = true }
 
@@ -44,6 +44,7 @@ privileged-packets = ["ripdpi-tunnel-intercept/privileged-packets"]
 ripdpi-tun-driver = { workspace = true }
 
 [dev-dependencies]
+ripdpi-protect-registry = { workspace = true }
 ripdpi-native-protect = { workspace = true }
 libc = { workspace = true }
 nix = { workspace = true }

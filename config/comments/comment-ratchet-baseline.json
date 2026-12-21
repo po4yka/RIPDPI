@@ -1,5 +1,5 @@
 {
- "total": 44051,
+ "total": 44022,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 16,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -2466,7 +2466,7 @@
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/bridge/tun_tx.rs": 6,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/bridge/tun_tx/packet_write.rs": 3,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/dns_intercept/direct_dns.rs": 15,
-  "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/dns_intercept/protect_hooks.rs": 17,
+  "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/dns_intercept/protect_hooks.rs": 11,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/dns_intercept/responses/outcome.rs": 3,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/dns_intercept/responses/udp_fit.rs": 5,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/dns_intercept/tests/config.rs": 12,
@@ -2523,7 +2523,7 @@
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/udp_assoc/worker/spawn/duplex_tests.rs": 2,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/io_loop/udp_assoc/worker/spawn/selection.rs": 1,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/lib.rs": 26,
-  "native/rust/crates/tunnel/ripdpi-tunnel-core/src/session/protect.rs": 25,
+  "native/rust/crates/tunnel/ripdpi-tunnel-core/src/session/protect.rs": 2,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/session/socks5/address.rs": 4,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/session/socks5/auth.rs": 8,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/session/socks5/connect.rs": 13,

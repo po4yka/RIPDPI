@@ -1,4 +1,7 @@
+import re
+import select
 import socket
+import subprocess
 import struct
 from contextlib import closing
 
@@ -15,11 +18,18 @@ def serve(connection):
         require(version == 5 and 0 in control.read(count), "SOCKS greeting")
         connection.sendall(b"\x05\x00")
         request = control.read(10)
+        host = connection.getsockname()[0]
+        reply = bytes.fromhex("05000001") + socket.inet_aton(host)
+        if request == bytes.fromhex("05010001c000020501bb"):
+            connection.sendall(reply + struct.pack("!H", connection.getsockname()[1]) + b"ripdpi")
+            require(control.read(1) == b"", "data after CONNECT")
+            return
         require(request == bytes.fromhex("05030001000000000000"), "UDP ASSOCIATE")
-        udp.bind(("127.0.0.1", 0))
+        udp.bind((host, 0))
         udp.settimeout(15)
-        connection.sendall(bytes.fromhex("050000017f000001") + struct.pack("!H", udp.getsockname()[1]))
+        connection.sendall(reply + struct.pack("!H", udp.getsockname()[1]))
         packet, peer = udp.recvfrom(1500)
+        require(peer[0] == host, "UDP peer")
         echo = bytes.fromhex("00000001c00002050007")
         if packet.startswith(echo):
             for index in range(1024):
@@ -39,9 +49,23 @@ def serve(connection):
         require(control.read(1) == b"", "data after DNS response")
 
 
-with closing(socket.create_server(("127.0.0.1", 0))) as listener:
-    print(listener.getsockname()[1], flush=True)
-    listener.settimeout(900)
-    for _ in range(2):
-        with listener.accept()[0] as client:
+def local_ipv4():
+    interfaces = subprocess.check_output(["/sbin/ifconfig", "-a"], text=True)
+    for interface in re.split(r"(?m)^(?=\w+:)", interfaces):
+        if re.match(r"en\d+: .*<[^>]*\bUP\b", interface):
+            ip = re.search(r"\binet ([0-9.]+) ", interface)
+            if ip and not ip[1].startswith(("127.", "169.254.")):
+                return ip[1]
+    raise RuntimeError("An active Ethernet or Wi-Fi IPv4 address is required")
+
+
+with closing(socket.create_server((local_ipv4(), 0))) as remote, closing(
+    socket.create_server(("127.0.0.1", 0))
+) as loopback:
+    print(*remote.getsockname(), loopback.getsockname()[1], flush=True)
+    for _ in range(3):
+        listeners, _, _ = select.select([remote, loopback], [], [], 900)
+        require(listeners, "timeout waiting for SOCKS connection")
+        with listeners[0].accept()[0] as client:
+            require(client.getpeername()[0] == client.getsockname()[0], "TCP peer")
             serve(client)

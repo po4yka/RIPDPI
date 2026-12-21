@@ -41,6 +41,8 @@ impl UdpSession {
         } else {
             associate(&mut ctrl, proxy.ip()).await?
         };
+        #[cfg(target_os = "ios")]
+        protect::check_apple_relay(proxy.ip(), relay.ip())?;
         let udp = match early_udp {
             Some(udp) => udp,
             None => bind_udp(
@@ -109,7 +111,7 @@ async fn pass_datagram_socket(control: &UnixStream, end: &UnixDatagram) -> io::R
 /// cancel-safe: the pending control is dropped if connect or authentication is cancelled.
 async fn control(proxy: SocketAddr, auth: &Auth, protect_path: Option<&str>) -> io::Result<TcpStream> {
     let socket = if proxy.is_ipv4() { TcpSocket::new_v4()? } else { TcpSocket::new_v6()? };
-    protect_socket_if_available(&socket, proxy.ip(), protect_path)?;
+    protect::prepare(&socket, Route::Socks(proxy.ip()), protect_path)?;
     let mut stream = socket.connect(proxy).await?;
     handshake(&mut stream, auth).await?;
     Ok(stream)
@@ -122,7 +124,7 @@ fn bind_udp(
 ) -> io::Result<UdpSocket> {
     let domain = if bind_ip.is_ipv4() { Domain::IPV4 } else { Domain::IPV6 };
     let socket = Socket::new(domain, Type::DGRAM, Some(Protocol::UDP))?;
-    protect_socket_if_available(&socket, relay_ip, protect_path)?;
+    protect::prepare(&socket, Route::Socks(relay_ip), protect_path)?;
     socket.bind(&SockAddr::from(SocketAddr::new(bind_ip, 0)))?;
     socket.set_nonblocking(true)?;
     UdpSocket::from_std(socket.into())

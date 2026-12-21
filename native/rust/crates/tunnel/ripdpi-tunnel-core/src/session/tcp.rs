@@ -11,7 +11,7 @@ use tokio_util::sync::CancellationToken;
 use tracing::debug;
 
 use super::ProxyUpstream;
-use super::protect::protect_socket_if_available;
+use super::protect::{self, Route};
 use super::socks5::{Auth, TargetAddr};
 use crate::stats::{Stats, TcpConnectObservation};
 
@@ -103,7 +103,7 @@ impl TcpSession {
     /// # Socket protection
     ///
     /// The outbound proxy socket is created, protected via
-    /// [`protect_socket_if_available`], and only *then* connected — honoring the
+    /// [`protect::prepare`], and only *then* connected — honoring the
     /// `VpnService.protect()` invariant. The tunnel→proxy hop is loopback by
     /// default (a no-op for protect), but a non-loopback proxy address is a
     /// supported configuration whose socket would otherwise be routed back into
@@ -129,7 +129,7 @@ impl TcpSession {
                         SocketAddr::V4(_) => TcpSocket::new_v4()?,
                         SocketAddr::V6(_) => TcpSocket::new_v6()?,
                     };
-                    protect_socket_if_available(&socket, addr.ip(), protect_path.as_deref())?;
+                    protect::prepare(&socket, Route::Socks(addr.ip()), protect_path.as_deref())?;
                     socket.connect(addr).await
                 })
                 .await

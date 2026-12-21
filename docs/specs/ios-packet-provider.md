@@ -15,6 +15,13 @@ Let an iOS 17 or later consumer use the Rust engine from a packet tunnel extensi
 - **AND** the provider reports success only after the settings and engine are ready. Invalid settings and engine errors fail startup.
 - **AND** the provider transfers IP packets with their address families. A rejected output batch ends the session.
 
+#### Scenario: Connect to a SOCKS5 server outside loopback
+
+- **WHEN** the provider has installed the server route and the engine opens a TCP connection or a UDP association
+- **THEN** the engine uses the excluded IPv4 address without an Android callback or a Unix socket server.
+- **AND** an unspecified UDP relay address selects the control peer. The relay port can differ from the control port. The engine rejects any other relay IP before it sends data.
+- **AND** the server route does not authorize direct encrypted DNS sockets. The configured resolver receives DNS packets through SOCKS5.
+
 #### Scenario: The network path changes
 
 - **WHEN** the active path becomes unavailable
@@ -27,7 +34,7 @@ Let an iOS 17 or later consumer use the Rust engine from a packet tunnel extensi
 #### Scenario: A consumer uses the release archive
 
 - **WHEN** the Apple CI job builds the package
-- **THEN** it links the extracted package into an unsigned device extension and runs Swift tests on an arm64 simulator, including a DNS exchange through a local SOCKS5 test server.
+- **THEN** it links the extracted package into an unsigned device extension and runs Swift tests on an arm64 simulator, including a TCP response and a DNS exchange through a SOCKS5 test server on a local IPv4 address outside loopback.
 
 ## Consumer check
 
@@ -47,8 +54,9 @@ read and write queues before releasing the engine.
 
 Run `just ios-test` with an available iPhone simulator. Set
 `RIPDPI_IOS_SIMULATOR` to select a specific simulator UUID. The test
-runs from the extracted archive. The local SOCKS5 server checks the
-DNS destination and replies to 1024 UDP packets. The log records elapsed
+runs from the extracted archive. The test needs an active Ethernet or Wi-Fi
+IPv4 address on the Mac. The server checks the TCP and DNS destinations.
+A loopback listener replies to 1024 UDP packets. The log records elapsed
 time and the test process memory footprint. These values include the
 simulator and test harness overhead.
 

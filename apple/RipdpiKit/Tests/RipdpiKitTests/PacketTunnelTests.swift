@@ -126,9 +126,57 @@ final class PacketTunnelTests: XCTestCase {
         XCTAssertEqual(queue.sync { pump.stats.receivedPackets }, 0)
     }
 
+    private func remoteEngine() throws -> RipdpiEngine {
+        let environment = ProcessInfo.processInfo.environment
+        let host = try XCTUnwrap(environment["RIPDPI_TEST_SOCKS_HOST"])
+        XCTAssertFalse(host.hasPrefix("127."))
+        let port = try XCTUnwrap(environment["RIPDPI_TEST_SOCKS_PORT"].flatMap(UInt16.init))
+        return try RipdpiEngine(server: host, port: port)
+    }
+
+    func testRemoteTCPConnect() throws {
+        let engine = try remoteEngine()
+        defer { engine.stop() }
+        let received = expectation(description: "SOCKS CONNECT payload")
+        DispatchQueue.global().async {
+            defer { received.fulfill() }
+            do {
+                try engine.write(syn)
+                let reply = try engine.read()
+                guard reply.count >= 40, reply[33] & 0x12 == 0x12 else { return XCTFail("Missing SYN-ACK") }
+                var ack = syn
+                ack[27] = 1
+                let next = reply[24..<28].reduce(UInt32(0)) { ($0 << 8) | UInt32($1) } &+ 1
+                ack.replaceSubrange(28..<32, with: withUnsafeBytes(of: next.bigEndian) { Array($0) })
+                ack[33] = 0x10
+                ack[36] = 0
+                ack[37] = 0
+                var sum = 6 + 20
+                for i in stride(from: 12, to: 40, by: 2) {
+                    sum += Int(ack[i]) * 256 + Int(ack[i + 1])
+                }
+                while sum > 65535 { sum = (sum & 65535) + (sum >> 16) }
+                ack[36] = UInt8(255 - (sum >> 8))
+                ack[37] = UInt8(255 - (sum & 255))
+                try engine.write(ack)
+                var payload = Data()
+                while payload.count < 6 {
+                    let packet = try engine.read()
+                    guard packet.count >= 40, packet[9] == 6, packet[33] & 4 == 0 else {
+                        return XCTFail("TCP connection failed")
+                    }
+                    payload.append(packet.dropFirst(20 + Int(packet[32] >> 4) * 4))
+                }
+                XCTAssertEqual(payload, Data("ripdpi".utf8))
+            } catch {
+                XCTFail("TCP exchange failed: \(error)")
+            }
+        }
+        wait(for: [received], timeout: 10)
+    }
+
     func testDNSExchangeThroughSOCKS() throws {
-        let port = try XCTUnwrap(ProcessInfo.processInfo.environment["RIPDPI_TEST_SOCKS_PORT"].flatMap(UInt16.init))
-        let engine = try RipdpiEngine(server: "127.0.0.1", port: port)
+        let engine = try remoteEngine()
         defer { engine.stop() }
         let query = Data([
             69, 0, 0, 57, 0, 0, 64, 0, 64, 17, 110, 49, 10, 77, 0, 1, 192, 0, 2, 53,
@@ -157,7 +205,7 @@ final class PacketTunnelTests: XCTestCase {
     }
 
     func testLoopbackThroughput() throws {
-        let port = try XCTUnwrap(ProcessInfo.processInfo.environment["RIPDPI_TEST_SOCKS_PORT"].flatMap(UInt16.init))
+        let port = try XCTUnwrap(ProcessInfo.processInfo.environment["RIPDPI_TEST_LOOPBACK_PORT"].flatMap(UInt16.init))
         let engine = try RipdpiEngine(server: "127.0.0.1", port: port)
         defer { engine.stop() }
         let finished = expectation(description: "UDP echo")
