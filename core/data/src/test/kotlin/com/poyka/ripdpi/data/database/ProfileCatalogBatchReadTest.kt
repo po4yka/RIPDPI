@@ -1,6 +1,9 @@
 package com.poyka.ripdpi.data.database
 
 import app.cash.turbine.test
+import com.poyka.ripdpi.data.ProxyGroup
+import com.poyka.ripdpi.data.ProxyGroupType
+import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.profile.xray.XrayProfileMetadataRecord
 import com.poyka.ripdpi.data.store.ProfileUtilityCatalogReader
 import kotlinx.coroutines.flow.first
@@ -73,6 +76,45 @@ class ProfileCatalogBatchReadTest : RoomProfileTest() {
                     val snapshot = first.awaitItem()
                     assertEquals("Published", snapshot.entries.single().label)
                     assertEquals(snapshot, awaitItem())
+                    assertEquals(1, reads.get())
+                    cancelAndIgnoreRemainingEvents()
+                }
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `failed group edit restores the committed catalog once for active readers`() =
+        runTest {
+            val fixture = fixture()
+            val coordinator = fixture.coordinator()
+            val reader =
+                ProfileUtilityCatalogReader(coordinator, fixture.stores, fixture.pauseAuthority, InlineDispatchers)
+            val member = ProxyProfile.Vless("member", "display", "group", "fixture.example", 443, "fixture")
+            val group = ProxyGroup("group", "group", ProxyGroupType.BASIC, 0, true, members = listOf(member))
+            fixture.groups.add(group)
+            reader.observe().test {
+                val first = this
+                val original = awaitItem()
+                reader.observe().test {
+                    assertEquals(original, awaitItem())
+                    val reads = AtomicInteger()
+                    fixture.room.beforeSeal = { namespace, _ ->
+                        if (namespace == "proxy_groups") {
+                            fixture.room.queryObserver = { sql ->
+                                if (sql.startsWith("SELECT", ignoreCase = true) && "profile_records" in sql) {
+                                    reads.incrementAndGet()
+                                }
+                            }
+                            error("Group write failed")
+                        }
+                    }
+                    assertTrue(runCatching { fixture.groups.update(group.copy(members = emptyList())) }.isFailure)
+                    val restored = first.awaitItem()
+                    assertEquals(restored, awaitItem())
+                    assertEquals(original.entries, restored.entries)
+                    assertTrue(restored.generation > original.generation)
+                    assertTrue(checkNotNull(fixture.pauseAuthority.states.value).profileUtility.catalogReady)
                     assertEquals(1, reads.get())
                     cancelAndIgnoreRemainingEvents()
                 }
