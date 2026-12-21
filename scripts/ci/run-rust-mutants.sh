@@ -15,7 +15,6 @@ TMP_DIFF_DIR=""
 
 mkdir -p "$(dirname "$OUTPUT_DIR")"
 export RIPDPI_REPO_ROOT="${RIPDPI_REPO_ROOT:-$repo_root}"
-export RIPDPI_CONTRACT_FIXTURES_DIR="${RIPDPI_CONTRACT_FIXTURES_DIR:-$RIPDPI_REPO_ROOT/contract-fixtures}"
 
 cleanup() {
     if [ -n "$TMP_DIFF_DIR" ]; then

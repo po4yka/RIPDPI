@@ -6,7 +6,7 @@
 
 - JNI functions in `android` and C entry points in `apple` call `ffi_boundary` to contain panics.
 - The `NativeBridgeError` JSON shape and sentinel are a wire contract with `NativeBridgeErrorPayload.kt`; additive fields keep `NATIVE_BRIDGE_ERROR_SCHEMA_VERSION`.
-- Handle values follow `contract-fixtures/handle_contract.json`: `0` is invalid, the first valid handle is `1`.
+- Handle values follow `external/android-libraries/contract-fixtures/handle_contract.json`: `0` is invalid, the first valid handle is `1`.
 - No `jni` dependency.
 
 ## Checks

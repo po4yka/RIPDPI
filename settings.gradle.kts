@@ -49,6 +49,7 @@ listOf(
     ":core:data:settings",
     ":core:engine",
     ":core:engine-api",
+    ":core:engine-model",
 ).forEach { path ->
     include(path)
     project(path).projectDir = androidLibraries.resolve(path.removePrefix(":").replace(':', '/'))

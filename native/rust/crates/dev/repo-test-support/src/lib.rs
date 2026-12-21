@@ -14,9 +14,12 @@ pub fn repo_root() -> PathBuf {
 }
 
 pub fn contract_fixture_path(name: &str) -> PathBuf {
-    let fixture_root = env::var_os("RIPDPI_CONTRACT_FIXTURES_DIR")
-        .map_or_else(|| repo_root().join("contract-fixtures"), PathBuf::from);
-    fixture_root.join(name)
+    if let Some(dir) = env::var_os("RIPDPI_CONTRACT_FIXTURES_DIR") {
+        return PathBuf::from(dir).join(name);
+    }
+    let root = repo_root();
+    let android = root.join("external/android-libraries/contract-fixtures").join(name);
+    if android.is_file() { android } else { root.join("contract-fixtures").join(name) }
 }
 
 pub fn assert_contract_fixture(name: &str, actual: &str) {
@@ -98,8 +101,18 @@ mod tests {
     #[test]
     fn repo_root_holds_the_shared_contract_fixtures() {
         let _guard = ENV_LOCK.lock().expect("env lock");
-        if env::var_os("RIPDPI_REPO_ROOT").is_none() {
-            assert!(repo_root().join("contract-fixtures/handle_contract.json").is_file());
+        if env::var_os("RIPDPI_CONTRACT_FIXTURES_DIR").is_none() {
+            let local = repo_root().join("contract-fixtures");
+            let shared = repo_root().join("external/android-libraries/contract-fixtures");
+            assert_eq!(contract_fixture_path("handle_contract.json"), shared.join("handle_contract.json"));
+            assert_eq!(
+                contract_fixture_path("diagnostics_progress_fields.json"),
+                local.join("diagnostics_progress_fields.json")
+            );
+            for entry in std::fs::read_dir(shared).expect("Android fixtures") {
+                let peer = local.join(entry.unwrap().file_name());
+                assert!(!peer.is_file(), "duplicate fixture: {}", peer.display());
+            }
         }
     }
 }

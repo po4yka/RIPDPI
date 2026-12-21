@@ -102,7 +102,7 @@ assert_log_not_contains "git\\ diff\\ origin/main...HEAD"
 assert_log_contains "+++ b/crates/app.rs"
 assert_log_contains "+pub const V: usize = 2;"
 assert_log_contains "RIPDPI_REPO_ROOT=$repo_root"
-assert_log_contains "RIPDPI_CONTRACT_FIXTURES_DIR=$repo_root/contract-fixtures"
+assert_log_contains "RIPDPI_CONTRACT_FIXTURES_DIR=''"
 assert_log_not_contains "--jobs"
 
 : >"$log_path"

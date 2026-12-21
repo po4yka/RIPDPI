@@ -27,7 +27,7 @@ It includes the sample consumer and standalone build files.
 
 The application uses two Git submodules. Cargo resolves the workspace from
 [`native/rust/network`](https://github.com/po4yka/ripdpi-network).
-Gradle reads the engine, engine API and four data modules from
+Gradle reads the engine, its API, the shared engine models and four data modules from
 [`external/android-libraries`](https://github.com/po4yka/ripdpi-android-libraries).
 Gradle project names stay the same. The application builds `:core:engine-native`.
 
@@ -83,8 +83,12 @@ Set `ANDROID_HOME` and use JDK 21. Supply an absolute path in `ripdpi.nativeAarD
 The local Ivy repository resolves only `com.poyka.ripdpi:engine-native`.
 Its file names are `engine-native-<edition>-<buildType>.aar`. The edition is
 `standard` or `extended`. The build type is `debug` or `release`.
-Gradle resolves the matching archive at runtime. The application checkout uses
-the Gradle project directly.
+Keep each archive with the `.aar.json` file that the producer writes next to it.
+Set `ripdpi.nativeAbisOverride` to the ABIs that the application needs.
+Before packaging, Gradle checks the engine version, Kotlin JNI sources, edition,
+build type, native libraries, CPU architectures and SHA-256 digest. The manifest
+also records the network commit. Obtain both files from a trusted build.
+The application checkout uses the Gradle project directly.
 
 The sample in `consumer` is a separate Gradle build. It uses `includeBuild` and depends
 on `com.poyka.ripdpi:engine`. For an API-only client use `com.poyka.ripdpi:engine-api`.
@@ -96,19 +100,21 @@ For a local debug check without Xray, run the following from the application che
 
 ```sh
 "$out/libraries/gradlew" -p "$out/libraries/consumer" assembleStandardDebug assembleExtendedDebug \
-  -Pripdpi.nativeAarDir="$archives" -Pripdpi.requireLibXray=false
+  -Pripdpi.nativeAarDir="$archives" -Pripdpi.nativeAbisOverride=arm64-v8a -Pripdpi.requireLibXray=false
 python3 scripts/ci/check_android_consumer.py "$out/libraries/consumer/build/outputs/apk" arm64-v8a
 ```
 
-The sample compiles the public proxy API and packages the runtime. It does not start a service.
+The sample instrumentation test starts the native proxy, waits for readiness,
+checks a SOCKS5 greeting on loopback and stops the proxy. It repeats the test
+on the same port and engine instance. Application CI runs this test on API 35.
 The debug check uses the Xray stub if no verified AAR is present.
 CI supplies the verified Xray directory through `ripdpi.prebuiltXrayAarDir` and checks
 the Go library and notices with `--require-xray`. Release builds require verified
-Xray artifacts for all supported ABIs. Gradle selects the release file by name. Compare its SHA-256 digest with the producer record before use.
+Xray artifacts for all supported ABIs. Gradle verifies the release manifest before packaging.
 
 From the exported library root, run the library and build plugin tests.
 
 ```sh
 ./gradlew :build-logic:convention:test testDebugUnitTest testStandardDebugUnitTest testExtendedDebugUnitTest \
-  -Pripdpi.nativeAarDir="$archives" -Pripdpi.requireLibXray=false
+  -Pripdpi.nativeAarDir="$archives" -Pripdpi.nativeAbisOverride=arm64-v8a -Pripdpi.requireLibXray=false
 ```

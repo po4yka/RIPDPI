@@ -23,7 +23,7 @@ jq -e '.initialTransportRaceScenarios | map(.id) | sort == ["tcp_application_bla
 
 "$python_bin" - "$repo_root/docs/feature-test-manual-evidence-template.md" \
   "$tmpdir/required-paths.txt" \
-  "$repo_root/external/android-libraries/core/data/model/src/main/kotlin/com/poyka/ripdpi/data/RelayKinds.kt" <<'PY'
+  "$repo_root/external/android-libraries/core/engine-model/src/main/kotlin/com/poyka/ripdpi/data/RelayKinds.kt" <<'PY'
 import re
 import sys
 from pathlib import Path

@@ -40,12 +40,18 @@ abstract class GenerateProtoLiteSourcesTask : DefaultTask() {
                     it.isFile && it.extension == "proto"
                 }.sortedBy(File::getPath)
                 .toList()
+        val descriptors =
+            protoRoot
+                .walkTopDown()
+                .filter { it.isFile && it.name.endsWith(".proto.pb") }
+                .sortedBy(File::getPath)
+                .toList()
         val output = outputDir.get().asFile
 
         output.deleteRecursively()
         output.mkdirs()
 
-        if (protoFiles.isEmpty()) {
+        if (protoFiles.isEmpty() && descriptors.isEmpty()) {
             return
         }
 
@@ -61,6 +67,10 @@ abstract class GenerateProtoLiteSourcesTask : DefaultTask() {
                     "--proto_path=${protoRoot.absolutePath}",
                     "--java_out=lite:${output.absolutePath}",
                 )
+                if (descriptors.isNotEmpty()) {
+                    args("--descriptor_set_in=" + descriptors.joinToString(File.pathSeparator) { it.absolutePath })
+                    args(descriptors.map { it.nameWithoutExtension })
+                }
                 args(protoFiles.map(File::getAbsolutePath))
             }.assertNormalExitValue()
     }

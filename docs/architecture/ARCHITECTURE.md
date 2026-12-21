@@ -58,7 +58,8 @@ Change those modules in their own repositories.
 | `:core:service` | Android VPN + proxy foreground services; relay orchestration, DNS failover, connection-policy resolution, root-helper lifecycle, subprocess relay supervision |
 | `:core:engine` | Kotlin JNI bridges, runtime adapters and configuration codecs. It depends on `:core:data:settings`, `:core:data:catalog` and `:core:data:runtime-state`. |
 | `:core:engine-native` | Runtime AAR with JNI libraries, helper binaries, Lua assets and Rust notices for the selected edition. See [independent builds](ANDROID_LIBRARIES.md). |
-| `:core:engine-api` | Runtime interfaces and wire types for proxy, tunnel, relay and diagnostics. Its only production project dependency is `:core:data:model`. Test doubles live in test fixtures. |
+| `:core:engine-api` | Runtime interfaces and wire types for proxy, tunnel, relay and diagnostics. Its only production project dependency is `:core:engine-model`. Test doubles live in test fixtures. |
+| `:core:engine-model` | Runtime snapshots, connection and strategy types, wire defaults and JSON configuration shared by the engine API and the data model. It has no dependency on the application settings schema. |
 | `:core:pcap-export` | Explicit opt-in PCAP capture controller, reader, and export support |
 | `:core:diagnostics` | Active diagnostics, passive telemetry collection, diagnostics UI logic |
 | `:core:diagnostics-data` | Room database, entities, DAOs, migrations, and persistence contracts for diagnostics, telemetry, snapshots, and policies |
@@ -79,7 +80,7 @@ Change those modules in their own repositories.
 > persistence**:
 > - `:core:data:model` compiles `app_settings.proto` and the GeoSite schema from
 >   `ripdpi-geo`. It owns immutable domain/wire types (`AppStatus`,
->   `NativeError`, `RuntimeTelemetry`, `StrategyChainModel`, …).
+>   `NativeError`, `RuntimeTelemetry`) and maps stored settings to engine models.
 > - `:core:data:settings` owns the `AppSettingsRepository` contract,
 >   `AppSettingsJson*` mappers/snapshots, and runtime override stores
 >   (`ResolverOverrideStore`, …). `:core:data` binds the Room implementation.
@@ -148,6 +149,8 @@ flowchart TD
     App[":app<br/>Compose UI and ViewModels"] --> Service[":core:service<br/>lifecycle, policy, relay composition"]
     Service --> Api[":core:engine-api<br/>runtime interfaces and wire DTOs"]
     Engine --> Api
+    Api --> Models[":core:engine-model<br/>shared runtime types"]
+    DataModel[":core:data:model<br/>stored settings"] --> Models
     Service --> Engine[":core:engine<br/>Kotlin JNI bridges"]
     Engine -. runtimeOnly .-> Native[":core:engine-native"]
     Native --> Proxy["libripdpi.so<br/>proxy and diagnostics"]

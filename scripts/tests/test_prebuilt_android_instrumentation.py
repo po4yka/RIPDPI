@@ -192,7 +192,13 @@ INSTRUMENTATION_CODE: -1
                 (root / "utilities" / name).write_bytes(name.encode())
             seal(root, "a" * 40)
             manifest = verify(root, "a" * 40)
-            self.assertEqual(4, len(manifest["files"]))
+            self.assertEqual(6, len(manifest["files"]))
+            consumer = manifest["variants"]["consumerDebug"]
+            self.assertEqual("com.poyka.example", consumer["package"])
+            (root / consumer["app"]).write_bytes(b"changed consumer")
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                verify(root, "a" * 40)
+            seal(root, "a" * 40)
             with self.assertRaisesRegex(ValueError, "source SHA"):
                 verify(root, "b" * 40)
             (root / "utilities/orchestrator-1.6.1.apk").write_bytes(b"changed")

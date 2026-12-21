@@ -12,6 +12,7 @@ external/android-libraries/core/data/runtime-state
 external/android-libraries/core/data/settings
 external/android-libraries/core/engine
 external/android-libraries/core/engine-api
+external/android-libraries/core/engine-model
 native/rust/crates/android
 native/rust/crates/dev
 native/rust/crates/diagnostics

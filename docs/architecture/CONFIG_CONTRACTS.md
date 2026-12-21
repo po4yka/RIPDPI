@@ -62,6 +62,19 @@ changes with this field.
 
 ---
 
+### GeoSite and shared fixtures
+
+Edit the GeoSite schema in `native/rust/crates/runtime/ripdpi-geo/proto`.
+Run `cargo build -p ripdpi-geo --locked` from `native/rust`. Copy the
+generated `out/geosite.proto.pb` from the crate build directory to
+`core/data/model/src/main/proto/` in the Android libraries. The Android
+build uses this descriptor to generate Java classes. The Rust integration
+test compares the descriptor bytes with the pinned Android release.
+
+The Android libraries own the fixtures that both JNI clients use.
+The application owns the remaining fixtures. Use `contract_fixture_path`
+in Rust tests to resolve the owner.
+
 ## Native VLESS admission
 
 `external/android-libraries/core/data/settings/.../NativeVlessCapabilities.kt` owns the native VLESS security,

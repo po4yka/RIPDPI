@@ -15,7 +15,7 @@ class SerializationJsonSourceRulesTest {
     private val testSourceSet = Regex("""/src/(?:test|androidTest)[^/]*/""")
     private val sharedJsonFile =
         normalizedPath(
-            "external/android-libraries/core/data/model/src/main/kotlin/com/poyka/ripdpi/serialization/RipDpiJson.kt",
+            "external/android-libraries/core/engine-model/src/main/kotlin/com/poyka/ripdpi/serialization/RipDpiJson.kt",
         )
 
     @Test

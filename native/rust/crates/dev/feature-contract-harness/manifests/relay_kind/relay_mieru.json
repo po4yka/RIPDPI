@@ -13,7 +13,7 @@
     },
     {
       "id": "kotlin_relay_constant",
-      "path": "external/android-libraries/core/data/model/src/main/kotlin/com/poyka/ripdpi/data/RelayKinds.kt",
+      "path": "external/android-libraries/core/engine-model/src/main/kotlin/com/poyka/ripdpi/data/RelayKinds.kt",
       "marker": "const val RelayKindMieru = \"mieru\"",
       "fixHint": "Define the RelayKindMieru constant alongside the other RelayKind* constants. The constant must equal the wire string."
     },
@@ -26,7 +26,7 @@
   ],
   "checklist": [
     "external/android-libraries/core/data/model/src/main/proto/app_settings.proto — add \"mieru\" to the trailing comment of `string relay_kind = 171;` plus the relay_mieru_* config fields.",
-    "external/android-libraries/core/data/model/src/main/kotlin/com/poyka/ripdpi/data/RelayKinds.kt — define RelayKindMieru. Keep protocol, multiplexing and MTU normalizers in RelaySettings.kt.",
+    "external/android-libraries/core/engine-model/src/main/kotlin/com/poyka/ripdpi/data/RelayKinds.kt — define RelayKindMieru. Keep protocol, multiplexing and MTU normalizers in RelaySettings.kt.",
     "core/service/src/main/kotlin/com/poyka/ripdpi/service/relay/kind/RelayKindDescriptor.kt — add the RelayKindDescriptor row (INLINE_SETTINGS_BACKED, finalmask NONE).",
     "external/android-libraries/core/engine-api/src/main/kotlin/com/poyka/ripdpi/core/RelayNativeConfig.kt — add the mieru* wire DTO fields.",
     "native/rust/network/crates/relay/ripdpi-relay-core/src/transport_descriptor.rs — RelayTransportRegistration row whose capability bits match the Kotlin descriptor exactly.",

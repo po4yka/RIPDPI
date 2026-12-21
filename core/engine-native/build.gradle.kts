@@ -1,3 +1,4 @@
+import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.dsl.LibraryExtension
 import com.android.build.api.variant.LibraryAndroidComponentsExtension
 import groovy.json.JsonOutput
@@ -242,8 +243,74 @@ val generateRustNotices =
         outputDir.set(layout.buildDirectory.dir("generated/rustNotices"))
     }
 
+val runtimeAbis =
+    extensions
+        .getByType<LibraryExtension>()
+        .defaultConfig.ndk.abiFilters
+        .sorted()
+        .joinToString(",")
+
+fun verifyPrebuiltRuntime(
+    taskName: String,
+    property: String,
+    edition: String,
+) {
+    val directory =
+        providers
+            .gradleProperty(property)
+            .orNull
+            ?.takeIf(String::isNotBlank)
+            ?.let(::file) ?: return
+    val verify =
+        tasks.register<Exec>("verify${edition.replaceFirstChar { it.uppercase() }}NativeShard") {
+            val script = rootProject.file("scripts/ci/native_shard.py")
+            inputs.dir(directory)
+            commandLine("python3", script, "verify", directory, edition)
+            args(runtimeAbis.split(","))
+        }
+    tasks.named(taskName) { dependsOn(verify) }
+}
+
+verifyPrebuiltRuntime("buildRustNativeLibs", "ripdpi.prebuiltJniLibsDir", "extended")
+verifyPrebuiltRuntime("buildPlayRustNativeLibs", "ripdpi.prebuiltPlayJniLibsDir", "standard")
+
 extensions.configure<LibraryAndroidComponentsExtension> {
     onVariants(selector().all()) { variant ->
+        if (!nativeLessValidation) {
+            val archive = variant.artifacts.get(SingleArtifact.AAR)
+            val edition = variant.productFlavors.toMap().getValue("runtimeEdition")
+            val build = requireNotNull(variant.buildType)
+            val contract =
+                tasks.register<Exec>(variant.computeTaskName("write", "NativeContract")) {
+                    val sdk = rootProject.file("external/android-libraries")
+                    val script = sdk.resolve("scripts/native/runtime_archive.py")
+                    val crates = rootProject.file("native/rust/crates")
+                    val assets = crates.resolve("dpi/ripdpi-strategy-config/assets")
+                    inputs.file(archive)
+                    inputs.files(script, sdk.resolve("gradle.properties"))
+                    inputs.files(rootProject.file("gradle/library-sources.json"))
+                    inputs.dir(sdk.resolve("core/engine/src/main"))
+                    inputs.file(rootProject.file(".github/scripts/check-jni-symbols.sh"))
+                    inputs.files(fileTree(crates.resolve("android")) { include("*/jni-symbols.baseline") })
+                    inputs.file(assets.resolve("$edition/lua/lua-manifest.json"))
+                    inputs.property("abis", runtimeAbis)
+                    outputs.file(archive.map { it.asFile.resolveSibling(it.asFile.name + ".json") })
+                    commandLine(
+                        "python3",
+                        script,
+                        archive.get().asFile,
+                        edition,
+                        build,
+                        runtimeAbis,
+                        "--producer",
+                        rootProject.rootDir,
+                    )
+                }
+            val assemble = "assemble${variant.name.replaceFirstChar { it.uppercase() }}"
+            tasks.matching { it.name == assemble }.configureEach {
+                dependsOn(contract)
+            }
+        }
         val copyRustNotices =
             tasks.register<CopyRustNoticesTask>(variant.computeTaskName("copy", "RustNotices")) {
                 notices.from(generateRustNotices.flatMap(GenerateRustNoticesTask::outputDir))

@@ -220,6 +220,7 @@ jobs:
             scripts.tests.test_check_ci_preflight \
             scripts.tests.test_ci_native_dependency_graph \
             scripts.tests.test_native_size_policy \
+            scripts.tests.test_native_shard \
             scripts.tests.test_prebuilt_android_instrumentation \
             scripts.tests.test_ci_tool_pinning \
             scripts.tests.test_nightly_coverage_selection \
@@ -267,6 +268,7 @@ jobs:
           python3 -m unittest \
             scripts.tests.test_adb_ui_flow \
             scripts.tests.test_validate_android_junit_results \
+            scripts.tests.test_native_shard \
             scripts.tests.test_prebuilt_android_instrumentation \
             scripts.tests.test_android_device_session \
             scripts.tests.test_android_avd_pool \
@@ -601,7 +603,7 @@ jobs:
           # The GPL-derived Snell crate must ship its notice (LICENSING.md); unit tests run without cargo-about.
           jq -e '.packages[] | select(.name == "ripdpi-snell" and .license == "GPL-3.0-or-later")' \
             core/engine-native/build/generated/rustNotices/notices/rust-crates.json > /dev/null
-          ls -la "$RUNNER_TEMP/native-shard"
+          python3 scripts/ci/native_shard.py seal "$RUNNER_TEMP/native-shard" "${{ matrix.abi.name }}"
 
       - name: Check packaged JNI export inventories
         run: |
@@ -727,7 +729,7 @@ jobs:
           # The GPL-derived Snell crate must ship its notice (LICENSING.md); unit tests run without cargo-about.
           jq -e '.packages[] | select(.name == "ripdpi-snell" and .license == "GPL-3.0-or-later")' \
             core/engine-native/build/generated/rustNotices/notices/rust-crates.json > /dev/null
-          ls -la "$RUNNER_TEMP/native-shard"
+          python3 scripts/ci/native_shard.py seal "$RUNNER_TEMP/native-shard" "x86_64"
 
       - name: Upload native artifacts for x86_64
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -1019,7 +1021,8 @@ jobs:
             --max-workers=2 --no-parallel -Pripdpi.nativeAbisOverride=arm64-v8a \
             -Pripdpi.nativeAarDir="$PWD/core/engine-native/build/outputs/aar" \
             -Pripdpi.prebuiltXrayAarDir="$PWD/native/xray/artifacts"
-          python3 scripts/ci/check_android_consumer.py "$sdk/consumer/build/outputs/apk" arm64-v8a --require-xray
+          python3 scripts/ci/check_android_consumer.py "$sdk/consumer/build/outputs/apk" arm64-v8a --require-xray \
+            --native-archives "$PWD/core/engine-native/build/outputs/aar"
 
       - uses: ./.github/actions/upload-build-observability
         if: always()
@@ -2912,7 +2915,7 @@ jobs:
 
       - name: Build instrumentation APK bundle
         run: |
-          ./gradlew :app:stageCiInstrumentationApks \
+          ./gradlew :app:stageCiInstrumentationApks :core:engine-native:assembleExtendedDebug \
             -Pripdpi.nativeAbisOverride=x86_64 \
             -Pripdpi.prebuiltJniLibsDir="$RUNNER_TEMP/prebuilt-integration/jniLibs" \
             -Pripdpi.prebuiltRustNoticesDir="$RUNNER_TEMP/prebuilt-integration/notices" \
@@ -2923,6 +2926,19 @@ jobs:
             -Pripdpi.prebuiltPluggableTransportAssetsManifestSha256="${{ needs.pluggable-transport-assets.outputs.manifest_sha256 }}" \
             -Pripdpi.enableAbiSplits=false \
             --profile
+
+      - name: Stage the independent engine consumer and its instrumentation
+        run: |
+          sdk="$RUNNER_TEMP/android-libraries"
+          python3 scripts/ci/library_sources.py checkout android "$sdk"
+          "$sdk/gradlew" -p "$sdk/consumer" assembleExtendedDebug assembleExtendedDebugAndroidTest \
+            --max-workers=2 --no-parallel -Pripdpi.nativeAbisOverride=x86_64 \
+            -Pripdpi.nativeAarDir="$PWD/core/engine-native/build/outputs/aar" \
+            -Pripdpi.prebuiltXrayAarDir="$PWD/native/xray/artifacts"
+          bundle=app/build/outputs/ci-instrumentation/consumerDebug
+          mkdir -p "$bundle"
+          cp -R "$sdk/consumer/build/outputs/apk/extended/debug" "$bundle/app"
+          cp -R "$sdk/consumer/build/outputs/apk/androidTest/extended/debug" "$bundle/test"
           python3 scripts/ci/prebuilt_android_instrumentation.py seal \
             --bundle app/build/outputs/ci-instrumentation --sha "$GITHUB_SHA"
 
@@ -3063,6 +3079,18 @@ jobs:
           cp -R app/build/outputs/androidTest-results/connected/debug/flavors/github/. "$evidence_dir/"
           # Kaspresso failure screenshots and view hierarchies; absent when every journey passed.
           adb pull /sdcard/Documents "$evidence_dir/kaspresso" || true
+
+      - name: Run the independent engine consumer on ${{ matrix.device }}
+        if: matrix.api == 35
+        run: |
+          results="$RUNNER_TEMP/android-instrumented-results/${{ matrix.device }}/consumer"
+          python3 scripts/ci/prebuilt_android_instrumentation.py run \
+            --bundle "$RUNNER_TEMP/instrumentation-apks" --sha "$GITHUB_SHA" \
+            --variant consumerDebug --api ${{ matrix.api }} --results "$results" \
+            --test-class com.poyka.example.EngineClientTest
+          python3 scripts/ci/validate_android_junit_results.py "$results" \
+            --require-test com.poyka.example.EngineClientTest#nativeProxyAcceptsSocksGreetingAfterRestart \
+            --expected-count 1 --expected-total-count 1 --forbid-skips
 
       - name: Run JNI strategy instrumentation on ${{ matrix.device }}
         if: matrix.api == 35
