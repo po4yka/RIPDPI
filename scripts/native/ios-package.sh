@@ -19,7 +19,7 @@ bash "$root/scripts/ci/cargo-guarded.sh" cargo build --locked --profile ios-rele
 args=()
 for triple in aarch64-apple-ios aarch64-apple-ios-sim; do
     archive="$target/$triple/ios-release/libripdpi_ios.a"
-    xcrun lipo -verify_arch arm64 "$archive"
+    xcrun lipo "$archive" -verify_arch arm64
     xcrun nm --no-llvm-bc -arch arm64 -gU "$archive" >"$stage/symbols"
     for symbol in ripdpi_start ripdpi_stop ripdpi_read ripdpi_write; do
         grep -Eq " T _${symbol}$" "$stage/symbols"
