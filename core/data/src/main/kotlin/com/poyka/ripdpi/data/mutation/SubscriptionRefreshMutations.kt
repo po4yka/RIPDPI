@@ -25,6 +25,8 @@ data class PreparedSubscriptionRefresh(
 )
 
 interface SubscriptionRefreshMutationCoordinator {
+    suspend fun importSubscriptionAwg(prepare: suspend () -> List<SubscriptionAwgWrite>): List<SubscriptionAwgWrite>
+
     /** Checks group ownership before preparation; commits AWG identities and groups together. */
     suspend fun commitSubscriptionRefresh(
         expected: ProxyGroup,
@@ -40,6 +42,20 @@ internal class SubscriptionRefreshMutations(
     private val groups get() = runtime.stores.groupCatalog
     private val authority get() = runtime.pauseAuthority
     private val writer get() = runtime.afterImageWriter
+
+    override suspend fun importSubscriptionAwg(
+        prepare: suspend () -> List<SubscriptionAwgWrite>,
+    ): List<SubscriptionAwgWrite> =
+        mutex.withLock {
+            runtime.recover()
+            val writes = prepare()
+            require(writes.isNotEmpty())
+            writer.executeRecovered(
+                ProfileMutationPreparation(ProfileMutationOrigin.SubscriptionRefresh, authority.reference()),
+                AwgImportIntent(writes.map { it.toIntent() }),
+            )
+            writes
+        }
 
     override suspend fun commitSubscriptionRefresh(
         expected: ProxyGroup,
@@ -57,9 +73,7 @@ internal class SubscriptionRefreshMutations(
             val intent =
                 SubscriptionRefreshIntent(
                     current.map { if (it.id == expected.id) accepted else it },
-                    prepared.awgWrites.map { write ->
-                        with(write.profile) { AwgUpsertIntent(id, name, requestJson, updatedAt, write.secrets) }
-                    },
+                    prepared.awgWrites.map { it.toIntent() },
                     ownershipVersion = 1,
                 )
             writer.executeRecovered(
@@ -68,6 +82,17 @@ internal class SubscriptionRefreshMutations(
             )
             true
         }
+}
+
+private fun SubscriptionAwgWrite.toIntent() =
+    with(profile) { AwgUpsertIntent(id, name, requestJson, updatedAt, secrets) }
+
+@Serializable
+@SerialName("awg_import")
+internal data class AwgImportIntent(
+    val profiles: List<AwgUpsertIntent>,
+) : ProfileMutationIntent {
+    override val family: ProfileMutationFamily = ProfileMutationFamily.Awg
 }
 
 @Serializable

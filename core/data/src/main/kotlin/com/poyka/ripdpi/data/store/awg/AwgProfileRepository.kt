@@ -182,20 +182,16 @@ class AwgProfileRepository
         /**
          * Updates subscription-owned rows without matching manual or legacy profiles by name.
          * Empty imported private keys are templates; they cannot erase a locally supplied key.
-         * Each row uses the existing recoverable row/credential mutation. Batch retries are idempotent.
+         * One transaction commits all profiles and their credentials. Batch retries are idempotent.
          */
         suspend fun saveSubscriptionProfiles(profiles: List<AwgSubscriptionProfile>): List<SavedAwgProfile> =
             mutationMutex.withLock {
                 if (profiles.isEmpty()) return@withLock emptyList()
-                profileMutations.recover()
-                prepareSubscriptionWrites(profiles).map { write ->
-                    profileMutations.upsertAwg(
-                        profileMutations.captureMutation(ProfileMutationOrigin.SubscriptionRefresh),
-                        write.profile,
-                        write.secrets,
-                    )
-                    profileMutations.readRecovered {
-                        val saved = checkNotNull(savedProfile(write.profile.id))
+                val writes = profileMutations.importSubscriptionAwg { prepareSubscriptionWrites(profiles) }
+                profileMutations.readRecovered {
+                    val stored = readStore.list().associateBy { it.profile.id }
+                    writes.map { write ->
+                        val saved = checkNotNull(stored[write.profile.id]?.toSavedProfile())
                         check(saved == write.profile.toSavedProfile(write.secrets)) {
                             "Imported AWG profile changed before receipt capture"
                         }

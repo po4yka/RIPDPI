@@ -5,6 +5,7 @@ import com.poyka.ripdpi.data.awg.AwgProfileDao
 import com.poyka.ripdpi.data.awg.AwgProfileEntity
 import com.poyka.ripdpi.data.awg.AwgSecrets
 import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
+import com.poyka.ripdpi.data.mutation.SubscriptionAwgWrite
 import com.poyka.ripdpi.data.rollbackStoreMutation
 
 class TestDirectAwgProfileMutationCoordinator(
@@ -103,6 +104,15 @@ class TestDirectAwgProfileMutationCoordinator(
         block(receipt)
         return receipt
     }
+
+    override suspend fun importSubscriptionAwg(
+        prepare: suspend () -> List<SubscriptionAwgWrite>,
+    ): List<SubscriptionAwgWrite> =
+        prepare().also { writes ->
+            val preparation =
+                captureMutation(com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin.SubscriptionRefresh)
+            writes.forEach { upsertAwg(preparation, it.profile, it.secrets) }
+        }
 
     override suspend fun commitSubscriptionRefresh(
         expected: com.poyka.ripdpi.data.ProxyGroup,

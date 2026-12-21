@@ -108,6 +108,10 @@ internal class ProfileMutationRowWriter(
                 saveAwg(intent)
             }
 
+            is AwgImportIntent -> {
+                intent.profiles.forEach(::saveAwg)
+            }
+
             is AwgDeleteIntent -> {
                 rows.deleteAwg(intent)
             }

@@ -7,6 +7,7 @@ import com.poyka.ripdpi.data.awg.AwgSecrets
 import com.poyka.ripdpi.data.backup.BackupPrivateDataV1
 import com.poyka.ripdpi.data.dns.TemporaryResolverOverride
 import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
+import com.poyka.ripdpi.data.mutation.SubscriptionAwgWrite
 import com.poyka.ripdpi.data.network.NetworkFingerprint
 import com.poyka.ripdpi.data.profile.WarpCredentials
 import com.poyka.ripdpi.data.profile.WarpEndpointCacheEntry
@@ -242,6 +243,10 @@ internal class RecoveryOnlyProfileMutationCoordinator(
         receipt: com.poyka.ripdpi.data.runtime.state.RuntimeStopReceipt,
         expectedProfileId: String,
     ): Boolean = error("Standalone deactivation is outside this test boundary")
+
+    override suspend fun importSubscriptionAwg(
+        prepare: suspend () -> List<SubscriptionAwgWrite>,
+    ): List<SubscriptionAwgWrite> = error("Subscription import is outside this test boundary")
 
     override suspend fun commitSubscriptionRefresh(
         expected: com.poyka.ripdpi.data.ProxyGroup,

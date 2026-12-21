@@ -3,6 +3,7 @@ package com.poyka.ripdpi.service.runtime.activation
 import com.poyka.ripdpi.data.awg.AwgActivationObfuscation
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
+import com.poyka.ripdpi.data.mutation.SubscriptionAwgWrite
 import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
 import com.poyka.ripdpi.data.profile.ProfileSelectionStore
 import com.poyka.ripdpi.data.profile.ProfileSelections
@@ -914,6 +915,10 @@ class StandaloneAmneziaWgActivatorTest {
         ): ProfileMutationOutcome = unsupported()
 
         override fun warpRuntimeRevision(profileId: String): Long = unsupported()
+
+        override suspend fun importSubscriptionAwg(
+            prepare: suspend () -> List<SubscriptionAwgWrite>,
+        ): List<SubscriptionAwgWrite> = error("Subscription import is outside this test boundary")
 
         override suspend fun commitSubscriptionRefresh(
             expected: com.poyka.ripdpi.data.ProxyGroup,

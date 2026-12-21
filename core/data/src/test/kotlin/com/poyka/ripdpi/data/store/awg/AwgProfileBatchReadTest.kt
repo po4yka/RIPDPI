@@ -3,6 +3,7 @@ package com.poyka.ripdpi.data.store.awg
 import com.poyka.ripdpi.data.awg.AwgProfileEntity
 import com.poyka.ripdpi.data.awg.AwgSecrets
 import com.poyka.ripdpi.data.awg.AwgStoredRecord
+import com.poyka.ripdpi.data.awg.AwgSubscriptionProfile
 import com.poyka.ripdpi.data.database.corruptCredential
 import com.poyka.ripdpi.data.secret.UnreadableCredentialException
 import kotlinx.coroutines.flow.first
@@ -34,6 +35,38 @@ internal class AwgProfileBatchReadTest : AwgProfileRepositoryRoomFixture() {
                 checkBatch(size) { store.list() }
                 checkBatch(size) { store.observe().first() }
             }
+        }
+
+    @Test
+    fun `a hundred subscriptions commit or roll back together`() = checkImport(100)
+
+    @Test
+    fun `a thousand subscriptions commit or roll back together`() = checkImport(1_000)
+
+    private fun checkImport(size: Int) =
+        runRoomTest {
+            val profiles =
+                List(size) { index ->
+                    AwgSubscriptionProfile("group", "tag:$index", "Server $index", sampleRequest())
+                }
+            fixture.coordinator().recover()
+            val before = fixture.snapshot()
+            val generation = fixture.mutationGeneration.generation.value
+            val writes = AtomicInteger()
+            fixture.room.beforeSeal = { namespace, _ ->
+                if (namespace == "awg_credentials" && writes.incrementAndGet() == size / 2) error("Key unavailable")
+            }
+            assertTrue(runCatching { repository.saveSubscriptionProfiles(profiles) }.isFailure)
+            assertEquals(size / 2, writes.get())
+            assertEquals(before, fixture.snapshot())
+            assertEquals(generation, fixture.mutationGeneration.generation.value)
+            fixture.clearFaults()
+
+            val imported = repository.saveSubscriptionProfiles(profiles)
+            assertEquals(profiles.map { it.name }, imported.map { it.name })
+            assertEquals(size, imported.map { it.id }.distinct().size)
+            assertEquals(generation + 1, fixture.mutationGeneration.generation.value)
+            assertEquals(imported.map { it.id }.toSet(), dao.allProfiles().map { it.id }.toSet())
         }
 
     private suspend fun checkBatch(

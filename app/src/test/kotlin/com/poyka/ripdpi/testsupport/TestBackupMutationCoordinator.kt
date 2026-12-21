@@ -5,6 +5,7 @@ import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState
 import com.poyka.ripdpi.data.mutation.PreparedSubscriptionRefresh
 import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
+import com.poyka.ripdpi.data.mutation.SubscriptionAwgWrite
 import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
 import com.poyka.ripdpi.data.profile.ProfileTransactionGuard
 import com.poyka.ripdpi.data.profile.WarpCredentials
@@ -109,6 +110,10 @@ class TestBackupMutationCoordinator : ProfileMutationCoordinator {
         block(receipt)
         return receipt
     }
+
+    override suspend fun importSubscriptionAwg(
+        prepare: suspend () -> List<SubscriptionAwgWrite>,
+    ): List<SubscriptionAwgWrite> = error("Subscription import is outside this test boundary")
 
     override suspend fun commitSubscriptionRefresh(
         expected: com.poyka.ripdpi.data.ProxyGroup,
