@@ -1843,7 +1843,7 @@ jobs:
       github.event_name != 'schedule' &&
       (needs.change-routing.outputs.run_full_ci == 'true' || needs.change-routing.outputs.run_rust_native_ci == 'true')
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1875,6 +1875,20 @@ jobs:
 
       - name: Check the tunnel without platform privileges for device and simulator
         run: python3 scripts/ci/check_ios_tunnel.py
+
+      - name: Package the release XCFramework and Swift sources
+        run: bash scripts/native/ios-package.sh
+
+      - name: Link the extension and test the packaged Swift consumer
+        run: bash scripts/native/ios-test.sh
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: RipdpiKit
+          path: |
+            build/ios/RipdpiKit.zip
+            build/ios/RipdpiKit.zip.sha256
+          if-no-files-found: error
 
   # Host-only Rust lanes run on the free arm64 runners that public
   # repositories get. Every job that shares the rust-host-test cache moves

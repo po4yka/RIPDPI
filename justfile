@@ -331,6 +331,14 @@ check-ios:
     python3 native/rust/network/check_ios_crates.py
     python3 scripts/ci/check_ios_tunnel.py
 
+[group('ci')]
+ios-package:
+    bash scripts/native/ios-package.sh
+
+[group('ci')]
+ios-test: ios-package
+    bash scripts/native/ios-test.sh
+
 # Link the network crates for iOS and run a Trojan TLS round trip on an iOS simulator
 # (ripdpi-ios-proof). Needs macOS with Xcode, an existing iPhone simulator, and
 # `rustup target add aarch64-apple-ios aarch64-apple-ios-sim`. Not a CI job.

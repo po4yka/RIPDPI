@@ -1,0 +1,70 @@
+# iOS packet provider
+
+## Purpose
+
+Let an iOS 17 or later consumer use the Rust engine from a packet tunnel extension.
+
+## Requirements
+
+### Requirement: IOS-PROVIDER — Install routes before starting packet transfer
+
+#### Scenario: Start with an accepted profile
+
+- **WHEN** a `RipdpiPacketTunnelProvider` subclass receives a profile with a numeric IPv4 SOCKS5 `serverAddress`, integer `port` and distinct IPv4 `dns` in `providerConfiguration`
+- **THEN** the provider sets IPv4 and IPv6 default routes, excludes the server IPv4 address and selects the specified DNS resolver for all domains. The MTU is 1500.
+- **AND** the provider reports success only after the settings and engine are ready. Invalid settings and engine errors fail startup.
+- **AND** the provider transfers IP packets with their address families. A rejected output batch ends the session.
+
+#### Scenario: The network path changes
+
+- **WHEN** the active path becomes unavailable
+- **THEN** the provider suspends packet transfer and reports that it is reasserting the connection.
+- **WHEN** a usable path replaces the previous path
+- **THEN** the provider starts a new engine and discards pending packets from the old session. Stop cancels monitoring and shuts down the engine.
+
+### Requirement: IOS-PACKAGE — Verify the distributed package
+
+#### Scenario: A consumer uses the release archive
+
+- **WHEN** the Apple CI job builds the package
+- **THEN** it links the extracted package into an unsigned device extension and runs Swift tests on an arm64 simulator, including a DNS exchange through a local SOCKS5 test server.
+
+## Consumer check
+
+On macOS with Xcode, install the Rust targets `aarch64-apple-ios` and
+`aarch64-apple-ios-sim`. Run `just ios-package` to create
+`build/ios/RipdpiKit.zip` and its SHA-256 file. The CI artifact is
+`RipdpiKit`. Verify the checksum with `shasum -a 256 -c RipdpiKit.zip.sha256`
+from the archive directory. Extract the archive and add its `RipdpiKit`
+folder as a local Swift package. The binary target uses the bundled
+XCFramework. The host and extension can link the same Swift product.
+
+The project in `apple/Acceptance` shows how to validate the profile with
+`TunnelConfiguration` before saving it. The extension subclasses
+`RipdpiPacketTunnelProvider`. A consumer that supplies its own packet
+source can use `RipdpiEngine` directly. Call `stop()` from outside the
+read and write queues before releasing the engine.
+
+Run `just ios-test` with an available iPhone simulator. Set
+`RIPDPI_IOS_SIMULATOR` to select a specific simulator UUID. The test
+runs from the extracted archive. The local SOCKS5 server checks the
+DNS destination and replies to 1024 UDP packets. The log records elapsed
+time and the test process memory footprint. These values include the
+simulator and test harness overhead.
+
+## Device acceptance
+
+Use an authorized device and an isolated test network. The acceptance
+profile uses SOCKS5 without authentication or encryption. Use a test
+server that supports UDP. The Xcode project accepts `DEVELOPMENT_TEAM`
+and `ACCEPTANCE_BUNDLE_ID` for the app and extension. Both targets
+require the packet tunnel entitlement. Edit `project.yml` and run
+`xcodegen generate` in `apple/Acceptance` to change the project.
+
+Verify DNS and both address families on controlled endpoints. Check
+start, stop, reconnect, path loss and restoration. Compare idle and
+active extension memory and energy in Instruments. For a throughput
+sample use a dedicated HTTPS file without redirects or compression.
+The app reports an estimate. Its byte counters include all tunnel traffic.
+Verify the route separately with server observations. Remove the test
+profile when acceptance ends.

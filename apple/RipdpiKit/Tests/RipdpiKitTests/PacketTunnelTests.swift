@@ -1,0 +1,194 @@
+import NetworkExtension
+import XCTest
+@testable import RipdpiKit
+
+private let syn = Data([
+    69, 0, 0, 40, 0, 0, 64, 0, 64, 6, 110, 125, 10, 77, 0, 1, 192, 0, 2, 5,
+    156, 64, 1, 187, 0, 0, 0, 0, 0, 0, 0, 0, 80, 2, 255, 255, 69, 148, 0, 0
+])
+
+final class PacketTunnelTests: XCTestCase {
+    private func configuration(
+        server: String = "192.0.2.1", port: Any = 1080, dns: String = "192.0.2.53"
+    ) throws -> TunnelConfiguration {
+        let tunnel = NETunnelProviderProtocol()
+        tunnel.serverAddress = server
+        tunnel.providerConfiguration = ["port": port, "dns": dns]
+        return try TunnelConfiguration(tunnel)
+    }
+
+    func testDefaultRoutesAndDNSExcludeOnlyProxy() throws {
+        let settings = try configuration().settings
+        XCTAssertEqual(settings.mtu, 1500)
+        let ipv4 = try XCTUnwrap(settings.ipv4Settings)
+        XCTAssertEqual(ipv4.addresses, ["10.77.0.1"])
+        XCTAssertEqual(ipv4.includedRoutes?.map(\.destinationSubnetMask), ["0.0.0.0"])
+        XCTAssertEqual(ipv4.excludedRoutes?.map(\.destinationAddress), ["192.0.2.1"])
+        XCTAssertEqual(ipv4.excludedRoutes?.map(\.destinationSubnetMask), ["255.255.255.255"])
+        let ipv6 = try XCTUnwrap(settings.ipv6Settings)
+        XCTAssertEqual(ipv6.addresses, ["fd77::1"])
+        XCTAssertEqual(ipv6.includedRoutes?.map(\.destinationNetworkPrefixLength), [0])
+        XCTAssertEqual(settings.dnsSettings?.servers, ["192.0.2.53"])
+        XCTAssertEqual(settings.dnsSettings?.matchDomains, [""])
+    }
+
+    func testInvalidProfilesCannotStart() {
+        for port in [0, -1, 65536, true, 12.5, "1080"] as [Any] {
+            XCTAssertThrowsError(try configuration(port: port))
+        }
+        for server in ["0.0.0.0", "example.org", "10.77.0.1", "127.0.0.1\0x", "224.0.0.1"] {
+            XCTAssertThrowsError(try configuration(server: server))
+            XCTAssertThrowsError(try RipdpiEngine(server: server, port: 1080))
+        }
+        for dns in ["192.0.2.1", "10.77.0.1", "127.0.0.1", "169.254.1.2", "example.org"] {
+            XCTAssertThrowsError(try configuration(dns: dns))
+        }
+    }
+
+    func testStopUnblocksReaderAndRetiresHandle() throws {
+        let engine = try RipdpiEngine(server: "127.0.0.1", port: 1080)
+        XCTAssertThrowsError(try engine.write(Data()))
+        XCTAssertThrowsError(try engine.write(Data(repeating: 0x45, count: 1501)))
+        let started = expectation(description: "read begins")
+        let stopped = expectation(description: "read returns")
+        DispatchQueue.global().async {
+            started.fulfill()
+            do {
+                _ = try engine.read()
+                XCTFail("Stopped engine returned a packet")
+            } catch {
+                XCTAssertEqual(error as? RipdpiError, .stopped)
+            }
+            stopped.fulfill()
+        }
+        wait(for: [started], timeout: 2)
+        engine.stop()
+        wait(for: [stopped], timeout: 2)
+        engine.stop()
+        XCTAssertThrowsError(try engine.write(syn))
+    }
+
+    func testReconnectDiscardsOldBatchAndReturnsSynAck() throws {
+        let queue = DispatchQueue(label: "test.reconnect")
+        let config = try configuration(server: "127.0.0.1")
+        let received = expectation(description: "SYN-ACK from Rust")
+        var batch: PacketPump.Batch?
+        let pump = PacketPump(control: queue, nextBatch: { next in
+            XCTAssertNil(batch)
+            batch = next
+        }, deliver: { packets, protocols in
+            XCTAssertEqual(protocols, [NSNumber(value: AF_INET)])
+            guard let reply = packets.first, reply.count >= 40 else { return false }
+            XCTAssertEqual(reply[12..<20], Data([192, 0, 2, 5, 10, 77, 0, 1]))
+            XCTAssertEqual(reply[20..<24], Data([1, 187, 156, 64]))
+            XCTAssertEqual(reply[28..<32], Data([0, 0, 0, 1]))
+            XCTAssertEqual(reply[33] & 0x12, 0x12)
+            received.fulfill()
+            return true
+        }, failed: { XCTFail("Unexpected pump failure: \($0)") })
+        defer { queue.sync { pump.stop() } }
+        try queue.sync {
+            try pump.start(config, reconnect: false)
+            pump.stop()
+            try pump.start(config, reconnect: true)
+            let stale = try XCTUnwrap(batch)
+            batch = nil
+            stale([Data()], [NSNumber(value: AF_INET)])
+        }
+        try queue.sync {
+            let active = try XCTUnwrap(batch)
+            batch = nil
+            active([syn], [NSNumber(value: AF_INET)])
+        }
+        wait(for: [received], timeout: 5)
+        let snapshot = try queue.sync { try XCTUnwrap(pump.stats.snapshot()) }
+        let stats = try JSONDecoder().decode([String: UInt64].self, from: snapshot)
+        XCTAssertEqual(stats["reconnects"], 1)
+        XCTAssertGreaterThanOrEqual(try XCTUnwrap(stats["receivedBytes"]), 40)
+    }
+
+    func testWriteRejectionFailsTheSession() throws {
+        let queue = DispatchQueue(label: "test.write")
+        let config = try configuration(server: "127.0.0.1")
+        let rejected = expectation(description: "packet flow refused output")
+        var sent = false
+        let pump = PacketPump(control: queue, nextBatch: { next in
+            guard !sent else { return }
+            sent = true
+            next([syn], [NSNumber(value: AF_INET)])
+        }, deliver: { _, _ in false }, failed: { error in
+            XCTAssertEqual(error as? RipdpiError, .packetFlowFailed)
+            rejected.fulfill()
+        })
+        defer { queue.sync { pump.stop() } }
+        try queue.sync { try pump.start(config, reconnect: false) }
+        wait(for: [rejected], timeout: 5)
+        XCTAssertEqual(queue.sync { pump.stats.receivedPackets }, 0)
+    }
+
+    func testDNSExchangeThroughSOCKS() throws {
+        let port = try XCTUnwrap(ProcessInfo.processInfo.environment["RIPDPI_TEST_SOCKS_PORT"].flatMap(UInt16.init))
+        let engine = try RipdpiEngine(server: "127.0.0.1", port: port)
+        defer { engine.stop() }
+        let query = Data([
+            69, 0, 0, 57, 0, 0, 64, 0, 64, 17, 110, 49, 10, 77, 0, 1, 192, 0, 2, 53,
+            195, 80, 0, 53, 0, 37, 0, 0,
+            172, 171, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0,
+            6, 114, 105, 112, 100, 112, 105, 4, 116, 101, 115, 116, 0, 0, 1, 0, 1
+        ])
+        try engine.write(query)
+        let received = expectation(description: "DNS A response")
+        DispatchQueue.global().async {
+            defer { received.fulfill() }
+            do {
+                let reply = try engine.read()
+                guard reply.count >= 61 else { return XCTFail("Incomplete answer") }
+                XCTAssertEqual(reply[9], 17)
+                XCTAssertEqual(reply[12..<24], Data([192, 0, 2, 53, 10, 77, 0, 1, 0, 53, 195, 80]))
+                XCTAssertEqual(reply[28..<30], Data([172, 171]))
+                XCTAssertEqual(reply[30] & 0x80, 0x80)
+                XCTAssertEqual(reply[34..<36], Data([0, 1]))
+                XCTAssertEqual(reply.suffix(4), Data([203, 0, 113, 7]))
+            } catch {
+                XCTFail("DNS read failed: \(error)")
+            }
+        }
+        wait(for: [received], timeout: 10)
+    }
+
+    func testLoopbackThroughput() throws {
+        let port = try XCTUnwrap(ProcessInfo.processInfo.environment["RIPDPI_TEST_SOCKS_PORT"].flatMap(UInt16.init))
+        let engine = try RipdpiEngine(server: "127.0.0.1", port: port)
+        defer { engine.stop() }
+        let finished = expectation(description: "UDP echo")
+        DispatchQueue.global().async {
+            defer { finished.fulfill() }
+            var packet = Data([
+                69, 0, 4, 204, 0, 0, 64, 0, 64, 17, 105, 206, 10, 77, 0, 1, 192, 0, 2, 5,
+                195, 81, 0, 7, 4, 184, 0, 0
+            ])
+            packet.append(Data(count: 1200))
+            let start = ProcessInfo.processInfo.systemUptime
+            do {
+                for id in 0..<1024 {
+                    packet[28] = UInt8(id >> 8)
+                    packet[29] = UInt8(truncatingIfNeeded: id)
+                    try engine.write(packet)
+                    let reply = try engine.read()
+                    guard reply.count == packet.count, reply.dropFirst(28) == packet.dropFirst(28),
+                          reply[12..<24] == Data([192, 0, 2, 5, 10, 77, 0, 1, 0, 7, 195, 81]) else {
+                        return XCTFail("Invalid UDP echo")
+                    }
+                }
+                let elapsed = ProcessInfo.processInfo.systemUptime - start
+                let snapshot = try XCTUnwrap(TunnelStats().snapshot())
+                let metrics = try JSONDecoder().decode([String: UInt64].self, from: snapshot)
+                let bytes = try XCTUnwrap(metrics["physicalFootprint"])
+                print("UDP echo 1024 x 1200 bytes in \(elapsed) s, test process footprint \(bytes) bytes")
+            } catch {
+                XCTFail("UDP echo failed: \(error)")
+            }
+        }
+        wait(for: [finished], timeout: 30)
+    }
+}
