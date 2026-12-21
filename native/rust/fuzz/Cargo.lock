@@ -1763,7 +1763,7 @@ dependencies = [
 
 [[package]]
 name = "ripdpi-dns-resolver"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "boring",
  "bytes",
@@ -1798,7 +1798,7 @@ dependencies = [
 
 [[package]]
 name = "ripdpi-ech-dns"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "hickory-proto",
  "ripdpi-dns-resolver",
@@ -1807,7 +1807,7 @@ dependencies = [
 
 [[package]]
 name = "ripdpi-failure-classifier"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "libc",
  "ripdpi-packets",
@@ -1816,7 +1816,7 @@ dependencies = [
 
 [[package]]
 name = "ripdpi-http1-framing"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "httparse",
  "hyper",
@@ -1824,7 +1824,7 @@ dependencies = [
 
 [[package]]
 name = "ripdpi-ipfrag"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "etherparse",
  "thiserror 2.0.21",
@@ -1832,14 +1832,14 @@ dependencies = [
 
 [[package]]
 name = "ripdpi-native-protect"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "tokio",
 ]
 
 [[package]]
 name = "ripdpi-packets"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "aes",
  "enum-map",
@@ -1861,18 +1861,18 @@ dependencies = [
 
 [[package]]
 name = "ripdpi-session"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "ripdpi-packets",
 ]
 
 [[package]]
 name = "ripdpi-session-limit"
-version = "0.1.4"
+version = "0.2.0"
 
 [[package]]
 name = "ripdpi-socks5-core"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "log",
@@ -1890,7 +1890,7 @@ dependencies = [
 
 [[package]]
 name = "ripdpi-tls-profiles"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "boring",
  "ripdpi-packets",
@@ -1913,7 +1913,7 @@ dependencies = [
 
 [[package]]
 name = "ripdpi-vless"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "base64",
  "boring",
@@ -1939,11 +1939,11 @@ dependencies = [
 
 [[package]]
 name = "ripdpi-ws-transport-port"
-version = "0.1.4"
+version = "0.2.0"
 
 [[package]]
 name = "ripdpi-ws-tunnel"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "aes",
  "boring",
@@ -1964,7 +1964,7 @@ dependencies = [
 
 [[package]]
 name = "ripdpi-xhttp"
-version = "0.1.4"
+version = "0.2.0"
 dependencies = [
  "boring",
  "bytes",
