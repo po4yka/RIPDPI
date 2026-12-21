@@ -46,6 +46,7 @@ import com.poyka.ripdpi.data.store.RoomXraySelectionStore
 import com.poyka.ripdpi.data.store.awg.AwgProfileRepository
 import java.io.Closeable
 import java.util.UUID
+import java.util.concurrent.Executor
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 
@@ -64,13 +65,19 @@ class RoomProfileFixture private constructor(
 
     private val cipher = FixtureProfileCipher(key)
 
+    @Volatile
+    var queryObserver: ((String) -> Unit)? = null
+
     @Suppress("SpreadOperator")
     val database: RipDpiDatabase =
         Room
             .databaseBuilder(context, RipDpiDatabase::class.java, databaseName)
             .addMigrations(*RipDpiDatabaseMigrations.ALL)
             .addCallback(RipDpiDatabase.SeedCallback)
-            .build()
+            .setQueryCallback(
+                { query, _ -> queryObserver?.invoke(query) },
+                Executor { it.run() },
+            ).build()
 
     internal val profileDatabase = ProfileDatabase(database, cipher, LegacyProfileImporter(context, authority))
     private val selectorPersistence = RoomSelectorPersistence(profileDatabase, authority)
@@ -113,7 +120,8 @@ class RoomProfileFixture private constructor(
             authority,
             selectorActiveGroup,
         )
-    val awgRepository = AwgProfileRepository(RoomAwgProfileReadStore(profileDatabase, awgProfiles), coordinator)
+    internal val awgRecords = RoomAwgProfileReadStore(profileDatabase, database.profileRecordDao(), cipher)
+    val awgRepository = AwgProfileRepository(awgRecords, coordinator)
     val durableXrayProfiles: DurableXrayProfileStore = RoomDurableXrayProfileStore(profileDatabase)
     val selectorSelections =
         DefaultSelectorSelectionStore(selectorPersistence, coordinator, authority, selectorActiveGroup)

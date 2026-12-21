@@ -6,15 +6,7 @@ import com.poyka.ripdpi.serialization.RipDpiContractJson
 internal class AwgCredentialRows(
     private val records: ProfileRecordAccess,
 ) {
-    fun load(profileId: String): AwgSecrets? =
-        records.readCredential(Namespace, profileId)?.let { payload ->
-            runCatching {
-                RipDpiContractJson.decodeFromString(
-                    AwgSecrets.serializer(),
-                    payload.decodeToString(),
-                )
-            }.getOrNull()
-        }
+    fun load(profileId: String): AwgSecrets? = decode(records.readCredential(Namespace, profileId))
 
     fun save(
         profileId: String,
@@ -31,5 +23,12 @@ internal class AwgCredentialRows(
 
     companion object {
         const val Namespace = "awg_credentials"
+
+        fun decode(payload: ByteArray?): AwgSecrets? =
+            payload?.let {
+                runCatching {
+                    RipDpiContractJson.decodeFromString(AwgSecrets.serializer(), it.decodeToString())
+                }.getOrNull()
+            }
     }
 }

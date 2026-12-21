@@ -125,20 +125,16 @@ internal class ProfileDatabase
         }
 
         fun observe(namespace: String): Flow<Map<String, ByteArray>> =
-            flow {
-                ready.first { it }
-                emitAll(
-                    database.profileRecordDao().observeNamespace(namespace).map { records ->
-                        records.associate { it.id to cipher.open(it.namespace, it.id, it.payload) }
-                    },
-                )
-            }.flowOn(Dispatchers.IO)
+            afterInitialization(database.profileRecordDao().observeNamespace(namespace))
+                .map { records ->
+                    records.associate { it.id to cipher.open(it.namespace, it.id, it.payload) }
+                }.flowOn(Dispatchers.IO)
 
-        fun changes(namespace: String): Flow<Unit> =
+        fun <T> afterInitialization(records: Flow<T>): Flow<T> =
             flow {
                 ready.first { it }
-                emitAll(database.profileRecordDao().observeNamespace(namespace).map { Unit })
-            }.flowOn(Dispatchers.IO)
+                emitAll(records)
+            }
 
         suspend fun initialize() {
             if (ready.value) return

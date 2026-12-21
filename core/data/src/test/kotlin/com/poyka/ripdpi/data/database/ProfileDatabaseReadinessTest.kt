@@ -30,7 +30,7 @@ class ProfileDatabaseReadinessTest : RoomProfileTest() {
                 error("Key is unavailable")
             }
             val settings = firstOnIo(fixture.settings.settings)
-            val changes = firstOnIo(fixture.room.profileDatabase.changes(SettingsRows.Namespace))
+            val changes = firstOnIo(fixture.room.awgRecords.observe())
             assertTrue(settings.isActive)
             assertTrue(changes.isActive)
             assertEquals(0, writeAttempts.get())
@@ -52,7 +52,7 @@ class ProfileDatabaseReadinessTest : RoomProfileTest() {
             fixture.clearFaults()
             fixture.initialize()
             assertEquals(AppSettingsSerializer.defaultValue, settings.await())
-            assertEquals(Unit, changes.await())
+            assertTrue(changes.await().isEmpty())
             assertEquals(AppSettingsSerializer.defaultValue, fixture.settings.snapshot())
         }
 
@@ -79,7 +79,7 @@ class ProfileDatabaseReadinessTest : RoomProfileTest() {
                     }
                 fixture.room.reopen().use { reopened ->
                     val settings = firstOnIo(reopened.settings.settings)
-                    val changes = firstOnIo(reopened.profileDatabase.changes(SettingsRows.Namespace))
+                    val changes = firstOnIo(reopened.awgRecords.observe())
                     assertTrue(settings.isActive)
                     assertTrue(changes.isActive)
                     val expectedFailure =
@@ -106,7 +106,7 @@ class ProfileDatabaseReadinessTest : RoomProfileTest() {
 
                     reopened.coordinator.runReset { }
                     assertEquals(AppSettingsSerializer.defaultValue, settings.await())
-                    assertEquals(Unit, changes.await())
+                    assertTrue(changes.await().isEmpty())
                     assertEquals(AppSettingsSerializer.defaultValue, reopened.settings.snapshot())
                 }
             }

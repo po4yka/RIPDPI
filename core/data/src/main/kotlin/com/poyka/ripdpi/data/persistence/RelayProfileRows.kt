@@ -73,9 +73,11 @@ internal class RelayCredentialRows(
 internal fun ProfileRecordAccess.readCredential(
     namespace: String,
     id: String,
-): ByteArray? =
+): ByteArray? = readCredential { read(namespace, id) }
+
+internal inline fun readCredential(read: () -> ByteArray?): ByteArray? =
     try {
-        read(namespace, id)
+        read()
     } catch (error: GeneralSecurityException) {
         throw UnreadableCredentialException(error)
     } catch (error: IllegalArgumentException) {
