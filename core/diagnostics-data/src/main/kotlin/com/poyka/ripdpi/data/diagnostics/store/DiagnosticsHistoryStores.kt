@@ -795,13 +795,16 @@ class RoomDiagnosticsHistoryRetentionStore
         private val dao: DiagnosticsDao,
         private val clock: DiagnosticsHistoryClock,
     ) : DiagnosticsHistoryRetentionStore {
-        override suspend fun trimOldData(retentionDays: Int): Boolean {
-            if (retentionDays <= 0) return true
-            if (dao.countPendingTerminalOutboxes() > 0 || dao.hasRetentionMarker(RawPathSettlementDurableStatePrefix)) {
-                return false
+        override suspend fun trimOldData(retentionDays: Int): Boolean =
+            when {
+                retentionDays <= 0 -> true
+                dao.countPendingTerminalOutboxes() > 0 -> false
+                dao.hasRetentionMarker(RawPathSettlementDurableStatePrefix) -> false
+                else -> trimBefore(diagnosticsHistoryRetentionThreshold(clock.now(), retentionDays))
             }
+
+        private suspend fun trimBefore(threshold: Long): Boolean {
             val hasProtectedRows = dao.hasRetentionMarker(TerminalOutboxDurableStatePrefix)
-            val threshold = diagnosticsHistoryRetentionThreshold(clock.now(), retentionDays)
             dao.deleteProbeResultsOlderThan(threshold)
             dao.deleteScanSessionsOlderThan(threshold)
             dao.deleteSnapshotsOlderThan(threshold)
