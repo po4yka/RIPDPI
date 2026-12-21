@@ -40,3 +40,24 @@ The tunnel MUST keep the existing run_tunnel and Android JNI contracts. It MUST 
 
 - **WHEN** packet-loop setup fails
 - **THEN** the error is returned and the readiness callback is not invoked.
+
+### Requirement: REQ-PACKET-PORT — Run the same stack on both adapters
+
+The packet loop MUST use the same IP stack, session state and shutdown
+sequence for a platform descriptor and a bounded packet port. Each direction
+of the port MUST preserve packet order and return WouldBlock on saturation.
+A cancelled session MUST release the port even if the peer stops reading.
+
+#### Scenario: Restart with a full output queue
+
+- **WHEN** the peer sends a TCP SYN through either adapter
+- **THEN** it receives a SYN-ACK with the correct addresses, ports and acknowledgement.
+- **WHEN** it stops reading and cancels the session with a full output queue
+- **THEN** shutdown completes and a fresh session accepts the same initial SYN.
+
+#### Scenario: Run without a platform descriptor
+
+- **WHEN** the iOS device or simulator profile builds the tunnel
+- **THEN** it excludes the descriptor adapter, Android bindings, raw packet injector and privileged operations.
+- **WHEN** a remote socket requires protection and no callback is available
+- **THEN** the tunnel rejects the connection.

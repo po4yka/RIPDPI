@@ -27,6 +27,7 @@ RUNTIME_API_FORBIDDEN_PROD_DEPS = {
     "ripdpi-root-helper-protocol",
     "ripdpi-runtime-platform",
     "ripdpi-session",
+    "ripdpi-socket-errors",
     "ripdpi-ws-bootstrap",
 }
 
@@ -38,6 +39,7 @@ RUNTIME_PLATFORM_ALLOWED_PROD_DEPS = {
     "ripdpi-privileged-ops",
     "ripdpi-protect-registry",
     "ripdpi-root-helper-protocol",
+    "ripdpi-socket-errors",
 }
 
 PROXY_RUNTIME_REQUIRED_PROD_DEPS = {
@@ -161,12 +163,12 @@ def check_forbidden_deps(
     ]
 
 
-def check_platform_allowlist(deps_by_package: dict[str, PackageDeps]) -> list[Violation]:
-    deps = deps_by_package.get("ripdpi-runtime-platform")
+def check_platform_allowlist(deps_by_package: dict[str, PackageDeps], package: str, allowed: set[str]) -> list[Violation]:
+    deps = deps_by_package.get(package)
     if deps is None:
         return [
             Violation(
-                package="ripdpi-runtime-platform",
+                package=package,
                 dependency="<missing>",
                 message="expected split runtime package is missing from the workspace",
             )
@@ -175,11 +177,11 @@ def check_platform_allowlist(deps_by_package: dict[str, PackageDeps]) -> list[Vi
     unexpected = {
         dep
         for dep in deps.prod
-        if dep.startswith("ripdpi-") and dep not in RUNTIME_PLATFORM_ALLOWED_PROD_DEPS
+        if dep.startswith("ripdpi-") and dep not in allowed
     }
     return [
         Violation(
-            package="ripdpi-runtime-platform",
+            package=package,
             dependency=dep,
             message="platform adapter crate may only depend on approved RIPDPI crates",
         )
@@ -223,7 +225,8 @@ def collect_violations(metadata: dict[str, Any]) -> list[Violation]:
             "runtime API crate must stay contract-only and avoid platform, DNS, and proxy internals",
         )
     )
-    violations.extend(check_platform_allowlist(deps_by_package))
+    violations.extend(check_platform_allowlist(deps_by_package, "ripdpi-runtime-platform", RUNTIME_PLATFORM_ALLOWED_PROD_DEPS))
+    violations.extend(check_platform_allowlist(deps_by_package, "ripdpi-socket-errors", set()))
     violations.extend(check_proxy_runtime_required_deps(deps_by_package))
     violations.extend(
         check_forbidden_deps(

@@ -160,8 +160,8 @@ impl Datagrams {
             Self::Unix(socket) => match socket.try_send(frame) {
                 Err(error)
                     if error.kind() == io::ErrorKind::WouldBlock
-                        || ripdpi_runtime_platform::socket::OsError::of(&error)
-                            == Some(ripdpi_runtime_platform::socket::OsError::NoBufferSpace) =>
+                        || ripdpi_socket_errors::OsError::of(&error)
+                            == Some(ripdpi_socket_errors::OsError::NoBufferSpace) =>
                 {
                     Ok(frame.len())
                 }
@@ -294,7 +294,7 @@ impl UdpSession {
                 if frame.len()
                     > ripdpi_socks5_core::udp_feedback::MAX_WIRE_LEN - ripdpi_socks5_core::udp_feedback::HEADER_LEN
                 {
-                    return Err(ripdpi_runtime_platform::socket::OsError::MessageTooLong.into());
+                    return Err(ripdpi_socket_errors::OsError::MessageTooLong.into());
                 }
                 ripdpi_socks5_core::udp_feedback::encode_request(nonce, id, &frame)?
             }
@@ -873,8 +873,9 @@ mod tests {
     /// `session::protect`. See `.claude/rules/vpnservice-protect-invariant.md`.
     #[tokio::test]
     async fn udp_session_to_a_loopback_proxy_skips_protect() {
-        use ripdpi_runtime_platform::protect::{
-            ProtectCallback, ProtectGeneration, register_protect_callback_versioned, unregister_protect_callback_if,
+        use ripdpi_native_protect::ProtectCallback;
+        use ripdpi_protect_registry::{
+            ProtectGeneration, register_protect_callback_versioned, unregister_protect_callback_if,
         };
         use std::os::fd::RawFd;
         use std::sync::Mutex as StdMutex;

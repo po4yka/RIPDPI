@@ -1,3 +1,4 @@
+#![cfg(not(target_os = "ios"))]
 mod support;
 
 use std::io::{Read, Write};

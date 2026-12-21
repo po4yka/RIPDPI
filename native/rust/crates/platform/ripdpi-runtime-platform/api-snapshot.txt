@@ -97,30 +97,10 @@ impl ripdpi_runtime_platform::root_helper_client::RootHelperClient
 pub fn ripdpi_runtime_platform::root_helper_client::RootHelperClient::send_seqovl_tcp(&self, std::os::fd::owned::BorrowedFd<'_>, &[u8], &[u8], u8, bool, ripdpi_privileged_ops::types::TcpFlagOverrides, core::option::Option<u16>) -> std::io::error::Result<core::option::Option<std::os::fd::owned::OwnedFd>>
 pub fn ripdpi_runtime_platform::root_helper_client::capability_outcome_from_probe_json(&str) -> alloc::vec::Vec<(ripdpi_capabilities::RuntimeCapability, ripdpi_capabilities::CapabilityOutcome<bool>)>
 pub mod ripdpi_runtime_platform::socket
+pub use ripdpi_runtime_platform::socket::OsError
 pub enum ripdpi_runtime_platform::socket::Interest
 pub ripdpi_runtime_platform::socket::Interest::Read
 pub ripdpi_runtime_platform::socket::Interest::Write
-pub enum ripdpi_runtime_platform::socket::OsError
-pub ripdpi_runtime_platform::socket::OsError::AccessDenied
-pub ripdpi_runtime_platform::socket::OsError::BadAddress
-pub ripdpi_runtime_platform::socket::OsError::BadDescriptor
-pub ripdpi_runtime_platform::socket::OsError::ConnectionRefused
-pub ripdpi_runtime_platform::socket::OsError::HostUnreachable
-pub ripdpi_runtime_platform::socket::OsError::InProgress
-pub ripdpi_runtime_platform::socket::OsError::InvalidArgument
-pub ripdpi_runtime_platform::socket::OsError::MessageTooLong
-pub ripdpi_runtime_platform::socket::OsError::NetworkUnreachable
-pub ripdpi_runtime_platform::socket::OsError::NoBufferSpace
-pub ripdpi_runtime_platform::socket::OsError::NoMemory
-pub ripdpi_runtime_platform::socket::OsError::NotSocket
-pub ripdpi_runtime_platform::socket::OsError::OperationNotSupported
-pub ripdpi_runtime_platform::socket::OsError::PermissionDenied
-pub ripdpi_runtime_platform::socket::OsError::ProtocolOptionUnavailable
-pub ripdpi_runtime_platform::socket::OsError::ReadOnlyFileSystem
-impl ripdpi_runtime_platform::socket::OsError
-pub fn ripdpi_runtime_platform::socket::OsError::of(&std::io::error::Error) -> core::option::Option<Self>
-impl core::convert::From<ripdpi_runtime_platform::socket::OsError> for std::io::error::Error
-pub fn std::io::error::Error::from(ripdpi_runtime_platform::socket::OsError) -> Self
 #[repr(transparent)] pub struct ripdpi_runtime_platform::socket::PollFd(_)
 impl ripdpi_runtime_platform::socket::PollFd
 pub fn ripdpi_runtime_platform::socket::PollFd::is_ready(&self) -> bool

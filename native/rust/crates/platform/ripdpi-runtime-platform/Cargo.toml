@@ -12,6 +12,7 @@ default = ["privileged-packets"]
 privileged-packets = ["ripdpi-capabilities/privileged-packets", "dep:ripdpi-root-helper-protocol", "dep:serde_json", "ripdpi-privileged-ops/privileged-packets"]
 
 [dependencies]
+ripdpi-socket-errors = { workspace = true }
 ripdpi-capabilities = { workspace = true }
 ripdpi-packets = { workspace = true }
 ripdpi-ipfrag = { workspace = true }

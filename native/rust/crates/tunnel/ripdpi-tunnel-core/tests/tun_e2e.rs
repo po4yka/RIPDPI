@@ -1,3 +1,4 @@
+#![cfg(not(target_os = "ios"))]
 //! TUN end-to-end tests using a socketpair-backed fake TUN device.
 //!
 //! These tests exercise the full tunnel data path without requiring root

@@ -39,6 +39,7 @@ members = [
     "crates/runtime/ripdpi-runtime-policy",
     "crates/runtime/ripdpi-runtime-services",
     "crates/platform/ripdpi-runtime-platform",
+    "crates/platform/ripdpi-socket-errors",
     "crates/runtime/ripdpi-runtime-strategy",
     "crates/dpi/ripdpi-shared-priors",
     "crates/runtime/ripdpi-ws-bootstrap",
@@ -139,6 +140,7 @@ ripdpi-runtime-adaptive = { path = "crates/runtime/ripdpi-runtime-adaptive" }
 ripdpi-runtime-decision-ports = { path = "crates/runtime/ripdpi-runtime-decision-ports" }
 ripdpi-runtime-policy = { path = "crates/runtime/ripdpi-runtime-policy" }
 ripdpi-runtime-services = { path = "crates/runtime/ripdpi-runtime-services", default-features = false }
+ripdpi-socket-errors = { path = "crates/platform/ripdpi-socket-errors" }
 ripdpi-runtime-platform = { path = "crates/platform/ripdpi-runtime-platform", default-features = false }
 ripdpi-runtime-strategy = { path = "crates/runtime/ripdpi-runtime-strategy" }
 ripdpi-shared-priors = { path = "crates/dpi/ripdpi-shared-priors" }
@@ -157,6 +159,7 @@ ripdpi-android-vpn-protect-adapter = { path = "crates/android/ripdpi-android-vpn
 ripdpi-relay-core = { path = "network/crates/relay/ripdpi-relay-core" }
 ripdpi-warp-core = { path = "network/crates/wireguard/ripdpi-warp-core" }
 ripdpi-warp-provisioning = { path = "network/crates/wireguard/ripdpi-warp-provisioning" }
+ripdpi-packet-io = { path = "network/crates/foundation/ripdpi-packet-io" }
 ripdpi-packets = { path = "network/crates/foundation/ripdpi-packets" }
 ripdpi-pcap = { path = "crates/tunnel/ripdpi-pcap" }
 ripdpi-ipfrag = { path = "network/crates/foundation/ripdpi-ipfrag" }

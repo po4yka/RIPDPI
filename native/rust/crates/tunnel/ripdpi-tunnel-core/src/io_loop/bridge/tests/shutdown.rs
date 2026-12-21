@@ -114,6 +114,7 @@ async fn shutdown_uses_one_grace_period_and_aborts_stalled_session_tasks() {
 /// # Cancel safety:
 ///
 /// NOT cancel-safe: the test must cancel and join the tunnel and its owned socket task before it returns.
+#[cfg(not(target_os = "ios"))]
 async fn terminal_tun_write_error_retires_owned_session_socket() {
     use std::os::unix::net::UnixDatagram;
 
@@ -126,6 +127,7 @@ async fn terminal_tun_write_error_retires_owned_session_socket() {
 /// # Cancel safety:
 ///
 /// NOT cancel-safe: the helper must cancel and join all owned tasks before the test returns.
+#[cfg(not(target_os = "ios"))]
 async fn packet_input_eof_retires_owned_session_socket() {
     let (tun, peer) = std::os::unix::net::UnixStream::pair().expect("packet fd pair");
     drop(peer);
@@ -137,6 +139,7 @@ async fn packet_input_eof_retires_owned_session_socket() {
 /// # Cancel safety:
 ///
 /// NOT cancel-safe: the helper must cancel and join all owned tasks before the test returns.
+#[cfg(not(target_os = "ios"))]
 async fn terminal_packet_read_error_retires_owned_session_socket() {
     use tokio::net::{TcpListener, TcpStream};
 
@@ -153,6 +156,7 @@ async fn terminal_packet_read_error_retires_owned_session_socket() {
 /// # Cancel safety:
 ///
 /// NOT cancel-safe: this helper must cancel and join the tunnel and its owned socket task before it returns.
+#[cfg(not(target_os = "ios"))]
 async fn assert_packet_failure_retires_session(tun: std::os::fd::OwnedFd, queue_output: bool) -> io::Error {
     use ripdpi_tunnel_config::{Config, MiscConfig, Socks5Config, TunnelConfig};
     use tokio::io::AsyncReadExt;

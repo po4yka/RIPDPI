@@ -1,5 +1,6 @@
 //! Nonblocking I/O for an owned descriptor that carries raw IP packets.
 
+use ripdpi_packet_io::PacketIo;
 use std::fs::File;
 use std::io::{self, Read, Write};
 use std::os::fd::OwnedFd;
@@ -25,11 +26,13 @@ impl PacketFd {
         let io = unsafe { AsyncFd::register(file) }.map_err(io::Error::from)?;
         Ok(Self { io })
     }
+}
 
+impl PacketIo for PacketFd {
     /// # Cancel safety
     ///
     /// cancel-safe: this waits for readiness without reading a packet.
-    pub async fn readable(&self) -> io::Result<()> {
+    async fn readable(&self) -> io::Result<()> {
         #[cfg(any(target_os = "linux", target_os = "android"))]
         let interest = Interest::READABLE | Interest::ERROR;
         #[cfg(not(any(target_os = "linux", target_os = "android")))]
@@ -40,11 +43,11 @@ impl PacketFd {
     /// # Cancel safety
     ///
     /// cancel-safe: this waits for readiness without writing a packet.
-    pub async fn writable(&self) -> io::Result<()> {
+    async fn writable(&self) -> io::Result<()> {
         self.io.writable().await.map(|_| ())
     }
 
-    pub fn try_recv(&self, packet: &mut [u8]) -> io::Result<usize> {
+    fn try_recv(&self, packet: &mut [u8]) -> io::Result<usize> {
         let result = self.io.try_io(Interest::READABLE, |mut file| file.read(packet));
         // A deleted Linux TUN can report only ERROR. Check each interest alone:
         // AsyncFd::try_io does not support a combined readiness mask.
@@ -55,7 +58,7 @@ impl PacketFd {
         result
     }
 
-    pub fn try_send(&self, packet: &[u8]) -> io::Result<usize> {
+    fn try_send(&self, packet: &[u8]) -> io::Result<usize> {
         self.io.try_io(Interest::WRITABLE, |mut file| file.write(packet))
     }
 }

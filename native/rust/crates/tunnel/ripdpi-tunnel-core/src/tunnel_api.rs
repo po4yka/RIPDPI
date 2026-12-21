@@ -7,6 +7,7 @@
 use ripdpi_packets::ip::parse_cidr;
 use std::io;
 use std::net::IpAddr;
+#[cfg(not(target_os = "ios"))]
 use std::os::fd::OwnedFd;
 use std::sync::Arc;
 
@@ -17,6 +18,7 @@ use tokio_util::sync::CancellationToken;
 
 use ripdpi_tunnel_config::Config;
 
+#[cfg(not(target_os = "ios"))]
 use crate::device::PacketFd;
 use crate::io_loop::io_loop_task_with_ready;
 use crate::{ActiveSessions, Stats, TunDevice};
@@ -74,6 +76,7 @@ fn parse_tunnel_address(value: &str) -> Option<(IpAddress, u8)> {
 /// Graceful stop requires calling [`CancellationToken::cancel`] on `cancel` and
 /// continuing to poll this future until it returns. Then the io loop observes
 /// the token, runs shutdown, and drops `tun_async` exactly once.
+#[cfg(not(target_os = "ios"))]
 pub async fn run_tunnel(
     config: Arc<Config>,
     tun_fd: OwnedFd,
@@ -104,6 +107,7 @@ pub async fn run_tunnel(
 /// barrier, direct future drop only abandons setup and drops `on_ready` without
 /// invoking it; after the barrier, the loop observes the token and runs normal
 /// shutdown.
+#[cfg(not(target_os = "ios"))]
 pub async fn run_tunnel_with_ready<F>(
     config: Arc<Config>,
     tun_fd: OwnedFd,
@@ -114,11 +118,39 @@ pub async fn run_tunnel_with_ready<F>(
 where
     F: FnOnce() + Send,
 {
+    start(
+        config,
+        || PacketFd::new(tun_fd).map_err(|e| io::Error::other(format!("create async packet device from fd: {e}"))),
+        cancel,
+        stats,
+        on_ready,
+    )
+    .await
+}
+
+/// # Cancel safety:
+/// NOT cancel-safe: signal cancellation and await shutdown before releasing the peer.
+pub async fn run_packet_tunnel(
+    config: Arc<Config>,
+    port: impl ripdpi_packet_io::PacketIo,
+    cancel: CancellationToken,
+    stats: Arc<Stats>,
+    on_ready: impl FnOnce() + Send,
+) -> io::Result<()> {
+    start(config, || Ok(port), cancel, stats, on_ready).await
+}
+
+/// # Cancel safety:
+/// NOT cancel-safe: the packet loop must retire all sessions.
+async fn start<P: ripdpi_packet_io::PacketIo>(
+    config: Arc<Config>,
+    open: impl FnOnce() -> io::Result<P>,
+    cancel: CancellationToken,
+    stats: Arc<Stats>,
+    on_ready: impl FnOnce() + Send,
+) -> io::Result<()> {
     config.validate().map_err(|err| io::Error::new(io::ErrorKind::InvalidInput, err))?;
-
-    let tun_async =
-        PacketFd::new(tun_fd).map_err(|e| io::Error::other(format!("create async packet device from fd: {e}")))?;
-
+    let tun_async = open()?;
     let mtu = config.tunnel.mtu as usize;
     let mut device = TunDevice::new(mtu);
 

@@ -3,7 +3,7 @@ use std::future::Future;
 use std::io;
 use std::sync::Arc;
 
-use crate::device::PacketFd;
+use ripdpi_packet_io::PacketIo;
 use tokio_util::sync::CancellationToken;
 use tracing::warn;
 
@@ -21,7 +21,7 @@ pub(in crate::io_loop) enum TunFlushOutcome {
 /// cancel-safe: the packet remains borrowed while waiting for write readiness.
 /// A successful synchronous write returns without another await.
 pub(super) async fn write_tun_packet(
-    tun: &PacketFd,
+    tun: &impl PacketIo,
     stats: &Arc<Stats>,
     packet: &[u8],
     cancel: &CancellationToken,
@@ -63,11 +63,8 @@ pub(super) async fn write_tun_packet(
 /// lost like any other dropped packet and the tunnel keeps running.
 fn is_packet_drop(error: &io::Error) -> bool {
     matches!(
-        ripdpi_runtime_platform::socket::OsError::of(error),
-        Some(
-            ripdpi_runtime_platform::socket::OsError::NoBufferSpace
-                | ripdpi_runtime_platform::socket::OsError::NoMemory
-        )
+        ripdpi_socket_errors::OsError::of(error),
+        Some(ripdpi_socket_errors::OsError::NoBufferSpace | ripdpi_socket_errors::OsError::NoMemory)
     )
 }
 
@@ -90,11 +87,12 @@ mod tests {
 
     /// # Cancel safety:
     /// cancel-safe: the test owns both endpoints and the first write completes synchronously.
+    #[cfg(not(target_os = "ios"))]
     #[tokio::test]
     async fn short_packet_write_is_an_error_without_success_counters() {
         let (sender, _receiver) = std::os::unix::net::UnixStream::pair().expect("stream pair");
         socket2::SockRef::from(&sender).set_send_buffer_size(4096).expect("bounded stream send buffer");
-        let tun = PacketFd::new(sender.into()).expect("adopt stream for short-write fault");
+        let tun = crate::device::PacketFd::new(sender.into()).expect("adopt stream for short-write fault");
         let stats = Arc::new(Stats::new());
         let packet = vec![0x45; 1024 * 1024];
         let result = write_tun_packet(&tun, &stats, &packet, &CancellationToken::new()).await;

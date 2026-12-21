@@ -1,7 +1,7 @@
 use std::io;
 use std::sync::Arc;
 
-use crate::device::PacketFd;
+use ripdpi_packet_io::PacketIo;
 use tokio_util::sync::CancellationToken;
 
 use super::super::IO_PHASE_WORK_BUDGET;
@@ -21,7 +21,7 @@ use packet_write::write_tun_packet;
 /// packet has already been removed from the queue. Callers must signal the
 /// supplied token and keep polling until [`TunFlushOutcome::Cancelled`].
 pub(in crate::io_loop) async fn flush_device_tx_queue(
-    tun: &PacketFd,
+    tun: &impl PacketIo,
     stats: &Arc<Stats>,
     device: &mut TunDevice,
     synack_interceptor: &mut TunIngressInterceptor<impl SynAckPacketInjector>,

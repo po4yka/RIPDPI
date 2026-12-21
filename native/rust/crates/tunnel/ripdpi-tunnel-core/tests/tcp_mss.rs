@@ -1,3 +1,4 @@
+#![cfg(not(target_os = "ios"))]
 //! RFC 9293 MSS defaults through the packet loop and a real loopback SOCKS stream.
 
 mod support;

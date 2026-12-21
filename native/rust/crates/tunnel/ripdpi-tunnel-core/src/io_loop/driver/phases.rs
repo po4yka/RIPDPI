@@ -1,7 +1,7 @@
 use crate::stats::TunFault;
 use std::io;
 
-use crate::device::PacketFd;
+use ripdpi_packet_io::PacketIo;
 use smoltcp::iface::PollResult;
 use smoltcp::time::Instant;
 use tracing::warn;
@@ -41,8 +41,10 @@ pub(in crate::io_loop) fn drain_tun(
                 Err(error) => return Err(error),
             };
 
+            let packet = tun_read_buf.get(..n).ok_or_else(|| {
+                io::Error::new(io::ErrorKind::InvalidData, "packet length exceeds the receive buffer")
+            })?;
             state.stats.tun.record_read(n);
-            let packet = &tun_read_buf[..n];
             // Feed the inbound (TUN -> userspace) packet to the optional
             // synchronous observer (e.g. PCAP capture-set) before routing. No
             // `.await`, no allocation when no observer is installed --
@@ -146,7 +148,7 @@ pub(in crate::io_loop) async fn pump_bridges(state: &mut LoopState) {
 ///
 /// NOT cancel-safe: the delegated flush can remove a packet from the TX queue
 /// before awaiting TUN write readiness.
-pub(in crate::io_loop) async fn flush_tun(tun: &PacketFd, state: &mut LoopState) -> io::Result<TunFlushOutcome> {
+pub(in crate::io_loop) async fn flush_tun(tun: &impl PacketIo, state: &mut LoopState) -> io::Result<TunFlushOutcome> {
     flush_device_tx_queue(
         tun,
         &state.stats,
@@ -353,6 +355,14 @@ mod tests {
         assert!(seen_packets.lock().expect("seen packets").is_empty());
         assert!(state.device.rx_queue.is_empty());
         assert_eq!(state.pending_uid_packets.len(), 2);
+    }
+
+    #[test]
+    fn invalid_packet_length_is_rejected_before_accounting() {
+        let mut state = test_loop_state(Box::new(RecordingEgressHandler::new(false, Arc::new(Mutex::new(Vec::new())))));
+        let err = drain_tun(&mut state, |buf| Ok(buf.len() + 1)).unwrap_err();
+        assert_eq!(err.kind(), std::io::ErrorKind::InvalidData);
+        assert_eq!(state.stats.tun.tx_packets.load(Ordering::Relaxed), 0);
     }
 
     #[test]

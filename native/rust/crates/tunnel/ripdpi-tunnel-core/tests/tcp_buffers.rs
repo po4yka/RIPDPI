@@ -1,3 +1,4 @@
+#![cfg(not(target_os = "ios"))]
 //! Native buffer configuration must reach the TUN-facing TCP receive window.
 
 mod support;

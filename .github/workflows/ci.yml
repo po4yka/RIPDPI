@@ -1873,6 +1873,9 @@ jobs:
           python3 test_workspace.py
           python3 check_ios_crates.py
 
+      - name: Check the tunnel without platform privileges for device and simulator
+        run: python3 scripts/ci/check_ios_tunnel.py
+
   # Host-only Rust lanes run on the free arm64 runners that public
   # repositories get. Every job that shares the rust-host-test cache moves
   # together, because the Rust cache key includes the runner architecture.

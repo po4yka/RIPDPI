@@ -69,8 +69,8 @@ fn bind_protected_udp(bind_addr: SocketAddr, protect_path: Option<&str>) -> io::
 /// connection is refused instead of silently dialing unprotected (the dns_intercept
 /// path always runs under an active TUN — see vpnservice-protect-invariant.md).
 fn protect_non_loopback_socket<T: AsRawFd>(socket: &T, protect_path: Option<&str>) -> io::Result<()> {
-    if ripdpi_runtime_platform::protect::has_protect_callback() {
-        return ripdpi_runtime_platform::protect::protect_socket_via_callback(socket.as_raw_fd()).map_err(|error| {
+    if ripdpi_protect_registry::has_protect_callback() {
+        return ripdpi_protect_registry::protect_socket_via_callback(socket.as_raw_fd()).map_err(|error| {
             io::Error::new(error.kind(), format!("protect encrypted DNS socket via callback: {error}"))
         });
     }
@@ -80,15 +80,24 @@ fn protect_non_loopback_socket<T: AsRawFd>(socket: &T, protect_path: Option<&str
             "no protect mechanism (callback or socket path) available for non-loopback encrypted DNS socket under active TUN",
         ));
     };
-    ripdpi_privileged_ops::protect_socket(socket, Some(protect_path)).map_err(|error| {
-        io::Error::new(error.kind(), format!("protect encrypted DNS socket via socket server: {error}"))
-    })
+    #[cfg(target_os = "ios")]
+    {
+        let _ = protect_path;
+        Err(io::Error::new(io::ErrorKind::NotConnected, "no socket protection callback"))
+    }
+    #[cfg(not(target_os = "ios"))]
+    {
+        ripdpi_privileged_ops::protect_socket(socket, Some(protect_path)).map_err(|error| {
+            io::Error::new(error.kind(), format!("protect encrypted DNS socket via socket server: {error}"))
+        })
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ripdpi_runtime_platform::protect::{ProtectCallback, register_protect_callback, unregister_protect_callback};
+    use ripdpi_native_protect::ProtectCallback;
+    use ripdpi_protect_registry::{register_protect_callback, unregister_protect_callback};
     use std::sync::Arc;
 
     struct UnboundSocketRequired;

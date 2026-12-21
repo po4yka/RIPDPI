@@ -5,6 +5,7 @@
 
 use std::io;
 use std::net::SocketAddr;
+use std::ops::ControlFlow;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -12,8 +13,8 @@ use smoltcp::iface::{Interface, SocketSet};
 use tokio_util::sync::CancellationToken;
 use tracing::{debug, info};
 
-use crate::device::PacketFd;
 use crate::dns::DnsCache;
+use ripdpi_packet_io::PacketIo;
 use ripdpi_tunnel_config::Config;
 
 use crate::{ActiveSessions, Stats, TunDevice};
@@ -121,7 +122,7 @@ fn enqueue_dns_servfail(
 /// Graceful stop requires calling [`CancellationToken::cancel`] on `cancel` and
 /// continuing to poll this future until it returns.
 pub async fn io_loop_task(
-    tun: &PacketFd,
+    tun: &impl PacketIo,
     device: TunDevice,
     iface: Interface,
     socket_set: SocketSet<'static>,
@@ -149,7 +150,7 @@ pub async fn io_loop_task(
 /// and runs normal shutdown. Terminal I/O errors also cancel and retire the
 /// owned sessions before they return to the lifecycle owner.
 pub(crate) async fn io_loop_task_with_ready<F>(
-    tun: &PacketFd,
+    tun: &impl PacketIo,
     device: TunDevice,
     iface: Interface,
     socket_set: SocketSet<'static>,
@@ -163,43 +164,48 @@ pub(crate) async fn io_loop_task_with_ready<F>(
 where
     F: FnOnce(),
 {
-    let mut state = setup_io_loop(device, iface, socket_set, sessions, config, cancel, stats, dns_cache)?;
-    on_ready();
-
-    let result: io::Result<()> = async {
-        loop {
-            if state.cancel.is_cancelled() {
-                break;
-            }
-            state.release_closed_strategy_flows();
-            phases::drain_tun(&mut state, |buffer| tun.try_recv(buffer))?;
-            phases::retry_pending_udp_admission(&mut state);
-            phases::drain_dns(&mut state);
-            phases::poll_smoltcp(&mut state);
-            phases::gc_pending_listens(&mut state);
-            phases::emit_loss_sample(&mut state);
-            phases::admit_tcp_sessions(&mut state);
-            phases::pump_bridges(&mut state).await;
-            state.release_closed_strategy_flows();
-            let tx_pending = match phases::flush_tun(tun, &mut state).await? {
-                bridge::TunFlushOutcome::Drained => false,
-                bridge::TunFlushOutcome::Pending => true,
-                bridge::TunFlushOutcome::Cancelled => break,
-            };
-
-            if matches!(wait_for_next_event(tun, &mut state, tx_pending).await?, WaitOutcome::Cancelled) {
-                break;
-            }
-        }
-        Ok(())
-    }
-    .await;
-
-    state.cancel.cancel();
-    state.shutdown().await;
-
+    let state = setup_io_loop(device, iface, socket_set, sessions, config, cancel, stats, dns_cache)?;
+    let result = ripdpi_packet_io::run(state, tun, on_ready).await;
     if result.is_ok() {
         info!("io_loop exited cleanly");
     }
     result
+}
+
+impl ripdpi_packet_io::PacketLoop for driver::state::LoopState {
+    fn cancellation(&self) -> &CancellationToken {
+        &self.cancel
+    }
+
+    /// # Cancel safety:
+    /// NOT cancel-safe: cancel the loop token and finish the current packet batch.
+    async fn cycle(&mut self, tun: &impl PacketIo) -> io::Result<ControlFlow<()>> {
+        let state = self;
+        state.release_closed_strategy_flows();
+        phases::drain_tun(state, |buffer| tun.try_recv(buffer))?;
+        phases::retry_pending_udp_admission(state);
+        phases::drain_dns(state);
+        phases::poll_smoltcp(state);
+        phases::gc_pending_listens(state);
+        phases::emit_loss_sample(state);
+        phases::admit_tcp_sessions(state);
+        phases::pump_bridges(state).await;
+        state.release_closed_strategy_flows();
+        let tx_pending = match phases::flush_tun(tun, state).await? {
+            bridge::TunFlushOutcome::Drained => false,
+            bridge::TunFlushOutcome::Pending => true,
+            bridge::TunFlushOutcome::Cancelled => return Ok(ControlFlow::Break(())),
+        };
+
+        if matches!(wait_for_next_event(tun, state, tx_pending).await?, WaitOutcome::Cancelled) {
+            return Ok(ControlFlow::Break(()));
+        }
+        Ok(ControlFlow::Continue(()))
+    }
+
+    /// # Cancel safety:
+    /// NOT cancel-safe: supervised tasks must finish before the port is released.
+    async fn shutdown(&mut self) {
+        driver::state::LoopState::shutdown(self).await;
+    }
 }

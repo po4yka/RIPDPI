@@ -1,3 +1,4 @@
+#![cfg(not(target_os = "ios"))]
 //! Scapy 2.6.1 inputs from the VPN-06 audit, checked with Wireshark 4.6.9.
 //! The fixture peer uses only real host loopback sockets. The packet fd is a Unix datagram pair.
 

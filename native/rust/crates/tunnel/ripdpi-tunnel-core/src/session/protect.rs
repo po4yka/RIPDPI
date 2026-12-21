@@ -35,14 +35,22 @@ pub(crate) fn protect_socket_if_available<T: AsRawFd>(
     if target.is_loopback() {
         return Ok(());
     }
-    if ripdpi_runtime_platform::protect::has_protect_callback() {
-        return ripdpi_runtime_platform::protect::protect_socket_via_callback(socket.as_raw_fd()).map_err(|error| {
+    if ripdpi_protect_registry::has_protect_callback() {
+        return ripdpi_protect_registry::protect_socket_via_callback(socket.as_raw_fd()).map_err(|error| {
             io::Error::new(error.kind(), format!("protect tunnel relay socket via callback: {error}"))
         });
     }
-    ripdpi_privileged_ops::protect_socket(socket, protect_path).map_err(|error| {
-        io::Error::new(error.kind(), format!("protect tunnel relay socket via socket server: {error}"))
-    })
+    #[cfg(target_os = "ios")]
+    {
+        let _ = protect_path;
+        Err(io::Error::new(io::ErrorKind::NotConnected, "no socket protection callback"))
+    }
+    #[cfg(not(target_os = "ios"))]
+    {
+        ripdpi_privileged_ops::protect_socket(socket, protect_path).map_err(|error| {
+            io::Error::new(error.kind(), format!("protect tunnel relay socket via socket server: {error}"))
+        })
+    }
 }
 
 #[cfg(test)]
@@ -51,8 +59,9 @@ mod tests {
     use std::os::fd::RawFd;
     use std::sync::{Arc, Mutex};
 
-    use ripdpi_runtime_platform::protect::{
-        ProtectCallback, ProtectGeneration, register_protect_callback_versioned, unregister_protect_callback_if,
+    use ripdpi_native_protect::ProtectCallback;
+    use ripdpi_protect_registry::{
+        ProtectGeneration, register_protect_callback_versioned, unregister_protect_callback_if,
     };
 
     use super::protect_socket_if_available;

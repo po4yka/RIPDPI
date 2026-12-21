@@ -269,17 +269,22 @@ group of a crate from its directory, so the script has no list of crate names.
 
 ### Crates that must compile for iOS
 
-`just check-ios` reads the network group names from
-`[workspace.metadata.ripdpi.group-dependencies]` in `native/rust/network/Cargo.toml`.
-It runs `cargo check --locked` for each member of those groups separately,
-with default features and target `aarch64-apple-ios`. A new network crate
-enters this check when it joins the workspace.
+`just check-ios` checks each network crate separately for `aarch64-apple-ios`
+and `aarch64-apple-ios-sim`. The network manifest defines the relay and
+standalone protocol sets in `workspace.metadata.ripdpi.protocol-profiles`.
+Android selects Tor and Snell. The iOS relay profile selects Tor and excludes
+Snell ([ADR 0041](../adr/0041-snell-relay-cargo-feature.md)).
 
-The `ios-check.forbidden` list excludes `ripdpi-snell` ([ADR 0041](../adr/0041-snell-relay-cargo-feature.md)).
-The check fails if an excluded name is stale or if a normal dependency
-pulls in an excluded crate, JNI or Android support. The CI job runs on
-macOS because the C libraries need the Apple SDK. This check covers
-compilation for devices. The proof below also tests linking and execution.
+The same check builds `ripdpi-tunnel-core` without default features. It
+rejects production dependencies on JNI, Android, the TUN driver, the root
+helper and privileged operations. The Apple SDK is required for C libraries.
+
+`ripdpi-packet-io` owns the smoltcp device, bounded queues and the packet loop
+lifecycle. Android supplies an owned descriptor to `run_tunnel_with_ready`.
+A packet provider can pass a `PacketIo` implementation to `run_packet_tunnel`.
+Both paths run the same session code. The provider must cancel the token and
+wait for shutdown. The host tests exercise packet exchange and restart with
+`PacketPipe`. They do not test an Apple Network Extension.
 
 `ripdpi-tor` compiles for iOS only with the `[patch.crates-io] sysinfo` entry:
 Arti's `tor-memquota` needs `sysinfo` 0.38.4, which does not compile for iOS,

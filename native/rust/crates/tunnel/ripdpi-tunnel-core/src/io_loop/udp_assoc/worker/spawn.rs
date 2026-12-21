@@ -171,8 +171,8 @@ pub(super) fn spawn_udp_worker(
                         result = session.send_tagged(&outbound.destination.target, &outbound.payload, id) => result,
                     };
                     if let Err(err) = sent {
-                        if ripdpi_runtime_platform::socket::OsError::of(&err)
-                            == Some(ripdpi_runtime_platform::socket::OsError::MessageTooLong)
+                        if ripdpi_socket_errors::OsError::of(&err)
+                            == Some(ripdpi_socket_errors::OsError::MessageTooLong)
                         {
                             continue;
                         }
@@ -207,8 +207,8 @@ pub(super) fn spawn_udp_worker(
                             result = session.send_tagged(&outbound.destination.target, &outbound.payload, id) => result,
                         };
                         if let Err(retry_err) = retried {
-                            if ripdpi_runtime_platform::socket::OsError::of(&retry_err)
-                                == Some(ripdpi_runtime_platform::socket::OsError::MessageTooLong)
+                            if ripdpi_socket_errors::OsError::of(&retry_err)
+                                == Some(ripdpi_socket_errors::OsError::MessageTooLong)
                             {
                                 continue;
                             }

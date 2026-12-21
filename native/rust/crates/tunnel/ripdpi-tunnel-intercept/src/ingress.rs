@@ -36,7 +36,7 @@ impl SynAckPacketInjector for RawSynAckPacketInjector {
         };
         let target = packet_destination(packet)
             .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "SYN-ACK packet has no TCP destination"))?;
-        ripdpi_runtime_platform::raw_packet::experimental::send_raw_ip_packet(target, packet, Some(protect_path))
+        crate::send_raw_ip_packet(target, packet, Some(protect_path))
     }
 }
 
@@ -98,7 +98,7 @@ impl SynAckStrategy {
     }
 
     pub fn from_yaml(yaml: Option<&str>) -> Option<Self> {
-        if !cfg!(feature = "privileged-packets") {
+        if !crate::RAW_PACKETS {
             return None;
         }
         let yaml = yaml?.trim();
@@ -390,7 +390,7 @@ mod tests {
     fn strategy_loads_from_yaml_chain() {
         let yaml = "version: 1\nstrategies:\n  - id: handshake\n    steps:\n      - type: synack\n        ttl: 7\n";
 
-        let expected = cfg!(feature = "privileged-packets").then_some(SynAckStrategy::LowTtl { ttl: 7 });
+        let expected = crate::RAW_PACKETS.then_some(SynAckStrategy::LowTtl { ttl: 7 });
         assert_eq!(SynAckStrategy::from_yaml(Some(yaml)), expected);
     }
 

@@ -9,13 +9,12 @@ workspace = true
 
 [features]
 default = ["privileged-packets"]
-privileged-packets = []
+privileged-packets = ["dep:ripdpi-runtime-platform"]
 
 [dependencies]
 etherparse = { workspace = true }
 ripdpi-packets = { workspace = true }
 ripdpi-protocol-detect = { workspace = true }
-ripdpi-runtime-platform = { workspace = true }
 ripdpi-strategy-config = { workspace = true }
 ripdpi-strategy-ipv6 = { workspace = true }
 ripdpi-strategy-registry = { workspace = true, features = ["lua-strategies"] }
@@ -25,3 +24,6 @@ tracing = { workspace = true }
 
 [dev-dependencies]
 ripdpi-packets = { workspace = true, features = ["test-support"] }
+
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+ripdpi-runtime-platform = { workspace = true, optional = true }

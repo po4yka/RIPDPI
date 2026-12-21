@@ -5971,6 +5971,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "ripdpi-packet-io"
+version = "0.2.0"
+dependencies = [
+ "smoltcp",
+ "tokio",
+ "tokio-util",
+]
+
+[[package]]
 name = "ripdpi-packets"
 version = "0.2.0"
 dependencies = [
@@ -6333,6 +6342,7 @@ dependencies = [
  "ripdpi-privileged-ops",
  "ripdpi-protect-registry",
  "ripdpi-root-helper-protocol",
+ "ripdpi-socket-errors",
  "serde",
  "serde_json",
  "tracing",
@@ -6442,6 +6452,13 @@ dependencies = [
  "argon2",
  "rand 0.10.5",
  "tokio",
+]
+
+[[package]]
+name = "ripdpi-socket-errors"
+version = "0.1.0"
+dependencies = [
+ "libc",
 ]
 
 [[package]]
@@ -6687,9 +6704,13 @@ dependencies = [
  "ripdpi-dns-resolver",
  "ripdpi-flow-app-attribution",
  "ripdpi-geo",
+ "ripdpi-native-protect",
+ "ripdpi-packet-io",
  "ripdpi-packets",
  "ripdpi-privileged-ops",
+ "ripdpi-protect-registry",
  "ripdpi-runtime-platform",
+ "ripdpi-socket-errors",
  "ripdpi-socks5-core",
  "ripdpi-tun-driver",
  "ripdpi-tunnel-config",

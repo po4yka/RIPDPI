@@ -41,7 +41,9 @@ def base_metadata() -> dict[str, Any]:
                 ("ripdpi-failure-classifier", None),
                 ("ripdpi-proxy-config", None),
             ],
+            "ripdpi-socket-errors": [("libc", None)],
             "ripdpi-runtime-platform": [
+                ("ripdpi-socket-errors", None),
                 ("ripdpi-capabilities", None),
                 ("ripdpi-ipfrag", None),
                 ("ripdpi-native-protect", None),
@@ -92,6 +94,14 @@ def violation_pairs(metadata: dict[str, Any]) -> set[tuple[str, str]]:
 
 def test_base_runtime_split_dependencies_pass() -> None:
     assert violation_pairs(base_metadata()) == set()
+
+
+def test_socket_errors_do_not_pull_in_privileged_operations() -> None:
+    metadata = base_metadata()
+    for package in metadata["packages"]:
+        if package["name"] == "ripdpi-socket-errors":
+            package["dependencies"].append({"name": "ripdpi-privileged-ops", "kind": None})
+    assert violation_pairs(metadata) == {("ripdpi-socket-errors", "ripdpi-privileged-ops")}
 
 
 def test_runtime_platform_rejects_dpi_dependencies() -> None:

@@ -8,11 +8,13 @@ pub(crate) mod session;
 pub use session::socks5::{decode_udp_frame, encode_udp_frame};
 
 pub mod classify;
-pub mod device;
+mod device;
 pub mod io_loop;
 pub mod sessions;
 pub mod stats;
 pub mod tunnel_api;
+#[cfg(not(target_os = "ios"))]
+pub use tunnel_api::{run_tunnel, run_tunnel_with_ready};
 pub mod uid_policy;
 
 pub use {
@@ -21,12 +23,12 @@ pub use {
     io_loop::io_loop_task,
     sessions::{ActiveSessions, SessionEntry},
     stats::{DnsStatsSnapshot, PacketObserver, Stats, TcpConnectObservation, TunForwardingEvidenceSnapshot},
-    tunnel_api::{run_tunnel, run_tunnel_with_ready},
+    tunnel_api::run_packet_tunnel,
     uid_policy::{FlowUidSource, UidFlowPolicy, Verdict},
 };
 
 /// Serializes the tests that mutate the process-global `VpnService.protect()`
-/// callback slot (`ripdpi_runtime_platform::protect`). That slot is shared across
+/// callback slot (`ripdpi_protect_registry`). That slot is shared across
 /// the whole test binary, so under the canonical multi-threaded `cargo test`
 /// runner those tests would race; nextest's process-per-test makes the lock a
 /// harmless no-op. `tokio::sync::Mutex` (not `std`) so the guard may be held

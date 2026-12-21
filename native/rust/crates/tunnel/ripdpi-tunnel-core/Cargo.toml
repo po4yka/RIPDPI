@@ -13,11 +13,11 @@ ipnet = { workspace = true }
 ripdpi-tunnel-config = { workspace = true }
 ripdpi-tunnel-intercept = { workspace = true }
 ripdpi-flow-app-attribution = { workspace = true }
-ripdpi-tun-driver = { workspace = true }
+ripdpi-packet-io = { workspace = true }
 ripdpi-dns-resolver = { workspace = true }
 socket2 = { workspace = true }
-ripdpi-runtime-platform = { workspace = true }
-ripdpi-privileged-ops = { workspace = true }
+ripdpi-socket-errors = { workspace = true }
+ripdpi-protect-registry = { workspace = true }
 rustls = { workspace = true }
 smoltcp = { workspace = true }
 tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "sync", "time"] }
@@ -32,11 +32,19 @@ ripdpi-socks5-core = { workspace = true }
 ripdpi-packets = { workspace = true }
 ripdpi-geo = { workspace = true }
 
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+ripdpi-runtime-platform = { workspace = true }
+ripdpi-privileged-ops = { workspace = true }
+
 [features]
 default = ["privileged-packets"]
 privileged-packets = ["ripdpi-tunnel-intercept/privileged-packets"]
 
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+ripdpi-tun-driver = { workspace = true }
+
 [dev-dependencies]
+ripdpi-native-protect = { workspace = true }
 libc = { workspace = true }
 nix = { workspace = true }
 tokio = { workspace = true, features = ["rt-multi-thread", "test-util", "time"] }

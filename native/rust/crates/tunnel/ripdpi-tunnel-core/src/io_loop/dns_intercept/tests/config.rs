@@ -310,7 +310,7 @@ async fn android_tun_context_requires_protect() {
     // No protect callback is registered and no protect path is supplied: the
     // dns_intercept hooks run under an active TUN, so a non-loopback socket must
     // fail closed rather than dial unprotected (vpnservice-protect-invariant.md).
-    assert!(!ripdpi_runtime_platform::protect::has_protect_callback(), "precondition: no protect callback registered",);
+    assert!(!ripdpi_protect_registry::has_protect_callback(), "precondition: no protect callback registered",);
 
     let hooks = encrypted_dns_connect_hooks(None);
     let tcp = hooks.direct_tcp_connector.as_ref().expect("tcp connector installed");
@@ -341,8 +341,9 @@ async fn slow_protect_does_not_block_the_runtime_thread_polling_the_connector() 
     use std::sync::Arc;
     use std::time::{Duration, Instant};
 
-    use ripdpi_runtime_platform::protect::{
-        ProtectCallback, ProtectGeneration, register_protect_callback_versioned, unregister_protect_callback_if,
+    use ripdpi_native_protect::ProtectCallback;
+    use ripdpi_protect_registry::{
+        ProtectGeneration, register_protect_callback_versioned, unregister_protect_callback_if,
     };
 
     struct SlowProtect;
@@ -382,8 +383,9 @@ async fn protect_time_counts_against_the_connect_timeout() {
     use std::sync::Arc;
     use std::time::{Duration, Instant};
 
-    use ripdpi_runtime_platform::protect::{
-        ProtectCallback, ProtectGeneration, register_protect_callback_versioned, unregister_protect_callback_if,
+    use ripdpi_native_protect::ProtectCallback;
+    use ripdpi_protect_registry::{
+        ProtectGeneration, register_protect_callback_versioned, unregister_protect_callback_if,
     };
 
     struct SlowProtect;

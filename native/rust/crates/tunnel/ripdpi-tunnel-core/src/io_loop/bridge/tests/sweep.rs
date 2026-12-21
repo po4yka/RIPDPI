@@ -1,5 +1,4 @@
 use crate::session::ProxyUpstream;
-use std::os::unix::net::UnixDatagram;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -9,10 +8,10 @@ use smoltcp::time::Instant;
 use tokio::io::AsyncReadExt;
 use tokio_util::sync::CancellationToken;
 
-use crate::device::PacketFd;
 use crate::io_loop::IO_PHASE_WORK_BUDGET;
 use crate::io_loop::driver::{setup_io_loop, wait_for_next_event};
 use crate::{ActiveSessions, Stats, TunDevice};
+use ripdpi_packet_io::PacketPipe;
 
 use super::super::pump_active_sessions;
 use super::half_close::{close_connection, completed_entry};
@@ -68,8 +67,7 @@ async fn pending_uid_udp_fixture() {
         local: "10.0.0.2:55650".parse().expect("local"),
         remote: "93.184.216.34:53".parse().expect("remote"),
     };
-    let (fd, _peer) = UnixDatagram::pair().expect("idle packet pair");
-    let tun = PacketFd::new(fd.into()).expect("packet descriptor");
+    let (tun, _peer) = PacketPipe::pair(1500, 1).expect("idle packet pair");
     assert!(
         tokio::time::timeout(Duration::from_millis(100), wait_for_next_event(&tun, &mut state, false)).await.is_err(),
         "an empty UID queue must leave the long TCP timer unchanged"
@@ -158,8 +156,7 @@ async fn one_coalesced_bridge_wake_reaches_sessions_after_the_first_batch() {
     // No data or native timer can wake this idle table before the TIME-WAIT deadline.
     assert!(iface.poll_delay(Instant::now(), &sockets).expect("TIME-WAIT deadline").total_millis() > 1000);
     let mut state = loop_state(device, iface, sockets, sessions);
-    let (fd, _peer) = UnixDatagram::pair().expect("idle packet pair");
-    let tun = PacketFd::new(fd.into()).expect("packet descriptor");
+    let (tun, _peer) = PacketPipe::pair(1500, 1).expect("idle packet pair");
     state.sessions.bridge_waker().wake_by_ref();
     state.sessions.bridge_waker().wake_by_ref();
     wait_for_next_event(&tun, &mut state, false).await.expect("coalesced bridge event");
@@ -233,8 +230,7 @@ async fn check_native_ingress(admit_after_poll: bool) {
     }
     pump_active_sessions(&mut state.socket_set, &mut state.sessions, &mut None).await;
     state.device.tx_queue.clear(); // The production loop flushes TUN output before it waits.
-    let (fd, _peer) = UnixDatagram::pair().expect("idle packet pair");
-    let tun = PacketFd::new(fd.into()).expect("packet descriptor");
+    let (tun, _peer) = PacketPipe::pair(1500, 1).expect("idle packet pair");
     tokio::time::timeout(Duration::from_millis(1), wait_for_next_event(&tun, &mut state, false))
         .await
         .expect("native socket change must schedule every affected relay")

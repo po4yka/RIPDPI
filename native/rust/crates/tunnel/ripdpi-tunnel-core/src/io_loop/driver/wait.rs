@@ -1,7 +1,7 @@
 use std::io;
 use std::time::Duration;
 
-use crate::device::PacketFd;
+use ripdpi_packet_io::PacketIo;
 use smoltcp::time::Instant;
 
 use crate::io_loop::DEFAULT_POLL_DELAY_MS;
@@ -36,7 +36,7 @@ pub(in crate::io_loop) enum WaitEvent {
 /// `LoopState` while suspended instead of being removed and restored around the
 /// await. Dropping this future therefore cannot disable DNS responses.
 pub(in crate::io_loop) async fn wait_for_next_event(
-    tun: &PacketFd,
+    tun: &impl PacketIo,
     state: &mut LoopState,
     work_pending: bool,
 ) -> io::Result<WaitOutcome> {

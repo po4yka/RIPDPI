@@ -1338,7 +1338,7 @@ fn production_constructor_handles_window_steps_by_edition() {
                 lua_socket_owned,
                 RecordingInjector::default(),
             );
-            if cfg!(feature = "privileged-packets") {
+            if crate::RAW_PACKETS {
                 let Err(error) = result else { panic!("{kind} must fail production admission") };
                 assert_eq!(error.kind(), io::ErrorKind::Unsupported);
                 assert!(error.to_string().contains(kind));
@@ -1352,7 +1352,7 @@ fn production_constructor_handles_window_steps_by_edition() {
     );
 }
 
-#[cfg(not(feature = "privileged-packets"))]
+#[cfg(any(not(feature = "privileged-packets"), target_os = "ios"))]
 #[test]
 fn socket_owned_lua_does_not_block_compatible_tun_rules() {
     let yaml = "version: 1\nstrategies:\n  - id: old\n    steps:\n      - type: lua\n        function: rst\n        script_paths: [zapret-lib.lua, zapret-antidpi.lua]\n  - id: old-packet\n    steps:\n      - type: wsize\n      - type: udplen\n  - id: current\n    steps:\n      - type: udplen\n";

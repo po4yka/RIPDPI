@@ -1,5 +1,5 @@
 {
- "total": 44114,
+ "total": 44051,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 16,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -2442,7 +2442,6 @@
   "native/rust/crates/tunnel/ripdpi-tunnel-config/src/validation.rs": 2,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/classify.rs": 21,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/classify/checksum_tests.rs": 1,
-  "native/rust/crates/tunnel/ripdpi-tunnel-core/src/device.rs": 63,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/device/packet_fd.rs": 8,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/dns/cache/authenticity_tests.rs": 3,
   "native/rust/crates/tunnel/ripdpi-tunnel-core/src/dns/cache/mod.rs": 4,

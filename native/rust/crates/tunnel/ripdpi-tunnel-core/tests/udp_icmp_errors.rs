@@ -1,3 +1,4 @@
+#![cfg(not(target_os = "ios"))]
 use ripdpi_tunnel_core::{Stats, run_tunnel_with_ready};
 use std::{
     io::{Read, Write},

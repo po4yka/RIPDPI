@@ -74,11 +74,7 @@ impl TunPacketInjector for RawTunPacketInjector {
     fn inject_packet(&mut self, packet: &[u8]) -> io::Result<()> {
         let target = packet_destination(packet)
             .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "packet has no transport destination"))?;
-        ripdpi_runtime_platform::raw_packet::experimental::send_raw_ip_packet(
-            target,
-            packet,
-            self.protect_path.as_deref(),
-        )
+        crate::send_raw_ip_packet(target, packet, self.protect_path.as_deref())
     }
 }
 
@@ -279,7 +275,7 @@ impl<I: TunPacketInjector + Send> TunEgressPacketHandler for TunEgressIntercepto
 fn parse_rules(strategy_yaml: &str, base_dir: &Path, lua_socket_owned: bool) -> io::Result<Vec<EgressRule>> {
     let config = ripdpi_strategy_config::parse_yaml_str(strategy_yaml, base_dir)
         .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "invalid TUN strategy configuration"))?;
-    if cfg!(feature = "privileged-packets")
+    if crate::RAW_PACKETS
         && let Some(kind) = config.unsupported_socket_window_step()
     {
         return Err(io::Error::new(
@@ -289,7 +285,7 @@ fn parse_rules(strategy_yaml: &str, base_dir: &Path, lua_socket_owned: bool) -> 
     }
     let mut rules = Vec::new();
     for strategy in &config.strategies {
-        if !cfg!(feature = "privileged-packets") && strategy.requires_external_packet_backend() {
+        if !crate::RAW_PACKETS && strategy.requires_external_packet_backend() {
             continue;
         }
         for step in &strategy.steps {
