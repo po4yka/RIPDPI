@@ -4,11 +4,13 @@ import android.content.Context
 import android.database.SQLException
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.backup.ResetEventName
+import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.runtime.ApplicationScope
 import com.poyka.ripdpi.diagnostics.DiagnosticsBootstrapper
 import com.poyka.ripdpi.diagnostics.DiagnosticsRetentionWorker
 import com.poyka.ripdpi.diagnostics.evidence.runtime.log.traceStartupPhase
+import com.poyka.ripdpi.diagnostics.retentionChanges
 import com.poyka.ripdpi.platform.launcher.AppShortcutsPublisher
 import com.poyka.ripdpi.service.catalog.CdnEchSeedFromCache
 import com.poyka.ripdpi.service.dns.DnsPathPreferenceInvalidator
@@ -30,6 +32,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
@@ -61,6 +64,7 @@ class AppStartupInitializer
     constructor(
         @param:ApplicationContext private val context: Context,
         private val startupDataRecovery: StartupDataRecovery,
+        private val settingsRepository: AppSettingsRepository,
         private val diagnosticsBootstrapperProvider: Provider<DiagnosticsBootstrapper>,
         private val strategyPackService: StrategyPackService,
         private val dnsPathPreferenceInvalidator: DnsPathPreferenceInvalidator,
@@ -173,6 +177,14 @@ class AppStartupInitializer
                 .onFailure { error ->
                     log.w(error) { "Diagnostics retention worker failed to enqueue" }
                 }
+            applicationScope.launch {
+                retentionChanges(settingsRepository.settings)
+                    .catch { error -> log.w(error) { "Could not observe diagnostics retention" } }
+                    .collect {
+                        runCatching { DiagnosticsRetentionWorker.enqueueForSettingsChange(context) }
+                            .onFailure { error -> log.w(error) { "Could not schedule diagnostics retention" } }
+                    }
+            }
             runCatching { appShortcutsPublisher.start() }
                 .onFailure { error ->
                     log.w(error) { "App shortcuts publisher failed to start" }

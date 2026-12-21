@@ -195,7 +195,6 @@ private fun createArtifactPersister(stores: FakeDiagnosticsHistoryStores): Runti
         artifactReadStore = stores,
         artifactWriteStore = stores,
         failureArtifactWriteStore = stores,
-        historyRetentionStore = stores,
         networkMetadataProvider = FakeNetworkMetadataProvider(),
         diagnosticsContextProvider = FakeDiagnosticsContextProvider(),
         serviceStateStore = DefaultServiceStateStore(),

@@ -451,7 +451,7 @@ interface NetworkEdgePreferenceRecordStore {
 }
 
 interface DiagnosticsHistoryRetentionStore {
-    suspend fun trimOldData(retentionDays: Int)
+    suspend fun trimOldData(retentionDays: Int): Boolean
 }
 
 interface DiagnosticsHistoryResetStore {
@@ -795,16 +795,12 @@ class RoomDiagnosticsHistoryRetentionStore
         private val dao: DiagnosticsDao,
         private val clock: DiagnosticsHistoryClock,
     ) : DiagnosticsHistoryRetentionStore {
-        override suspend fun trimOldData(retentionDays: Int) {
-            if (retentionDays <= 0) {
-                return
+        override suspend fun trimOldData(retentionDays: Int): Boolean {
+            if (retentionDays <= 0) return true
+            if (dao.countPendingTerminalOutboxes() > 0 || dao.hasRetentionMarker(RawPathSettlementDurableStatePrefix)) {
+                return false
             }
-            if (
-                dao.countPendingTerminalOutboxes() > 0 ||
-                dao.getDiagnosticsDurableStateByPrefix(RawPathSettlementDurableStatePrefix, limit = 1).isNotEmpty()
-            ) {
-                return
-            }
+            val hasProtectedRows = dao.hasRetentionMarker(TerminalOutboxDurableStatePrefix)
             val threshold = diagnosticsHistoryRetentionThreshold(clock.now(), retentionDays)
             dao.deleteProbeResultsOlderThan(threshold)
             dao.deleteScanSessionsOlderThan(threshold)
@@ -819,6 +815,7 @@ class RoomDiagnosticsHistoryRetentionStore
             dao.deleteBlockedPathsOlderThan(threshold)
             dao.deleteNetworkEdgePreferencesOlderThan(threshold)
             dao.deleteHomeDiagnosticsRunsOlderThan(threshold)
+            return !hasProtectedRows
         }
     }
 

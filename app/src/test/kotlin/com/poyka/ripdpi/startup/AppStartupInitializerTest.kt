@@ -972,6 +972,7 @@ private fun createInitializer(
 ): AppStartupInitializer =
     AppStartupInitializer(
         context = application,
+        settingsRepository = NoOpAppSettingsRepository,
         startupDataRecovery =
             StartupDataRecovery(compatibilityResetter, startupOverrides.profileMutations, proxyGroupRepository),
         diagnosticsBootstrapperProvider = constantProvider(diagnosticsBootstrapper),

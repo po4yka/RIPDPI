@@ -44,7 +44,6 @@ import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactWriteStore
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsExportRecordStore
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsFailureArtifactWriteStore
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsHistoryClock
-import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsHistoryRetentionStore
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsProfileCatalog
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsTerminalOutboxStore
@@ -211,8 +210,7 @@ internal class FakeDiagnosticsHistoryStores :
     DiagnosticsTerminalOutboxStore,
     RememberedNetworkPolicyRecordStore,
     NetworkDnsPathPreferenceRecordStore,
-    NetworkEdgePreferenceRecordStore,
-    DiagnosticsHistoryRetentionStore {
+    NetworkEdgePreferenceRecordStore {
     val profilesState = MutableStateFlow<List<DiagnosticProfileEntity>>(emptyList())
     val sessionsState = MutableStateFlow<List<ScanSessionEntity>>(emptyList())
     val snapshotsState = MutableStateFlow<List<NetworkSnapshotEntity>>(emptyList())
@@ -875,8 +873,6 @@ internal class FakeDiagnosticsHistoryStores :
     override suspend fun pruneNetworkDnsPathPreferences() = Unit
 
     override suspend fun pruneNetworkEdgePreferences() = Unit
-
-    override suspend fun trimOldData(retentionDays: Int) = Unit
 
     fun storedProbeResults(sessionId: String): List<ProbeResultEntity> = probeResults[sessionId].orEmpty()
 }

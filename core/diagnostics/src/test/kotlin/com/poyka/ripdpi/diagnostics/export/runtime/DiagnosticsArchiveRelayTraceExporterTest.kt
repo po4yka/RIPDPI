@@ -379,7 +379,6 @@ internal class DiagnosticsArchiveRelayTraceExporterTest : DiagnosticsArchiveExpo
                     artifactReadStore = stores,
                     artifactWriteStore = stores,
                     failureArtifactWriteStore = stores,
-                    historyRetentionStore = stores,
                     networkMetadataProvider = FakeNetworkMetadataProvider(),
                     diagnosticsContextProvider = FakeDiagnosticsContextProvider(),
                     serviceStateStore = DefaultServiceStateStore(),

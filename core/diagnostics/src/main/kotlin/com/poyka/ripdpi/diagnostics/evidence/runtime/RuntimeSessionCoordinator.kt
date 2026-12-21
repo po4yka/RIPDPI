@@ -303,7 +303,6 @@ class RuntimeSessionCoordinator
                                         serviceStateStore.status.value.first == AppStatus.Running
                                     ) {
                                         persistSample(currentSessionId)
-                                        artifactPersister.trimHistory(settings.diagnosticsHistoryRetentionDays)
                                     }
                                     settings.diagnosticsSampleIntervalSeconds
                                 }

@@ -121,3 +121,12 @@ The app MUST NOT claim an IP or SNI blocking mechanism from one transport failur
 - **WHEN** periodic retention runs without a new export
 - **THEN** the archive owner MUST remove ZIP files older than 72 hours and their records, reconcile prepared exports and clean packet captures under the export lock.
 - **AND** scheduled cleanup MUST work without loading the native scan engine.
+
+#### Scenario: Retain history independently of runtime sampling
+
+- **WHEN** the monitor saves telemetry
+- **THEN** the sample MUST NOT trigger history cleanup.
+- **WHEN** daily maintenance runs or the saved retention period changes to a positive number of days
+- **THEN** the worker MUST use the latest period and skip history deletion if retention is disabled.
+- **WHEN** a pending terminal outbox or raw path settlement protects records
+- **THEN** the worker MUST preserve them, clean expired files and request at most three retries before the next daily pass.

@@ -6,6 +6,9 @@ import androidx.room.Query
 @Suppress("TooManyFunctions")
 @Dao
 interface DiagnosticsRetentionDao {
+    @Query("SELECT EXISTS(SELECT 1 FROM diagnostics_durable_state WHERE substr(`key`, 1, length(:prefix)) = :prefix)")
+    suspend fun hasRetentionMarker(prefix: String): Boolean
+
     @Query("SELECT EXISTS(SELECT 1 FROM scan_sessions WHERE status = 'running')")
     suspend fun hasRunningScan(): Boolean
 

@@ -13,7 +13,6 @@ import com.poyka.ripdpi.data.diagnostics.schema.telemetry.TelemetrySampleEntity
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactReadStore
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactWriteStore
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsFailureArtifactWriteStore
-import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsHistoryRetentionStore
 import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.diagnostics.evidence.context.DiagnosticsContextProvider
 import com.poyka.ripdpi.diagnostics.evidence.context.NetworkMetadataProvider
@@ -42,7 +41,6 @@ class RuntimeArtifactPersister
         private val artifactReadStore: DiagnosticsArtifactReadStore,
         private val artifactWriteStore: DiagnosticsArtifactWriteStore,
         private val failureArtifactWriteStore: DiagnosticsFailureArtifactWriteStore,
-        private val historyRetentionStore: DiagnosticsHistoryRetentionStore,
         private val networkMetadataProvider: NetworkMetadataProvider,
         private val diagnosticsContextProvider: DiagnosticsContextProvider,
         private val serviceStateStore: ServiceStateStore,
@@ -410,10 +408,6 @@ class RuntimeArtifactPersister
 
         suspend fun hasTerminalRootCauseAssessment(connectionSessionId: String): Boolean =
             artifactReadStore.getNativeSessionEvent(rootCauseAssessmentEventId(connectionSessionId)) != null
-
-        suspend fun trimHistory(retentionDays: Int) {
-            historyRetentionStore.trimOldData(retentionDays)
-        }
 
         private suspend fun persistRuntimeEvent(event: NativeSessionEventEntity) {
             val key = runtimeEventDedupeKey(event)

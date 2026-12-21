@@ -507,7 +507,6 @@ internal fun createRuntimeHistoryMonitor(
             artifactReadStore = stores,
             artifactWriteStore = stores,
             failureArtifactWriteStore = stores,
-            historyRetentionStore = stores,
             networkMetadataProvider = networkMetadataProvider,
             diagnosticsContextProvider = diagnosticsContextProvider,
             serviceStateStore = serviceStateStore,

@@ -1259,7 +1259,7 @@ class DiagnosticsHistoryRetentionRoomTest : DiagnosticsRoomStoreTestBase() {
                 "ROOT_CAUSE_ASSESSMENT",
             ).forEach { phase ->
                 artifactStore.upsertDurableState(pendingMarker.copy(value = phase))
-                retentionStore.trimOldData(retentionDays = 14)
+                assertFalse(retentionStore.trimOldData(retentionDays = 14))
                 assertEquals(pendingSession, bypassStore.getBypassUsageSession(pendingSession.id))
                 assertNotNull(artifactStore.getNativeSessionEvent("evt-pending"))
                 assertTrue(
@@ -1295,7 +1295,7 @@ class DiagnosticsHistoryRetentionRoomTest : DiagnosticsRoomStoreTestBase() {
             val finalMarker = requireNotNull(artifactStore.getDurableState(pendingMarker.key))
             assertTrue(RoomDiagnosticsTerminalOutboxStore(db, dao).completeTerminalOutbox(finalMarker))
             assertNull(artifactStore.getDurableState("runtime_terminal_policy:${pendingSession.id}"))
-            retentionStore.trimOldData(retentionDays = 14)
+            assertTrue(retentionStore.trimOldData(retentionDays = 14))
 
             assertNull(bypassStore.getBypassUsageSession(pendingSession.id))
             assertNull(artifactStore.getNativeSessionEvent("evt-pending"))
@@ -1306,6 +1306,28 @@ class DiagnosticsHistoryRetentionRoomTest : DiagnosticsRoomStoreTestBase() {
                     pendingPolicy.mode,
                 ),
             )
+        }
+
+    @Test
+    fun `retention requests another pass during settlement unless cleanup is disabled`() =
+        runTest {
+            val artifacts = RoomDiagnosticsArtifactStore(db, dao)
+            val retention = RoomDiagnosticsHistoryRetentionStore(dao, clock)
+            val sessions = RoomBypassUsageHistoryStore(dao)
+            val expired = bypassUsageSession(id = "expired", startedAt = 1L, finishedAt = 2L)
+            sessions.upsertBypassUsageSession(expired)
+            assertTrue(retention.trimOldData(retentionDays = 0))
+            assertNotNull(sessions.getBypassUsageSession(expired.id))
+
+            val marker =
+                DiagnosticsDurableStateEntity("${RawPathSettlementDurableStatePrefix}scan", "pending", clock.now())
+            artifacts.upsertDurableState(marker)
+            assertFalse(retention.trimOldData(retentionDays = 1))
+            assertNotNull(sessions.getBypassUsageSession(expired.id))
+
+            assertTrue(artifacts.clearDurableStateIfCurrent(marker.key, marker.value))
+            assertTrue(retention.trimOldData(retentionDays = 1))
+            assertNull(sessions.getBypassUsageSession(expired.id))
         }
 
     @Test
@@ -1357,7 +1379,7 @@ class DiagnosticsHistoryRetentionRoomTest : DiagnosticsRoomStoreTestBase() {
                 )
             artifactStore.insertNativeSessionEvent(legacyMarker)
 
-            retentionStore.trimOldData(retentionDays = 14)
+            assertFalse(retentionStore.trimOldData(retentionDays = 14))
 
             assertNotNull(artifactStore.getNativeSessionEvent(legacyMarker.id))
             assertNotNull(bypassStore.getBypassUsageSession(legacySession.id))
