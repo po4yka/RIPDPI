@@ -21,7 +21,8 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import ANDROID_LIBRARIES, worktree_files
+from _common import ANDROID_LIBRARIES, NETWORK_WORKSPACE, worktree_files
+from library_sources import git as library_git
 
 ROOT = Path(__file__).resolve().parents[2]
 BASELINE_PATH = "config/comments/comment-ratchet-baseline.json"
@@ -308,6 +309,17 @@ def rename_sources(root: Path, rev: str) -> dict[str, str]:
             moved = ANDROID_LIBRARIES / fields[1]
             if (root / moved).is_file():
                 pairs[moved.as_posix()] = fields[1]
+    for library in (ANDROID_LIBRARIES, NETWORK_WORKSPACE):
+        if not (root / library / ".git").exists():
+            continue
+        previous = git(root, "rev-parse", "--verify", f"{rev}:{library}", check=False).strip()
+        if not previous:
+            continue
+        diff = library_git("diff", "-M", "-C", "-l0", "--name-status", previous, "HEAD", directory=root / library).decode()
+        for line in diff.splitlines():
+            fields = line.split("\t")
+            if len(fields) == 3 and fields[0][:1] in "RC":
+                pairs[str(library / fields[2])] = str(library / fields[1])
     return pairs
 
 

@@ -331,6 +331,12 @@ jobs:
           python3 scripts/ci/check_comment_ratchet.py
           if [ -n "$BASE_SHA" ] && [ "$BASE_SHA" != "0000000000000000000000000000000000000000" ]; then
             git fetch --no-tags --depth=1 origin "$BASE_SHA"
+            for library in native/rust/network external/android-libraries; do
+              if previous=$(git rev-parse --verify "FETCH_HEAD:$library" 2>/dev/null) &&
+                 ! git -C "$library" cat-file -e "$previous^{commit}" 2>/dev/null; then
+                git -C "$library" fetch --no-tags --depth=1 origin "$previous"
+              fi
+            done
             python3 scripts/ci/check_comment_ratchet.py --against FETCH_HEAD
           fi
 

@@ -134,6 +134,29 @@ class RatchetTests(unittest.TestCase):
 
 
 class RenameSourcesTests(unittest.TestCase):
+    def test_library_rename_uses_only_the_budget_from_the_previous_pin(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            library = root / sut.ANDROID_LIBRARIES
+            library.mkdir(parents=True)
+            for directory in (root, library):
+                sut.git(directory, "init", "-q")
+                sut.git(directory, "config", "user.email", "ratchet@example.invalid")
+                sut.git(directory, "config", "user.name", "ratchet")
+            (library / "old.kt").write_text("// shared model\nclass Model\n")
+            for directory in (library, root):
+                sut.git(directory, "add", ".")
+                sut.git(directory, "commit", "-q", "-m", "base")
+            sut.git(library, "mv", "old.kt", "new.kt")
+            sut.git(library, "commit", "-q", "-m", "move")
+            old = str(sut.ANDROID_LIBRARIES / "old.kt")
+            new = str(sut.ANDROID_LIBRARIES / "new.kt")
+            sources = sut.rename_sources(root, "HEAD")
+            self.assertEqual(sources, {new: old})
+            self.assertEqual(sut.raised_entries({old: 1}, {new: 1}, sources), [])
+            self.assertTrue(sut.raised_entries({old: 1}, {new: 2}, sources))
+
+
     def test_renames_are_found_past_the_git_rename_limit(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
