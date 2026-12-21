@@ -110,7 +110,7 @@ review_date = "2026-11-17"
 [[entries]]
 file = "native/rust/crates/apple/ripdpi-ios-proof/src/lib.rs"
 pattern = "from_raw_parts"
-line = 180
+line = 183
 reason = "Views the caller's write buffer at the C ABI entry point `ripdpi_trojan_write`."
 soundness_argument = """
 Pointer = `data`, a `*const u8` argument of the exported C function.
@@ -142,7 +142,7 @@ review_date = "2027-06-17"
 [[entries]]
 file = "native/rust/crates/apple/ripdpi-ios-proof/src/lib.rs"
 pattern = "from_raw_parts_mut"
-line = 207
+line = 210
 reason = "Views the caller's read buffer at the C ABI entry point `ripdpi_trojan_read_exact`."
 soundness_argument = """
 Pointer = `buffer`, a `*mut u8` argument of the exported C function.

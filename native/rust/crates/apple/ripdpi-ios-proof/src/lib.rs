@@ -1,7 +1,7 @@
 use std::ffi::{CStr, CString, c_char};
 use std::io;
 use std::net::IpAddr;
-use std::sync::{LazyLock, Mutex};
+use std::sync::{Arc, LazyLock, Mutex};
 use std::time::Duration;
 
 use ripdpi_ffi_support::{HandleRegistry, ffi_boundary};
@@ -82,6 +82,9 @@ fn run<T>(id: u64, operation: impl AsyncFnOnce(&mut Stream) -> io::Result<T>) ->
     let session = SESSIONS.get(id).ok_or_else(|| failure(RIPDPI_INVALID_SESSION, "unknown session"))?;
     let mut stream =
         session.stream.lock().map_err(|_| failure(RIPDPI_PANIC, "session is poisoned by an earlier panic"))?;
+    if !SESSIONS.get(id).is_some_and(|current| Arc::ptr_eq(&current, &session)) {
+        return Err(failure(RIPDPI_INVALID_SESSION, "unknown session"));
+    }
     let result = session
         .runtime
         .block_on(async { tokio::time::timeout(session.timeout, operation(&mut *stream)).await })

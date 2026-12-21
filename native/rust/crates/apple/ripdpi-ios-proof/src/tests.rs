@@ -103,6 +103,24 @@ fn timed_out_read_closes_the_session() {
 }
 
 #[test]
+fn queued_write_cannot_use_a_session_after_a_read_timeout() {
+    let fixture = start_fixture();
+    let mut id = 0;
+    let mut error = ptr::null_mut();
+    assert_eq!(connect_with_timeout(&fixture, Some(fixture.certificate_pem()), 1_000, &mut id, &mut error), RIPDPI_OK);
+    let session = SESSIONS.get(id).expect("open session");
+    let reader = std::thread::spawn(move || run(id, async |stream| stream.read_u8().await).unwrap_err().code);
+    let deadline = std::time::Instant::now() + Duration::from_secs(5);
+    while session.stream.try_lock().is_ok() {
+        assert!(std::time::Instant::now() < deadline, "read did not start");
+        std::thread::yield_now();
+    }
+    let queued = run(id, async |stream| stream.write_all(b"stale").await);
+    assert_eq!(reader.join().expect("reader"), RIPDPI_TIMED_OUT);
+    assert_eq!(queued.unwrap_err().code, RIPDPI_INVALID_SESSION);
+}
+
+#[test]
 fn untrusted_certificate_is_a_connect_failure_with_a_message() {
     let fixture = start_fixture();
     let mut session = 0_u64;
