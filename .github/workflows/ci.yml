@@ -1448,7 +1448,7 @@ jobs:
           test -x "$readelf"
           python3 scripts/ci/package_native_symbols.py \
             --symbols-dir "$symbols_root" \
-            --stripped-libs-dir "$RUNNER_TEMP/prebuilt-release/jniLibs" \
+            --stripped-libs-dir core/engine-native/build/generated/extendedJniLibs \
             --output-dir "$RUNNER_TEMP/release-native-symbols" \
             --readelf "$readelf"
 
