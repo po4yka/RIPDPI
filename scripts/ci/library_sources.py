@@ -72,6 +72,53 @@ def verify(name, pin):
         raise SystemExit(f"{name}: pinned version differs from the manifest")
 
 
+def sync_network():
+    import check_native_architecture_contracts as contracts
+    from sync_cargo_consumer import read, sync
+
+    network = ROOT / contracts.NETWORK_ROOT
+    for manifest in (contracts.WORKSPACE_MANIFEST, contracts.FUZZ_MANIFEST):
+        sync((ROOT / manifest).parent, network, mirror_workspace=True)
+    application = (ROOT / contracts.WORKSPACE_MANIFEST).parent
+    errors = contracts.workspace_mirror_violations(
+        read(application / "Cargo.toml")["workspace"], read(network / "Cargo.toml")["workspace"],
+        read(application / "Cargo.lock"), read(network / "Cargo.lock"),
+    )
+    if errors:
+        raise SystemExit("\n".join(error.message for error in errors))
+
+
+def update(name, version, pins):
+    from sync_cargo_consumer import preserve_files
+
+    path, _ = LIBRARIES[name]
+    files = [LOCK]
+    if name == "network":
+        files.extend(root / file for root in (Path("native/rust"), Path("native/rust/fuzz"))
+                     for file in ("Cargo.toml", "Cargo.lock"))
+    if git("status", "--porcelain", "--", *files, path, ".gitmodules"):
+        raise SystemExit(f"{name}: local changes to library or Cargo files")
+    previous = git("branch", "--show-current", directory=path).decode().strip() or pins[name]["commit"]
+    pin = release(name, version)
+    staged = False
+    try:
+        with preserve_files([ROOT / file for file in files]):
+            git("checkout", "--quiet", "--detach", "--no-overwrite-ignore", pin["commit"], directory=path)
+            if name == "network":
+                sync_network()
+            pins[name] = pin
+            (ROOT / LOCK).write_text(json.dumps(pins, indent=2, sort_keys=True) + "\n")
+            git("add", "--", *files, path)
+            staged = True
+            verify(name, pin)
+    except BaseException:
+        git("checkout", "--quiet", "--no-overwrite-ignore", previous, directory=path)
+        if staged:
+            git("add", "--", *files, path)
+        raise
+    return pin
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -95,11 +142,7 @@ def main():
         path, _ = LIBRARIES[name]
         verify(name, pin)
         if args.command == "update":
-            pin = pins[name] = release(name, args.version)
-            git("checkout", "--quiet", "--detach", "--no-overwrite-ignore", pin["commit"], directory=path)
-            (ROOT / LOCK).write_text(json.dumps(pins, indent=2, sort_keys=True) + "\n")
-            git("add", "--", LOCK, path)
-            verify(name, pin)
+            pin = update(name, args.version, pins)
         elif args.command == "checkout":
             args.destination.mkdir()
             subprocess.run(["tar", "-x", "-C", args.destination],

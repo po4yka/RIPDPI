@@ -38,11 +38,19 @@ sources without fetching them again.
 
 Make source changes in the library repository. Set its version in `Cargo.toml`
 or `gradle.properties` and tag the release on its main branch as `vX.Y.Z`.
-Run the command for the library you want to update. Supply the version without
-the leading `v`.
+Update one library at a time. Supply its version without the leading `v`.
+Review and commit each update before you start the next one. Both commands
+require a clean `gradle/library-sources.json` file.
 
 ```sh
 python3 scripts/ci/library_sources.py update network "$network_version"
+python3 scripts/ci/library_sources.py check --remote
+git diff --cached --submodule=short
+```
+
+After you commit the network update, you can update the Android library.
+
+```sh
 python3 scripts/ci/library_sources.py update android "$android_version"
 python3 scripts/ci/library_sources.py check --remote
 git diff --cached --submodule=short
@@ -51,7 +59,21 @@ git diff --cached --submodule=short
 The update checks the tag, its commit on upstream main and the version in the
 library manifest. It stages the Git submodule and
 [`gradle/library-sources.json`](../../gradle/library-sources.json) together.
-Update the application and fuzz Cargo lock files if the network packages change.
+For a network update, start with clean Cargo manifests and lock files. The
+command updates shared workspace dependencies and local patches, resolves the
+application and fuzz workspaces offline, and checks each locked graph. It stages
+both sets of Cargo files with the pin. A failure restores the previous files and
+checkout. Cache any new registry dependencies before the update.
+
+For a separate Cargo client, supply the checked-out network release and the
+client workspace root. The command updates paths to network crates in
+`[workspace.dependencies]` and applies the required patches. It keeps the
+client's versions and features. Review the manifest and lock file before commit.
+
+```sh
+python3 scripts/ci/sync_cargo_consumer.py native/rust/network "$client"
+```
+
 The local hook checks both working trees and the index. CI also verifies each
 version against its upstream tag.
 
