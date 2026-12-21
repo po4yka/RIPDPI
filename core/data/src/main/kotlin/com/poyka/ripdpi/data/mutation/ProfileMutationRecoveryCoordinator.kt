@@ -309,8 +309,6 @@ class ProfileMutationRecoveryCoordinator private constructor(
             written
         }
 
-    override suspend fun recover() = mutex.withLock { runtime.recover() }
-
     internal suspend fun recoverInvalidatedCatalog() =
         mutex.withLock {
             val utility = checkNotNull(pauseAuthority.states.value).profileUtility

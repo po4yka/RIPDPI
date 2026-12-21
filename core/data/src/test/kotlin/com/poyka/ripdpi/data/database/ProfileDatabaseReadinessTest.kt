@@ -73,7 +73,7 @@ class ProfileDatabaseReadinessTest : RoomProfileTest() {
                     withContext(Dispatchers.IO) {
                         fixture.room.database
                             .profileRecordDao()
-                            .list(SettingsRows.Namespace)
+                            .list(listOf(SettingsRows.Namespace))
                             .single()
                             .payload
                     }
@@ -99,7 +99,7 @@ class ProfileDatabaseReadinessTest : RoomProfileTest() {
                         withContext(Dispatchers.IO) {
                             reopened.database
                                 .profileRecordDao()
-                                .list(SettingsRows.Namespace)
+                                .list(listOf(SettingsRows.Namespace))
                                 .single()
                         }
                     assertArrayEquals(before, stored.payload)

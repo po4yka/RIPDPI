@@ -73,7 +73,7 @@ class ProfileRecordDaoTest {
                     }
                     Room.databaseBuilder(context, RipDpiDatabase::class.java, name).build().useDatabase { database ->
                         val dao = database.profileRecordDao()
-                        assertPayload("profile", dao.list("profiles").single())
+                        assertPayload("profile", dao.list(listOf("profiles")).single())
                         assertPayload("secret", dao.get("credentials", "one"))
                         assertPayload("one", dao.get("selection", "active"))
                         assertEquals(listOf("one"), dao.observeNamespace("profiles").first().map { it.id })
@@ -98,9 +98,9 @@ class ProfileRecordDaoTest {
                     assertPayload("updated", dao.get("profiles", "one"))
 
                     dao.delete("profiles", "one")
-                    assertEquals(listOf("two"), dao.list("profiles").map { it.id })
+                    assertEquals(listOf("two"), dao.list(listOf("profiles")).map { it.id })
                     dao.deleteNamespace("profiles")
-                    assertEquals(emptyList<ProfileRecordEntity>(), dao.list("profiles"))
+                    assertEquals(emptyList<ProfileRecordEntity>(), dao.list(listOf("profiles")))
                     assertPayload("secret", dao.get("credentials", "one"))
                 }
             }

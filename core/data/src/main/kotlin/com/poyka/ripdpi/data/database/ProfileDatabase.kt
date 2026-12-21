@@ -43,7 +43,7 @@ internal class ProfileDatabase
         suspend fun <T> readCatalog(
             namespaces: List<String>,
             project: (List<ProfileRecordEntity>, ProfileRecordCipher) -> T,
-        ): T = read { project(database.profileRecordDao().catalogRecords(namespaces), cipher) }
+        ): T = read { project(database.profileRecordDao().list(namespaces), cipher) }
 
         suspend fun <T> write(block: (ProfileRows) -> T): T {
             initialize()
@@ -193,7 +193,7 @@ private class EncryptedProfileRecordAccess(
     ): ByteArray? = dao.get(namespace, id)?.let { cipher.open(namespace, id, it.payload) }
 
     override fun entries(namespace: String): Map<String, ByteArray> =
-        dao.list(namespace).associate { it.id to cipher.open(namespace, it.id, it.payload) }
+        dao.list(listOf(namespace)).associate { it.id to cipher.open(namespace, it.id, it.payload) }
 
     override fun keys(namespace: String): Set<String> = dao.keys(namespace).toSet()
 

@@ -5,7 +5,7 @@ import com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt
 
 /** Migration and consistent reads share the profile database and mutation authority. */
 interface ProfileMutationRecoveryAccess : PauseMutationPreparationSource {
-    suspend fun recover()
+    suspend fun recover() = readRecovered { Unit }
 
     suspend fun <T> readRecovered(block: suspend () -> T): T
 
