@@ -1,0 +1,40 @@
+use super::*;
+use std::time::Duration;
+
+#[test]
+fn stop_releases_reader_and_rejects_stale_handles() {
+    // SAFETY: The literal is a static C string.
+    let open = || unsafe { ripdpi_start(c"127.0.0.1".as_ptr(), 1080) };
+    let first = open();
+    assert_ne!(first, 0);
+    let (done, result) = mpsc::channel();
+    let reader = thread::spawn(move || {
+        let mut packet = [0; MTU];
+        // SAFETY: The reader owns all MTU initialized bytes for the call.
+        done.send(unsafe { ripdpi_read(first, packet.as_mut_ptr(), packet.len()) }).unwrap();
+    });
+    assert_eq!(result.recv_timeout(Duration::from_millis(50)), Err(mpsc::RecvTimeoutError::Timeout));
+    assert_eq!(ripdpi_stop(first), 0);
+    assert_eq!(result.recv_timeout(Duration::from_secs(2)), Ok(-1));
+    reader.join().unwrap();
+    let second = open();
+    assert_ne!(second, 0);
+    assert_ne!(second, first);
+    assert_eq!(ripdpi_stop(first), -1);
+    assert_eq!(ripdpi_stop(second), 0);
+}
+
+#[test]
+fn invalid_parameters_do_not_create_a_worker_or_access_buffers() {
+    // SAFETY: All addresses are NUL-terminated and the buffers live for each call.
+    unsafe {
+        assert_eq!(ripdpi_start(c"example.org".as_ptr(), 1080), 0);
+        assert_eq!(ripdpi_start(c"127.0.0.1".as_ptr(), 0), 0);
+        let id = ripdpi_start(c"127.0.0.1".as_ptr(), 1080);
+        assert_ne!(id, 0);
+        let mut buffer = [0; MTU + 1];
+        assert_eq!(ripdpi_write(id, buffer.as_ptr(), buffer.len()), -1);
+        assert_eq!(ripdpi_read(id, buffer.as_mut_ptr(), MTU - 1), -1);
+        assert_eq!(ripdpi_stop(id), 0);
+    }
+}

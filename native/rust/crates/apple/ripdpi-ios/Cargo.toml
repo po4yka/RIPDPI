@@ -1,0 +1,20 @@
+[package]
+name = "ripdpi-ios"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+
+[lints]
+workspace = true
+
+[dependencies]
+ripdpi-ffi-support = { workspace = true }
+ripdpi-packet-io = { workspace = true }
+ripdpi-tunnel-config = { workspace = true }
+ripdpi-tunnel-core = { workspace = true }
+tokio = { workspace = true, features = ["rt", "net", "time"] }
+tokio-util = { workspace = true, features = ["rt"] }

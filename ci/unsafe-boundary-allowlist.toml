@@ -684,3 +684,30 @@ preconditions = "The pointer is null or a value this library wrote to an `out_er
 enforcement = "`finish` is the only producer and always uses `CString::into_raw`, so both ends use the Rust global allocator; null returns early"
 owner = "host-ffi"
 review_date = "2027-06-17"
+
+[[entries]]
+file = "native/rust/crates/apple/ripdpi-ios/src/lib.rs"
+pattern = 'extern "C" fn'
+reason = "Swift calls the four packet tunnel entry points in include/ripdpi.h."
+preconditions = "The caller keeps strings and packet buffers valid for the blocking call. Only the registry owns the worker."
+enforcement = "All exports use ffi_boundary with unwind in ios-release. The registry retires the handle before cancellation and join."
+owner = "apple"
+review_date = "2027-06-17"
+
+[[entries]]
+file = "native/rust/crates/apple/ripdpi-ios/src/lib.rs"
+pattern = "CStr::from_ptr"
+reason = "Read the numeric IPv4 address from Swift."
+preconditions = "The caller supplies an immutable NUL-terminated string for the call."
+enforcement = "ripdpi_start rejects null and parses the address before the worker starts. No pointer escapes."
+owner = "apple"
+review_date = "2027-06-17"
+
+[[entries]]
+file = "native/rust/crates/apple/ripdpi-ios/src/lib.rs"
+pattern = "slice::from_raw_parts"
+reason = "Transfer one IP packet per blocking call."
+preconditions = "The caller owns initialized bytes for the call and grants exclusive access for output."
+enforcement = "The exports reject null and check the buffer size. PacketPipe copies the data before return."
+owner = "apple"
+review_date = "2027-06-17"

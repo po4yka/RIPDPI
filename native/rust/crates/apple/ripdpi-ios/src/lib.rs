@@ -1,0 +1,150 @@
+use std::ffi::{CStr, c_char};
+use std::io::{self, ErrorKind};
+use std::net::Ipv4Addr;
+use std::sync::{Arc, LazyLock, Mutex, mpsc};
+use std::thread::{self, JoinHandle};
+
+use ripdpi_ffi_support::{HandleRegistry, ffi_boundary};
+use ripdpi_packet_io::{PacketIo, PacketPipe};
+use ripdpi_tunnel_config::{Config, MiscConfig, Socks5Config, TunnelConfig};
+use ripdpi_tunnel_core::{Stats, run_packet_tunnel};
+use tokio::runtime::{Builder, Handle};
+use tokio_util::sync::CancellationToken;
+
+#[cfg(test)]
+mod tests;
+
+const MTU: usize = 1500;
+static TUNNELS: LazyLock<HandleRegistry<Tunnel>> = LazyLock::new(HandleRegistry::new);
+
+struct Tunnel {
+    pipe: PacketPipe,
+    runtime: Handle,
+    cancel: CancellationToken,
+    worker: Mutex<Option<JoinHandle<io::Result<()>>>>,
+}
+
+fn start(server: Ipv4Addr, port: u16) -> io::Result<Tunnel> {
+    if port == 0 || server.is_unspecified() || server.is_multicast() || server.is_broadcast() {
+        return Err(ErrorKind::InvalidInput.into());
+    }
+    let config = Config {
+        tunnel: TunnelConfig {
+            mtu: MTU as u32,
+            ipv4: Some("10.77.0.1/24".into()),
+            ipv6: Some("fd77::1/64".into()),
+            ..TunnelConfig::default()
+        },
+        socks5: Socks5Config {
+            port,
+            address: server.to_string(),
+            udp: Some("udp".into()),
+            unix_path: None,
+            udp_address: None,
+            pipeline: None,
+            username: None,
+            password: None,
+            mark: None,
+        },
+        mapdns: None,
+        split_dns_policy: None,
+        misc: MiscConfig { tcp_buffer_size: 32768, max_session_count: 128, ..MiscConfig::default() },
+    };
+    let (pipe, peer) = PacketPipe::pair(MTU, 64)?;
+    let cancel = CancellationToken::new();
+    let token = cancel.clone();
+    let (ready, started) = mpsc::channel();
+    let worker = thread::Builder::new().name("ripdpi-tunnel".into()).spawn(move || {
+        let runtime = Builder::new_current_thread().enable_all().build()?;
+        runtime.block_on(run_packet_tunnel(Arc::new(config), peer, token, Arc::new(Stats::default()), move || {
+            let _ = ready.send(Handle::current());
+        }))
+    })?;
+    let Ok(runtime) = started.recv() else {
+        let _ = worker.join();
+        return Err(ErrorKind::NotConnected.into());
+    };
+    Ok(Tunnel { pipe, runtime, cancel, worker: Mutex::new(Some(worker)) })
+}
+
+/// # Safety
+/// The caller must keep a non-null server string readable and NUL-terminated until return.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ripdpi_start(server: *const c_char, port: u16) -> u64 {
+    ffi_boundary(0, || {
+        if server.is_null() {
+            return 0;
+        }
+        // SAFETY: The caller supplies a live NUL-terminated string and we checked for null.
+        let server = unsafe { CStr::from_ptr(server) };
+        server
+            .to_str()
+            .ok()
+            .and_then(|ip| ip.parse().ok())
+            .and_then(|ip| start(ip, port).ok())
+            .map_or(0, |tunnel| TUNNELS.insert(tunnel))
+    })
+}
+
+/// # Safety
+/// The caller must grant exclusive access to capacity initialized bytes for this call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ripdpi_read(handle: u64, output: *mut u8, capacity: usize) -> i32 {
+    ffi_boundary(-1, || {
+        let Some(tunnel) = TUNNELS.get(handle) else { return -1 };
+        if output.is_null() || capacity < MTU {
+            return -1;
+        }
+        // SAFETY: The caller grants exclusive access to at least MTU initialized bytes, aligned for u8.
+        let packet = unsafe { std::slice::from_raw_parts_mut(output, MTU) };
+        loop {
+            match tunnel.pipe.try_recv(packet) {
+                Err(error) if error.kind() == ErrorKind::WouldBlock => {
+                    if tunnel.runtime.block_on(tunnel.pipe.readable()).is_err() {
+                        return -1;
+                    }
+                }
+                Ok(n) if n > 0 => return i32::try_from(n).unwrap_or(-1),
+                _ => return -1,
+            }
+        }
+    })
+}
+
+/// # Safety
+/// The caller must keep length bytes readable and unchanged until return.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ripdpi_write(handle: u64, packet: *const u8, length: usize) -> i32 {
+    ffi_boundary(-1, || {
+        let Some(tunnel) = TUNNELS.get(handle) else { return -1 };
+        if packet.is_null() || !(1..=MTU).contains(&length) {
+            return -1;
+        }
+        // SAFETY: The non-null input is readable for length bytes, aligned for u8 and borrowed only here.
+        let packet = unsafe { std::slice::from_raw_parts(packet, length) };
+        loop {
+            match tunnel.pipe.try_send(packet) {
+                Err(error) if error.kind() == ErrorKind::WouldBlock => {
+                    if tunnel.runtime.block_on(tunnel.pipe.writable()).is_err() {
+                        return -1;
+                    }
+                }
+                Ok(n) => return i32::try_from(n).unwrap_or(-1),
+                Err(_) => return -1,
+            }
+        }
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn ripdpi_stop(handle: u64) -> i32 {
+    ffi_boundary(-1, || {
+        let Some(tunnel) = TUNNELS.remove(handle) else { return -1 };
+        tunnel.cancel.cancel();
+        let worker = tunnel.worker.lock().unwrap_or_else(std::sync::PoisonError::into_inner).take();
+        match worker.map(JoinHandle::join) {
+            Some(Ok(Ok(()))) => 0,
+            _ => -1,
+        }
+    })
+}

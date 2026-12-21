@@ -1,0 +1,22 @@
+# iOS packet engine
+
+## Purpose
+
+Expose the packet tunnel to an iOS provider without a file descriptor or JNI.
+
+## Requirements
+
+### Requirement: IOS-ENGINE — Each handle owns an independent packet loop
+
+#### Scenario: Start and exchange IP packets
+
+- **WHEN** a caller passes a numeric IPv4 SOCKS5 address and a nonzero port to `ripdpi_start`
+- **THEN** the engine returns a nonzero handle only after the packet loop is ready. Failure returns zero. Readiness does not establish connectivity to the server.
+- **AND** `ripdpi_write` accepts one IP packet of up to 1500 bytes. `ripdpi_read` fills an exclusive initialized buffer of at least 1500 bytes with one packet. Both return the byte count or -1.
+- **AND** the caller keeps each buffer valid for the call and uses separate blocking queues for input and output. The engine retains no caller pointer.
+
+#### Scenario: Stop with pending input or output
+
+- **WHEN** the caller invokes `ripdpi_stop` from a separate queue
+- **THEN** the engine retires the handle, cancels the packet loop, wakes blocked calls and joins the worker. A successful stop returns zero. A failed stop or a stale handle returns -1.
+- **AND** later calls with the retired handle cannot affect a new session.

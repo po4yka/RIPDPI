@@ -14,7 +14,7 @@ def main() -> None:
     for target in IOS_TARGETS:
         args = [
             "--locked", "--manifest-path", str(WORKSPACE / "Cargo.toml"),
-            "--target", target, "-p", "ripdpi-tunnel-core", "--no-default-features",
+            "--target", target, "-p", "ripdpi-tunnel-core", "-p", "ripdpi-ios", "--no-default-features",
         ]
         forbidden = forbidden_links(dependencies(args), excluded)
         if forbidden:

@@ -28,6 +28,7 @@ members = [
     "crates/runtime/ripdpi-proxy-runtime",
     "crates/host/ripdpi-quality",
     "crates/ffi/ripdpi-ffi-support",
+    "crates/apple/ripdpi-ios",
     "crates/apple/ripdpi-ios-proof",
     "crates/host/ripdpi-owned-fetch",
     "crates/host/ripdpi-tunnel-session",
@@ -481,6 +482,11 @@ panic = "abort"
 strip = "symbols"
 codegen-units = 1
 
+[profile.ios-release]
+inherits = "release"
+panic = "unwind"
+strip = "debuginfo"
+
 [profile.bench]
 debug = false
 lto = "thin"
@@ -515,7 +521,7 @@ diagnostics = ["foundation", "dns", "dpi", "platform", "runtime"]
 ffi = []
 host = ["foundation", "dns", "protocols", "wireguard", "relay", "dpi", "platform", "runtime", "tunnel", "diagnostics", "ffi"]
 android = ["foundation", "dns", "protocols", "wireguard", "relay", "dpi", "platform", "runtime", "tunnel", "diagnostics", "host", "ffi"]
-apple = ["foundation", "protocols", "ffi"]
+apple = ["foundation", "protocols", "ffi", "tunnel"]
 helpers = ["foundation", "protocols", "platform"]
 dev = ["foundation", "dns", "protocols", "wireguard", "relay", "dpi", "platform", "runtime", "tunnel", "diagnostics", "host", "android", "helpers", "ffi", "apple"]
 

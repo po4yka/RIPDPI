@@ -171,3 +171,29 @@ type, so the conversion happens once here and inner code takes
 """
 owner = "host-ffi"
 review_date = "2027-06-17"
+
+[[entries]]
+file = "native/rust/crates/apple/ripdpi-ios/src/lib.rs"
+pattern = "from_raw_parts_mut"
+line = 99
+reason = "Write a packet into Swift Data."
+soundness_argument = """
+The caller grants exclusive access to a live initialized allocation for the call.
+The function rejects null and capacity below 1500. It borrows exactly 1500
+bytes with alignment 1, within isize::MAX. No borrow survives the call.
+"""
+owner = "apple"
+review_date = "2027-06-17"
+
+[[entries]]
+file = "native/rust/crates/apple/ripdpi-ios/src/lib.rs"
+pattern = "from_raw_parts"
+line = 124
+reason = "Accept one packet from Swift Data."
+soundness_argument = """
+The caller keeps a single initialized allocation readable and unchanged during
+the call. The function rejects null and lengths outside 1 through 1500. Byte
+alignment is 1 and the length fits isize. PacketPipe copies the payload.
+"""
+owner = "apple"
+review_date = "2027-06-17"

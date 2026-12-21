@@ -1,0 +1,22 @@
+#pragma once
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* Pass a NUL-terminated IPv4 address. Zero means startup failed. */
+uint64_t ripdpi_start(const char *server, uint16_t port);
+/* Use separate blocking queues. Keep buffers valid for the entire call.
+   Read requires exclusive access to at least 1500 initialized bytes.
+   Write accepts one IP packet up to 1500 bytes. Both return a byte count
+   or -1 on failure or closure. No pointer is retained. */
+int32_t ripdpi_read(uint64_t handle, uint8_t *output, size_t capacity);
+int32_t ripdpi_write(uint64_t handle, const uint8_t *packet, size_t length);
+/* Retire the handle, wake pending I/O and join the worker. Returns 0 or -1. */
+int32_t ripdpi_stop(uint64_t handle);
+
+#ifdef __cplusplus
+}
+#endif

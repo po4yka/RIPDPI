@@ -5755,6 +5755,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "ripdpi-ios"
+version = "0.1.0"
+dependencies = [
+ "ripdpi-ffi-support",
+ "ripdpi-packet-io",
+ "ripdpi-tunnel-config",
+ "ripdpi-tunnel-core",
+ "tokio",
+ "tokio-util",
+]
+
+[[package]]
 name = "ripdpi-ios-proof"
 version = "0.1.0"
 dependencies = [

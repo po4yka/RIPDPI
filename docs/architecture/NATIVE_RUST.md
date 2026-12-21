@@ -152,7 +152,7 @@ to a group. A crate changes group only when its directory moves.
 | `diagnostics` | Diagnostics contracts, probe lanes, the runner, and the monitor engine |
 | `ffi` | Shared handles, panic boundaries and native error payloads |
 | `host` | Session composition and services for the host application |
-| `apple` | The iOS static library, C header and Swift link test |
+| `apple` | The iOS packet engine, C headers and Swift link test |
 | `android` | The JNI adapters and the `cdylib` roots |
 | `helpers` | Helper executables that run as subprocesses |
 | `dev` | Test support, fixtures, benchmarks, and the desktop CLI |
@@ -175,7 +175,7 @@ The two manifests define the allowed edges in
 `[workspace.metadata.ripdpi.group-dependencies]`. Each row lists the groups
 that a crate in that group can use as direct production dependencies.
 
-The `apple` group can depend on `foundation`, `protocols` and `ffi`. The `ffi`
+The `apple` group can depend on `foundation`, `protocols`, `tunnel` and `ffi`. The `ffi`
 group has no production dependencies on other groups. Both `android` and
 `host` can use `ffi`. Only `dev` can depend on `apple`.
 See [ADR 0042](../adr/0042-apple-ffi-groups.md).
@@ -290,6 +290,15 @@ wait for shutdown. The host tests exercise packet exchange and restart with
 Arti's `tor-memquota` needs `sysinfo` 0.38.4, which does not compile for iOS,
 so `native/rust/network/vendor/sysinfo` carries that release with the upstream iOS fix.
 See [ADR 0039](../adr/0039-vendored-sysinfo-for-ios.md).
+
+### iOS packet engine
+
+`ripdpi-ios` links the tunnel without its privileged packet features. It owns
+one current-thread runtime per session. The Apple adapter and the tunnel
+exchange complete IP packets through a bounded `PacketPipe`. The
+[Apple contract](../specs/ios-packet-engine.md) defines the C entry points,
+buffer ownership and shutdown order. The `ios-release` Cargo profile inherits
+release optimization and enables panic containment at that boundary.
 
 ### iOS link and run proof
 

@@ -197,7 +197,7 @@ class GroupEdgeTests(unittest.TestCase):
             self.assertLessEqual(set(table[group]), network, group)
         self.assertEqual([group for group, row in table.items() if "dev" in row and group != "dev"], [])
         self.assertEqual(table["ffi"], [])
-        self.assertEqual(set(table["apple"]), {"foundation", "protocols", "ffi"})
+        self.assertEqual(set(table["apple"]), {"foundation", "protocols", "ffi", "tunnel"})
         self.assertEqual({group for group, row in table.items() if "apple" in row}, {"dev"})
         self.assertEqual({group for group, row in table.items() if "ffi" in row}, {"host", "android", "apple", "dev"})
 
