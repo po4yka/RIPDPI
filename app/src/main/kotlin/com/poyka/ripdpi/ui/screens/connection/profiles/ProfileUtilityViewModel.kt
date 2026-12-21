@@ -3,12 +3,12 @@ package com.poyka.ripdpi.ui.screens.connection.profiles
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
+import com.poyka.ripdpi.data.ProfileUtilityCatalog
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.profile.selector.SelectorSelectionStore
 import com.poyka.ripdpi.data.runtime.PauseIntentAuthority
 import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource
 import com.poyka.ripdpi.data.runtime.state.ProfileUtilityReference
-import com.poyka.ripdpi.data.store.ProfileUtilityCatalog
 import com.poyka.ripdpi.data.store.ProfileUtilityCatalogReader
 import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.service.platform.network.ConnectivityCheckProbeUrl
@@ -297,7 +297,7 @@ internal class ProfileUtilityViewModel
             data object Failed : CatalogObservation
 
             class Ready(
-                val catalog: com.poyka.ripdpi.data.store.ProfileUtilityCatalog,
+                val catalog: ProfileUtilityCatalog,
             ) : CatalogObservation
         }
 

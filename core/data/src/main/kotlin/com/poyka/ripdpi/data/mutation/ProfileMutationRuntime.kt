@@ -18,7 +18,7 @@ internal class ProfileMutationRuntime(
     val warpRevisions = WarpRuntimeMutationRevisions()
     val mutex = Mutex()
     val intentProjection = ProfileMutationIntentProjection()
-    val catalog = ProfileUtilityCatalogPublisher(database, pauseAuthority)
+    val catalog = ProfileUtilityCatalogPublisher(database, pauseAuthority, stores)
     val afterImageWriter = ProfileMutationAfterImageWriter(this)
     val standalone: StandaloneAwgMutationCoordinator = StandaloneAwgMutations(this)
     val subscriptionRefresh: SubscriptionRefreshMutationCoordinator = SubscriptionRefreshMutations(this)

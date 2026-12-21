@@ -3,6 +3,7 @@ package com.poyka.ripdpi.data.mutation
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ProfileMutationGenerationPublisher
 import com.poyka.ripdpi.data.ProfileMutationRecoveryAccess
+import com.poyka.ripdpi.data.ProfileUtilityCatalog
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupCatalog
 import com.poyka.ripdpi.data.RelayCredentialRecord
@@ -44,6 +45,7 @@ import com.poyka.ripdpi.data.secret.loadReplaceableCredential
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.xray.XrayProfile
 import com.poyka.ripdpi.proto.AppSettings
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -64,7 +66,9 @@ class ProfileMutationStores
         val profileSelection: ProfileSelectionStore,
         val groupCatalog: ProxyGroupCatalog,
         val selectorChoice: com.poyka.ripdpi.data.profile.selector.SelectorChoicePersistence,
-    )
+    ) {
+        internal val publishedCatalog = MutableStateFlow<ProfileUtilityCatalog?>(null)
+    }
 
 data class ExpectedRelayProfileState(
     val profile: RelayProfileRecord?,

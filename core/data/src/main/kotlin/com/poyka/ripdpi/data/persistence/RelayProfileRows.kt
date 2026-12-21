@@ -10,22 +10,14 @@ import java.security.GeneralSecurityException
 internal class RelayProfileRows(
     private val records: ProfileRecordAccess,
 ) {
-    fun load(profileId: String): RelayProfileRecord? =
-        records.read(Namespace, profileId)?.let {
-            migrateRelayProfileRecord(
-                RipDpiJson.decodeFromString(RelayProfileRecord.serializer(), it.decodeToString()),
-            ).record
-        }
+    fun load(profileId: String): RelayProfileRecord? = records.read(Namespace, profileId)?.let(::decode)
 
     fun list(): List<RelayProfileRecord> =
         records
             .entries(Namespace)
             .values
-            .map {
-                migrateRelayProfileRecord(
-                    RipDpiJson.decodeFromString(RelayProfileRecord.serializer(), it.decodeToString()),
-                ).record
-            }.sortedBy(RelayProfileRecord::id)
+            .map(::decode)
+            .sortedBy(RelayProfileRecord::id)
 
     fun save(profile: RelayProfileRecord) {
         val migrated = migrateRelayProfileRecord(profile).record
@@ -41,6 +33,11 @@ internal class RelayProfileRows(
     fun clearAll() = records.clear(Namespace)
 
     companion object {
+        fun decode(payload: ByteArray): RelayProfileRecord =
+            migrateRelayProfileRecord(
+                RipDpiJson.decodeFromString(RelayProfileRecord.serializer(), payload.decodeToString()),
+            ).record
+
         const val Namespace = "relay_profiles"
     }
 }

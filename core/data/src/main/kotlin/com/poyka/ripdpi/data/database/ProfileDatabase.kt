@@ -40,6 +40,11 @@ internal class ProfileDatabase
 
         suspend fun <T> read(block: (ProfileRows) -> T): T = write(block)
 
+        suspend fun <T> readCatalog(
+            namespaces: List<String>,
+            project: (List<ProfileRecordEntity>, ProfileRecordCipher) -> T,
+        ): T = read { project(database.profileRecordDao().catalogRecords(namespaces), cipher) }
+
         suspend fun <T> write(block: (ProfileRows) -> T): T {
             initialize()
             return withContext(Dispatchers.IO) {

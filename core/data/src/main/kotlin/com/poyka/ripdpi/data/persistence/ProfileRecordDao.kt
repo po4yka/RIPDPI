@@ -27,6 +27,9 @@ interface ProfileRecordDao {
     @Query(AwgProfileQuery)
     fun observeAwgProfiles(namespace: String): Flow<List<AwgProfileWithCredential>>
 
+    @Query("SELECT * FROM profile_records WHERE namespace IN (:namespaces) ORDER BY namespace, id")
+    fun catalogRecords(namespaces: List<String>): List<ProfileRecordEntity>
+
     @Query("SELECT * FROM profile_records WHERE namespace = :namespace AND id = :id")
     fun get(
         namespace: String,

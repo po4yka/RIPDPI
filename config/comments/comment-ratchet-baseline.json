@@ -1,5 +1,5 @@
 {
- "total": 44128,
+ "total": 44126,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 16,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -874,7 +874,7 @@
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/rules/RuleNetwork.kt": 1,
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/rules/RuleRepository.kt": 42,
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/rules/RuleTypeConverters.kt": 7,
-  "core/data/src/main/kotlin/com/poyka/ripdpi/data/store/ProfileUtilityCatalogReader.kt": 3,
+  "core/data/src/main/kotlin/com/poyka/ripdpi/data/store/ProfileUtilityCatalogReader.kt": 1,
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/store/awg/AwgMigrationTargets.kt": 2,
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/store/awg/AwgProfileRepository.kt": 76,
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/store/backup/BackupExportUseCase.kt": 34,

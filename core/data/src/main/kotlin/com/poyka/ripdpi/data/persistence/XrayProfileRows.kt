@@ -8,24 +8,13 @@ internal class XrayMetadataRows(
     private val records: ProfileRecordAccess,
 ) {
     fun load(profileId: String): XrayProfileMetadataRecord? =
-        records.read(Namespace, profileId)?.let {
-            runCatching { RipDpiJson.decodeFromString(XrayProfileMetadataRecord.serializer(), it.decodeToString()) }
-                .getOrNull()
-                ?.takeIf { record -> record.profileId == profileId }
-        }
+        records.read(Namespace, profileId)?.let { decode(profileId, it) }
 
     fun list(): List<XrayProfileMetadataRecord> =
         records
             .entries(Namespace)
-            .mapNotNull { (profileId, payload) ->
-                runCatching {
-                    RipDpiJson.decodeFromString(
-                        XrayProfileMetadataRecord.serializer(),
-                        payload.decodeToString(),
-                    )
-                }.getOrNull()
-                    ?.takeIf { it.profileId == profileId }
-            }.sortedBy(XrayProfileMetadataRecord::profileId)
+            .mapNotNull { (id, payload) -> decode(id, payload) }
+            .sortedBy(XrayProfileMetadataRecord::profileId)
 
     fun save(record: XrayProfileMetadataRecord) =
         records.write(
@@ -40,6 +29,15 @@ internal class XrayMetadataRows(
 
     companion object {
         const val Namespace = "xray_metadata"
+
+        fun decode(
+            profileId: String,
+            payload: ByteArray,
+        ): XrayProfileMetadataRecord? =
+            runCatching {
+                RipDpiJson.decodeFromString(XrayProfileMetadataRecord.serializer(), payload.decodeToString())
+            }.getOrNull()
+                ?.takeIf { it.profileId == profileId }
     }
 }
 
