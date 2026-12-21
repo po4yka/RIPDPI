@@ -570,7 +570,7 @@ class RustLintGateTest(unittest.TestCase):
         pin = tomllib.loads((ROOT / "native/rust/rust-toolchain.toml").read_text(encoding="utf-8"))["toolchain"]["channel"]
         with tempfile.TemporaryDirectory() as tmp:
             cargo = Path(tmp) / "cargo"
-            cargo.write_text('#!/bin/sh\necho "toolchain=$RUSTUP_TOOLCHAIN"\nexit 1\n')
+            cargo.write_text('#!/bin/sh\necho "toolchain=$RUSTUP_TOOLCHAIN" >&2\nexit 1\n')
             cargo.chmod(0o755)
             env = {k: v for k, v in os.environ.items() if k != "RUSTUP_TOOLCHAIN"}
             env["PATH"] = f"{tmp}{os.pathsep}{env['PATH']}"
@@ -579,7 +579,7 @@ class RustLintGateTest(unittest.TestCase):
             )
 
         self.assertEqual(run.returncode, 1)
-        self.assertIn(f"toolchain={pin}\n", run.stdout)
+        self.assertIn(f"toolchain={pin}\n", run.stderr)
 
 
 if __name__ == "__main__":
