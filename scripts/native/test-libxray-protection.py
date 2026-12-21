@@ -50,6 +50,8 @@ def main() -> None:
         for test in (repository / "scripts/tests/libxray").glob("*.go"):
             if test.name.startswith("socks_"):
                 target = xray_core / "proxy/socks" / ("managed_" + test.name)
+            elif test.name.startswith("vless_"):
+                target = xray_core / "proxy/vless/outbound" / ("managed_" + test.name)
             elif test.name.startswith("buf_"):
                 target = xray_core / "common/buf" / ("managed_" + test.name)
             elif test.name.startswith("pipe_"):
@@ -73,7 +75,8 @@ def main() -> None:
                            cwd=args.stun, env=environment, check=True, timeout=900)
         subprocess.run(
             ["go", "test", "-mod=mod", "-count=1", "-timeout=90s", "-run", "TestManaged", "-v",
-             ".", "./xray", "github.com/xtls/xray-core/proxy/socks"],
+             ".", "./xray", "github.com/xtls/xray-core/proxy/socks",
+             "github.com/xtls/xray-core/proxy/vless/outbound"],
             cwd=source, env=environment, check=True, timeout=900,
         )
         subprocess.run(

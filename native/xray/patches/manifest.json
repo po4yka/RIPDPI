@@ -6,7 +6,7 @@
   "xrayCoreModuleSum": "h1:p2uoadP+ulClbJ9dn+QioF2SfBqRly6VoKJosHqwcRo=",
   "patches": {
     "libxray-managed-runtime.patch": "3e3869b41b335d111c9a663ea8e8bb85e396b3a387829b4d171e79a1ece62c21",
-    "xray-core-protect-errors.patch": "e189cde10846f1f489b3e16a70b6993c4ef247af5c52f12ffc6bbcde98112e68",
+    "xray-core-protect-errors.patch": "9a88ef5c1d274565177c4b341487b605775dbf88b1d50c0a14a952a71247aeee",
     "stun-android-public-dialer.patch": "718ca9e3f157831ebba25eeb6368f4589fb9f6abb677e633fa31a0b42945ad7b"
   },
   "grpc": "1.85.0",

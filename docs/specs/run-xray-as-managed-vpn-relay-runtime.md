@@ -27,6 +27,12 @@ Startup MUST verify the configured local SOCKS5 listener before handing TUN traf
 
 Stop MUST bound the caller's wait independently of a blocking native call. A pending or failed stop MUST retain ownership, prohibit overlapping starts and never report Stopped or AlreadyStopped until cleanup is confirmed.
 
+#### Scenario: Stop during a VLESS connection retry
+
+- **WHEN** a managed session stops while VLESS waits to retry a failed connection
+- **THEN** cancellation ends the wait and prevents another attempt
+- **AND** the runtime confirms cleanup before it reports that the session stopped
+
 #### Scenario: Native stop hangs
 
 - **WHEN** native stop is blocked past the caller deadline

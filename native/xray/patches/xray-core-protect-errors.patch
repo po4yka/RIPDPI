@@ -589,3 +589,30 @@
 +			}
 +		}
 +		packetConn, err := lc.ListenPacket(ctx, network, srcAddr.String())
+--- a/common/retry/retry.go
++++ b/common/retry/retry.go
+@@ -3,0 +4 @@
++	"context"
+@@ -14,0 +16 @@
++	OnContext(context.Context, func() error) error
+@@ -23,0 +26,4 @@
++	return r.OnContext(context.Background(), method)
++}
++
++func (r *retryer) OnContext(ctx context.Context, method func() error) error {
+@@ -26,0 +33,3 @@
++		if err := ctx.Err(); err != nil {
++			return err
++		}
+@@ -36 +45,5 @@
+-		time.Sleep(time.Duration(delay) * time.Millisecond)
++		select {
++		case <-ctx.Done():
++			return ctx.Err()
++		case <-time.After(time.Duration(delay) * time.Millisecond):
++		}
+--- a/proxy/vless/outbound/outbound.go
++++ b/proxy/vless/outbound/outbound.go
+@@ -190 +190 @@
+-		if err := retry.ExponentialBackoff(5, 200).On(func() error {
++		if err := retry.ExponentialBackoff(5, 200).OnContext(ctx, func() error {
