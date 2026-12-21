@@ -3,7 +3,6 @@ package com.poyka.ripdpi.diagnostics.evidence.runtime
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.diagnostics.schema.DiagnosticsDurableStateEntity
 import com.poyka.ripdpi.data.diagnostics.schema.policy.BypassUsageSessionEntity
-import com.poyka.ripdpi.data.diagnostics.schema.policy.RememberedNetworkPolicyEntity
 import com.poyka.ripdpi.data.diagnostics.schema.telemetry.NativeSessionEventEntity
 import com.poyka.ripdpi.data.diagnostics.schema.telemetry.TelemetrySampleEntity
 import com.poyka.ripdpi.data.diagnostics.store.BypassUsageHistoryStore
@@ -158,10 +157,6 @@ internal class RuntimeTerminalOutbox(
     private suspend fun finalizeRememberedPolicy(pending: PendingTerminalSession) {
         val nextPhase = PendingTerminalPhase.SESSION_UPSERT
         val outcome = pending.policyOutcome
-        val policy = outcome?.let { reconstructPolicy(it, pending.finishedSession) }
-        if (outcome != null && policy == null) {
-            pending.policyEvidenceComplete = false
-        }
         if (!pending.policyApplied) {
             val policyCheckpoint = pending.toMarker(PendingTerminalPhase.POLICY_FINALIZATION, policyApplied = true)
             reconcileCheckpoint(
@@ -169,7 +164,7 @@ internal class RuntimeTerminalOutbox(
                 intendedMarker = policyCheckpoint,
                 checkpointSucceeded =
                     outboxStore.checkpointTerminalPolicy(
-                        policyId = policy?.id,
+                        policyId = outcome?.policyId,
                         update = { current -> outcome?.applyTo(current, pending.finishedSession.strategyJson) },
                         expectedMarker = pending.currentMarker,
                         replacementMarker = policyCheckpoint,
@@ -180,7 +175,14 @@ internal class RuntimeTerminalOutbox(
             rememberedPolicySessionTracker.clear()
             return
         }
-        rememberedPolicySessionTracker.publishTerminalOutcome(pending.policyOutcome, policy)
+        val policy =
+            outcome?.let { result ->
+                policyRecordStore.getRememberedNetworkPolicyById(result.policyId)?.takeIf(result::matches)
+            }
+        if (outcome != null && policy == null) {
+            pending.policyEvidenceComplete = false
+        }
+        rememberedPolicySessionTracker.publishTerminalOutcome(outcome, policy)
         val replacement = pending.toMarker(nextPhase)
         reconcileCheckpoint(
             pending = pending,
@@ -193,14 +195,6 @@ internal class RuntimeTerminalOutbox(
         )
         rememberedPolicySessionTracker.clear()
     }
-
-    private suspend fun reconstructPolicy(
-        outcome: RememberedPolicyTerminalOutcome,
-        finishedSession: BypassUsageSessionEntity,
-    ): RememberedNetworkPolicyEntity? =
-        policyRecordStore
-            .getRememberedNetworkPolicyById(outcome.policyId)
-            ?.let { current -> outcome.applyTo(current, finishedSession.strategyJson) }
 
     private suspend fun persistFinishedSession(pending: PendingTerminalSession) {
         val nextPhase = PendingTerminalPhase.ROOT_CAUSE_ASSESSMENT

@@ -210,6 +210,47 @@ class PolicyHandoverEventStoreTest {
         }
 
     @Test
+    fun `acknowledgement and quarantine clear a reference after its policy is replaced`() =
+        runTest {
+            val sessionId = "bc7d6c11-8660-40a3-b89d-cad7cb4c99e1"
+            val dependencyKey = "runtime_terminal_policy:$sessionId"
+            for (acknowledge in listOf(true, false)) {
+                val fixture = dependencyFixture(sessionId, dependencyKey)
+                fixture.policies.deleteRememberedNetworkPolicy(fixture.policyId)
+                val replacement = rememberedPolicy(fixture.event.currentFingerprintHash)
+                val replacementId = fixture.policies.upsertRememberedNetworkPolicy(replacement)
+
+                if (acknowledge) {
+                    fixture.store.acknowledge(fixture.event.deliveryId)
+                } else {
+                    assertFalse(fixture.store.isPending(fixture.event.deliveryId))
+                }
+
+                assertNull(fixture.durableState.getDurableState(fixture.persisted.key))
+                assertNull(fixture.durableState.getDurableState(dependencyKey))
+                assertNotNull(fixture.policies.getRememberedNetworkPolicyById(replacementId))
+            }
+        }
+
+    @Test
+    fun `invalid policy references survive acknowledgement after policy deletion`() =
+        runTest {
+            val sessionId = "fd91d808-d590-4cc0-9ce3-55d12318fc19"
+            val dependencyKey = "runtime_terminal_policy:$sessionId"
+            for (value in listOf("0", "-1", "bad", "01", "+1")) {
+                val fixture = dependencyFixture(sessionId, dependencyKey)
+                fixture.policies.deleteRememberedNetworkPolicy(fixture.policyId)
+                val invalid = DiagnosticsDurableStateEntity(dependencyKey, value, 10L)
+                fixture.durableState.upsertDurableState(invalid)
+
+                fixture.store.acknowledge(fixture.event.deliveryId)
+
+                assertNull(fixture.durableState.getDurableState(fixture.persisted.key))
+                assertEquals(invalid, fixture.durableState.getDurableState(dependencyKey))
+            }
+        }
+
+    @Test
     fun `dependency delivery is quarantined when policy reference is missing or embeds fingerprint`() =
         runTest {
             val durableState = HandoverDurableStateStore()
@@ -292,6 +333,7 @@ class PolicyHandoverEventStoreTest {
             val mutations =
                 listOf<(String) -> String>(
                     { value -> value.replace("\"schemaVersion\":3", "\"schemaVersion\":99") },
+                    { value -> value.replace("\"schemaVersion\":3,", "") },
                     { value ->
                         value.replace(
                             policyHandoverDeliveryId("runtime-terminal:$sessionId"),
@@ -355,6 +397,7 @@ private suspend fun dependencyFixture(
         event = event,
         persisted = requireNotNull(durableState.states["policy_handover_delivery:${event.deliveryId}"]),
         policyId = policyId,
+        policies = policies,
     )
 }
 
@@ -364,6 +407,7 @@ private data class HandoverDependencyFixture(
     val event: PolicyHandoverEvent,
     val persisted: DiagnosticsDurableStateEntity,
     val policyId: Long,
+    val policies: HandoverRememberedPolicyStore,
 )
 
 private fun eventStore(

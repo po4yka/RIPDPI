@@ -154,12 +154,7 @@ class DefaultRememberedNetworkPolicyStore
             transform: (RememberedNetworkPolicyEntity) -> RememberedNetworkPolicyEntity,
         ): RememberedNetworkPolicyEntity =
             writeLock.withLock {
-                val current =
-                    if (policy.id > 0L) {
-                        recordStore.getRememberedNetworkPolicyById(policy.id)
-                    } else {
-                        recordStore.getRememberedNetworkPolicy(policy.fingerprintHash, policy.mode)
-                    }
+                val current = recordStore.getRememberedNetworkPolicyById(policy.id)
                 if (current == null) policy else persist(transform(current))
             }
 
@@ -173,7 +168,6 @@ class DefaultRememberedNetworkPolicyStore
             val base =
                 if (existing == null || contentChanged) {
                     RememberedNetworkPolicyEntity(
-                        id = existing?.id ?: 0L,
                         fingerprintHash = policy.fingerprintHash,
                         mode = policy.mode,
                         summaryJson = json.encodeToString(NetworkFingerprintSummary.serializer(), policy.summary),
@@ -200,7 +194,6 @@ class DefaultRememberedNetworkPolicyStore
                         consecutiveFailureCount = 0,
                         firstObservedAt = validatedAt,
                         lastValidatedAt = validatedAt,
-                        lastAppliedAt = existing?.lastAppliedAt,
                         suppressedUntil = null,
                         updatedAt = validatedAt,
                     )

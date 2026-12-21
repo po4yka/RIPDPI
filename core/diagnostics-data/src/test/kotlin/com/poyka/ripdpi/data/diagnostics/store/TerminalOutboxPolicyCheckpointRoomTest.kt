@@ -3,6 +3,8 @@ package com.poyka.ripdpi.data.diagnostics.store
 import com.poyka.ripdpi.data.diagnostics.schema.DiagnosticsDurableStateEntity
 import com.poyka.ripdpi.data.diagnostics.schema.policy.BypassUsageSessionEntity
 import com.poyka.ripdpi.data.diagnostics.schema.policy.RememberedNetworkPolicyEntity
+import com.poyka.ripdpi.data.network.NetworkFingerprintSummary
+import com.poyka.ripdpi.data.network.RememberedNetworkPolicyJson
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusObserved
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyStatusValidated
@@ -24,6 +26,53 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class TerminalOutboxPolicyCheckpointRoomTest : DiagnosticsRoomStoreTestBase() {
+    @Test
+    fun `replacement ignores late session writes and replay even when both versions have the same timestamp`() =
+        runTest {
+            val records = RoomRememberedNetworkPolicyRecordStore(dao, clock)
+            val policies = DefaultRememberedNetworkPolicyStore(records, clock)
+            val outbox = RoomDiagnosticsTerminalOutboxStore(db, dao)
+            val source = RememberedNetworkPolicySource.MANUAL_SESSION
+            val first =
+                RememberedNetworkPolicyJson(
+                    fingerprintHash = "same-network",
+                    mode = "vpn",
+                    summary =
+                        NetworkFingerprintSummary(
+                            transport = "wifi",
+                            networkState = "validated",
+                            identityKind = "wifi",
+                            privateDnsMode = "system",
+                            dnsServerCount = 1,
+                        ),
+                    proxyConfigJson = "{}",
+                )
+            val original = policies.rememberValidatedPolicy(first, source, validatedAt = 10L)
+            val applied = policies.recordApplied(original, appliedAt = 10L)
+            val marker = outboxMarker("old-session")
+            outbox.beginTerminalOutbox(finishedSession("old-session"), marker, policyDependency = null)
+            val changed = first.copy(proxyConfigJson = """{"socks5Port":1080}""")
+            val replacement = policies.rememberValidatedPolicy(changed, source, validatedAt = 10L)
+
+            policies.recordApplied(applied, appliedAt = 20L)
+            policies.recordFailure(applied, failedAt = 30L)
+            assertTrue(
+                outbox.checkpointTerminalPolicy(
+                    policyId = applied.id,
+                    update = { current -> current.copy(strategySignatureJson = "old-signature") },
+                    expectedMarker = marker,
+                    replacementMarker = marker.copy(value = "session-upsert"),
+                ),
+            )
+
+            assertEquals(replacement, dao.getRememberedNetworkPolicy(first.fingerprintHash, first.mode))
+            assertNull(replacement.lastAppliedAt)
+            assertNull(dao.getRememberedNetworkPolicyById(applied.id))
+            val revalidated = policies.rememberValidatedPolicy(changed, source, validatedAt = 40L)
+            assertEquals(replacement.id, revalidated.id)
+            assertEquals(2, revalidated.successCount)
+        }
+
     @Test
     fun `terminal outbox does not restore a remembered policy deleted before the checkpoint`() =
         runTest {

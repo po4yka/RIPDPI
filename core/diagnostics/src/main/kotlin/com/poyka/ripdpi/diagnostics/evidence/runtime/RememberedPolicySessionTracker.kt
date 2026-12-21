@@ -117,7 +117,7 @@ class RememberedPolicySessionTracker
             policy: RememberedNetworkPolicyEntity?,
         ) {
             val failureHandover = outcome?.failureHandover ?: return
-            val resolvedPolicy = policy?.takeIf { it.id == outcome.policyId && it.mode == outcome.mode } ?: return
+            val resolvedPolicy = policy?.takeIf(outcome::matches) ?: return
             policyHandoverEventStore.publish(
                 PolicyHandoverEvent(
                     deliveryId = failureHandover.deliveryId,
@@ -145,7 +145,8 @@ class RememberedPolicySessionTracker
             val mode: Mode,
         ) {
             fun matches(policy: ActiveConnectionPolicy): Boolean =
-                fingerprintHash == policy.fingerprintHash &&
+                entity.id == policy.matchedPolicy?.id &&
+                    fingerprintHash == policy.fingerprintHash &&
                     policySignature == policy.policySignature
 
             fun toFailureHandover(
@@ -174,12 +175,14 @@ internal data class RememberedPolicyTerminalOutcome(
     val updatedAt: Long,
     val failureHandover: RememberedPolicyFailureHandover? = null,
 ) {
+    fun matches(policy: RememberedNetworkPolicyEntity): Boolean = policy.id == policyId && policy.mode == mode
+
     fun applyTo(
         current: RememberedNetworkPolicyEntity,
         strategySignatureJson: String,
     ): RememberedNetworkPolicyEntity? =
         when {
-            current.mode != mode -> {
+            !matches(current) -> {
                 null
             }
 

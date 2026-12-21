@@ -81,21 +81,7 @@ class DefaultPolicyHandoverEventStore
             }
 
         override suspend fun acknowledge(deliveryId: String) {
-            val key = deliveryKey(deliveryId)
-            val current = durableStateStore.getDurableState(key)
-            if (current != null) {
-                val dependency = validatedDependencyForRemoval(current)
-                if (dependency != null) {
-                    durableStateStore.clearDurableStateAndDependencyIfCurrent(
-                        key = key,
-                        expectedValue = current.value,
-                        dependencyKey = dependency.key,
-                        expectedDependencyValue = dependency.value,
-                    )
-                } else {
-                    durableStateStore.clearDurableStateIfCurrent(key, current.value)
-                }
-            }
+            durableStateStore.getDurableState(deliveryKey(deliveryId))?.let { clearDelivery(it) }
         }
 
         override suspend fun isPending(deliveryId: String): Boolean {
@@ -121,6 +107,7 @@ class DefaultPolicyHandoverEventStore
                 }
             }
             return PolicyHandoverDeliveryEnvelope(
+                schemaVersion = PolicyHandoverDeliverySchemaVersion,
                 deliveryId = event.deliveryId,
                 mode = event.mode,
                 previousFingerprintHash = event.previousFingerprintHash.takeIf { dependencyKey == null },
@@ -191,7 +178,7 @@ class DefaultPolicyHandoverEventStore
         ): RememberedNetworkPolicyEntity? {
             val policyId =
                 policyDependencySessionId(dependencyKey)
-                    ?.let { durableStateStore.getDurableState(dependencyKey)?.value?.toLongOrNull() }
+                    ?.let { durableStateStore.getDurableState(dependencyKey)?.policyRevisionId() }
             val policy =
                 if (policyId != null) {
                     rememberedPolicyRecordStore.getRememberedNetworkPolicyById(policyId)
@@ -221,10 +208,10 @@ class DefaultPolicyHandoverEventStore
         ): DiagnosticsDurableStateEntity? {
             val envelope = decodeCurrentEnvelope(state.value)
             return envelope?.validatedDependencyKey(state.key)?.let { dependencyKey ->
-                val dependency = durableStateStore.getDurableState(dependencyKey)
-                val policyId = dependency?.value?.toLongOrNull()
-                val policy = policyId?.let { rememberedPolicyRecordStore.getRememberedNetworkPolicyById(it) }
-                dependency?.takeIf { policy?.mode == envelope.mode.preferenceValue }
+                val dependency = durableStateStore.getDurableState(dependencyKey) ?: return@let null
+                val policyId = dependency.policyRevisionId() ?: return@let null
+                val policy = rememberedPolicyRecordStore.getRememberedNetworkPolicyById(policyId)
+                dependency.takeIf { policy == null || policy.mode == envelope.mode.preferenceValue }
             }
         }
 
@@ -271,6 +258,9 @@ abstract class PolicyHandoverEventStoreModule {
 
 private fun deliveryKey(deliveryId: String): String = "$PolicyHandoverDeliveryDurableStatePrefix$deliveryId"
 
+private fun DiagnosticsDurableStateEntity.policyRevisionId(): Long? =
+    value.toLongOrNull()?.takeIf { it > 0L && it.toString() == value }
+
 private fun PolicyHandoverDeliveryEnvelope.validatedDependencyKey(stateKey: String): String? {
     val dependencyKey = rememberedPolicyDependencyKey
     val sessionId = dependencyKey?.let(::policyDependencySessionId)
@@ -295,7 +285,7 @@ private fun policyDependencySessionId(dependencyKey: String): String? {
 
 @Serializable
 private data class PolicyHandoverDeliveryEnvelope(
-    val schemaVersion: Int = PolicyHandoverDeliverySchemaVersion,
+    val schemaVersion: Int,
     val deliveryId: String,
     val mode: com.poyka.ripdpi.data.status.Mode,
     val previousFingerprintHash: String? = null,

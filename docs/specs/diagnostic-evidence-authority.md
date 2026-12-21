@@ -15,6 +15,24 @@ The learner MUST accept a proxy observation only while its producing runtime and
 - **WHEN** a proxy reads an observation from its queue and the physical network changes before learning
 - **THEN** the result does not change remembered direct-path policy
 
+### Requirement: REQ-DGN-POLICY-REVISION — Bind session results to the applied policy
+
+The app MUST assign a new row ID when a remembered policy changes for the same network and mode. Validation of identical content MUST keep the ID, add one success and retain the total failure count.
+
+#### Scenario: A policy changes before a result arrives
+
+- **GIVEN** a session used policy A and the app saved policy B for the same network and mode
+- **WHEN** a late write or a replay delivers a result from A
+- **THEN** B keeps its own counters, strategy signature and application time
+- **AND** the app completes the terminal record with incomplete policy evidence and emits no failure handover for A
+
+#### Scenario: A policy changes after publication
+
+- **GIVEN** a pending handover references a policy revision that the app has since replaced
+- **WHEN** the app acknowledges or discards that handover
+- **THEN** the app removes the delivery and its verified dependency together
+- **AND** an invalid delivery or policy ID cannot authorize removal of the dependency
+
 ### Requirement: REQ-DGN-1795238144093160-002 — A revoked VPN route cannot authorize a diagnosis
 
 The app MUST retain measured facts from an in-path run with a revoked VPN route and mark route-dependent conclusions as inconclusive.
