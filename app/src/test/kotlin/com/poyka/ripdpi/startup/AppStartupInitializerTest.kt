@@ -972,7 +972,6 @@ private fun createInitializer(
 ): AppStartupInitializer =
     AppStartupInitializer(
         context = application,
-        settingsRepository = NoOpAppSettingsRepository,
         startupDataRecovery =
             StartupDataRecovery(compatibilityResetter, startupOverrides.profileMutations, proxyGroupRepository),
         diagnosticsBootstrapperProvider = constantProvider(diagnosticsBootstrapper),
@@ -984,6 +983,7 @@ private fun createInitializer(
         bootSessionRecorder = bootSessionRecorder,
         startupDiagnosticsProbes =
             StartupDiagnosticsProbes(
+                settingsRepository = NoOpAppSettingsRepository,
                 detectionObservationStarter = detectionObservationStarter,
                 lastExitInspector = lastExitInspector,
                 memoryProfilingRegistrar = memoryProfilingRegistrar,

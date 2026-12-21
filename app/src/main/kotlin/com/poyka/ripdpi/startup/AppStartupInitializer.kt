@@ -4,7 +4,6 @@ import android.content.Context
 import android.database.SQLException
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.backup.ResetEventName
-import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.runtime.ApplicationScope
 import com.poyka.ripdpi.diagnostics.DiagnosticsBootstrapper
@@ -64,7 +63,6 @@ class AppStartupInitializer
     constructor(
         @param:ApplicationContext private val context: Context,
         private val startupDataRecovery: StartupDataRecovery,
-        private val settingsRepository: AppSettingsRepository,
         private val diagnosticsBootstrapperProvider: Provider<DiagnosticsBootstrapper>,
         private val strategyPackService: StrategyPackService,
         private val dnsPathPreferenceInvalidator: DnsPathPreferenceInvalidator,
@@ -178,7 +176,7 @@ class AppStartupInitializer
                     log.w(error) { "Diagnostics retention worker failed to enqueue" }
                 }
             applicationScope.launch {
-                retentionChanges(settingsRepository.settings)
+                retentionChanges(startupDiagnosticsProbes.settingsRepository.settings)
                     .catch { error -> log.w(error) { "Could not observe diagnostics retention" } }
                     .collect {
                         runCatching { DiagnosticsRetentionWorker.enqueueForSettingsChange(context) }
