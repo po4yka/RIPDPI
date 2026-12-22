@@ -30,9 +30,6 @@ tests read. They are listed here by purpose:
 | `ripdpi-bundle.health-expired.json` | Bundle whose endpoint health is expired at its `_evaluated_at` clock; the client must treat every endpoint as unknown |
 | `ripdpi-bundle.payload-failover.json` | Deterministic deployer output for the explicit payload-failover policy |
 | `client-import-bundle.golden.json` | Client-owned, secret-free bundle with every importable server kind (REALITY with Vision, xHTTP over TLS with mode `auto`, Hysteria2, AmneziaWG with `private_key_placeholder`, selector, urltest); each server must pass native validation. The deployer may copy it; it is not pinned in the vendored manifest |
-| `cascade-asn-attestation.schema.json` | Schema: RU cascade candidate ASN attestation |
-| `cascade-leg-health.schema.json` | Schema: cascade ingress-to-egress leg health evidence |
-| `cascade-leg-probe-config.schema.json` | Schema: operator-side authenticated cascade leg probe configuration |
 | `network-exposure-artifact.schema.json` | Schema: network exposure artifact |
 | `network-exposure-policy.schema.json` | Schema: network exposure policy |
 | `hoster-asn-tiers.json` | Data: hoster ASN placement tiers (`avoid` or `unmeasured`) with the observation behind each entry |
@@ -46,7 +43,6 @@ tests read. They are listed here by purpose:
 | `probe-matrix-report.schema.json` | Schema: probe matrix report |
 | `probe-matrix-target.schema.json` | Schema: secret-bearing probe matrix target profile |
 | `protocol-liveness.schema.json` | Schema: protocol liveness sentinel policy |
-| `real-vps-awg-nat-evidence.schema.json` | Schema: real VPS AmneziaWG NAT evidence (v4) |
 | `snell-refinement-result.schema.json` | Schema: Snell refinement result |
 | `negative/` | Invalid bundle (`neg-*`) and field-report (`report-*`) documents that the schemas must reject (see `negative/README.md`) |
 
