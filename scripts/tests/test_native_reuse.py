@@ -47,14 +47,19 @@ class NativeReuseTest(unittest.TestCase):
 
     def test_only_native_inputs_change_the_digest(self) -> None:
         everything = set(native_reuse.JOB_PATHS)
-        rust = everything - {"xray-native"}
+        ios = {"rust-ios-network-check", "rust-ios-check"}
+        android = everything - ios
+        rust = android - {"xray-native"}
         self.assertEqual(set(), self.changed_by("app/Main.kt", "two"))
         self.assertEqual(
             set(), self.changed_by("gradle/libs.versions.toml", f'[versions]\ncoil = "2"\n{PINS}')
         )
         self.assertEqual(rust, self.changed_by("native/rust/lib.rs", "two"))
         self.assertEqual({"xray-native"} | rust, self.changed_by("native/xray/input", "two"))
-        self.assertEqual(everything, self.changed_by("gradle.properties", "two"))
+        self.assertEqual(rust | ios, self.changed_by("native/rust/network/input", "two"))
+        self.assertEqual(rust | {"rust-ios-check"}, self.changed_by("native/rust/crates/apple/input", "two"))
+        self.assertEqual({"rust-ios-check"}, self.changed_by("apple/input", "two"))
+        self.assertEqual(android, self.changed_by("gradle.properties", "two"))
         self.assertEqual(
             everything,
             self.changed_by("gradle/libs.versions.toml", f'[versions]\ncoil = "2"\n{PINS.replace("1", "2")}'),

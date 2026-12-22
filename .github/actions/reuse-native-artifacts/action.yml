@@ -11,7 +11,8 @@ inputs:
     default: all
   downloads:
     description: Space-separated ARTIFACT=DIRECTORY pairs to restore
-    required: true
+    required: false
+    default: ""
 
 outputs:
   hit:
@@ -37,5 +38,5 @@ runs:
         set -euo pipefail
         arguments=()
         for download in $DOWNLOADS; do arguments+=(--download "$download"); done
-        python3 scripts/ci/native_reuse.py "$JOB" --variant "$VARIANT" "${arguments[@]}"
+        python3 scripts/ci/native_reuse.py "$JOB" --variant "$VARIANT" ${arguments[@]+"${arguments[@]}"}
         printf '%s\n' "$JOB $VARIANT" > "$RUNNER_TEMP/native-inputs.txt"

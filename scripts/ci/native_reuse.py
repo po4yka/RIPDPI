@@ -3,6 +3,7 @@
 A producer job uploads a small marker artifact named after the digest of its
 inputs. A pull request that has the same digest downloads the artifacts of that
 earlier run and skips the build. Pushes to main always build from source.
+The iOS checks have no artifacts to restore: their marker proves a passed check.
 
 Runs on main and on the same branch are trusted. A person with write access can
 forge a marker on their own branch, but cannot make main or a release use it.
@@ -54,11 +55,33 @@ XRAY_PATHS = (
     "native/xray",
     "scripts/tests/test_libxray_artifacts.py",
 )
+IOS_NETWORK_PATHS = (
+    ".gitmodules",
+    "gradle/library-sources.json",
+    "native/rust/network",
+    "scripts/ci/library_sources.py",
+    "scripts/ci/native_reuse.py",
+)
+IOS_PATHS = (
+    "apple",
+    "native/rust/.cargo",
+    "native/rust/Cargo.lock",
+    "native/rust/Cargo.toml",
+    "native/rust/crates/apple",
+    "native/rust/network",
+    "native/rust/rust-toolchain.toml",
+    "scripts/ci/cargo-guarded.sh",
+    "scripts/ci/check_ios_tunnel.py",
+    "scripts/ci/native_reuse.py",
+    "scripts/native",
+)
 JOB_PATHS = {
     "rust-native-packaging": RUST_PATHS,
     "rust-native-x86_64": RUST_PATHS,
     "pluggable-transport-assets": RUST_PATHS,
     "xray-native": XRAY_PATHS,
+    "rust-ios-network-check": IOS_NETWORK_PATHS,
+    "rust-ios-check": IOS_PATHS,
 }
 CATALOG_PINS = (
     "agp",
@@ -128,7 +151,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("job", choices=JOB_PATHS)
     parser.add_argument("--variant", default="all")
-    parser.add_argument("--download", action="append", required=True, metavar="ARTIFACT=DIRECTORY")
+    parser.add_argument("--download", action="append", default=[], metavar="ARTIFACT=DIRECTORY")
     args = parser.parse_args()
     downloads = [(name, Path(path)) for name, path in (item.split("=", 1) for item in args.download)]
     digest = input_digest(args.job, args.variant)

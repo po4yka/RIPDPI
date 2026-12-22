@@ -1930,62 +1930,179 @@ jobs:
         with:
           artifact-name: build-observability-rust-cross-check
 
+  rust-ios-reuse:
+    needs: change-routing
+    if: >-
+      !cancelled() &&
+      needs.change-routing.result == 'success' &&
+      github.event_name != 'schedule' &&
+      (needs.change-routing.outputs.run_full_ci == 'true' || needs.change-routing.outputs.run_rust_native_ci == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      aarch64-apple-ios: ${{ steps.device.outputs.hit }}
+      aarch64-apple-ios-marker: ${{ steps.device.outputs.marker }}
+      aarch64-apple-ios-sim: ${{ steps.simulator.outputs.hit }}
+      aarch64-apple-ios-sim-marker: ${{ steps.simulator.outputs.marker }}
+      package: ${{ steps.package.outputs.hit }}
+      package-marker: ${{ steps.package.outputs.marker }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/reuse-native-artifacts
+        id: device
+        with:
+          job: rust-ios-network-check
+          variant: aarch64-apple-ios
+
+      - uses: ./.github/actions/reuse-native-artifacts
+        id: simulator
+        with:
+          job: rust-ios-network-check
+          variant: aarch64-apple-ios-sim
+
+      - uses: ./.github/actions/reuse-native-artifacts
+        id: package
+        with:
+          job: rust-ios-check
+
   # The listed network crates compile C code (ring, aws-lc-sys, boring-sys)
   # for the iOS target, which needs the Apple SDK, so this job runs on macOS.
-  rust-ios-check:
-    needs: [change-routing, ci-preflight]
+  rust-ios-network-check:
+    needs: [change-routing, ci-preflight, rust-ios-reuse]
     if: >-
       !cancelled() &&
       needs.ci-preflight.result == 'success' &&
+      needs.rust-ios-reuse.result == 'success' &&
       github.event_name != 'schedule' &&
       (needs.change-routing.outputs.run_full_ci == 'true' || needs.change-routing.outputs.run_rust_native_ci == 'true')
-    runs-on: macos-15
-    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [aarch64-apple-ios, aarch64-apple-ios-sim]
+    # A check with known inputs does not wait for a macOS runner.
+    runs-on: ${{ needs.rust-ios-reuse.outputs[matrix.target] == 'true' && 'ubuntu-24.04' || 'macos-15' }}
+    timeout-minutes: 60
+    env:
+      REUSED: ${{ needs.rust-ios-reuse.outputs[matrix.target] }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.REUSED != 'true'
         with:
           submodules: true
 
       # Keep in sync with native/rust/rust-toolchain.toml
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        if: env.REUSED != 'true'
         with:
           toolchain: "1.100.0"
-          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+          targets: ${{ matrix.target }}
 
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: env.REUSED != 'true'
         with:
-          workspaces: |
-            native/rust -> target
-            native/rust/network -> target
+          workspaces: native/rust/network -> target
           cache-on-failure: true
-          shared-key: rust-ios-check
+          shared-key: rust-ios-network-check-${{ matrix.target }}
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Check the network workspace outside the application checkout
+        if: env.REUSED != 'true'
+        env:
+          TARGET: ${{ matrix.target }}
         run: |
           export CARGO_TARGET_DIR="$PWD/native/rust/network/target"
           network="$RUNNER_TEMP/network"
           python3 scripts/ci/library_sources.py checkout network "$network"
           cd "$network"
           python3 test_workspace.py
-          python3 check_ios_crates.py
+          python3 -c 'import os, check_ios_crates as check; check.IOS_TARGETS = (os.environ["TARGET"],); raise SystemExit(check.main())'
+
+      - name: Record the inputs of this check
+        if: env.REUSED != 'true'
+        run: echo "$GITHUB_JOB" > "$RUNNER_TEMP/native-inputs.txt"
+
+      # Uploaded last, so a marker proves that every step above passed.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: env.REUSED != 'true'
+        with:
+          name: ${{ needs.rust-ios-reuse.outputs[format('{0}-marker', matrix.target)] }}
+          path: ${{ runner.temp }}/native-inputs.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  rust-ios-check:
+    needs: [change-routing, ci-preflight, rust-ios-reuse]
+    if: >-
+      !cancelled() &&
+      needs.ci-preflight.result == 'success' &&
+      needs.rust-ios-reuse.result == 'success' &&
+      github.event_name != 'schedule' &&
+      (needs.change-routing.outputs.run_full_ci == 'true' || needs.change-routing.outputs.run_rust_native_ci == 'true')
+    # A check with known inputs does not wait for a macOS runner.
+    runs-on: ${{ needs.rust-ios-reuse.outputs.package == 'true' && 'ubuntu-24.04' || 'macos-15' }}
+    timeout-minutes: 60
+    env:
+      REUSED: ${{ needs.rust-ios-reuse.outputs.package }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.REUSED != 'true'
+        with:
+          submodules: true
+
+      # Keep in sync with native/rust/rust-toolchain.toml
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        if: env.REUSED != 'true'
+        with:
+          toolchain: "1.100.0"
+          targets: aarch64-apple-ios,aarch64-apple-ios-sim
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: env.REUSED != 'true'
+        with:
+          workspaces: native/rust -> target
+          cache-on-failure: true
+          shared-key: rust-ios-check
+          save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Check the tunnel without platform privileges for device and simulator
+        if: env.REUSED != 'true'
         run: python3 scripts/ci/check_ios_tunnel.py
 
       - name: Package the release XCFramework and Swift sources
+        if: env.REUSED != 'true'
         run: bash scripts/native/ios-package.sh
 
       - name: Link the extension and test the packaged Swift consumer
+        if: env.REUSED != 'true'
         run: bash scripts/native/ios-test.sh
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: env.REUSED != 'true'
         with:
           name: RipdpiKit
           path: |
             build/ios/RipdpiKit.zip
             build/ios/RipdpiKit.zip.sha256
           if-no-files-found: error
+
+      - name: Record the inputs of this check
+        if: env.REUSED != 'true'
+        run: echo "$GITHUB_JOB" > "$RUNNER_TEMP/native-inputs.txt"
+
+      # Uploaded last, so a marker proves that every step above passed.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: env.REUSED != 'true'
+        with:
+          name: ${{ needs.rust-ios-reuse.outputs.package-marker }}
+          path: ${{ runner.temp }}/native-inputs.txt
+          if-no-files-found: error
+          retention-days: 7
 
   # Host-only Rust lanes run on the free arm64 runners that public
   # repositories get. Every job that shares the rust-host-test cache moves
@@ -4303,6 +4420,8 @@ jobs:
       - cargo-deny-advisories
       - rust-lint
       - rust-cross-check
+      - rust-ios-reuse
+      - rust-ios-network-check
       - rust-ios-check
       - rust-workspace-tests
       - rust-workspace-test-shards
@@ -4411,6 +4530,7 @@ jobs:
                           "cargo-deny",
                           "rust-lint",
                           "rust-cross-check",
+                          "rust-ios-network-check",
                           "rust-ios-check",
                           "rust-workspace-tests",
                           "rust-workspace-test-shards",
