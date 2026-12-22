@@ -57,7 +57,7 @@ class BuildObservabilityContractsTest(unittest.TestCase):
             "rust-network-e2e": "build-observability-rust-network-e2e",
             "gradle-static-analysis": "build-observability-gradle-static-analysis",
             "android-macrobenchmark": "build-observability-android-macrobenchmark",
-            "android-instrumented-tests": "build-observability-android-instrumented-${{ matrix.device }}",
+            "android-instrumented-tests": "build-observability-android-instrumented-${{ matrix.device }}-${{ matrix.lane }}",
             "android-instrumentation-apks": "build-observability-instrumentation-apks",
             "android-network-e2e": "build-observability-android-network-e2e",
             "android-journeys": "build-observability-android-journeys",

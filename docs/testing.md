@@ -859,6 +859,8 @@ The live `nfqueue` mode is documented with the emulator harness. Phase-16 now di
 
 ## CI overview
 
+The native producers (`rust-native-packaging`, `rust-native-x86_64`, `pluggable-transport-assets`, and `xray-native`) reuse earlier artifacts on pull requests. `scripts/ci/native_reuse.py` computes a digest of the native inputs. If a run on `main` or on the same branch has the same digest, the job downloads those artifacts and does not build. Pushes to `main` always build from source. Artifacts from forks and from other branches are not accepted.
+
 PR CI includes:
 
 - `build-android-debug` / `build-android-tests` -- Android compilation and unit-test artifacts
@@ -870,8 +872,9 @@ PR CI includes:
 - `rust-network-e2e` -- native architecture checks, socket-filter tests, host-side proxy E2E against local fixture, and deterministic turmoil fault-injection tests
 - Host-only Rust lanes (workspace tests, network E2E, miri, loom, fuzz smoke, relay interoperability, CLI packet smoke, and the TUN/soak/load lanes) run on free `ubuntu-24.04-arm` runners; `rust-lint`, `runtime-api-snapshot`, coverage, and criterion stay on x64
 - `android-network-e2e` -- opt-in instrumentation E2E when its dispatch/label condition is satisfied
-- managed-device instrumentation -- flavor-qualified `:app` suites on API 27 / 35 / 37 for pull requests and the full API 27 / 33 / 35 / 36 / 37 registry on main, with forced 16 KiB pages on API 37
+- managed-device instrumentation -- flavor-qualified `:app` suites on API 27 / 35 / 37 for pull requests and the full API 27 / 33 / 35 / 36 / 37 registry on main, with forced 16 KiB pages on API 37. API 35 uses two emulators: the `integration` lane runs the app suite, and the `provider` lane runs the independent consumer, the JNI strategy suite, and the real Xray provider suite
 - `kotlin-coverage` -- JaCoCo coverage, routed for Android, release/build-logic, and unknown changes
+- `kotlin-edition-tests` -- Play and standard edition unit tests, with the same route as `kotlin-coverage`
 - `rust-coverage` -- Rust LLVM coverage, routed for native Rust, release/build-logic, and unknown changes
 - `rust-loom` -- exhaustive concurrency verification (20 min timeout)
 - `cli-packet-smoke` -- CLI proxy behavioral verification with pcap capture
