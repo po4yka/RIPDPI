@@ -12,7 +12,7 @@ LLM-generated Rust can pass build and test gates while still containing UB, dead
 
 1. **Pin versions in the prompt.** Quote each relevant package and version from the current `Cargo.lock`, never from a stored example or memory.
 2. **Specify runtime flavor.** `multi_thread(N)` vs `current_thread`. The cancel-safety rules differ.
-3. **Require a cancel-safety annotation on every async fn.** Phrase as: "Give each async fn you produce a `# Cancel safety:` rustdoc section that starts with `cancel-safe: <reason>` or `NOT cancel-safe: <reason>`." This walks every function, and it is the form `.agents/review/async-cancel-safety.md` checks. "Write cancel-safe code" alone is ignored.
+3. **Require a cancel-safety annotation on every async fn.** Phrase as: "Give each async fn you produce a `# Cancel safety:` rustdoc section that starts with `cancel-safe: <reason>` or `NOT cancel-safe: <reason>`." This walks every function, and it is the form `.agents/review/async-cancel-safety.md` checks.
 4. **Require `// SAFETY:` blocks for every `unsafe` block.** List invariants per-pointer/per-fd.
 5. **Require a call-site usage example for non-trivial lifetime signatures.** Forces the model out of local optimization; surfaces lifetime laundering at write time.
 6. **Do not delegate trait hierarchy design.** Write the trait + doc contract by hand, then delegate implementations. Strategic errors here are expensive to undo.
@@ -22,7 +22,7 @@ Give the delegate a concrete oracle (the failing test, compiler output, or gate 
 
 ### Diff acceptance gate
 
-Any AI-generated diff that touches **any** of the following requires a separate read-only `pr-reviewer` pass before commit; the author then fixes the findings:
+Any AI-generated diff that touches **any** of the following requires a separate read-only `pr-reviewer` pass before commit; the author checks each finding against the code and fixes the confirmed ones:
 
 - `unsafe` block (any)
 - `.unwrap()` or `.expect()` outside tests
@@ -36,17 +36,17 @@ Any AI-generated diff that touches **any** of the following requires a separate 
 
 ### CI infrastructure expectations
 
-- **Miri nightly** for every crate without `#![forbid(unsafe_code)]`; `scripts/ci/run-rust-miri.sh` tracks the covered set and the triaged gap list. LLM-generated `unsafe` has a materially higher UB rate here than hand-written code.
+- **Miri nightly** for every crate without `#![forbid(unsafe_code)]`; `scripts/ci/run-rust-miri.sh` tracks the covered set and the triaged gap list.
 - **`clippy::pedantic` + selected nursery lints** for substantially AI-authored code, opted in **per crate** at the crate root, not as a workspace-wide group flip; `ripdpi-tor/src/lib.rs` is the maintained demonstration.
 
 ### Sentinel patterns for review attention
 
-Skim AI-generated Rust diffs first for these patterns. Each one is a 70%+ predictor of a bug below:
+Check a Rust diff for these patterns first:
 
 **Generic Rust:**
 
 - `<'a>` appearing in both a function parameter and a `&mut` collection in the same signature → lifetime laundering risk.
-- `std::sync::Mutex` in async code → near-certain deadlock under load.
+- A `std::sync::Mutex` guard held across an `.await` → deadlock under load.
 - `ptr::read(buf.as_ptr() as *const T)` on `buf: &[u8]` → near-certain ARM64 UB.
 - `Box::new([0u8; N])` for N > 16 KiB → stack overflow in debug.
 - `impl<T: ...> PubTrait for T` in a `pub` API → semver hazard.

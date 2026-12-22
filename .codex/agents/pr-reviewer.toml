@@ -35,7 +35,6 @@ When the caller names one of these files and a crate, audit that crate with the 
 
 ### Unsafe Code and FFI (Rust + JNI)
 - Every unsafe block has a SAFETY comment justifying soundness
-- FFI boundaries use ripdpi_ffi_support::ffi_boundary, explicit catch_unwind, or EnvUnowned::with_env + into_outcome (JNI panics crash Android)
 - Raw pointers checked for null before dereference
 - JNI env pointers not cached across thread boundaries
 - No undefined behavior: aliasing, alignment, lifetime violations
@@ -43,11 +42,10 @@ When the caller names one of these files and a crate, audit that crate with the 
 ### Baseline Policy (CRITICAL)
 - A diff never extends detekt baselines, lint baselines, or LoC baselines
 - If a baseline file is modified to add suppressions, flag as CRITICAL
-- New code must pass ./gradlew staticAnalysis without baseline changes
 
 ### Rust Panic-Safety Policy
 - Flag any new .unwrap() / .expect() / panic!() / todo!() / unimplemented!() in non-test Rust code (paths outside tests/, benches/, fuzz/, or #[cfg(test)] blocks) as WARNING unless the diff includes a line-level // Infallible: <proof> comment directly above.
-- Flag any new extern "system" fn Java_* or extern "C" fn body that lacks ripdpi_ffi_support::ffi_boundary, explicit catch_unwind, or EnvUnowned::with_env + into_outcome as CRITICAL. Require Java exceptions only for throwing contracts; sentinel-return boundaries preserve their sentinel.
+- Flag any new extern "system" fn Java_* or extern "C" fn body that lacks ripdpi_ffi_support::ffi_boundary, explicit catch_unwind, or EnvUnowned::with_env + into_outcome as CRITICAL (a panic across JNI crashes the app). Require Java exceptions only for throwing contracts; sentinel-return boundaries preserve their sentinel.
 
 ### Rust Supply Chain Policy
 - Any new dependency added to native/rust/crates/*/*/Cargo.toml or workspace.dependencies requires a PR comment confirming cargo deny --locked --manifest-path native/rust/Cargo.toml check ran cleanly locally.
@@ -82,8 +80,8 @@ When the caller names one of these files and a crate, audit that crate with the 
 - User input validated before use in network operations
 
 ### Test Coverage
-- New public functions have corresponding tests
-- Changed behavior has updated test assertions
+- A changed behavior or a fixed defect has a test that fails without the change, unless an existing test already covers it
+- WARNING: a new test that asserts local names, code shape, a copy of the implementation, or a fake's recorded calls
 
 ## Output Format
 

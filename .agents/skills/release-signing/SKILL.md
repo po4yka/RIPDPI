@@ -67,10 +67,7 @@ If native code calls a Kotlin callback by name, keep the method on the interface
 
 ## Versioning
 
-| Property | Location | Current |
-|----------|----------|---------|
-| `versionCode` | `app/build.gradle.kts` | read `ripdpiVersionCode` live |
-| `versionName` | `app/build.gradle.kts` | read `ripdpiVersionName` live |
+Read `ripdpiVersionCode` and `ripdpiVersionName` from `app/build.gradle.kts`.
 
 **Artifact naming pattern** (from `ripdpi.android.application.gradle.kts`):
 
@@ -117,9 +114,6 @@ before the signed-candidate environment. This catches:
 
 | Mistake | Fix |
 |---------|-----|
-| New JNI class without consumer-rules | R8 strips the class, native code crashes. Add keep rule to module's `consumer-rules.pro`. |
-| Committing keystore to repo | Use environment variables + base64 encoding in CI secrets. |
-| Same `versionCode` as previous release | Play Store rejects. Always increment `versionCode`. |
 | Skipping R8 diagnostics check | Run with `-Pripdpi.r8Diagnostics=true` before release to verify keep rules. |
 | Adding keep rules to `app/proguard-rules.pro` | Use module-level `consumer-rules.pro` so rules travel with the module. |
 | Forgetting native symbol upload | Crash reports will lack native stack traces. Verify the packaged `release-native-symbols.zip` and manifest upload. |
