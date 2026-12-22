@@ -12,6 +12,7 @@ Expose the packet tunnel to an iOS provider without a file descriptor or JNI.
 
 - **WHEN** a caller passes a numeric IPv4 SOCKS5 address and a nonzero port to `ripdpi_start`
 - **THEN** the engine returns a nonzero handle only after the packet loop is ready. Failure returns zero. Readiness does not establish connectivity to the server.
+- **AND** the engine raises the process open-file limit to 2048, or to the hard limit when that is lower, so that all UDP associations and TCP sessions can hold their sockets. It never lowers the limit, and a refused change does not fail startup.
 - **AND** `ripdpi_write` accepts one IP packet of up to 1500 bytes. `ripdpi_read` fills an exclusive initialized buffer of at least 1500 bytes with one packet. Both return the byte count or -1.
 - **AND** the caller keeps each buffer valid for the call and uses separate blocking queues for input and output. The engine retains no caller pointer.
 

@@ -1,4 +1,5 @@
 use super::*;
+use nix::sys::resource::{Resource, getrlimit, setrlimit};
 use std::time::Duration;
 
 #[test]
@@ -37,4 +38,17 @@ fn invalid_parameters_do_not_create_a_worker_or_access_buffers() {
         assert_eq!(ripdpi_read(id, buffer.as_mut_ptr(), MTU - 1), -1);
         assert_eq!(ripdpi_stop(id), 0);
     }
+}
+
+#[test]
+fn start_raises_a_low_open_file_limit() {
+    let (_, hard) = getrlimit(Resource::RLIMIT_NOFILE).unwrap();
+    setrlimit(Resource::RLIMIT_NOFILE, 256, hard).unwrap();
+    // SAFETY: The literal is a static C string.
+    let id = unsafe { ripdpi_start(c"127.0.0.1".as_ptr(), 1080) };
+    assert_ne!(id, 0);
+    let (soft, _) = getrlimit(Resource::RLIMIT_NOFILE).unwrap();
+    assert_eq!(ripdpi_stop(id), 0);
+    let udp_and_tcp_sockets = 512 * 2 + 128;
+    assert!(soft > udp_and_tcp_sockets, "a full session table needs more than {soft} descriptors");
 }
