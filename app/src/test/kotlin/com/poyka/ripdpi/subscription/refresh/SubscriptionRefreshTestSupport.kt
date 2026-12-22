@@ -44,6 +44,7 @@ abstract class SubscriptionRefreshTestSupport {
         dnsMorphFetcher: com.poyka.ripdpi.data.subscription.delivery.DnsMorphFetcher =
             com.poyka.ripdpi.data.subscription.delivery
                 .DnsMorphFetcher { throw java.io.IOException("no DNS-Morph") },
+        withUserCheck: (ProxyGroup, ProxyGroup) -> ProxyGroup = { _, refreshed -> refreshed },
     ): Fixture {
         val persistence =
             com.poyka.ripdpi.data.testing
@@ -71,6 +72,7 @@ abstract class SubscriptionRefreshTestSupport {
                 clockMillis = { now },
                 testOnly = Unit,
                 dnsMorphFetcher = dnsMorphFetcher,
+                withUserCheck = withUserCheck,
             )
         return Fixture(repository, coordinator, publisher, awgRepository)
     }

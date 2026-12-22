@@ -25,6 +25,7 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.subscription.ImportRejection
 import com.poyka.ripdpi.subscription.SubscriptionExpiryItemUiState
 import com.poyka.ripdpi.subscription.SubscriptionExpiryStatus
+import com.poyka.ripdpi.subscription.SubscriptionOptions
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
@@ -80,6 +81,8 @@ fun SubscriptionStatusRoute(
         onRefresh = viewModel::refresh,
         onDelete = viewModel::delete,
         onAddSubscription = onAddSubscription,
+        onSaveOptions = viewModel::saveOptions,
+        onUseDeclaredCheck = viewModel::useDeclaredCheck,
         migrationContent = { groupId ->
             migrations[groupId]?.let { state ->
                 MigrationStatusCard(
@@ -103,6 +106,8 @@ internal fun SubscriptionStatusScreen(
     onAddSubscription: () -> Unit,
     migrationContent: @Composable (String) -> Unit,
     modifier: Modifier = Modifier,
+    onSaveOptions: (String, SubscriptionOptions) -> Unit = { _, _ -> },
+    onUseDeclaredCheck: (String) -> Unit = {},
 ) {
     if (uiState.secretsRevealed) SecureWindowEffect()
     var pendingDeleteId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -155,6 +160,16 @@ internal fun SubscriptionStatusScreen(
                     deleteStatus = uiState.deleteStatus(item.groupId),
                     onDelete = { pendingDeleteId = item.groupId },
                     migrationContent = { migrationContent(item.groupId) },
+                    optionsContent = {
+                        uiState.options[item.groupId]?.let { options ->
+                            SubscriptionOptionsSection(
+                                options = options,
+                                saveFailed = uiState.optionsFailedGroupId == item.groupId,
+                                onSave = { onSaveOptions(item.groupId, it) },
+                                onUseDeclaredCheck = { onUseDeclaredCheck(item.groupId) },
+                            )
+                        }
+                    },
                 )
             }
         }
@@ -172,6 +187,7 @@ private fun SubscriptionStatusCard(
     deleteStatus: SubscriptionDeleteStatus,
     onDelete: () -> Unit,
     migrationContent: @Composable () -> Unit,
+    optionsContent: @Composable () -> Unit,
 ) {
     RipDpiCard {
         Text(item.groupName, style = RipDpiThemeTokens.type.cardTitle)
@@ -246,6 +262,7 @@ private fun SubscriptionStatusCard(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        optionsContent()
         SubscriptionDeleteAction(item.groupId, deleteStatus, onDelete)
     }
 }

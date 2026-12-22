@@ -42,6 +42,7 @@ class UserArtifactResetStoreTest {
                     "config_editor_recovery_secure",
                     "selector_shortcut_capability",
                     "server_capability_cache",
+                    "subscription_user_checks",
                 )
             val artifactFiles =
                 listOf(

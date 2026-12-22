@@ -475,6 +475,14 @@
     <string name="warp_registration_failed">تعذر إنشاء ملف WARP. تحقق من الاتصال وحاول مرة أخرى.</string>
     <string name="warp_import_failed">تعذر استيراد الملف. اختر ملف Zero Trust كاملاً وصالحاً.</string>
     <string name="warp_profile_saved">تم حفظ الملف</string>
+    <string name="subscription_options_auto_update">التحديث تلقائيًا</string>
+    <string name="subscription_options_update_interval">فترة التحديث بالدقائق</string>
+    <string name="subscription_options_user_agent">User-Agent</string>
+    <string name="subscription_options_check_url">عنوان URL لفحص الخوادم</string>
+    <string name="subscription_options_check_interval">فترة الفحص بالثواني</string>
+    <string name="subscription_options_check_tolerance">هامش التبديل بالمللي ثانية</string>
+    <string name="subscription_options_use_declared_check">استخدام فحص الاشتراك</string>
     <string name="mieru_field_handshake">المصافحة</string>
     <string name="mieru_field_traffic_pattern">نمط حركة البيانات</string>
+    <string name="subscription_options_save_failed">تعذّر الحفظ. حاول مرة أخرى.</string>
 </resources>
