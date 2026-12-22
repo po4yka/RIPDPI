@@ -4,7 +4,7 @@ use std::net::Ipv4Addr;
 use std::sync::{Arc, LazyLock, Mutex, mpsc};
 use std::thread::{self, JoinHandle};
 
-use nix::sys::resource::{Resource, getrlimit, setrlimit};
+use nix::sys::resource::{Resource, getrlimit, rlim_t, setrlimit};
 use ripdpi_ffi_support::{HandleRegistry, ffi_boundary};
 use ripdpi_packet_io::{PacketIo, PacketPipe};
 use ripdpi_tunnel_config::{Config, MiscConfig, Socks5Config, TunnelConfig};
@@ -16,7 +16,7 @@ use tokio_util::sync::CancellationToken;
 mod tests;
 
 const MTU: usize = 1500;
-const OPEN_FILES: u64 = 2048;
+const OPEN_FILES: rlim_t = 2048;
 static TUNNELS: LazyLock<HandleRegistry<Tunnel>> = LazyLock::new(HandleRegistry::new);
 
 struct Tunnel {
