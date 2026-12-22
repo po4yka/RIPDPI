@@ -246,14 +246,34 @@ class NativeDependencyGraphTest(unittest.TestCase):
         self.assertIn("      - android-instrumentation-apks\n", required)
         self.assertIn('"android-instrumentation-apks",', required)
 
-    def test_baseline_guard_allows_only_registered_inventories_and_benchmark_code(self) -> None:
+    def baseline_guard(self) -> str:
         source = job_source("gradle-static-analysis")
         guard = re.search(
             r"(?ms)^      - name: Fail if baseline files modified\n.*?^        run: \|\n"
             r"((?:^          [^\n]*\n|^\n)+)", source,
         )
         self.assertIsNotNone(guard)
-        script = textwrap.dedent(guard[1])
+        return textwrap.dedent(guard[1])
+
+    @staticmethod
+    def run_git(directory: Path, *args: str) -> str:
+        return subprocess.run(
+            ["git", "-c", "user.name=CI Test", "-c", "user.email=ci@example.invalid",
+             "-c", "commit.gpgsign=false", *args],
+            cwd=directory, check=True, capture_output=True, text=True, timeout=10,
+        ).stdout.strip()
+
+    def merge_pull_request(self, directory: Path, base: str) -> None:
+        merge = self.run_git(directory, "commit-tree", "HEAD^{tree}", "-p", base, "-p", "HEAD", "-m", "Merge")
+        self.run_git(directory, "reset", "--hard", merge)
+
+    def run_baseline_guard(self, directory: Path) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["bash", "-e", "-o", "pipefail", "-c", self.baseline_guard()],
+            cwd=directory, capture_output=True, text=True, timeout=20,
+        )
+
+    def test_baseline_guard_allows_only_registered_inventories_and_benchmark_code(self) -> None:
         inventories = sorted(ROOT.glob("native/rust/crates/android/*/jni-symbols.baseline"))
         self.assertEqual(5, len(inventories))
         cases = [(str(path.relative_to(ROOT)), 0) for path in inventories]
@@ -277,36 +297,103 @@ class NativeDependencyGraphTest(unittest.TestCase):
         ))
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
-
-            def git(*args: str) -> None:
-                subprocess.run(
-                    ["git", "-c", "user.name=CI Test", "-c", "user.email=ci@example.invalid",
-                     "-c", "commit.gpgsign=false", *args],
-                    cwd=directory, check=True, capture_output=True, timeout=10,
-                )
-
-            git("init", "-b", "base")
-            git("commit", "--allow-empty", "-m", "Seed")
+            self.run_git(directory, "init", "-b", "base")
+            self.run_git(directory, "commit", "--allow-empty", "-m", "Seed")
             for path, expected in cases:
                 with self.subTest(path=path):
-                    git("update-ref", "refs/remotes/origin/base", "HEAD")
+                    base = self.run_git(directory, "rev-parse", "HEAD")
                     target = directory / path
                     target.parent.mkdir(parents=True, exist_ok=True)
                     target.write_text("Changed inventory or baseline\n")
-                    git("add", path)
-                    git("commit", "-m", "Exercise baseline policy")
-                    result = subprocess.run(
-                        ["bash", "-e", "-o", "pipefail", "-c", script],
-                        cwd=directory, capture_output=True, text=True, timeout=10,
-                        env={**os.environ, "PR_BASE_SHA": "refs/remotes/origin/base"},
-                    )
+                    self.run_git(directory, "add", path)
+                    self.run_git(directory, "commit", "-m", "Exercise baseline policy")
+                    self.merge_pull_request(directory, base)
+                    result = self.run_baseline_guard(directory)
                     self.assertEqual(expected, result.returncode, result.stdout + result.stderr)
-            result = subprocess.run(
-                ["bash", "-e", "-o", "pipefail", "-c", script],
-                cwd=directory, capture_output=True, text=True, timeout=10,
-                env={**os.environ, "PR_BASE_SHA": "refs/remotes/origin/missing"},
-            )
-            self.assertNotEqual(0, result.returncode, "Git discovery must fail closed")
+            self.run_git(directory, "commit", "--allow-empty", "-m", "Not a merge")
+            self.assertNotEqual(0, self.run_baseline_guard(directory).returncode, "A non-merge HEAD must fail closed")
+
+    def test_baseline_guard_ignores_baselines_that_only_the_base_changed(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            baseline = directory / "detekt-baseline.xml"
+            self.run_git(directory, "init", "-b", "main")
+            baseline.write_text("old\n")
+            self.run_git(directory, "add", ".")
+            self.run_git(directory, "commit", "-m", "Seed")
+            self.run_git(directory, "switch", "-c", "pull")
+            (directory / "code.txt").write_text("change\n")
+            self.run_git(directory, "add", ".")
+            self.run_git(directory, "commit", "-m", "Pull request")
+            self.run_git(directory, "switch", "main")
+            baseline.write_text("new\n")
+            self.run_git(directory, "commit", "-am", "Base moves")
+            self.run_git(directory, "merge", "--no-ff", "-m", "Merge", "pull")
+            result = self.run_baseline_guard(directory)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_baseline_guard_rejects_a_baseline_renamed_away(self) -> None:
+        for path in ("config/comments/comment-ratchet-baseline.json", "detekt-baseline.xml"):
+            with self.subTest(path), tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary)
+                (directory / path).parent.mkdir(parents=True, exist_ok=True)
+                (directory / path).write_text("content\n")
+                self.run_git(directory, "init", "-b", "main")
+                self.run_git(directory, "add", ".")
+                self.run_git(directory, "commit", "-m", "Seed")
+                base = self.run_git(directory, "rev-parse", "HEAD")
+                self.run_git(directory, "mv", path, "renamed.txt")
+                self.run_git(directory, "commit", "-m", "Pull request")
+                self.merge_pull_request(directory, base)
+                self.assertNotEqual(0, self.run_baseline_guard(directory).returncode)
+
+    def test_baseline_guard_accepts_only_a_lowered_comment_baseline(self) -> None:
+        ratchet = "config/comments/comment-ratchet-baseline.json"
+        cases = (
+            ("lowered", {"a.py": 5}, {"a.py": 4}, None, 0),
+            ("removed entry", {"a.py": 5}, {}, None, 0),
+            ("raised", {"a.py": 5}, {"a.py": 6}, None, 1),
+            ("new entry", {"a.py": 5}, {"a.py": 5, "b.py": 1}, None, 1),
+            ("lower total hides a raise", {"a.py": 5, "b.py": 1}, {"a.py": 1, "b.py": 2}, None, 1),
+            ("not a number", {"a.py": 5}, {"a.py": float("nan")}, None, 1),
+            ("negative", {"a.py": 5}, {"a.py": -5}, None, 1),
+            ("deleted", {"a.py": 5}, None, None, 1),
+            ("empty", {"a.py": 5}, "", None, 1),
+            ("missing at the base", None, {"a.py": 5}, None, 1),
+            ("lowered with another baseline", {"a.py": 5}, {"a.py": 4}, "app/lint-baseline.xml", 1),
+        )
+        for name, old, new, extra, expected in cases:
+            with self.subTest(name), tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary)
+                target = directory / ratchet
+
+                def write(files: dict[str, float] | str | None) -> None:
+                    if files is None:
+                        target.unlink(missing_ok=True)
+                    elif isinstance(files, str):
+                        target.write_text(files)
+                    else:
+                        target.write_text(json.dumps({"total": sum(files.values()), "files": files}))
+
+                target.parent.mkdir(parents=True)
+                (directory / "scripts/ci").mkdir(parents=True)
+                for script in ("check_comment_ratchet.py", "_common.py", "library_sources.py"):
+                    shutil.copy(ROOT / "scripts/ci" / script, directory / "scripts/ci" / script)
+                self.run_git(directory, "init", "-b", "main")
+                write(old)
+                self.run_git(directory, "add", ".")
+                self.run_git(directory, "commit", "-m", "Seed")
+                base = self.run_git(directory, "rev-parse", "HEAD")
+                target.parent.mkdir(parents=True, exist_ok=True)
+                write(new)
+                if extra:
+                    (directory / extra).parent.mkdir(parents=True)
+                    (directory / extra).write_text("changed\n")
+                self.run_git(directory, "add", "-A")
+                self.run_git(directory, "commit", "-m", "Pull request")
+                self.merge_pull_request(directory, base)
+                result = self.run_baseline_guard(directory)
+                self.assertEqual(expected, min(result.returncode, 1), result.stdout + result.stderr)
 
     def test_jni_inventories_are_checked_before_required_native_upload(self) -> None:
         source = job_source("rust-native-packaging")

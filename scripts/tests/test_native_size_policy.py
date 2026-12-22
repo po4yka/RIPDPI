@@ -86,6 +86,13 @@ class NativeSizePolicyTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate"):
             json.loads('{"x": 1, "x": 2}', object_pairs_hook=guard.unique_object)
 
+    @staticmethod
+    def merge_onto(root, base):
+        merge = subprocess.check_output(
+            ["git", "commit-tree", "HEAD^{tree}", "-p", base, "-p", "HEAD", "-m", "Merge"], cwd=root, text=True,
+        ).strip()
+        subprocess.run(["git", "reset", "-q", "--hard", merge], cwd=root, check=True)
+
     def test_actual_workflow_guard_keeps_other_baselines_banned(self):
         source = (ROOT / ".github/workflows/ci.yml").read_text()
         step = source.split("      - name: Fail if baseline files modified\n", 1)[1].split("\n      - uses:", 1)[0]
@@ -105,15 +112,17 @@ class NativeSizePolicyTest(unittest.TestCase):
             policy.write_text(json.dumps(self.head))
             subprocess.run(["git", "add", "."], cwd=root, check=True)
             subprocess.run(["git", "commit", "-qm", "chore: update approved size policy"], cwd=root, check=True)
+            self.merge_onto(root, base)
             event = root / "event.json"
             event.write_text(json.dumps({"pull_request": {"base": {"sha": base}, "labels": [{"name": guard.APPROVAL_LABEL}]}}))
-            environment = {**os.environ, "GITHUB_EVENT_PATH": str(event), "PR_BASE_SHA": base}
+            environment = {**os.environ, "GITHUB_EVENT_PATH": str(event)}
             result = subprocess.run(["bash", "-eo", "pipefail", "-c", run], cwd=root, env=environment, text=True, capture_output=True)
             self.assertEqual(0, result.returncode, result.stderr + result.stdout)
             forbidden = root / "other-baseline.json"
             forbidden.write_text("{}")
             subprocess.run(["git", "add", "other-baseline.json"], cwd=root, check=True)
             subprocess.run(["git", "commit", "-qm", "chore: add forbidden baseline"], cwd=root, check=True)
+            self.merge_onto(root, base)
             result = subprocess.run(["bash", "-eo", "pipefail", "-c", run], cwd=root, env=environment, text=True, capture_output=True)
             self.assertNotEqual(0, result.returncode)
             self.assertIn("baseline files must not be modified", result.stdout)
