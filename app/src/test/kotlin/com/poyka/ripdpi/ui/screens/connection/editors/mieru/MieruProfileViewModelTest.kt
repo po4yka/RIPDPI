@@ -161,8 +161,10 @@ class MieruProfileViewModelTest {
                     .rawText(MieruEditorField.DISPLAY_NAME),
             )
 
+            assertFalse(viewModel.uiState.value.dirty)
             viewModel.onFieldChanged(MieruEditorField.DISPLAY_NAME, "another-id")
             viewModel.onFieldChanged(MieruEditorField.SERVER, "after.example")
+            assertTrue(viewModel.uiState.value.dirty)
             viewModel.savedEvents.test {
                 viewModel.onSave()
                 advanceUntilIdle()

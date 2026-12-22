@@ -109,6 +109,7 @@ internal fun AwgPrivateKeyScreen(
             RelayEditorStatus(
                 complete = uiState.canActivate,
                 saving = uiState.activationStatus == AwgActivationStatus.Connecting,
+                dirty = uiState.dirty,
                 loading = uiState.deleting,
                 failed = connectFailed,
             ),

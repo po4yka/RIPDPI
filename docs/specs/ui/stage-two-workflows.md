@@ -104,3 +104,45 @@ MUST preserve offline use and MUST NOT expose secrets in summaries or semantics.
 - **WHEN** a user focuses a changed connection, diagnostics or log control
 - **THEN** its name, current state and available action are unambiguous
 - **AND** credentials and private keys are not included in its spoken value
+
+### Requirement: REQ-UI2-UNSAVED — Ask before unsaved input is lost
+
+The SSH, Mieru, AnyTLS and AmneziaWG editors, the route rule editor, DNS
+settings and the add-subscription form MUST ask before top-bar Back, system Back
+or Cancel discards input that differs from what is stored. They MUST NOT ask when
+nothing differs, after a successful save or after a deletion.
+
+#### Scenario: Leave with changed input
+
+- **WHEN** a user changes a field and goes back
+- **THEN** the screen asks whether to keep editing or discard
+- **AND** keep editing leaves the input as it was
+
+#### Scenario: Leave without changes
+
+- **WHEN** the input equals the stored values, or a save has succeeded
+- **THEN** Back closes the screen at once
+
+### Requirement: REQ-UI2-PENDING — Show settings that wait for a reconnect
+
+DNS settings, split tunnel, route rules and the domain bypass list MUST show the
+same saved-changes panel as the Status screen while a running connection does not
+use the saved settings yet.
+
+#### Scenario: Change a setting during a connection
+
+- **GIVEN** a connection is running
+- **WHEN** a user saves a change that applies on the next connection
+- **THEN** the screen shows the saved-changes panel with its reconnect action
+
+### Requirement: REQ-UI2-UNDO — Undo a removed chain element
+
+The mode editor MUST offer to undo the removal of a strategy block or a relay hop.
+Undo MUST restore only that chain, and the offer MUST end when that chain changes
+again.
+
+#### Scenario: Undo a removal
+
+- **WHEN** a user removes a block or hop, edits another field and chooses undo
+- **THEN** the chain is as it was before the removal
+- **AND** the other edit is kept

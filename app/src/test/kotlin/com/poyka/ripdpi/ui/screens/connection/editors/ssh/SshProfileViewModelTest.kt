@@ -375,6 +375,7 @@ class SshProfileViewModelTest {
             viewModel.uiState.value.editor
                 .rawText(SshEditorField.PASSWORD),
         )
+        assertTrue(viewModel.uiState.value.dirty)
         viewModel.onFieldChanged(SshEditorField.SERVER, "edited.example")
 
         viewModel.loadImportedProfile(
@@ -429,8 +430,10 @@ class SshProfileViewModelTest {
             viewModel.loadProfile(original.id)
             advanceUntilIdle()
             assertTrue(viewModel.uiState.value.editing)
+            assertFalse(viewModel.uiState.value.dirty)
             viewModel.onFieldChanged(SshEditorField.DISPLAY_NAME, "another-id")
             viewModel.onFieldChanged(SshEditorField.SERVER, "after.example")
+            assertTrue(viewModel.uiState.value.dirty)
             viewModel.savedEvents.test {
                 viewModel.onSave()
                 advanceUntilIdle()

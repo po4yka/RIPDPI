@@ -129,6 +129,8 @@ enum class AwgEditorField(
         }
 }
 
+private const val SwitchedOffRawText = "false"
+
 /**
  * Immutable snapshot of the AmneziaWG profile editor.
  *
@@ -202,6 +204,11 @@ data class AmneziaWgEditorState(
             }
         }
     }
+
+    fun differsFrom(loaded: AmneziaWgEditorState): Boolean = userInput() != loaded.userInput()
+
+    private fun userInput(): List<Any> =
+        listOf(rawTextByField.filterValues { it.isNotEmpty() && it != SwitchedOffRawText }, form.cohortId, form.carrier)
 
     /** Raw user-typed text for [field] (empty when never edited). */
     fun rawText(field: AwgEditorField): String = rawTextByField[field].orEmpty()

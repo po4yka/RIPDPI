@@ -57,8 +57,10 @@ class AmneziaWgProfileSaveTest {
             viewModel.onSave()
             advanceUntilIdle()
 
+            assertFalse(viewModel.uiState.value.dirty)
             viewModel.onNameChanged("  Office ")
             assertFalse(viewModel.uiState.value.saved)
+            assertTrue(viewModel.uiState.value.dirty)
             viewModel.onSave()
             advanceUntilIdle()
 
@@ -67,6 +69,7 @@ class AmneziaWgProfileSaveTest {
             val reopened = fixture.viewModel()
             reopened.onLoadProfile(profiles.single().id)
             assertEquals("Office", reopened.uiState.value.name)
+            assertFalse(reopened.uiState.value.dirty)
         }
 
     @Test
@@ -112,6 +115,7 @@ class AmneziaWgProfileSaveTest {
             val state = viewModel.uiState.value
             assertEquals(AwgGeneratedPrivateTestKey, state.editor.form.interfacePrivateKey)
             assertEquals(AwgGeneratedPublicTestKey, state.generatedPublicKey)
+            assertTrue(state.dirty)
 
             viewModel.onFieldChanged(AwgEditorField.SERVER, "vpn.example.com")
             assertEquals(AwgGeneratedPublicTestKey, viewModel.uiState.value.generatedPublicKey)

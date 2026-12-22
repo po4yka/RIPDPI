@@ -133,6 +133,7 @@ internal fun SshProfileScreen(
             RelayEditorStatus(
                 complete = editor.isComplete,
                 saving = uiState.saving,
+                dirty = uiState.dirty,
                 loading = uiState.loading,
                 notFound = uiState.notFound,
                 errorMessage = uiState.errorMessage,

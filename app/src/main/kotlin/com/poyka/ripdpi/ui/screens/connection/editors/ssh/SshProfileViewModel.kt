@@ -43,7 +43,11 @@ data class SshProfileUiState(
     @StringRes val errorMessage: Int? = null,
     val notFound: Boolean = false,
     val hostKeyFetch: SshHostKeyFetchState = SshHostKeyFetchState.Idle,
+    val loadedEditor: SshProfileEditorState = editor,
 ) {
+    val dirty: Boolean
+        get() = editor.differsFrom(loadedEditor)
+
     /** The fetch needs a server and a valid port; the observer validates the endpoint again. */
     val canFetchHostKey: Boolean
         get() =
@@ -103,8 +107,9 @@ class SshProfileViewModel
                         _uiState.update { it.copy(loading = false, notFound = notFound, errorMessage = error) }
                     } ?: return@launch
                 editingDraft = draft
+                val editor = SshProfileEditorState.fromDraft(draft)
                 _uiState.update {
-                    it.copy(editor = SshProfileEditorState.fromDraft(draft), loading = false, editing = true)
+                    it.copy(editor = editor, loadedEditor = editor, loading = false, editing = true)
                 }
             }
         }

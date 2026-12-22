@@ -20,6 +20,7 @@ import com.poyka.ripdpi.proxyimport.link.SubscriptionLinkClassifier
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.chrome.RipDpiPanelHeader
+import com.poyka.ripdpi.ui.components.feedback.unsavedChangesBack
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
@@ -77,7 +78,7 @@ internal fun SubscriptionAddScreen(
     RipDpiContentScreenScaffold(
         title = stringResource(R.string.import_subscription_confirm_title),
         navigationIcon = RipDpiIcons.Back,
-        onNavigationClick = onBack,
+        onNavigationClick = unsavedChangesBack(dirty = url.isNotBlank(), onBack = onBack),
         navigationContentDescription = stringResource(R.string.navigation_back),
         modifier = modifier.ripDpiTestTag(RipDpiTestTags.screen(Route.SubscriptionAdd)),
     ) {

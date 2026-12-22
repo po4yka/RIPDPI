@@ -171,6 +171,7 @@ internal fun AmneziaWgProfileScreen(
             RelayEditorStatus(
                 complete = uiState.canActivate,
                 saving = uiState.activationStatus == AwgActivationStatus.Connecting,
+                dirty = uiState.dirty,
                 loading = uiState.deleting || uiState.saving,
                 failed = connectFailed,
             ),

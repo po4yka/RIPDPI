@@ -72,6 +72,7 @@ internal fun AnyTlsProfileScreen(
             RelayEditorStatus(
                 complete = editor.isComplete,
                 saving = uiState.saving,
+                dirty = uiState.dirty,
                 errorMessage = uiState.errorMessage,
             ),
         onBack = onBack,

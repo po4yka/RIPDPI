@@ -1,10 +1,35 @@
 package com.poyka.ripdpi.ui.components.feedback
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.state.RipDpiDialogTone
+
+@Composable
+internal fun unsavedChangesBack(
+    dirty: Boolean,
+    onBack: () -> Unit,
+): () -> Unit {
+    var confirming by remember { mutableStateOf(false) }
+    val requestBack = { if (dirty) confirming = true else onBack() }
+    BackHandler(enabled = dirty, onBack = requestBack)
+    if (confirming) {
+        UnsavedChangesDialog(
+            onKeepEditing = { confirming = false },
+            onDiscard = {
+                confirming = false
+                onBack()
+            },
+        )
+    }
+    return requestBack
+}
 
 @Composable
 fun UnsavedChangesDialog(

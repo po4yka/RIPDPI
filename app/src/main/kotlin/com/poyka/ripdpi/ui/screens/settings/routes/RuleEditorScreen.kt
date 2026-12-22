@@ -32,6 +32,7 @@ import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.buttons.RipDpiTopBarAction
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.feedback.WarningBanner
+import com.poyka.ripdpi.ui.components.feedback.unsavedChangesBack
 import com.poyka.ripdpi.ui.components.foundation.RipDpiControlDensity
 import com.poyka.ripdpi.ui.components.indicators.RipDpiSpinner
 import com.poyka.ripdpi.ui.components.inputs.RipDpiConfigTextField
@@ -128,6 +129,7 @@ internal fun RuleEditorScreen(
     var saveAttempts by rememberSaveable { mutableIntStateOf(0) }
     val saveAttempted = saveAttempts > 0
     val listState = rememberLazyListState()
+    val requestBack = unsavedChangesBack(state.dirty, onBack)
     ScrollToWarningOnEmptySave(saveAttempts, state.isEmpty, listState)
     val onSave: () -> Unit = {
         saveAttempts++
@@ -141,7 +143,7 @@ internal fun RuleEditorScreen(
                 .fillMaxSize(),
         title = stringResource(if (state.ruleId == 0L) R.string.title_rule_editor_new else R.string.title_rule_editor),
         navigationIcon = RipDpiIcons.Back,
-        onNavigationClick = onBack,
+        onNavigationClick = requestBack,
         listState = listState,
         actions = {
             RipDpiTopBarAction(
@@ -185,7 +187,7 @@ internal fun RuleEditorScreen(
                 onOpenAppPicker = { showAppPicker = true },
             )
             outboundSection(state = state, onOutboundChange = onOutboundChange)
-            cancelSection(onBack = onBack)
+            cancelSection(onBack = requestBack)
         }
     }
 
