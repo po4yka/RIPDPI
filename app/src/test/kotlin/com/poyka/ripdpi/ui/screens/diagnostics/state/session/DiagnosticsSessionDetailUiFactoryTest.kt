@@ -32,9 +32,9 @@ class DiagnosticsSessionDetailUiFactoryTest {
             (20 downTo 1).map {
                 historyProbeResult().copy(details = listOf(ProbeDetail("latencyMs", it.toString())))
             }
-        assertEquals("p50 19.5 ms · 19–20 ms", samples.take(2).latencyDistribution())
-        assertEquals("p50 10.5 ms · p95 19 ms · 1–20 ms", samples.latencyDistribution())
-        assertEquals(null, samples.take(1).latencyDistribution())
+        assertEquals("Median 19.5 ms · 19–20 ms", samples.take(2).latencyDistribution(support.context))
+        assertEquals("Median 10.5 ms · 95th percentile 19 ms · 1–20 ms", samples.latencyDistribution(support.context))
+        assertEquals(null, samples.take(1).latencyDistribution(support.context))
     }
 
     @Test

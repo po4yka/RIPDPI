@@ -19,6 +19,7 @@ import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolOdoh
 import com.poyka.ripdpi.data.dns.normalizeDnsBootstrapIps
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.platform.locale.endpointLabel
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
@@ -405,18 +406,18 @@ internal fun activeEndpointSummary(uiState: SettingsUiState): String =
 
         uiState.dns.encryptedDnsProtocol == com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh -> {
             uiState.dns.encryptedDnsDohUrl.ifBlank {
-                "${uiState.dns.encryptedDnsHost}:${uiState.dns.encryptedDnsPort}"
+                endpointLabel(uiState.dns.encryptedDnsHost, uiState.dns.encryptedDnsPort)
             }
         }
 
         uiState.dns.encryptedDnsProtocol == EncryptedDnsProtocolOdoh -> {
             uiState.dns.odoh.proxyUrl.ifBlank {
-                "${uiState.dns.encryptedDnsHost}:${uiState.dns.encryptedDnsPort}"
+                endpointLabel(uiState.dns.encryptedDnsHost, uiState.dns.encryptedDnsPort)
             }
         }
 
         else -> {
-            "${uiState.dns.encryptedDnsHost}:${uiState.dns.encryptedDnsPort}"
+            endpointLabel(uiState.dns.encryptedDnsHost, uiState.dns.encryptedDnsPort)
         }
     }
 

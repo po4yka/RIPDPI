@@ -584,7 +584,6 @@
     <string name="config_error_invalid_marker">एक मान्य मार्कर अभिव्यक्ति दर्ज करें।</string>
     <string name="config_error_required">यह फ़ील्ड आवश्यक है।</string>
     <string name="config_chain_block_valid">चेन स्ट्रैटेजी रजिस्ट्री मॉडल के विरुद्ध सत्यापित होती है।</string>
-    <string name="config_chain_block_invalid">अमान्य चेन: %1$s</string>
     <string name="config_chain_block_invalid_body">ब्लॉक संपादन फिर से शुरू होने से पहले सिंटैक्स या क्रम की मरम्मत के लिए रॉ DSL दृश्य खोलें।</string>
     <string name="config_chain_raw_show">रॉ DSL दिखाएँ</string>
     <string name="config_chain_raw_hide">रॉ DSL छिपाएँ</string>
@@ -1281,11 +1280,11 @@ fakeddisorder endhost</string>
     <string name="config_vpn_add_subscription">सदस्यता</string>
     <string name="config_vpn_import_awg_conf">फ़ाइल से WireGuard / AmneziaWG</string>
     <string name="profile_quality_title">स्थानांतरण की गुणवत्ता</string>
-    <string name="profile_quality_goodput">पुष्ट उपयोगी गति: %1$s KiB/s</string>
-    <string name="profile_quality_transfer">पुष्ट डेटा: %2$s सेकंड में %1$s बाइट</string>
+    <string name="profile_quality_goodput">पुष्ट उपयोगी गति: %1$s</string>
+    <string name="profile_quality_transfer">पुष्ट डेटा: %2$s में %1$s</string>
     <string name="profile_quality_baseline">आधार अनुरोध: %1$d मिलीसेकंड</string>
     <string name="profile_quality_loaded">डेटा भेजते समय अनुरोध: %1$d मिलीसेकंड</string>
-    <string name="profile_quality_budget">डेटा बजट: इस दौर में %1$d बाइट आरक्षित; अवधि में %2$d / %3$d बाइट</string>
+    <string name="profile_quality_budget">डेटा बजट: इस दौर में %1$s आरक्षित; अवधि में %2$s / %3$s</string>
     <string name="profile_quality_limits">अनुरोध का विलंब RTT नहीं है। बजट में प्रोटोकॉल का अतिरिक्त डेटा शामिल नहीं है। मापन इस पथ और स्रोत के हैं।</string>
     <string name="profile_quality_verified">पूरा मापन</string>
     <string name="profile_quality_no_overlap">आंशिक: लोड वाला अनुरोध डेटा स्थानांतरण के भीतर पूरा नहीं हुआ।</string>

@@ -320,4 +320,18 @@
     <string name="ui_app_picker_clear_search">Borrar búsqueda</string>
     <string name="ui_profile_catalog_retry">Volver a cargar servidores</string>
     <string name="scanner_camera_unavailable">La cámara no está disponible. Aún puedes importar una imagen con un código QR.</string>
+    <string name="unit_bits_per_second_format">%1$d bps</string>
+    <string name="unit_kilobits_per_second_format">%1$.1f Kbps</string>
+    <string name="unit_megabits_per_second_format">%1$.1f Mbps</string>
+    <string name="unit_milliseconds_decimal_format">%1$.1f ms</string>
+    <string name="failure_unexpected">La conexión se detuvo por un error inesperado. Abre los registros para ver los detalles.</string>
+    <string name="failure_tunnel_not_established">Android no abrió el túnel VPN. Desactiva otras aplicaciones de VPN y vuelve a conectarte.</string>
+    <string name="failure_warp_provisioning">El registro en WARP no se completó. Comprueba la conexión a Internet y vuelve a conectarte.</string>
+    <string name="failure_warp_endpoint">No hay ningún servidor WARP disponible. Inténtalo más tarde.</string>
+    <string name="failure_warp_stopped">WARP se detuvo. Vuelve a conectarte.</string>
+    <string name="failure_fingerprint_rejected">Este servidor no funciona con la huella TLS seleccionada. Elige otra huella y vuelve a conectarte.</string>
+    <string name="failure_server_settings_rejected">No se puede usar la configuración de este servidor. Comprueba el servidor o abre los registros para ver los detalles.</string>
+    <string name="failure_no_working_server">No se pudo acceder al servidor. Comprueba el servidor y la red, y vuelve a conectarte.</string>
+    <string name="failure_vpn_permission_lost">Android retiró el permiso de VPN. Puede que otra aplicación de VPN esté activa. Vuelve a conectarte para restaurarlo.</string>
+    <string name="failure_start_blocked">Android bloqueó el inicio. Abre RIPDPI y vuelve a conectarte.</string>
 </resources>

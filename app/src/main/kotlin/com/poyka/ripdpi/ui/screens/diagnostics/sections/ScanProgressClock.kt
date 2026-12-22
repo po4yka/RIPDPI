@@ -5,12 +5,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.platform.LocalAppClock
-import com.poyka.ripdpi.ui.feature.diagnostics.formatScanDurationMs
+import com.poyka.ripdpi.platform.locale.durationLabel
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProgressUiModel
 import kotlinx.coroutines.delay
 
@@ -149,17 +150,16 @@ internal fun rememberScanTimingLabels(progress: DiagnosticsProgressUiModel): Sca
     val completedSteps = progress.completedSteps
     val totalSteps = progress.totalSteps
     val nowMs = rememberScanClockMs(scanStartedAtMs)
-    // Read observably: Locale.getDefault() would not recompose when the user switches locale,
-    // and this app ships nine of them.
-    val locale = LocalConfiguration.current.locales[0]
+    val context = LocalContext.current
+    val strings = remember(context) { AndroidStringResolver(context) }
     val estimator = remember(scanStartedAtMs) { ScanRateEstimator() }
     estimator.sample(nowMs, completedSteps)
     val eta =
         estimator.remainingMs(nowMs, completedSteps, totalSteps)?.let { remaining ->
-            stringResource(R.string.diagnostics_eta_remaining, formatScanDurationMs(remaining, locale))
+            stringResource(R.string.diagnostics_eta_remaining, strings.durationLabel(remaining))
         }
     return ScanTimingLabels(
-        elapsed = formatScanDurationMs((nowMs - scanStartedAtMs).coerceAtLeast(0L), locale),
+        elapsed = strings.durationLabel(nowMs - scanStartedAtMs),
         eta = eta,
     )
 }

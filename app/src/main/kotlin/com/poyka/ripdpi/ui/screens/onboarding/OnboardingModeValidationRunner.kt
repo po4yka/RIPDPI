@@ -11,7 +11,6 @@ import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.ServiceStartupRejectedException
-import com.poyka.ripdpi.data.status.displayMessage
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
@@ -27,6 +26,7 @@ import com.poyka.ripdpi.service.session.openTunnel
 import com.poyka.ripdpi.service.session.withLogin
 import com.poyka.ripdpi.ui.feature.home.displayMessage
 import com.poyka.ripdpi.ui.feature.home.suggestedModeFor
+import com.poyka.ripdpi.ui.feature.home.userMessageRes
 import com.poyka.ripdpi.ui.feature.home.validationRecoveryKind
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationRecoveryKind
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
@@ -178,7 +178,7 @@ class DefaultOnboardingModeValidationRunner
                 Logger.w(e, tag = LogTags.UI) { "Onboarding validation failed for $mode" }
                 stopActiveValidation()
                 OnboardingValidationResult.Failed(
-                    reason = e.message ?: stringResolver.getString(R.string.onboarding_validation_failed_generic),
+                    reason = stringResolver.getString(e.reason.userMessageRes()),
                     suggestedMode = mode.alternateOrNull(),
                     failedStep = OnboardingValidationStep.Tunnel,
                 )
@@ -438,17 +438,12 @@ class DefaultOnboardingModeValidationRunner
             if (e is CancellationException) throw e
             val message =
                 when (e) {
-                    is ProtocolException -> {
-                        stringResolver.getString(R.string.onboarding_validation_failed_generic)
-                    }
-
                     is ServiceStartupRejectedException -> {
-                        e.reason.displayMessage
+                        stringResolver.getString(e.reason.userMessageRes())
                     }
 
                     else -> {
-                        e.message?.takeIf { it.isNotBlank() }
-                            ?: stringResolver.getString(R.string.onboarding_validation_failed_generic)
+                        stringResolver.getString(R.string.onboarding_validation_failed_generic)
                     }
                 }
             throw IOException(message, e)

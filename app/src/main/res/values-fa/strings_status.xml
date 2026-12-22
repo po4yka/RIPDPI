@@ -658,4 +658,7 @@
     <string name="status_path_resolver_interference">احتمال اختلال DNS</string>
     <string name="status_path_service_failure">اختلال سرویس اتصال</string>
     <string name="status_path_inconclusive">نتیجه نامشخص</string>
+    <string name="status_diagnostics_actionable_none">تحلیل کامل شد — راه دورزدن قابل‌اجرایی پیدا نشد.</string>
+    <string name="status_diagnostics_actionable_dns_poisoning">احتمال دستکاری DNS — به DNS رمزگذاری‌شده بروید</string>
+    <string name="status_diagnostics_actionable_dns_proxy">احتمال وجود پراکسی DNS — با کنترل‌های بیشتر بررسی کنید</string>
 </resources>

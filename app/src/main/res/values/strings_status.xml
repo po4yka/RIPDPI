@@ -663,4 +663,7 @@
     <string name="status_path_resolver_interference">Possible DNS interference</string>
     <string name="status_path_service_failure">Connection service failure</string>
     <string name="status_path_inconclusive">Inconclusive</string>
+    <string name="status_diagnostics_actionable_none">Analysis complete — no actionable bypass identified.</string>
+    <string name="status_diagnostics_actionable_dns_poisoning">DNS poisoning suspected — switch to encrypted DNS</string>
+    <string name="status_diagnostics_actionable_dns_proxy">Possible DNS proxy behavior — verify with additional controls</string>
 </resources>

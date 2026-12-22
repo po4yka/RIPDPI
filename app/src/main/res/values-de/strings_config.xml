@@ -625,7 +625,6 @@ Quelle: %2$s</string>
     <string name="config_reconnect_in_progress">Verbindung wird neu aufgebaut. Versuche es danach erneut.</string>
     <string name="config_default_ttl_summary">Time-to-Live-Override für ausgehende Pakete</string>
     <string name="config_chain_block_valid">Die Kette entspricht dem Modell der Strategieregistrierung.</string>
-    <string name="config_chain_block_invalid">Ungültige Kette: %1$s</string>
     <string name="config_chain_block_invalid_body">Öffnen Sie die DSL-Rohansicht und korrigieren Sie Syntax oder Reihenfolge, bevor Sie wieder Blöcke bearbeiten.</string>
     <string name="config_chain_raw_show">DSL-Rohansicht anzeigen</string>
     <string name="config_chain_raw_hide">DSL-Rohansicht ausblenden</string>
@@ -1281,11 +1280,11 @@ Quelle: %2$s</string>
     <string name="config_vpn_add_subscription">Abonnement</string>
     <string name="config_vpn_import_awg_conf">WireGuard / AmneziaWG aus Datei</string>
     <string name="profile_quality_title">Übertragungsqualität</string>
-    <string name="profile_quality_goodput">Bestätigter Durchsatz: %1$s KiB/s</string>
-    <string name="profile_quality_transfer">Geprüfter Inhalt: %1$s Bytes in %2$s s</string>
+    <string name="profile_quality_goodput">Bestätigter Durchsatz: %1$s</string>
+    <string name="profile_quality_transfer">Geprüfter Inhalt: %1$s in %2$s</string>
     <string name="profile_quality_baseline">Basisanfrage: %1$d ms</string>
     <string name="profile_quality_loaded">Anfrage während der Übertragung: %1$d ms</string>
-    <string name="profile_quality_budget">Datenbudget: %1$d Bytes je Durchlauf reserviert; %2$d / %3$d Bytes im Zeitfenster</string>
+    <string name="profile_quality_budget">Datenbudget: %1$s je Durchlauf reserviert; %2$s / %3$s im Zeitfenster</string>
     <string name="profile_quality_limits">Anfragelatenz ist keine RTT. Das Budget schließt Protokollaufwand aus. Die Messwerte gelten für diesen Pfad und Ursprung.</string>
     <string name="profile_quality_verified">Vollständige Messung</string>
     <string name="profile_quality_no_overlap">Teilweise: Lastanfrage lag nicht vollständig in der Übertragung.</string>

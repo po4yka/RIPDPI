@@ -23,6 +23,7 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.RelayKindOff
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.platform.locale.bracketedHost
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.EndpointSettingsRow
@@ -364,7 +365,7 @@ private fun relayEndpointLabel(uiState: ConnectionUiState): String {
         }
 
         draft.relayServer.isNotBlank() && draft.relayServerPort.isNotBlank() -> {
-            stringResource(R.string.proxy_address, draft.relayServer, draft.relayServerPort)
+            stringResource(R.string.proxy_address, bracketedHost(draft.relayServer), draft.relayServerPort)
         }
 
         else -> {

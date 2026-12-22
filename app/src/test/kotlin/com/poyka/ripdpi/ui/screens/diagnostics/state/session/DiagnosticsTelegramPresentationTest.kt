@@ -1,42 +1,13 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state.session
 
-import com.poyka.ripdpi.ui.feature.diagnostics.label
+import com.poyka.ripdpi.R
+import com.poyka.ripdpi.platform.StringResolver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
-import java.util.Locale
 
 class DiagnosticsTelegramPresentationTest {
-    @Test
-    fun `native byte rates become bits at all unit boundaries`() {
-        val expected =
-            mapOf(
-                0L to "0 bps",
-                1L to "8 bps",
-                124L to "992 bps",
-                125L to "1.0 Kbps",
-                124_999L to "1000.0 Kbps",
-                125_000L to "1.0 Mbps",
-                1_000_000L to "8.0 Mbps",
-            )
-        expected.forEach { (rate, label) -> assertEquals(label, formatTelegramThroughput(rate, Locale.US)) }
-    }
-
-    @Test
-    fun `maximum native byte rate does not overflow signed Long`() {
-        assertEquals("73786976294838.2 Mbps", formatTelegramThroughput(Long.MAX_VALUE, Locale.US))
-        assertFalse(formatTelegramThroughput(Long.MAX_VALUE, Locale.GERMAN).startsWith("-"))
-    }
-
-    @Test
-    fun `numbers follow the requested locale`() {
-        listOf(Locale.US, Locale.GERMAN, Locale.US).forEach { locale ->
-            val separator = if (locale == Locale.GERMAN) ',' else '.'
-            assertEquals("1${separator}5 Mbps", formatTelegramThroughput(187_500L, locale))
-        }
-    }
-
     @Test
     fun `DC details represent each port and historical reachability without truncating IPv6`() {
         assertEquals(
@@ -90,5 +61,29 @@ class DiagnosticsTelegramPresentationTest {
         )
         assertNull(telegramStatusLabelRes("Provider_Custom_Status"))
         assertNull(telegramStatusLabelRes("Slow"))
+    }
+
+    @Test
+    fun `transfer error codes become labels and unknown codes get a general label`() {
+        val strings =
+            object : StringResolver {
+                override fun getString(
+                    resId: Int,
+                    vararg formatArgs: Any,
+                ): String = (listOf(resId) + formatArgs).joinToString()
+
+                override fun getQuantityString(
+                    resId: Int,
+                    quantity: Int,
+                    vararg formatArgs: Any,
+                ): String = error("not used")
+            }
+
+        assertEquals("${R.string.diagnostics_stages_http_status}, 503", strings.telegramErrorLabel("http_status_503"))
+        assertEquals("${R.string.diagnostics_ip_timeout}", strings.telegramErrorLabel("transfer_timeout"))
+        assertEquals("${R.string.diagnostics_telegram_status_stalled}", strings.telegramErrorLabel("stalled"))
+        val unknown = strings.telegramErrorLabel("new_native_code")
+        assertEquals(unknown, strings.telegramErrorLabel("probe_aborted:other"))
+        assertFalse("new_native_code" in unknown)
     }
 }

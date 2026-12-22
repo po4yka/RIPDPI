@@ -222,7 +222,7 @@ class ModeEditorScreenTest {
 
         composeRule
             .onNodeWithTag(RipDpiTestTags.ModeEditorChainValidation)
-            .assertTextContains("Invalid chain", substring = true)
+            .assertTextContains("Enter a valid bypass strategy DSL.", substring = true)
         composeRule
             .onNodeWithText("Open the raw DSL view to repair syntax or ordering before block editing resumes.")
             .assertExists()

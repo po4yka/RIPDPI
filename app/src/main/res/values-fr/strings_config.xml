@@ -625,7 +625,6 @@ Source : %2$s</string>
     <string name="config_reconnect_in_progress">Reconnexion en cours. Réessayez une fois terminée.</string>
     <string name="config_default_ttl_summary">Remplacement de la durée de vie pour les paquets sortants</string>
     <string name="config_chain_block_valid">La chaîne est valide selon le modèle du registre de stratégies.</string>
-    <string name="config_chain_block_invalid">Chaîne non valide : %1$s</string>
     <string name="config_chain_block_invalid_body">Ouvrez la vue DSL brute pour corriger la syntaxe ou l’ordre avant de reprendre la modification des blocs.</string>
     <string name="config_chain_raw_show">Afficher le DSL brut</string>
     <string name="config_chain_raw_hide">Masquer le DSL brut</string>
@@ -1281,11 +1280,11 @@ Source : %2$s</string>
     <string name="config_vpn_add_subscription">Abonnement</string>
     <string name="config_vpn_import_awg_conf">WireGuard / AmneziaWG depuis un fichier</string>
     <string name="profile_quality_title">Qualité du transfert</string>
-    <string name="profile_quality_goodput">Débit utile vérifié : %1$s Kio/s</string>
-    <string name="profile_quality_transfer">Corps vérifié : %1$s octets en %2$s s</string>
+    <string name="profile_quality_goodput">Débit utile vérifié : %1$s</string>
+    <string name="profile_quality_transfer">Corps vérifié : %1$s en %2$s</string>
     <string name="profile_quality_baseline">Requête de référence : %1$d ms</string>
     <string name="profile_quality_loaded">Requête pendant le transfert : %1$d ms</string>
-    <string name="profile_quality_budget">Budget du corps : %1$d octets réservés par passage ; %2$d / %3$d octets sur la période</string>
+    <string name="profile_quality_budget">Budget du corps : %1$s réservés par passage ; %2$s / %3$s sur la période</string>
     <string name="profile_quality_limits">La latence de requête ne représente pas le RTT. Le budget exclut les surcoûts du protocole. Les mesures décrivent ce chemin et cette origine.</string>
     <string name="profile_quality_verified">Mesure complète</string>
     <string name="profile_quality_no_overlap">Partiel : la requête sous charge dépasse la durée du transfert.</string>

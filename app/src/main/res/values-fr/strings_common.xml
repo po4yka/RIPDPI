@@ -320,4 +320,18 @@
     <string name="ui_app_picker_clear_search">Effacer la recherche</string>
     <string name="ui_profile_catalog_retry">Recharger les serveurs</string>
     <string name="scanner_camera_unavailable">L’appareil photo est indisponible. Vous pouvez toujours importer une image de code QR.</string>
+    <string name="unit_bits_per_second_format">%1$d bit/s</string>
+    <string name="unit_kilobits_per_second_format">%1$.1f kbit/s</string>
+    <string name="unit_megabits_per_second_format">%1$.1f Mbit/s</string>
+    <string name="unit_milliseconds_decimal_format">%1$.1f ms</string>
+    <string name="failure_unexpected">La connexion s’est arrêtée à cause d’une erreur inattendue. Ouvrez les journaux pour voir les détails.</string>
+    <string name="failure_tunnel_not_established">Android n’a pas ouvert le tunnel VPN. Désactivez les autres applications VPN, puis reconnectez-vous.</string>
+    <string name="failure_warp_provisioning">L’inscription à WARP n’a pas abouti. Vérifiez la connexion Internet, puis reconnectez-vous.</string>
+    <string name="failure_warp_endpoint">Aucun serveur WARP n’est disponible. Réessayez plus tard.</string>
+    <string name="failure_warp_stopped">WARP s’est arrêté. Reconnectez-vous.</string>
+    <string name="failure_fingerprint_rejected">Ce serveur ne fonctionne pas avec l’empreinte TLS sélectionnée. Choisissez une autre empreinte, puis reconnectez-vous.</string>
+    <string name="failure_server_settings_rejected">Les réglages de ce serveur sont inutilisables. Vérifiez le serveur ou ouvrez les journaux pour voir les détails.</string>
+    <string name="failure_no_working_server">Le serveur est injoignable. Vérifiez le serveur et le réseau, puis reconnectez-vous.</string>
+    <string name="failure_vpn_permission_lost">Android a retiré l’autorisation VPN. Une autre application VPN est peut-être active. Reconnectez-vous pour la rétablir.</string>
+    <string name="failure_start_blocked">Android a bloqué le démarrage. Ouvrez RIPDPI et reconnectez-vous.</string>
 </resources>

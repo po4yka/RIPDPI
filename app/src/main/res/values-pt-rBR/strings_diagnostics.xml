@@ -1586,8 +1586,8 @@
     <string name="diagnostics_transfer_bytes_known">Recebidos %1$d de %2$d bytes</string>
     <string name="diagnostics_transfer_bytes_unknown">Recebidos %1$d bytes · tamanho esperado desconhecido</string>
     <string name="diagnostics_transfer_window_coverage">Janelas concluídas: %1$d de %2$d. Tentativas: %3$d.</string>
-    <string name="diagnostics_transfer_request_rate">Taxa da solicitação completa: %1$d bit/s</string>
-    <string name="diagnostics_transfer_body_rate">Taxa de transferência do corpo: %1$d bit/s</string>
+    <string name="diagnostics_transfer_request_rate">Taxa da solicitação completa: %1$s</string>
+    <string name="diagnostics_transfer_body_rate">Taxa de transferência do corpo: %1$s</string>
     <string name="diagnostics_transfer_elapsed">Tempo: %1$d ms</string>
     <string name="diagnostics_transfer_first">Primeiro byte do corpo: %1$s</string>
     <string name="diagnostics_transfer_last">Último recebimento de dados: %1$s</string>
@@ -2205,4 +2205,10 @@
     <string name="blockcheck_restored">Estratégia anterior restaurada</string>
     <string name="diagnostics_compare_unknown_versions">Versões dos pacotes desconhecidas. Apenas as medições são exibidas.</string>
     <string name="node_check_export_sni">Exportar resultado assinado com SNI</string>
+    <string name="diagnostics_latency_median">Mediana %1$s</string>
+    <string name="diagnostics_latency_p95">Percentil 95: %1$s</string>
+    <string name="vpn_pcap_viewer_note_split">Etapa %1$d · Ponto de divisão: %2$s</string>
+    <string name="vpn_pcap_viewer_note_fake">Etapa %1$d · TTL do pacote falso: %2$s</string>
+    <string name="vpn_pcap_viewer_note_overlap">Etapa %1$d · Sobreposição de sequência: %2$s–%3$s</string>
+    <string name="vpn_pcap_viewer_note_disorder">Etapa %1$d · Segmento reordenado: %2$s–%3$s</string>
 </resources>

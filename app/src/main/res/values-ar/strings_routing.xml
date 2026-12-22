@@ -167,6 +167,14 @@
     <string name="routing_protection_failure_tls">تدخل في TLS</string>
     <string name="routing_protection_failure_reset">إعادة تعيين الاتصال أو قطعه</string>
     <string name="routing_protection_failure_warp">فشل نقطة WARP</string>
+    <string name="routing_protection_failure_dns">تدخل في DNS</string>
+    <string name="routing_protection_failure_network_change">تغيّر الشبكة</string>
+    <string name="routing_protection_failure_compatibility">خادم غير متوافق</string>
+    <string name="routing_protection_failure_tunnel">فشل واجهة VPN</string>
+    <string name="routing_protection_failure_warp_setup">فشل تسجيل WARP</string>
+    <string name="routing_protection_failure_io">خطأ في قراءة بيانات الشبكة أو كتابتها</string>
+    <string name="routing_protection_failure_helper">توقفت العملية المساعدة</string>
+    <string name="routing_protection_failure_unexpected">خطأ غير متوقع</string>
     <string name="routing_protection_failure_fingerprint">فشل سياسة البصمات</string>
     <string name="routing_protection_known_trigger_cidr">نطاق CIDR محفز معروف</string>
     <string name="routing_protection_correlation_format">بعد حركة UDP الأخيرة إلى %1$s، لوحظ: %2$s في مسارات المرحل أو WARP أو التحكم TLS.</string>

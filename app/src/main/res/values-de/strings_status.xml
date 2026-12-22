@@ -658,4 +658,7 @@
     <string name="status_path_resolver_interference">Mögliche DNS-Störung</string>
     <string name="status_path_service_failure">Fehler des Verbindungsdienstes</string>
     <string name="status_path_inconclusive">Keine eindeutige Aussage</string>
+    <string name="status_diagnostics_actionable_none">Analyse abgeschlossen — kein anwendbarer Bypass gefunden.</string>
+    <string name="status_diagnostics_actionable_dns_poisoning">Verdacht auf DNS-Manipulation — wechseln Sie zu verschlüsseltem DNS</string>
+    <string name="status_diagnostics_actionable_dns_proxy">Möglicher DNS-Proxy — prüfen Sie dies mit weiteren Kontrollen</string>
 </resources>

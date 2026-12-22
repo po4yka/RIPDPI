@@ -144,6 +144,14 @@
     <string name="routing_protection_failure_tls">TLS interference</string>
     <string name="routing_protection_failure_reset">connection reset or abort</string>
     <string name="routing_protection_failure_warp">WARP endpoint failure</string>
+    <string name="routing_protection_failure_dns">DNS interference</string>
+    <string name="routing_protection_failure_network_change">network change</string>
+    <string name="routing_protection_failure_compatibility">incompatible server</string>
+    <string name="routing_protection_failure_tunnel">VPN interface failure</string>
+    <string name="routing_protection_failure_warp_setup">WARP registration failure</string>
+    <string name="routing_protection_failure_io">network read or write error</string>
+    <string name="routing_protection_failure_helper">helper process stopped</string>
+    <string name="routing_protection_failure_unexpected">unexpected error</string>
     <string name="routing_protection_failure_fingerprint">fingerprint policy failure</string>
     <string name="routing_protection_known_trigger_cidr">known trigger CIDR</string>
     <string name="routing_protection_correlation_format">Recent UDP traffic to %1$s was followed by %2$s on relay, WARP, or TLS control-plane paths.</string>

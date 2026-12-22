@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.tools.pcap
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -431,24 +432,32 @@ private fun PcapDesyncAnnotation.summaryLabel(): String =
         PcapDesyncActionKind.Disorder -> "disorder"
     }
 
-private fun PcapDesyncAnnotation.detailLabel(): String =
-    when (kind) {
+@Composable
+private fun PcapDesyncAnnotation.detailLabel(): String {
+    val unknown = stringResource(R.string.diagnostics_field_unknown)
+    return when (kind) {
         PcapDesyncActionKind.Split -> {
-            "plan #$planActionIndex: split point ${splitPoint ?: "unknown"}"
+            stringResource(R.string.vpn_pcap_viewer_note_split, planActionIndex, "${splitPoint ?: unknown}")
         }
 
         PcapDesyncActionKind.FakePacket -> {
-            "plan #$planActionIndex: fake packet with TTL=${ttl ?: "unknown"}"
+            stringResource(R.string.vpn_pcap_viewer_note_fake, planActionIndex, "${ttl ?: unknown}")
         }
 
         PcapDesyncActionKind.SeqOverlap -> {
-            "plan #$planActionIndex: seqovl ${sequenceStart ?: "?"}-${sequenceEnd ?: "?"}"
+            sequenceNote(R.string.vpn_pcap_viewer_note_overlap)
         }
 
         PcapDesyncActionKind.Disorder -> {
-            "plan #$planActionIndex: disorder segment ${sequenceStart ?: "?"}-${sequenceEnd ?: "?"}"
+            sequenceNote(R.string.vpn_pcap_viewer_note_disorder)
         }
     }
+}
+
+@Composable
+private fun PcapDesyncAnnotation.sequenceNote(
+    @StringRes note: Int,
+): String = stringResource(note, planActionIndex, "${sequenceStart ?: "?"}", "${sequenceEnd ?: "?"}")
 
 private val sampleHexDump =
     """

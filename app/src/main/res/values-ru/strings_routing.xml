@@ -153,6 +153,14 @@
     <string name="routing_protection_failure_tls">вмешательство в TLS</string>
     <string name="routing_protection_failure_reset">сброс или обрыв подключения</string>
     <string name="routing_protection_failure_warp">ошибка узла WARP</string>
+    <string name="routing_protection_failure_dns">вмешательство в DNS</string>
+    <string name="routing_protection_failure_network_change">смена сети</string>
+    <string name="routing_protection_failure_compatibility">несовместимый сервер</string>
+    <string name="routing_protection_failure_tunnel">ошибка интерфейса VPN</string>
+    <string name="routing_protection_failure_warp_setup">ошибка регистрации WARP</string>
+    <string name="routing_protection_failure_io">ошибка чтения или записи в сети</string>
+    <string name="routing_protection_failure_helper">вспомогательный процесс остановлен</string>
+    <string name="routing_protection_failure_unexpected">непредвиденная ошибка</string>
     <string name="routing_protection_failure_fingerprint">ошибка политики отпечатков</string>
     <string name="routing_protection_known_trigger_cidr">известный CIDR-триггер</string>
     <string name="routing_protection_correlation_format">После недавнего UDP-трафика к %1$s наблюдалось: %2$s на путях реле, WARP или канала управления TLS.</string>

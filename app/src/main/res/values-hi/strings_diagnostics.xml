@@ -1592,8 +1592,8 @@
     <string name="diagnostics_transfer_bytes_known">%2$d में से %1$d बाइट प्राप्त</string>
     <string name="diagnostics_transfer_bytes_unknown">%1$d बाइट प्राप्त · अपेक्षित आकार अज्ञात</string>
     <string name="diagnostics_transfer_window_coverage">पूरी हुई मापन विंडो: %2$d में से %1$d। प्रयास: %3$d।</string>
-    <string name="diagnostics_transfer_request_rate">पूरे अनुरोध की दर: %1$d बिट/सेकंड</string>
-    <string name="diagnostics_transfer_body_rate">बॉडी डेटा की दर: %1$d बिट/सेकंड</string>
+    <string name="diagnostics_transfer_request_rate">पूरे अनुरोध की दर: %1$s</string>
+    <string name="diagnostics_transfer_body_rate">बॉडी डेटा की दर: %1$s</string>
     <string name="diagnostics_transfer_elapsed">बीता समय: %1$d मिलीसेकंड</string>
     <string name="diagnostics_transfer_first">बॉडी की पहली बाइट: %1$s</string>
     <string name="diagnostics_transfer_last">अंतिम डेटा प्राप्ति: %1$s</string>
@@ -2198,4 +2198,10 @@
     <string name="blockcheck_restored">पिछली रणनीति बहाल की गई</string>
     <string name="diagnostics_compare_unknown_versions">पैकेज संस्करण अज्ञात हैं। केवल मापी गई संख्याएँ दिखाई गई हैं।</string>
     <string name="node_check_export_sni">SNI के साथ हस्ताक्षरित परिणाम निर्यात करें</string>
+    <string name="diagnostics_latency_median">माध्यिका %1$s</string>
+    <string name="diagnostics_latency_p95">95वाँ पर्सेंटाइल %1$s</string>
+    <string name="vpn_pcap_viewer_note_split">चरण %1$d · विभाजन बिंदु: %2$s</string>
+    <string name="vpn_pcap_viewer_note_fake">चरण %1$d · नकली पैकेट का TTL: %2$s</string>
+    <string name="vpn_pcap_viewer_note_overlap">चरण %1$d · सीक्वेंस ओवरलैप: %2$s–%3$s</string>
+    <string name="vpn_pcap_viewer_note_disorder">चरण %1$d · क्रम बदला सेगमेंट: %2$s–%3$s</string>
 </resources>

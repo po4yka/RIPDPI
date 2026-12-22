@@ -305,4 +305,18 @@
     <string name="ui_app_picker_clear_search">清除搜索</string>
     <string name="ui_profile_catalog_retry">重新加载服务器</string>
     <string name="scanner_camera_unavailable">相机不可用。你仍然可以导入二维码图片。</string>
+    <string name="unit_bits_per_second_format">%1$d bps</string>
+    <string name="unit_kilobits_per_second_format">%1$.1f Kbps</string>
+    <string name="unit_megabits_per_second_format">%1$.1f Mbps</string>
+    <string name="unit_milliseconds_decimal_format">%1$.1f ms</string>
+    <string name="failure_unexpected">连接因意外错误而停止。请打开日志查看详情。</string>
+    <string name="failure_tunnel_not_established">Android 未能打开 VPN 隧道。请关闭其他 VPN 应用，然后重新连接。</string>
+    <string name="failure_warp_provisioning">WARP 注册未完成。请检查互联网连接，然后重新连接。</string>
+    <string name="failure_warp_endpoint">没有可用的 WARP 服务器。请稍后重试。</string>
+    <string name="failure_warp_stopped">WARP 已停止。请重新连接。</string>
+    <string name="failure_fingerprint_rejected">此服务器不支持所选的 TLS 指纹。请选择其他指纹，然后重新连接。</string>
+    <string name="failure_server_settings_rejected">无法使用此服务器的设置。请检查服务器，或打开日志查看详情。</string>
+    <string name="failure_no_working_server">无法访问服务器。请检查服务器和网络，然后重新连接。</string>
+    <string name="failure_vpn_permission_lost">Android 撤销了 VPN 权限。可能有其他 VPN 应用正在运行。请重新连接以恢复权限。</string>
+    <string name="failure_start_blocked">Android 阻止了启动。请打开 RIPDPI 并重新连接。</string>
 </resources>

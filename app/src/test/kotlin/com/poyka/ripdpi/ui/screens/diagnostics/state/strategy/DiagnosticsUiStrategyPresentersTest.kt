@@ -7,6 +7,7 @@ import com.poyka.ripdpi.diagnostics.model.StrategyProbeReport
 import com.poyka.ripdpi.diagnostics.model.strategy.BypassStrategySignature
 import com.poyka.ripdpi.diagnostics.model.strategy.StrategyEmitterTier
 import com.poyka.ripdpi.diagnostics.model.strategy.StrategyProbeCandidateSummary
+import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
 import com.poyka.ripdpi.ui.feature.diagnostics.model.StrategyProbeSuiteFullMatrixV1
@@ -109,6 +110,19 @@ class DiagnosticsUiStrategyPresentersTest {
         assertEquals("TCP/QUIC", fields.first { it.label == "Protocols" }.value)
         assertEquals("Custom adaptive TTL", fields.first { it.label == "Fake TTL mode" }.value)
         assertEquals("Prefer higher TTLs first (+2)", fields.first { it.label == "Adaptive fake TTL bias" }.value)
+    }
+
+    @Test
+    fun `fake payload profiles use translated names and keep brand names`() {
+        val strings = AndroidStringResolver(RuntimeEnvironment.getApplication())
+
+        assertEquals("Compatibility default", strings.signatureHttpFakeProfileLabel("compat_default"))
+        assertEquals("Cloudflare GET", strings.signatureHttpFakeProfileLabel("cloudflare_get"))
+        assertEquals("Compatibility default", strings.signatureTlsFakeProfileLabel("compat_default"))
+        assertEquals("Google Chrome", strings.signatureTlsFakeProfileLabel("google_chrome"))
+        assertEquals("Compatibility default", strings.signatureUdpFakeProfileLabel("compat_default"))
+        assertEquals("DHT get_peers", strings.signatureUdpFakeProfileLabel("dht_get_peers"))
+        assertEquals("custom", strings.signatureUdpFakeProfileLabel("custom"))
     }
 }
 

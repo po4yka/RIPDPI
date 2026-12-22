@@ -86,7 +86,7 @@ private fun RemoteDeviceAcceptanceSteps(report: RemoteDeviceAcceptanceReport) {
             val detail =
                 listOfNotNull(
                     step.status.displayLabel(),
-                    step.durationMs?.let { "${it}ms" },
+                    step.durationMs?.let { stringResource(R.string.unit_milliseconds_format, it) },
                     step.errorClass,
                 ).joinToString(" · ")
             androidx.compose.material3.Text(

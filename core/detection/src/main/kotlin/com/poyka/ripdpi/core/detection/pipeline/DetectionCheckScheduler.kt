@@ -11,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.poyka.ripdpi.core.detection.DetectionCheckRunner
 import com.poyka.ripdpi.core.detection.DetectionHistoryEntry
 import com.poyka.ripdpi.core.detection.DetectionHistoryRepository
@@ -63,13 +64,14 @@ class DetectionCheckScheduler
         init {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val nm = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                val localized = ContextCompat.getContextForLanguage(appContext)
                 val channel =
                     NotificationChannel(
                         CHANNEL_ID,
-                        appContext.getString(R.string.detection_alert_channel_name),
+                        localized.getString(R.string.detection_alert_channel_name),
                         NotificationManager.IMPORTANCE_DEFAULT,
                     ).apply {
-                        description = appContext.getString(R.string.detection_alert_channel_description)
+                        description = localized.getString(R.string.detection_alert_channel_description)
                     }
                 nm.createNotificationChannel(channel)
             }
@@ -186,11 +188,12 @@ class DetectionCheckScheduler
             verdict: Verdict,
         ) {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val localized = ContextCompat.getContextForLanguage(context)
 
             val title =
                 when (verdict) {
-                    Verdict.DETECTED -> context.getString(R.string.detection_alert_title_detected, score)
-                    Verdict.NEEDS_REVIEW -> context.getString(R.string.detection_alert_title_needs_review, score)
+                    Verdict.DETECTED -> localized.getString(R.string.detection_alert_title_detected, score)
+                    Verdict.NEEDS_REVIEW -> localized.getString(R.string.detection_alert_title_needs_review, score)
                     Verdict.NOT_DETECTED -> return
                 }
             val openDetectionCheck =
@@ -205,7 +208,7 @@ class DetectionCheckScheduler
                     .Builder(context, CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_notification)
                     .setContentTitle(title)
-                    .setContentText(context.getString(R.string.detection_alert_body))
+                    .setContentText(localized.getString(R.string.detection_alert_body))
                     .setContentIntent(
                         openDetectionCheck?.let {
                             PendingIntent.getActivity(

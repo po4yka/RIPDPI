@@ -189,7 +189,7 @@ private fun XrayProviderProbeRows(report: XrayProviderProbeReport) {
             val detail =
                 buildString {
                     append(probe.statusLabel())
-                    probe.latencyMs?.let { append(" · ${it}ms") }
+                    probe.latencyMs?.let { append(" · ").append(stringResource(R.string.unit_milliseconds_format, it)) }
                     probe.detailRedacted?.let { append(" · $it") }
                 }
             Text(

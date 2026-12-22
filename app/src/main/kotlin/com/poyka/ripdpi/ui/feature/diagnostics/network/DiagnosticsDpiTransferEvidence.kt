@@ -13,14 +13,12 @@ import com.poyka.ripdpi.diagnostics.dpi.tcp16.AllowlistSniResult
 import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16ProbeResult
 import com.poyka.ripdpi.diagnostics.dpi.tcp16.Tcp16Verdict
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.locale.BitsPerByte
+import com.poyka.ripdpi.platform.locale.endpointLabel
+import com.poyka.ripdpi.platform.locale.speedLabel
 import com.poyka.ripdpi.ui.feature.diagnostics.label
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsDpiSuiteProbeDetailUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
-
-internal fun diagnosticPeerLabel(
-    host: String,
-    port: Int,
-): String = if (':' in host) "[$host]:$port" else "$host:$port"
 
 internal fun List<Tcp16ProbeResult>.toTcp16DetailRows(
     strings: StringResolver,
@@ -31,7 +29,7 @@ internal fun List<Tcp16ProbeResult>.toTcp16DetailRows(
 
 private fun Tcp16ProbeResult.toSuiteDetail(strings: StringResolver): DiagnosticsDpiSuiteProbeDetailUiModel =
     DiagnosticsDpiSuiteProbeDetailUiModel(
-        label = diagnosticPeerLabel(ip, port),
+        label = endpointLabel(ip, port),
         detail =
             buildList {
                 add(strings.getString(verdict.labelRes()))
@@ -74,7 +72,7 @@ internal fun AllowlistSniFailure.labelRes(): Int =
 
 internal fun AllowlistSniResult.toSuiteDetail(strings: StringResolver): DiagnosticsDpiSuiteProbeDetailUiModel =
     DiagnosticsDpiSuiteProbeDetailUiModel(
-        label = diagnosticPeerLabel(ip, port),
+        label = endpointLabel(ip, port),
         detail =
             buildList {
                 if (compatibleSnis.isNotEmpty()) add(compatibleSnis.joinToString { it.sni })
@@ -109,8 +107,14 @@ internal fun ProbeStats.toSuiteDetail(
                 }
                 add(strings.getString(payloadLabel, bytesTotal))
                 add(strings.getString(R.string.diagnostics_transfer_ms, durationMs))
-                if (avgBps > 0) add("${strings.getString(R.string.diagnostics_telegram_avg_speed)} $avgBps B/s")
-                if (peakBps > 0) add("${strings.getString(R.string.diagnostics_telegram_peak_speed)} $peakBps B/s")
+                if (avgBps > 0) {
+                    val speed = strings.speedLabel(avgBps * BitsPerByte)
+                    add("${strings.getString(R.string.diagnostics_telegram_avg_speed)} $speed")
+                }
+                if (peakBps > 0) {
+                    val speed = strings.speedLabel(peakBps * BitsPerByte)
+                    add("${strings.getString(R.string.diagnostics_telegram_peak_speed)} $speed")
+                }
                 httpStatus?.let { add(strings.getString(R.string.diagnostics_stages_http_status, it)) }
                 responseDelayMs?.let { add(strings.getString(R.string.diagnostics_dpi_suite_http_response_wait, it)) }
             }.joinToString(" | "),

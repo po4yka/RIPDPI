@@ -50,4 +50,7 @@
         <item quantity="other">%1$d / %2$d إدخال</item>
     </plurals>
     <string name="logs_actions_title">إجراءات السجل</string>
+    <string name="logs_chip_runtime">التشغيل %1$s</string>
+    <string name="logs_chip_scan">الفحص %1$s</string>
+    <string name="logs_chip_active">نشط</string>
 </resources>

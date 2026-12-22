@@ -17,7 +17,9 @@ import com.poyka.ripdpi.data.profile.quality.PayloadProbeControl
 import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.status.Sender
 import com.poyka.ripdpi.proxyimport.FakeProxyGroupRepository
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
@@ -36,8 +38,10 @@ import com.poyka.ripdpi.service.session.localSocksUnixRoute
 import com.poyka.ripdpi.service.session.withLogin
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationStep
 import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -339,6 +343,24 @@ class OnboardingModeValidationRunnerTest {
                 failure.recoveryKind,
             )
             assertEquals(Mode.Proxy, failure.suggestedMode)
+        }
+
+    @Test
+    fun `failed start shows a translated reason instead of the technical text`() =
+        runTest {
+            val store = FakeServiceStateStore()
+            val runner = validationRunner(store, AcceptedButIdleServiceController())
+            val result = async { runner.validate(Mode.VPN) { } }
+            runCurrent()
+
+            store.emitFailed(Sender.VPN, FailureReason.RelayConfigRejected("raw detail"))
+
+            val failure = result.await() as OnboardingValidationResult.Failed
+            assertEquals(OnboardingValidationStep.Tunnel, failure.failedStep)
+            assertEquals(
+                FakeStringResolver().getString(R.string.failure_server_settings_rejected),
+                failure.reason,
+            )
         }
 
     private fun validationRunner(

@@ -139,6 +139,14 @@
     <string name="routing_protection_failure_tls">TLS-Eingriff</string>
     <string name="routing_protection_failure_reset">Verbindung zurückgesetzt oder abgebrochen</string>
     <string name="routing_protection_failure_warp">WARP-Endpunktfehler</string>
+    <string name="routing_protection_failure_dns">DNS-Störung</string>
+    <string name="routing_protection_failure_network_change">Netzwerkwechsel</string>
+    <string name="routing_protection_failure_compatibility">inkompatibler Server</string>
+    <string name="routing_protection_failure_tunnel">Fehler der VPN-Schnittstelle</string>
+    <string name="routing_protection_failure_warp_setup">WARP-Registrierung fehlgeschlagen</string>
+    <string name="routing_protection_failure_io">Lese- oder Schreibfehler im Netzwerk</string>
+    <string name="routing_protection_failure_helper">Hilfsprozess beendet</string>
+    <string name="routing_protection_failure_unexpected">unerwarteter Fehler</string>
     <string name="routing_protection_failure_fingerprint">Fehler der Fingerabdruckrichtlinie</string>
     <string name="routing_protection_known_trigger_cidr">bekannter Auslöser-CIDR</string>
     <string name="routing_protection_correlation_format">Nach kürzlichem UDP-Verkehr zu %1$s trat Folgendes auf: %2$s auf Relay-, WARP- oder TLS-Steuerpfaden.</string>

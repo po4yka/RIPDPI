@@ -4,6 +4,7 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.dpi.tcp16.AllowlistSniResult
 import com.poyka.ripdpi.diagnostics.dpi.tcp16.CompatibleSni
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.locale.endpointLabel
 import com.poyka.ripdpi.ui.feature.diagnostics.label
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsAllowlistSniAsnUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsAllowlistSniState
@@ -11,7 +12,6 @@ import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsAllowlistSniTool
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsCompatibleSniUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsMetricUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsTone
-import com.poyka.ripdpi.ui.feature.diagnostics.network.diagnosticPeerLabel
 import com.poyka.ripdpi.ui.feature.diagnostics.network.labelRes
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import com.poyka.ripdpi.ui.feature.diagnostics.tools.tone
@@ -55,7 +55,7 @@ private fun AllowlistSniResult.toUiModel(strings: StringResolver): DiagnosticsAl
     DiagnosticsAllowlistSniAsnUiModel(
         asn = asn,
         provider = provider,
-        ip = diagnosticPeerLabel(ip, port),
+        ip = endpointLabel(ip, port),
         failure = failure?.let { strings.getString(it.labelRes()) },
         triedCount = triedCount.toString(),
         compatibleSnis =

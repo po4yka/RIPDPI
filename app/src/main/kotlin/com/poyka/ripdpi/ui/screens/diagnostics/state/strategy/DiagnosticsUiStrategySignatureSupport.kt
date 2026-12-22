@@ -222,7 +222,7 @@ internal class StrategySignaturePresenter(
             add(
                 DiagnosticsFieldUiModel(
                     stringResolver.getString(R.string.diagnostics_signature_tls_fake_profile),
-                    formatTlsFakeProfile(it),
+                    stringResolver.signatureTlsFakeProfileLabel(it),
                 ),
             )
         }
@@ -230,7 +230,7 @@ internal class StrategySignaturePresenter(
             add(
                 DiagnosticsFieldUiModel(
                     stringResolver.getString(R.string.diagnostics_signature_udp_fake_profile),
-                    formatUdpFakeProfile(it),
+                    stringResolver.signatureUdpFakeProfileLabel(it),
                 ),
             )
         }
@@ -331,30 +331,6 @@ internal class StrategySignaturePresenter(
                 "host_tab" -> stringResolver.getString(R.string.ripdpi_http_host_tab_setting)
                 else -> value
             }
-        }
-
-    private fun formatTlsFakeProfile(value: String): String =
-        when (value.lowercase(Locale.US)) {
-            "compat_default" -> stringResolver.getString(R.string.diagnostics_signature_compatibility_default)
-            "iana_firefox" -> "IANA Firefox"
-            "google_chrome" -> "Google Chrome"
-            "vk_chrome" -> "VK Chrome"
-            "sberbank_chrome" -> "Sberbank Chrome"
-            "rutracker_kyber" -> "Rutracker Kyber"
-            "bigsize_iana" -> "IANA bigsize"
-            else -> value
-        }
-
-    private fun formatUdpFakeProfile(value: String): String =
-        when (value.lowercase(Locale.US)) {
-            "compat_default" -> stringResolver.getString(R.string.diagnostics_signature_compatibility_default)
-            "zero_256" -> stringResolver.getString(R.string.diagnostics_signature_zero_blob_256)
-            "zero_512" -> stringResolver.getString(R.string.diagnostics_signature_zero_blob_512)
-            "dns_query" -> stringResolver.getString(R.string.diagnostics_signature_dns_query)
-            "stun_binding" -> stringResolver.getString(R.string.diagnostics_signature_stun_binding)
-            "wireguard_initiation" -> stringResolver.getString(R.string.diagnostics_signature_wireguard_initiation)
-            "dht_get_peers" -> "DHT get_peers"
-            else -> value
         }
 
     private fun formatFakePayloadSource(value: String): String =

@@ -584,7 +584,6 @@
     <string name="config_error_invalid_marker">Informe uma expressão de marcador válida.</string>
     <string name="config_error_required">Este campo é obrigatório.</string>
     <string name="config_chain_block_valid">A cadeia valida contra o modelo do registro de estratégias.</string>
-    <string name="config_chain_block_invalid">Cadeia inválida: %1$s</string>
     <string name="config_chain_block_invalid_body">Abra a visualização bruta da DSL para corrigir a sintaxe ou a ordem antes que a edição de blocos seja retomada.</string>
     <string name="config_chain_raw_show">Mostrar DSL bruta</string>
     <string name="config_chain_raw_hide">Ocultar DSL bruta</string>
@@ -1277,11 +1276,11 @@ Fonte: %2$s</string>
     <string name="config_vpn_add_subscription">Assinatura</string>
     <string name="config_vpn_import_awg_conf">WireGuard / AmneziaWG de arquivo</string>
     <string name="profile_quality_title">Qualidade da transferência</string>
-    <string name="profile_quality_goodput">Vazão útil verificada: %1$s KiB/s</string>
-    <string name="profile_quality_transfer">Corpo verificado: %1$s bytes em %2$s s</string>
+    <string name="profile_quality_goodput">Vazão útil verificada: %1$s</string>
+    <string name="profile_quality_transfer">Corpo verificado: %1$s em %2$s</string>
     <string name="profile_quality_baseline">Requisição de referência: %1$d ms</string>
     <string name="profile_quality_loaded">Requisição durante a transferência: %1$d ms</string>
-    <string name="profile_quality_budget">Orçamento do corpo: %1$d bytes reservados nesta rodada; %2$d / %3$d bytes no período</string>
+    <string name="profile_quality_budget">Orçamento do corpo: %1$s reservados nesta rodada; %2$s / %3$s no período</string>
     <string name="profile_quality_limits">A latência da requisição não é RTT. O orçamento exclui a sobrecarga do protocolo. As medidas descrevem este caminho e origem.</string>
     <string name="profile_quality_verified">Medição completa</string>
     <string name="profile_quality_no_overlap">Parcial: a requisição sob carga não coube na transferência.</string>

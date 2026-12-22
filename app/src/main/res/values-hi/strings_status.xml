@@ -659,4 +659,7 @@
     <string name="status_path_resolver_interference">संभावित DNS हस्तक्षेप</string>
     <string name="status_path_service_failure">कनेक्शन सेवा विफल</string>
     <string name="status_path_inconclusive">नतीजा अनिर्णायक</string>
+    <string name="status_diagnostics_actionable_none">विश्लेषण पूरा हुआ — लागू करने योग्य कोई बायपास नहीं मिला।</string>
+    <string name="status_diagnostics_actionable_dns_poisoning">DNS से छेड़छाड़ का संदेह — एन्क्रिप्टेड DNS पर जाएँ</string>
+    <string name="status_diagnostics_actionable_dns_proxy">संभावित DNS प्रॉक्सी — अतिरिक्त जाँचों से पुष्टि करें</string>
 </resources>

@@ -423,7 +423,6 @@
     <string name="config_error_out_of_range">Значение выходит за пределы допустимого диапазона.</string>
     <string name="config_error_invalid_marker">Введите корректное выражение-маркер.</string>
     <string name="config_chain_block_valid">Цепочка соответствует модели реестра стратегий.</string>
-    <string name="config_chain_block_invalid">Некорректная цепочка: %1$s</string>
     <string name="config_chain_block_invalid_body">Откройте исходный DSL и исправьте синтаксис или порядок, чтобы продолжить редактирование блоков.</string>
     <string name="config_chain_raw_show">Показать исходный DSL</string>
     <string name="config_chain_raw_hide">Скрыть исходный DSL</string>
@@ -1305,11 +1304,11 @@ fakeddisorder endhost</string>
     <string name="config_vpn_add_subscription">Подписка</string>
     <string name="config_vpn_import_awg_conf">WireGuard / AmneziaWG из файла</string>
     <string name="profile_quality_title">Качество передачи</string>
-    <string name="profile_quality_goodput">Подтверждённая скорость: %1$s КиБ/с</string>
-    <string name="profile_quality_transfer">Проверено: %1$s байт за %2$s с</string>
+    <string name="profile_quality_goodput">Подтверждённая скорость: %1$s</string>
+    <string name="profile_quality_transfer">Проверено: %1$s за %2$s</string>
     <string name="profile_quality_baseline">Базовый запрос: %1$d мс</string>
     <string name="profile_quality_loaded">Запрос во время передачи: %1$d мс</string>
-    <string name="profile_quality_budget">Бюджет тела: %1$d байт зарезервировано за проход; %2$d / %3$d байт за период</string>
+    <string name="profile_quality_budget">Бюджет тела: %1$s зарезервировано за проход; %2$s / %3$s за период</string>
     <string name="profile_quality_limits">Время запроса — не RTT. Бюджет не включает накладные расходы протокола. Измерения относятся к этому пути и источнику.</string>
     <string name="profile_quality_verified">Полное измерение</string>
     <string name="profile_quality_no_overlap">Частично: запрос под нагрузкой не уложился в передачу тела.</string>
