@@ -2,12 +2,14 @@ package com.poyka.ripdpi.service.runtime.proxy
 
 import com.poyka.ripdpi.core.ProxyRuntimeConfig
 import com.poyka.ripdpi.core.RipDpiProtocolConfig
+import com.poyka.ripdpi.core.RipDpiProxyCmdPreferences
 import com.poyka.ripdpi.core.RipDpiProxyFactory
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.RipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiWarpConfig
 import com.poyka.ripdpi.core.awgConfigOrNull
 import com.poyka.ripdpi.core.relayConfigOrNull
+import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.NetworkHandoverStates
 import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.ServiceEvent
@@ -16,6 +18,7 @@ import com.poyka.ripdpi.data.network.NativeNetworkSnapshot
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationApplication
 import com.poyka.ripdpi.data.status.AppStatus
+import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RuntimeTelemetryState
 import com.poyka.ripdpi.data.warp.WarpRouteModeRules
@@ -380,6 +383,43 @@ class ProxyServiceRuntimeCoordinatorTest {
 
             assertEquals(listOf("warp:start", "proxy:start"), env.events.take(2))
             assertEquals(1, env.warpFactory.runtimes.size)
+            assertEquals(1, env.factory.runtimes.size)
+        }
+
+    @Test
+    fun commandLineStartIsRefusedWhileAServerIsEnabled() =
+        runTest {
+            val commandLine = RipDpiProxyCmdPreferences("--port 1081")
+            val none =
+                AppSettingsSerializer.defaultValue
+                    .toBuilder()
+                    .setRelayEnabled(false)
+                    .setWarpEnabled(false)
+                    .build()
+            val relay =
+                none
+                    .toBuilder()
+                    .setRelayEnabled(true)
+                    .setRelayKind("trojan")
+                    .build()
+            val warp = none.toBuilder().setWarpEnabled(true).build()
+
+            for (settings in listOf(relay, warp)) {
+                val env =
+                    newEnv(resolutions = listOf(sampleResolution(settings = settings, proxyPreferences = commandLine)))
+
+                env.startCaptured()
+                runCurrent()
+
+                assertEquals(AppStatus.Halted to Mode.Proxy, env.store.status.value)
+                val failure = env.store.eventHistory.single() as ServiceEvent.Failed
+                assertTrue(failure.reason is FailureReason.RelayConfigRejected)
+                assertTrue(env.factory.runtimes.isEmpty())
+            }
+
+            val env = newEnv(resolutions = listOf(sampleResolution(settings = none, proxyPreferences = commandLine)))
+            env.startCaptured()
+            runCurrent()
             assertEquals(1, env.factory.runtimes.size)
         }
 

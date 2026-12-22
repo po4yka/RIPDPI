@@ -87,3 +87,19 @@ Engine preference normalization MUST preserve the resolved UDP flag for every su
 - **GIVEN** a resolved profile disables UDP or its kind or raw sub-mode has no UDP capability
 - **WHEN** preferences are normalized and projected
 - **THEN** no default value enables UDP, and UDP-required startup remains blocked before proxy creation
+
+### Requirement: REQ-RELAY-PROJECTION-COMMAND-LINE — Refuse a command line without the selected server
+
+Command line settings cannot carry a relay or WARP upstream. Startup MUST fail before proxy creation when command line settings are enabled together with a relay, a selector server or WARP. It MUST report the conflict and MUST NOT send traffic without the selected server. A policy refresh of a running session MUST NOT stop that session because of this conflict.
+
+#### Scenario: Relay or WARP is enabled
+
+- **GIVEN** command line settings are enabled and a relay or WARP is enabled
+- **WHEN** VPN or proxy startup starts the native proxy
+- **THEN** startup fails with a message that names both settings
+
+#### Scenario: No server is enabled
+
+- **GIVEN** command line settings are enabled and no relay or WARP is enabled
+- **WHEN** startup resolves its configuration
+- **THEN** the proxy uses the command line as written
