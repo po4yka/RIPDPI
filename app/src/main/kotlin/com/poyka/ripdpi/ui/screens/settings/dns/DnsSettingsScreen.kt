@@ -23,6 +23,7 @@ import com.poyka.ripdpi.data.dns.defaultEncryptedDnsPort
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.ui.components.feedback.AdvancedSection
 import com.poyka.ripdpi.ui.components.feedback.WarningBanner
+import com.poyka.ripdpi.ui.components.feedback.unsavedChangesBack
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiContentScreenScaffold
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiScaffoldWidth
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
@@ -76,6 +77,7 @@ internal fun DnsSettingsScreen(
         )
     val selectedResolver = selectedResolverOption(uiState.dns)
 
+    val dirty = input.dirty || editorUiState.dns.encryptedDnsProtocol != uiState.dns.encryptedDnsProtocol
     val scrollState = rememberScrollState()
     RipDpiContentScreenScaffold(
         scrollState = scrollState,
@@ -86,7 +88,7 @@ internal fun DnsSettingsScreen(
                 .ripDpiScreenBackground(),
         title = stringResource(R.string.title_dns_settings),
         navigationIcon = RipDpiIcons.Back,
-        onNavigationClick = onBack,
+        onNavigationClick = unsavedChangesBack(dirty, onBack),
         contentWidth = RipDpiScaffoldWidth.Form,
     ) {
         noticeBanner(scrollState)

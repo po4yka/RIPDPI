@@ -601,6 +601,7 @@ app:config_chain_step_quic_sni_split_label
 app:config_chain_step_quic_vn_decoy_add
 app:config_chain_step_quic_vn_decoy_explanation
 app:config_chain_step_quic_vn_decoy_label
+app:config_chain_step_removed
 app:config_chain_step_seqovl_add
 app:config_chain_step_seqovl_explanation
 app:config_chain_step_seqovl_label
@@ -711,6 +712,7 @@ app:config_relay_chain_hop_move_down
 app:config_relay_chain_hop_move_up
 app:config_relay_chain_hop_profile_label
 app:config_relay_chain_hop_remove
+app:config_relay_chain_hop_removed
 app:config_relay_chain_hop_select_placeholder
 app:config_relay_chain_missing_entry_trust
 app:config_relay_chain_missing_exit_trust
@@ -826,6 +828,7 @@ app:config_relay_vless_uuid
 app:config_relay_xhttp_host
 app:config_relay_xhttp_mode
 app:config_relay_xhttp_path
+app:config_removal_undo
 app:config_run_strategy_test
 app:config_save
 app:config_scope_title
@@ -2953,6 +2956,7 @@ app:dns_custom_host_label
 app:dns_custom_odoh_config_expired
 app:dns_custom_odoh_config_invalid
 app:dns_custom_odoh_configs_hex_label
+app:dns_custom_odoh_operators_same
 app:dns_custom_odoh_proxy_operator_label
 app:dns_custom_odoh_proxy_url_label
 app:dns_custom_odoh_retrieved_at_label
@@ -4542,6 +4546,7 @@ app:ssh_field_server
 app:ssh_field_server_port
 app:ssh_field_strict_host_key
 app:ssh_field_strict_host_key_body
+app:ssh_field_strict_host_key_off_body
 app:ssh_field_username
 app:ssh_host_key_fetch_action
 app:ssh_host_key_fetch_error_busy

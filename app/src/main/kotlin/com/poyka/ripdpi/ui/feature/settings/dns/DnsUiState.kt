@@ -47,23 +47,47 @@ data class OdohResolverFields(
     val configsTtlSecs: Long = 0L,
 )
 
-fun OdohResolverFields.isValid(nowSecs: Long): Boolean {
-    val url = runCatching { URI(proxyUrl.trim()) }.getOrNull()
-    return url != null &&
-        url.scheme.equals("https", ignoreCase = true) &&
+enum class OdohResolverField {
+    ProxyUrl,
+    ProxyOperator,
+    TargetHost,
+    TargetPath,
+    TargetOperator,
+    ConfigSource,
+    Configs,
+    RetrievedAt,
+    Ttl,
+}
+
+fun OdohResolverFields.isValid(nowSecs: Long): Boolean = invalidFields(nowSecs).isEmpty()
+
+fun OdohResolverFields.invalidFields(nowSecs: Long): List<OdohResolverField> {
+    val knownSource =
+        configSource == EncryptedDnsOdohConfigSourceBundled ||
+            configSource == EncryptedDnsOdohConfigSourceCustomBytes ||
+            configSource == LegacyOdohConfigSourceCustom
+    val targetOperatorValid =
+        targetOperatorId.isNotBlank() && !proxyOperatorId.equals(targetOperatorId, ignoreCase = true)
+    return buildList {
+        if (!hasValidProxyUrl()) add(OdohResolverField.ProxyUrl)
+        if (proxyOperatorId.isBlank()) add(OdohResolverField.ProxyOperator)
+        if (targetHost.isBlank()) add(OdohResolverField.TargetHost)
+        if (!targetPath.startsWith('/')) add(OdohResolverField.TargetPath)
+        if (!targetOperatorValid) add(OdohResolverField.TargetOperator)
+        if (!knownSource) add(OdohResolverField.ConfigSource)
+        if (!hasSupportedConfigWire()) add(OdohResolverField.Configs)
+        if (configsRetrievedAtSecs <= 0 || (configsTtlSecs > 0 && !hasFreshConfig(nowSecs))) {
+            add(OdohResolverField.RetrievedAt)
+        }
+        if (configsTtlSecs <= 0) add(OdohResolverField.Ttl)
+    }
+}
+
+private fun OdohResolverFields.hasValidProxyUrl(): Boolean {
+    val url = runCatching { URI(proxyUrl.trim()) }.getOrNull() ?: return false
+    return url.scheme.equals("https", ignoreCase = true) &&
         !url.host.isNullOrBlank() &&
-        (url.port == -1 || url.port in 1..MaxDnsPort) &&
-        proxyOperatorId.isNotBlank() &&
-        targetHost.isNotBlank() &&
-        targetPath.startsWith('/') &&
-        targetOperatorId.isNotBlank() &&
-        !proxyOperatorId.equals(targetOperatorId, ignoreCase = true) &&
-        (
-            configSource == EncryptedDnsOdohConfigSourceBundled ||
-                configSource == EncryptedDnsOdohConfigSourceCustomBytes ||
-                configSource == LegacyOdohConfigSourceCustom
-        ) &&
-        hasSupportedConfigWire() && hasFreshConfig(nowSecs)
+        (url.port == -1 || url.port in 1..MaxDnsPort)
 }
 
 fun OdohResolverFields.hasFreshConfig(nowSecs: Long): Boolean =

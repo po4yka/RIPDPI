@@ -1,21 +1,29 @@
 package com.poyka.ripdpi.ui.screens.settings.dns
 
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.DnsModePlainUdp
 import com.poyka.ripdpi.data.dns.DnsProviderCloudflare
@@ -39,6 +47,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -48,6 +57,8 @@ import org.robolectric.annotation.GraphicsMode
 class DnsSettingsScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
+
+    private var customDotMode by mutableStateOf(DnsModeEncrypted)
 
     @Test
     fun localDnsShowsTheResolverAndDisablesTheRuleAfterLeavingWifi() {
@@ -510,6 +521,91 @@ class DnsSettingsScreenTest {
             .performScrollTo()
             .performClick()
         composeRule.runOnIdle { assertEquals(listOf("8.8.8.8"), savedBootstrap) }
+    }
+
+    @Test
+    fun `disabled Save names only the fields that need input`() {
+        setCustomDotContent(host = "", tlsServerName = "dns.example")
+        assertRequirements(R.string.dns_custom_host_label)
+
+        composeRule.onNodeWithTag(RipDpiTestTags.DnsCustomHost).performTextReplacement("dns.example")
+        composeRule.onNodeWithTag(RipDpiTestTags.DnsCustomPort).performTextReplacement("70000")
+        assertRequirements(R.string.dns_custom_port_label)
+
+        composeRule.onNodeWithTag(RipDpiTestTags.DnsCustomPort).performTextReplacement("853")
+        composeRule.onNodeWithTag(RipDpiTestTags.DnsSaveRequirements).assertDoesNotExist()
+        composeRule.onNodeWithTag(RipDpiTestTags.DnsCustomSave).assertIsEnabled()
+    }
+
+    @Test
+    fun `Back asks only while a custom DNS field differs from the saved resolver`() {
+        var exits = 0
+        setCustomDotContent(host = "dns.example", tlsServerName = "dns.example", onBack = { exits++ })
+        val back = RuntimeEnvironment.getApplication().getString(R.string.navigation_back)
+
+        composeRule.onNodeWithTag(RipDpiTestTags.DnsCustomHost).performTextReplacement("other.example")
+        composeRule.onNodeWithContentDescription(back).performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.runOnIdle { assertEquals(0, exits) }
+        composeRule.onNodeWithTag(RipDpiTestTags.UnsavedChangesKeepEditing).performClick()
+
+        composeRule.onNodeWithTag(RipDpiTestTags.DnsCustomHost).performTextReplacement("dns.example")
+        composeRule.onNodeWithContentDescription(back).performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.runOnIdle { assertEquals(1, exits) }
+    }
+
+    @Test
+    fun `a custom draft survives a look at another DNS mode`() {
+        setCustomDotContent(host = "dns.example", tlsServerName = "dns.example")
+        composeRule.onNodeWithTag(RipDpiTestTags.DnsCustomHost).performTextReplacement("other.example")
+
+        composeRule.runOnIdle { customDotMode = DnsModePlainUdp }
+        composeRule.runOnIdle { customDotMode = DnsModeEncrypted }
+
+        composeRule.onNodeWithTag(RipDpiTestTags.DnsCustomHost).assertTextContains("other.example")
+    }
+
+    private fun assertRequirements(vararg labels: Int) {
+        val context = RuntimeEnvironment.getApplication()
+        val names = labels.joinToString { context.getString(it) }
+        composeRule
+            .onNodeWithTag(RipDpiTestTags.DnsSaveRequirements)
+            .assertTextEquals(context.getString(R.string.dns_custom_save_requirements_hint, names))
+    }
+
+    private fun setCustomDotContent(
+        host: String,
+        tlsServerName: String,
+        onBack: () -> Unit = {},
+    ) {
+        composeRule.setContent {
+            RipDpiTheme {
+                DnsSettingsScreen(
+                    uiState =
+                        SettingsUiState(
+                            dns =
+                                DnsUiState(
+                                    dnsMode = customDotMode,
+                                    dnsProviderId = DnsProviderCustom,
+                                    encryptedDnsProtocol = EncryptedDnsProtocolDot,
+                                    encryptedDnsHost = host,
+                                    encryptedDnsPort = 853,
+                                    encryptedDnsTlsServerName = tlsServerName,
+                                    encryptedDnsBootstrapIps = persistentListOf("1.1.1.1"),
+                                ),
+                        ),
+                    onBack = onBack,
+                    onModeSelected = {},
+                    onProtocolSelected = {},
+                    onResolverSelected = {},
+                    onSaveCustomDoh = { _, _ -> },
+                    onSaveCustomDot = { _, _, _, _, _ -> },
+                    onSaveCustomDnsCrypt = { _, _, _, _, _ -> },
+                    onSaveCustomOdoh = { _, _ -> },
+                    onSavePlainDns = {},
+                    onIpv6Changed = {},
+                )
+            }
+        }
     }
 }
 

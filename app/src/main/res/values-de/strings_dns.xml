@@ -12,7 +12,7 @@
     <string name="dns_resolver_google_title">Google Public DNS</string>
     <string name="dns_active_route_encrypted_vpn">DNS wird abgefangen, solange das VPN läuft.</string>
     <string name="dns_custom_bootstrap_error">Geben Sie eine oder mehrere Bootstrap-IP-Adressen ein. Verwenden Sie keine Loopback-Adressen oder unspezifizierte Adressen.</string>
-    <string name="dns_custom_save_requirements_hint">Füllen Sie alle Pflichtfelder aus, um zu speichern</string>
+    <string name="dns_custom_save_requirements_hint">Zum Speichern prüfen: %1$s</string>
     <string name="dns_custom_dnscrypt_provider_helper">Vom DNSCrypt-Resolver beworbener Zertifikatsanbietername.</string>
     <string name="dns_custom_dnscrypt_title">Benutzerdefiniertes DNSCrypt</string>
     <string name="dns_custom_doh_url_label">DoH-URL</string>
@@ -75,6 +75,7 @@
     <string name="dns_custom_odoh_target_host_label">Zielhost</string>
     <string name="dns_custom_odoh_target_path_label">Zielpfad</string>
     <string name="dns_custom_odoh_target_operator_label">ID des Zielbetreibers</string>
+    <string name="dns_custom_odoh_operators_same">Verwenden Sie einen anderen Betreiber als beim Proxy</string>
     <string name="dns_custom_odoh_source_label">Quelle der Zielkonfiguration</string>
     <string name="dns_custom_odoh_source_custom">Eigene Bytes</string>
     <string name="dns_custom_odoh_source_custom_body">Fügen Sie die Konfigurationsdaten des Zielbetreibers ein.</string>

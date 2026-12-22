@@ -202,6 +202,7 @@
     <string name="ssh_field_host_key_fingerprint">Impressão digital da chave de host fixada (opcional)</string>
     <string name="ssh_field_strict_host_key">Verificação estrita de chave de host</string>
     <string name="ssh_field_strict_host_key_body">Rejeitar a conexão se a chave de host do servidor não corresponder à impressão digital fixada.</string>
+    <string name="ssh_field_strict_host_key_off_body">A impressão digital fixada continua sendo verificada. Sem uma impressão digital, a conexão é recusada.</string>
     <string name="ssh_field_invalid">Valor inválido para este campo.</string>
     <string name="ssh_reveal_secret_action">Revelar</string>
     <string name="ssh_save_action">Salvar</string>

@@ -195,6 +195,7 @@ internal object RipDpiTestTags {
     const val ModeEditorCommandLineToggle = "mode-editor-command-line-toggle"
     const val ModeEditorCommandLineArgs = "mode-editor-command-line-args"
     const val ModeEditorValidationSnackbar = "mode-editor-validation-snackbar"
+    const val ModeEditorUndoRemoval = "mode-editor-undo-removal"
     const val ModeEditorLoading = "mode-editor-loading"
     const val ModeEditorXrayImport = "mode-editor-xray-import"
     const val UnsavedChangesDialog = "unsaved-changes-dialog"
@@ -291,6 +292,7 @@ internal object RipDpiTestTags {
     const val DnsOdohRetrievedAt = "dns-odoh-retrieved-at"
     const val DnsOdohTtl = "dns-odoh-ttl"
     const val DnsCustomSave = "dns-custom-save"
+    const val DnsSaveRequirements = "dns-save-requirements"
     const val DnsAdvanced = "dns-advanced"
 
     const val CustomizationShapeInfo = "customization-shape-info"

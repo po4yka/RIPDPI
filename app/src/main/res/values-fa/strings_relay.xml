@@ -204,6 +204,7 @@
     <string name="ssh_field_host_key_fingerprint">اثرانگشت پین‌شدهٔ کلید میزبان (اختیاری)</string>
     <string name="ssh_field_strict_host_key">بررسی سختگیرانهٔ کلید میزبان</string>
     <string name="ssh_field_strict_host_key_body">اگر کلید میزبان سرور با اثرانگشت پین‌شده مطابقت نداشت، اتصال را رد کن.</string>
+    <string name="ssh_field_strict_host_key_off_body">اثرانگشت پین‌شده همچنان بررسی می‌شود. بدون اثرانگشت، اتصال رد می‌شود.</string>
     <string name="ssh_field_invalid">مقدار این فیلد معتبر نیست.</string>
     <string name="ssh_reveal_secret_action">نمایش</string>
     <string name="ssh_save_action">ذخیره</string>

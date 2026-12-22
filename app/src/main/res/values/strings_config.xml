@@ -146,6 +146,7 @@
     <string name="config_relay_chain_hop_empty_profiles">Save servers first, then choose them as chain hops.</string>
     <string name="config_relay_chain_hop_add">Add hop</string>
     <string name="config_relay_chain_hop_remove">Remove hop</string>
+    <string name="config_relay_chain_hop_removed">Hop removed</string>
     <string name="config_relay_chain_hop_move_up">Move hop up</string>
     <string name="config_relay_chain_hop_move_down">Move hop down</string>
     <string name="config_relay_chain_cumulative_caveat_title">Each hop adds latency</string>
@@ -606,6 +607,8 @@
     <string name="config_chain_move_up">Move block up</string>
     <string name="config_chain_move_down">Move block down</string>
     <string name="config_chain_remove_block">Remove block</string>
+    <string name="config_chain_step_removed">Block removed</string>
+    <string name="config_removal_undo">Undo</string>
     <string name="config_error_invalid_chain">Enter a valid bypass strategy DSL.</string>
     <string name="config_error_unsupported">This option is not supported in the current build.</string>
     <string name="config_error_conflicts_with">Conflicts with %1$s</string>

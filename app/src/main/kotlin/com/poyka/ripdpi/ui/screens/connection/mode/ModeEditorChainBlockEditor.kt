@@ -83,6 +83,7 @@ internal fun ModeEditorChainBlockEditor(
             chainState = chainState,
             enabled = !chainOverridden,
             onChainChanged = actions.onChainDslChanged,
+            onStepRemoved = actions.onChainStepRemoved,
         )
         if (chainOverridden) {
             Text(
@@ -137,6 +138,7 @@ private fun ModeEditorChainBlockSurface(
     chainState: ChainValidationState,
     enabled: Boolean,
     onChainChanged: (String) -> Unit,
+    onStepRemoved: (String) -> Unit,
 ) {
     val colors = RipDpiThemeTokens.colors
     val spacing = RipDpiThemeTokens.spacing
@@ -175,6 +177,7 @@ private fun ModeEditorChainBlockSurface(
                 chain = chain,
                 enabled = enabled,
                 onChainChanged = onChainChanged,
+                onStepRemoved = onStepRemoved,
             )
             ModeEditorAddBlockButtons(
                 chain = chain,
@@ -190,6 +193,7 @@ private fun ModeEditorParsedChainBlocks(
     chain: StrategyChainSet,
     enabled: Boolean,
     onChainChanged: (String) -> Unit,
+    onStepRemoved: (String) -> Unit,
 ) {
     Column(
         modifier = Modifier.ripDpiTestTag(RipDpiTestTags.ModeEditorChainBlockList),
@@ -202,7 +206,7 @@ private fun ModeEditorParsedChainBlocks(
                 count = chain.tcpSteps.size,
                 enabled = enabled,
                 onMove = { target -> onChainChanged(chain.moveTcp(index, target).toDsl()) },
-                onRemove = { onChainChanged(chain.removeTcp(index).toDsl()) },
+                onRemove = { onStepRemoved(chain.removeTcp(index).toDsl()) },
             )
         }
         chain.udpSteps.forEachIndexed { index, step ->
@@ -212,7 +216,7 @@ private fun ModeEditorParsedChainBlocks(
                 count = chain.udpSteps.size,
                 enabled = enabled,
                 onMove = { target -> onChainChanged(chain.moveUdp(index, target).toDsl()) },
-                onRemove = { onChainChanged(chain.removeUdp(index).toDsl()) },
+                onRemove = { onStepRemoved(chain.removeUdp(index).toDsl()) },
             )
         }
     }

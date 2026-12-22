@@ -73,3 +73,12 @@ The implementation MUST terminate owned SSH connection work after cancellation e
 - **GIVEN** a peer has filled the channel's receive queue
 - **WHEN** the owner closes while its caller retains the unread channel
 - **THEN** the connection worker terminates within the bounded close test deadline without requiring the caller to read or drop the channel
+
+### Requirement: REQ-SSH-STRICT-OFF-TEXT — State what the host-key switch changes
+
+While the strict host-key switch is off, the SSH editor MUST state next to it that a pinned fingerprint is still checked and that a connection without a fingerprint is refused.
+
+#### Scenario: Switch off strict checking
+
+- **WHEN** a user turns the switch off
+- **THEN** the text next to the switch states this consequence

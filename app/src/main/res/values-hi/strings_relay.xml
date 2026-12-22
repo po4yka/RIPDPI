@@ -247,6 +247,7 @@
     <string name="ssh_field_host_key_fingerprint">पिन किया गया होस्ट-कुंजी फ़िंगरप्रिंट (वैकल्पिक)</string>
     <string name="ssh_field_strict_host_key">सख्त होस्ट-कुंजी जाँच</string>
     <string name="ssh_field_strict_host_key_body">यदि सर्वर की होस्ट कुंजी पिन किए गए फ़िंगरप्रिंट से मेल नहीं खाती तो कनेक्शन अस्वीकार करें।</string>
+    <string name="ssh_field_strict_host_key_off_body">पिन किया गया फ़िंगरप्रिंट अब भी जाँचा जाता है। फ़िंगरप्रिंट के बिना कनेक्शन अस्वीकार किया जाता है।</string>
     <string name="ssh_field_invalid">इस फ़ील्ड के लिए मान्य मान नहीं है।</string>
     <string name="ssh_reveal_secret_action">प्रकट करें</string>
     <string name="ssh_save_action">सहेजें</string>

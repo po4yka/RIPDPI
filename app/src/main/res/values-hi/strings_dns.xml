@@ -35,7 +35,7 @@
     <string name="dns_custom_bootstrap_label">बूटस्ट्रैप IP</string>
     <string name="dns_custom_bootstrap_helper">अल्पविराम या रिक्त स्थान से अलग करके एक या अधिक रिज़ॉल्वर IP दर्ज करें।</string>
     <string name="dns_custom_bootstrap_error">एक या अधिक बूटस्ट्रैप IP पते दर्ज करें। लूपबैक या अनिर्दिष्ट पते इस्तेमाल न करें।</string>
-    <string name="dns_custom_save_requirements_hint">सहेजने के लिए सभी आवश्यक फ़ील्ड भरें</string>
+    <string name="dns_custom_save_requirements_hint">सहेजने के लिए जाँचें: %1$s</string>
     <string name="dns_custom_switch_hint">वर्तमान अंतर्निहित प्रोफ़ाइल को कस्टम एंडपॉइंट से बदलने के लिए इस फ़ॉर्म को सहेजें।</string>
     <string name="dns_active_detail_endpoint">एंडपॉइंट</string>
     <string name="dns_active_detail_bootstrap">बूटस्ट्रैप</string>
@@ -71,6 +71,7 @@
     <string name="dns_custom_odoh_target_host_label">लक्ष्य होस्ट</string>
     <string name="dns_custom_odoh_target_path_label">लक्ष्य पथ</string>
     <string name="dns_custom_odoh_target_operator_label">लक्ष्य संचालक ID</string>
+    <string name="dns_custom_odoh_operators_same">प्रॉक्सी से अलग ऑपरेटर का उपयोग करें</string>
     <string name="dns_custom_odoh_source_label">लक्ष्य कॉन्फ़िगरेशन स्रोत</string>
     <string name="dns_custom_odoh_source_custom">कस्टम बाइट</string>
     <string name="dns_custom_odoh_source_custom_body">लक्ष्य संचालक से मिली कॉन्फ़िगरेशन बाइट चिपकाएँ।</string>

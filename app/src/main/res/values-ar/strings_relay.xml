@@ -225,6 +225,7 @@
     <string name="ssh_field_host_key_fingerprint">بصمة مفتاح المضيف المثبَّتة (اختياري)</string>
     <string name="ssh_field_strict_host_key">الفحص الصارم لمفتاح المضيف</string>
     <string name="ssh_field_strict_host_key_body">رفض الاتصال إذا لم يتطابق مفتاح مضيف الخادم مع البصمة المثبَّتة.</string>
+    <string name="ssh_field_strict_host_key_off_body">ما زال يتم التحقق من البصمة المثبَّتة. وبدون بصمة يُرفض الاتصال.</string>
     <string name="ssh_field_invalid">القيمة غير صالحة لهذا الحقل.</string>
     <string name="ssh_reveal_secret_action">كشف</string>
     <string name="ssh_save_action">حفظ</string>

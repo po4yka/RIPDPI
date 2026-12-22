@@ -202,6 +202,7 @@
     <string name="ssh_field_host_key_fingerprint">Закреплённый отпечаток ключа хоста (необязательно)</string>
     <string name="ssh_field_strict_host_key">Строгая проверка ключа хоста</string>
     <string name="ssh_field_strict_host_key_body">Отклонять подключение, если ключ хоста сервера не совпадает с закреплённым отпечатком.</string>
+    <string name="ssh_field_strict_host_key_off_body">Закреплённый отпечаток всё равно проверяется. Без отпечатка подключение отклоняется.</string>
     <string name="ssh_field_invalid">Недопустимое значение для этого поля.</string>
     <string name="ssh_reveal_secret_action">Показать</string>
     <string name="ssh_save_action">Сохранить</string>

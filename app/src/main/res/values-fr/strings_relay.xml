@@ -204,6 +204,7 @@
     <string name="ssh_field_host_key_fingerprint">Empreinte épinglée de la clé d\'hôte (facultatif)</string>
     <string name="ssh_field_strict_host_key">Vérification stricte de la clé d\'hôte</string>
     <string name="ssh_field_strict_host_key_body">Refuser la connexion si la clé d\'hôte du serveur ne correspond pas à l\'empreinte épinglée.</string>
+    <string name="ssh_field_strict_host_key_off_body">L\'empreinte épinglée est toujours vérifiée. Sans empreinte, la connexion est refusée.</string>
     <string name="ssh_field_invalid">Valeur non valide pour ce champ.</string>
     <string name="ssh_reveal_secret_action">Afficher</string>
     <string name="ssh_save_action">Enregistrer</string>

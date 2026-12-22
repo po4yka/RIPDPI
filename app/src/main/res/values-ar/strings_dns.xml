@@ -35,7 +35,7 @@
     <string name="dns_custom_bootstrap_label">عناوين IP للتمهيد</string>
     <string name="dns_custom_bootstrap_helper">أدخل عنوان IP واحداً أو أكثر للمحلِّل مفصولةً بفواصل أو مسافات.</string>
     <string name="dns_custom_bootstrap_error">أدخل عنوان IP واحدًا أو أكثر للتمهيد. لا تستخدم عنوان الاسترجاع أو العنوان غير المحدد.</string>
-    <string name="dns_custom_save_requirements_hint">املأ جميع الحقول المطلوبة للحفظ</string>
+    <string name="dns_custom_save_requirements_hint">للحفظ، تحقق من: %1$s</string>
     <string name="dns_custom_switch_hint">احفظ هذا النموذج لاستبدال الملف الشخصي المدمج الحالي بنقطة نهاية مخصَّصة.</string>
     <string name="dns_active_detail_endpoint">نقطة النهاية</string>
     <string name="dns_active_detail_bootstrap">التمهيد</string>
@@ -75,6 +75,7 @@
     <string name="dns_custom_odoh_target_host_label">مضيف الهدف</string>
     <string name="dns_custom_odoh_target_path_label">مسار الهدف</string>
     <string name="dns_custom_odoh_target_operator_label">معرّف مشغل الهدف</string>
+    <string name="dns_custom_odoh_operators_same">استخدم مشغّلًا مختلفًا عن مشغّل الوكيل</string>
     <string name="dns_custom_odoh_source_label">مصدر إعداد الهدف</string>
     <string name="dns_custom_odoh_source_custom">بايتات مخصصة</string>
     <string name="dns_custom_odoh_source_custom_body">الصق بايتات الإعداد التي حصلت عليها من مشغل الهدف.</string>

@@ -204,6 +204,7 @@
     <string name="ssh_field_host_key_fingerprint">Huella fijada de la clave del host (opcional)</string>
     <string name="ssh_field_strict_host_key">Comprobación estricta de la clave del host</string>
     <string name="ssh_field_strict_host_key_body">Rechazar la conexión si la clave del host del servidor no coincide con la huella fijada.</string>
+    <string name="ssh_field_strict_host_key_off_body">La huella fijada se sigue comprobando. Sin una huella, la conexión se rechaza.</string>
     <string name="ssh_field_invalid">No es un valor válido para este campo.</string>
     <string name="ssh_reveal_secret_action">Mostrar</string>
     <string name="ssh_save_action">Guardar</string>

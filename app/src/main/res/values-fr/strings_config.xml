@@ -632,6 +632,8 @@ Source : %2$s</string>
     <string name="config_chain_move_up">Monter le bloc</string>
     <string name="config_chain_move_down">Descendre le bloc</string>
     <string name="config_chain_remove_block">Supprimer le bloc</string>
+    <string name="config_chain_step_removed">Bloc supprimé</string>
+    <string name="config_removal_undo">Annuler</string>
     <string name="config_error_invalid_chain">Saisissez un DSL de stratégie de contournement valide.</string>
     <string name="config_error_out_of_range">La valeur est hors de la plage autorisée.</string>
     <string name="config_listen_address_summary">Où l\'écouteur du proxy local se lie</string>
@@ -863,6 +865,7 @@ Source : %2$s</string>
     <string name="config_relay_chain_hop_empty_profiles">Enregistrez d\'abord des serveurs, puis choisissez-les comme sauts de la chaîne.</string>
     <string name="config_relay_chain_hop_add">Ajouter un saut</string>
     <string name="config_relay_chain_hop_remove">Supprimer le saut</string>
+    <string name="config_relay_chain_hop_removed">Saut supprimé</string>
     <string name="config_relay_chain_hop_move_up">Monter le saut</string>
     <string name="config_relay_chain_hop_move_down">Descendre le saut</string>
     <string name="config_relay_chain_cumulative_caveat_title">Chaque saut ajoute de la latence</string>

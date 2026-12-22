@@ -32,6 +32,7 @@ internal fun ModeEditorEffects(
 
             ConnectionEffect.ValidationFailed -> {
                 performHaptic(RipDpiHapticFeedback.Error)
+                snackbarHostState.currentSnackbarData?.dismiss()
                 snackbarHostState.showRipDpiSnackbar(
                     message = validationMessage,
                     tone = RipDpiSnackbarTone.Warning,
@@ -48,6 +49,7 @@ internal fun ModeEditorEffects(
             }
 
             is ConnectionEffect.Message -> {
+                snackbarHostState.currentSnackbarData?.dismiss()
                 snackbarHostState.showRipDpiSnackbar(
                     message = effect.text,
                     tone = RipDpiSnackbarTone.Warning,

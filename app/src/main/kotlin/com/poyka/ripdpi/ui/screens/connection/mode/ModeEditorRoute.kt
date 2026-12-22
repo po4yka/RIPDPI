@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.ui.screens.connection.relay.masque.MasqueImportAction
 import com.poyka.ripdpi.ui.screens.connection.state.ConnectionViewModel
 import com.poyka.ripdpi.ui.security.SecureWindowEffect
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 internal data class MasqueImportRequest(
@@ -118,6 +119,10 @@ fun ModeEditorRoute(
                 onCancel = discardAndNavigate,
                 onOpenXrayImport = { requestExit(ModeEditorExitTarget.XrayImport) },
                 externalActions = rememberModeEditorExternalActions(viewModel),
+            ).withRemovalUndo(
+                drafts = remember(viewModel) { viewModel.uiState.map { it.draft } },
+                updateDraft = { edit -> viewModel.updateDraft(transform = edit) },
+                snackbarHostState = snackbarHostState,
             ),
         modifier = modifier,
     )

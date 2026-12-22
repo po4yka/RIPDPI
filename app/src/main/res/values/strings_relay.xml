@@ -206,6 +206,7 @@
     <string name="ssh_field_host_key_fingerprint">Pinned host-key fingerprint (optional)</string>
     <string name="ssh_field_strict_host_key">Strict host-key checking</string>
     <string name="ssh_field_strict_host_key_body">Reject the connection if the server\'s host key does not match the pinned fingerprint.</string>
+    <string name="ssh_field_strict_host_key_off_body">The pinned fingerprint is still checked. Without a fingerprint, the connection is refused.</string>
     <string name="ssh_field_invalid">Not a valid value for this field.</string>
     <string name="ssh_reveal_secret_action">Reveal</string>
     <string name="ssh_save_action">Save</string>
