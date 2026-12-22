@@ -1229,6 +1229,7 @@ internal class TestWarpRuntimeConfigResolver : WarpRuntimeConfigResolver {
                 amnezia = config.amnezia,
                 localSocksHost = config.localSocksHost,
                 localSocksPort = config.localSocksPort,
+                localSocksAuth = config.localSocksAuth,
             ),
             requestedPatch = null,
         )
@@ -1607,6 +1608,8 @@ internal class NoOpRipDpiAmneziaWgFactory(
     private val runtimeFactory: () -> NoOpRipDpiAmneziaWgRuntime = { NoOpRipDpiAmneziaWgRuntime() },
 ) : RipDpiAmneziaWgFactory {
     val runtimes = mutableListOf<NoOpRipDpiAmneziaWgRuntime>()
+    val lastRuntime: NoOpRipDpiAmneziaWgRuntime
+        get() = runtimes.last()
 
     override fun create(): RipDpiAmneziaWgRuntime =
         runtimeFactory().also { runtime ->
@@ -1618,8 +1621,11 @@ internal class NoOpRipDpiAmneziaWgRuntime(
     private val events: MutableList<String> = mutableListOf(),
 ) : RipDpiAmneziaWgRuntime {
     private val exitCode = CompletableDeferred<Int>()
+    var lastConfig: ResolvedRipDpiAmneziaWgConfig? = null
+        private set
 
     override suspend fun start(config: ResolvedRipDpiAmneziaWgConfig): Int {
+        lastConfig = config
         events += "awg:start"
         return exitCode.await()
     }

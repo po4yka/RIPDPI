@@ -118,7 +118,7 @@ Onboarding validation, the onboarding volume check, the selector payload probe, 
 
 ### Requirement: REQ-VPL-COMPAT — Other modes keep their listeners
 
-Proxy mode MUST keep its TCP listener and its LAN authentication rules. The Xray provider MUST keep its loopback inbound and credentials. Relay, WARP, AmneziaWG, and helper-process listeners MUST keep their current behavior.
+Proxy mode MUST keep its TCP listener and its LAN authentication rules. The Xray provider MUST keep its loopback inbound and credentials. Relay and helper-process listeners MUST keep their current behavior.
 
 #### Scenario: Proxy mode
 
@@ -129,6 +129,22 @@ Proxy mode MUST keep its TCP listener and its LAN authentication rules. The Xray
 
 - **WHEN** the user starts VPN mode with the Xray provider
 - **THEN** the tunnel reaches the Xray inbound over loopback TCP with the session credentials.
+
+### Requirement: REQ-VPL-TUNNEL-AUTH — WARP and AmneziaWG listeners require session credentials
+
+Every installed app can connect to loopback. Thus the WARP and AmneziaWG SOCKS listeners MUST accept only clients that present the username and password that the app made for the current session. The app MUST make a new pair for each session, and MUST keep the pair when an AmneziaWG carrier reconnects in the same session. The app MUST NOT log, save, or export the pair.
+
+#### Scenario: Another app finds the listener
+
+- **GIVEN** a WARP or AmneziaWG session runs
+- **WHEN** a client without the session pair connects to the loopback port
+- **THEN** the listener refuses the client before it reads a destination, and no traffic goes through the tunnel.
+
+#### Scenario: The AmneziaWG carrier reconnects
+
+- **GIVEN** the native proxy uses the AmneziaWG listener
+- **WHEN** the carrier closes and the app starts a replacement runtime
+- **THEN** the replacement listener accepts the same pair and the proxy continues.
 
 ### Requirement: REQ-VPL-CONTRACT — Tunnel upstream config contract
 

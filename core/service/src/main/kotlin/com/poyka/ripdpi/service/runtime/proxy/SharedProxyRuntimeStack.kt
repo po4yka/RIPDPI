@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.service.runtime.proxy
 
+import com.poyka.ripdpi.core.LocalSocksCredentials
 import com.poyka.ripdpi.core.RipDpiProxyPreferences
 import com.poyka.ripdpi.core.RipDpiRelayConfig
 import com.poyka.ripdpi.core.awgConfigOrNull
@@ -10,6 +11,7 @@ import com.poyka.ripdpi.core.warpConfigOrNull
 import com.poyka.ripdpi.core.withAwgEgressPort
 import com.poyka.ripdpi.core.withRelayRuntimeSelection
 import com.poyka.ripdpi.core.withUdpAssociateEnabled
+import com.poyka.ripdpi.core.withWarpSocksAuth
 import com.poyka.ripdpi.core.withoutAwgDnsServers
 import com.poyka.ripdpi.data.InitialTransportRaceSnapshot
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
@@ -104,7 +106,7 @@ internal class SharedProxyRuntimeStack(
             }
             // AWG is the egress: start the AWG supervisor and point the proxy
             // upstream at the AWG loopback port. WARP is not started — AWG wins.
-            amneziaWgRuntimeSupervisor.start(awgRequest, onAwgExit)
+            val awgCredentials = amneziaWgRuntimeSupervisor.start(awgRequest, onAwgExit)
             initialRelayRacePlan?.let { plan ->
                 awgEgressReadinessVerifier.verify(
                     requestProfileId = awgRequest.profileId,
@@ -114,7 +116,11 @@ internal class SharedProxyRuntimeStack(
                 )
             }
             effectivePreferences =
-                effectivePreferences.withAwgEgressPort(AmneziaWgLocalSocksPort, awgRequest.dnsServers)
+                effectivePreferences.withAwgEgressPort(
+                    AmneziaWgLocalSocksPort,
+                    awgRequest.dnsServers,
+                    awgCredentials,
+                )
         } else {
             effectivePreferences.relayConfigOrNull()?.let { relayConfig ->
                 // A fresh relay start clears any stale foreign-relay-failed signal from a
@@ -145,7 +151,14 @@ internal class SharedProxyRuntimeStack(
                 }
             }
             proxyPreferences.warpConfigOrNull()?.let { warpConfig ->
-                warpRuntimeSupervisor.start(warpConfig, requestedWarpReference, networkScopeKey, onWarpExit)
+                val warpCredentials = LocalSocksCredentials.generate()
+                warpRuntimeSupervisor.start(
+                    warpConfig.copy(localSocksAuth = warpCredentials),
+                    requestedWarpReference,
+                    networkScopeKey,
+                    onWarpExit,
+                )
+                effectivePreferences = effectivePreferences.withWarpSocksAuth(warpCredentials)
             }
         }
 

@@ -381,6 +381,13 @@ class ProxyServiceRuntimeCoordinatorTest {
             assertEquals(listOf("warp:start", "proxy:start"), env.events.take(2))
             assertEquals(1, env.warpFactory.runtimes.size)
             assertEquals(1, env.factory.runtimes.size)
+            val listenerCredentials =
+                requireNotNull(
+                    env.warpFactory.lastRuntime.lastConfig
+                        ?.localSocksAuth,
+                )
+            val effectivePreferences = env.factory.lastRuntime.lastPreferences as RipDpiProxyUIPreferences
+            assertEquals(listenerCredentials, effectivePreferences.warp.localSocksAuth)
         }
 
     @Test
@@ -432,6 +439,12 @@ class ProxyServiceRuntimeCoordinatorTest {
             )
             val effectivePreferences = env.factory.lastRuntime.lastPreferences as RipDpiProxyUIPreferences
             assertEquals(10808, effectivePreferences.warp.localSocksPort)
+            val listenerCredentials =
+                requireNotNull(
+                    env.awgFactory.lastRuntime.lastConfig
+                        ?.localSocksAuth,
+                )
+            assertEquals(listenerCredentials, effectivePreferences.warp.localSocksAuth)
         }
 
     @Test
