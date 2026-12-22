@@ -3,9 +3,11 @@
 package com.poyka.ripdpi.service.provider.awg
 
 import co.touchlab.kermit.Logger
+import com.poyka.ripdpi.core.LocalSocksCredentials
 import com.poyka.ripdpi.core.ResolvedRipDpiAmneziaWgConfig
 import com.poyka.ripdpi.core.RipDpiAmneziaWgFactory
 import com.poyka.ripdpi.core.RipDpiAmneziaWgRuntime
+import com.poyka.ripdpi.core.runtime.LocalSocksCredentialRegistry
 import com.poyka.ripdpi.core.runtime.RuntimeReadinessTimeoutException
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
@@ -82,30 +84,53 @@ internal class AmneziaWgRuntimeSupervisor(
 
     private var consumed: ConsumedUpstreamConfiguration? = null
     private var activeRegistration: ActiveAwgRuntimeRegistry.Registration? = null
+    private var listenerCredentials: LocalSocksCredentials? = null
 
     fun requireConsumedConfiguration(): ConsumedUpstreamConfiguration = checkNotNull(consumed)
 
     suspend fun start(
         request: AwgActivationRequest,
         onUnexpectedExit: suspend (SupervisorExitCause) -> Unit,
-    ) {
+    ): LocalSocksCredentials {
         val token = sessionToken
-        lifecycleMutex.withLock {
-            repeat(handshakeAttempts(request) - 1) {
-                try {
-                    return startAttempt(request, onUnexpectedExit, token)
-                } catch (_: SupervisorStartupFailureException) {
-                    // Retry startup with fresh native state within the selected cohort budget.
-                }
+        return lifecycleMutex.withLock {
+            check(amneziaWgJob == null) { "AmneziaWG fields not null" }
+            val credentials = LocalSocksCredentials.generate()
+            listenerCredentials = credentials
+            startWithinBudget(request, onUnexpectedExit, token)
+            if (listenerCredentials === credentials) {
+                LocalSocksCredentialRegistry.register(LoopbackHost, AmneziaWgLocalSocksPort, credentials)
             }
+            credentials
+        }
+    }
+
+    private suspend fun startWithinBudget(
+        request: AwgActivationRequest,
+        onUnexpectedExit: suspend (SupervisorExitCause) -> Unit,
+        token: Any,
+    ) {
+        repeat(handshakeAttempts(request) - 1) {
             try {
-                startAttempt(request, onUnexpectedExit, token)
-            } catch (failure: SupervisorStartupFailureException) {
-                val timeout = failure.exitCause.throwable as? RuntimeReadinessTimeoutException ?: throw failure
-                Logger.withTag(LogTags.SERVICE).w { timeout.message.orEmpty() }
-                throw ServiceStartupRejectedException(FailureReason.AmneziaWgUnreachable)
+                return startAttempt(request, onUnexpectedExit, token)
+            } catch (_: SupervisorStartupFailureException) {
+                // Retry startup with fresh native state within the selected cohort budget.
             }
         }
+        try {
+            startAttempt(request, onUnexpectedExit, token)
+        } catch (failure: SupervisorStartupFailureException) {
+            val timeout = failure.exitCause.throwable as? RuntimeReadinessTimeoutException ?: throw failure
+            Logger.withTag(LogTags.SERVICE).w { timeout.message.orEmpty() }
+            throw ServiceStartupRejectedException(FailureReason.AmneziaWgUnreachable)
+        }
+    }
+
+    private fun releaseListenerCredentials() {
+        listenerCredentials?.let {
+            LocalSocksCredentialRegistry.unregister(LoopbackHost, AmneziaWgLocalSocksPort, it)
+        }
+        listenerCredentials = null
     }
 
     private suspend fun startAttempt(
@@ -117,6 +142,7 @@ internal class AmneziaWgRuntimeSupervisor(
         val resolvedConfig = resolveConfig(request, token)
         val runtime = createRuntime(token)
         val consumedConfiguration = ConsumedUpstreamConfiguration.awg(resolvedConfig)
+        val sessionConfig = resolvedConfig.copy(localSocksAuth = checkNotNull(listenerCredentials))
         stopRequested = false
         val shouldReportExit = AtomicBoolean(true)
         exitReporting = shouldReportExit
@@ -127,7 +153,7 @@ internal class AmneziaWgRuntimeSupervisor(
         val job =
             scope.launch(dispatcher, start = CoroutineStart.UNDISPATCHED) {
                 try {
-                    val result = runCatching { runtime.start(resolvedConfig) }
+                    val result = runCatching { runtime.start(sessionConfig) }
                     exitCause.complete(result.toSupervisorExitCause(stopRequested = stopRequested))
                 } finally {
                     if (!exitCause.isCompleted) {
@@ -243,7 +269,10 @@ internal class AmneziaWgRuntimeSupervisor(
         recoveryJob = null
         setup?.cancelAndJoin()
         val signalFailure = amneziaWgRuntime?.let { signalRuntimeStop(it).exceptionOrNull() }
-        lifecycleMutex.withLock { stopRuntime() }
+        lifecycleMutex.withLock {
+            releaseListenerCredentials()
+            stopRuntime()
+        }
         signalFailure?.let { throw it }
     }
 
@@ -349,6 +378,7 @@ internal class AmneziaWgRuntimeSupervisor(
         recoveryJob = null
         activeRegistry.revoke(activeRegistration)
         activeRegistration = null
+        releaseListenerCredentials()
         exitReporting?.set(false)
         amneziaWgJob = null
         amneziaWgRuntime = null
@@ -384,6 +414,7 @@ internal open class AmneziaWgRuntimeSupervisorFactory
             )
     }
 
+private const val LoopbackHost = "127.0.0.1"
 private const val WssSchemePrefix = "wss://"
 private const val WsRecoveryAttempts = 3
 private const val WsRecoveryDelayMillis = 1_000L

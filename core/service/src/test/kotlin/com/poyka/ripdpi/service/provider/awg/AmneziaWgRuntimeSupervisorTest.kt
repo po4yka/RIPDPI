@@ -4,6 +4,7 @@ import com.poyka.ripdpi.core.ResolvedRipDpiAmneziaWgConfig
 import com.poyka.ripdpi.core.RipDpiAmneziaWgFactory
 import com.poyka.ripdpi.core.RipDpiAmneziaWgObfuscationConfig
 import com.poyka.ripdpi.core.RipDpiAmneziaWgRuntime
+import com.poyka.ripdpi.core.runtime.LocalSocksCredentialRegistry
 import com.poyka.ripdpi.core.runtime.RuntimeReadinessTimeoutException
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.awg.AwgActivationObfuscation
@@ -21,6 +22,9 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
@@ -132,6 +136,33 @@ class AmneziaWgRuntimeSupervisorTest {
 
             supervisor.stop()
             advanceUntilIdle()
+        }
+
+    @Test
+    fun eachSessionRequiresItsOwnListenerCredentialsAndKeepsTheMigrationMatch() =
+        runTest {
+            val factory = TestRipDpiAmneziaWgFactory()
+            val resolver = RecordingAmneziaWgRuntimeConfigResolver()
+            val registry = ActiveAwgRuntimeRegistry()
+            val supervisor =
+                AmneziaWgRuntimeSupervisor(
+                    backgroundScope,
+                    StandardTestDispatcher(testScheduler),
+                    factory,
+                    resolver,
+                    activeRegistry = registry,
+                )
+
+            val first = supervisor.start(sampleRequest()) {}
+            assertEquals(first, factory.lastRuntime.lastConfig?.localSocksAuth)
+            assertEquals(first, LocalSocksCredentialRegistry.lookup("127.0.0.1", 10808))
+            assertNotNull(registry.capture(resolver.resolve(sampleRequest())))
+            supervisor.stop()
+            assertNull(LocalSocksCredentialRegistry.lookup("127.0.0.1", 10808))
+
+            val second = supervisor.start(sampleRequest()) {}
+            assertNotEquals(first, second)
+            supervisor.stop()
         }
 
     @Test

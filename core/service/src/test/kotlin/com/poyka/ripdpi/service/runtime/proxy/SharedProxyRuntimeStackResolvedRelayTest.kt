@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.service.runtime.proxy
 
+import com.poyka.ripdpi.core.LocalSocksCredentials
 import com.poyka.ripdpi.core.RipDpiProtocolConfig
 import com.poyka.ripdpi.core.RipDpiProxyJsonPreferences
 import com.poyka.ripdpi.core.RipDpiProxyPreferences
@@ -131,6 +132,7 @@ class SharedProxyRuntimeStackResolvedRelayTest {
                         .withAwgEgressPort(
                             10809,
                             listOf("10.77.0.1", "fd77::1"),
+                            LocalSocksCredentials("remembered-user", "remembered-pass"),
                         ).toNativeConfigJson(),
                 )
             fixture.stack.start(

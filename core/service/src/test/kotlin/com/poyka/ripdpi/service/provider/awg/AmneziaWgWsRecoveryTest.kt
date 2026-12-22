@@ -43,6 +43,8 @@ class AmneziaWgWsRecoveryTest {
             assertEquals(2, factory.runtimes.size)
             assertNotSame(first, supervisor.runtime)
             assertTrue(exits.isEmpty())
+            val credentials = requireNotNull(first.lastConfig?.localSocksAuth)
+            assertEquals(credentials, factory.lastRuntime.lastConfig?.localSocksAuth)
             supervisor.stop()
         }
 
