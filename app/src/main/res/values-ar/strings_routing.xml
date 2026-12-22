@@ -107,6 +107,7 @@
     <string name="split_tunnel_mode_exclude_body">التطبيقات المختارة تتجاوز VPN؛ وتُوجَّه كل التطبيقات الأخرى عبره.</string>
     <string name="split_tunnel_mode_include_body">فقط التطبيقات المختارة تُوجَّه عبر VPN؛ وتتجاوزه كل التطبيقات الأخرى.</string>
     <string name="split_tunnel_edit_apps">اختيار التطبيقات (%1$d محدد)</string>
+    <string name="split_tunnel_add_suggested">إضافة التطبيقات التي يقترحها الخادم (%1$d)</string>
     <string name="split_tunnel_full_tunnel_title">وضع النفق الكامل مفعّل</string>
     <string name="split_tunnel_full_tunnel_body">وضع النفق الكامل يُوجِّه جميع التطبيقات عبر VPN ويتجاهل إعدادات النفق المقسّم. أوقفه في إعدادات الأمان لاختيار التطبيقات.</string>
     <string name="split_tunnel_system_managed_body">في نظام Android 17 والإصدارات الأحدث، تُدار استثناءات تطبيقات VPN من إعدادات النظام وتبقى محفوظة بعد إعادة الاتصال.</string>

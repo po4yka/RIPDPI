@@ -41,3 +41,18 @@ The Android routing policy MUST exclude blocklisted installed apps from the VPN.
 
 - **WHEN** the routing policy builds its plan with a blocklisted installed app and another installed app
 - **THEN** it excludes the blocklisted app and keeps the other app subject to the VPN policy
+
+### Requirement: REQ-RTE-1786264762917255-005 — Server app rules need the user's approval
+
+A subscription or bundle MUST NOT change which apps use the VPN. The app MUST keep its app rules as a suggestion. The split tunneling screen MUST offer the installed apps that the server wants to bypass, and MUST add them to the user's own list only after the user accepts.
+
+#### Scenario: Server sends app rules
+
+- **WHEN** a saved subscription contains app rules and the VPN starts
+- **THEN** the Android VPN filter depends only on the user's settings and the preset exclusions
+
+#### Scenario: User accepts the suggestion
+
+- **GIVEN** the user selected the mode that bypasses selected apps
+- **WHEN** the user accepts the server's suggestion
+- **THEN** the suggested installed apps join the user's list, where the user can remove them

@@ -87,6 +87,7 @@
     <string name="split_tunnel_mode_exclude_body">चयनित ऐप्स VPN को बायपास करते हैं; बाकी हर ऐप इसके माध्यम से रूट होता है।</string>
     <string name="split_tunnel_mode_include_body">केवल चयनित ऐप्स VPN के माध्यम से रूट होते हैं; बाकी हर ऐप इसे बायपास करता है।</string>
     <string name="split_tunnel_edit_apps">ऐप्स चुनें (%1$d चयनित)</string>
+    <string name="split_tunnel_add_suggested">सर्वर के सुझाए ऐप्स जोड़ें (%1$d)</string>
     <string name="split_tunnel_full_tunnel_title">फुल-टनल मोड चालू है</string>
     <string name="split_tunnel_full_tunnel_body">फुल-टनल मोड हर ऐप को VPN के माध्यम से रूट करता है और स्प्लिट-टनल सेटिंग्स को अनदेखा करता है। ऐप्स चुनने के लिए इसे सुरक्षा सेटिंग्स में बंद करें।</string>
     <string name="split_tunnel_system_managed_body">Android 17 और उसके बाद, प्रति-ऐप VPN अपवाद सिस्टम सेटिंग्स में प्रबंधित होते हैं और पुनः कनेक्ट होने पर बने रहते हैं।</string>
