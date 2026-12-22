@@ -73,7 +73,11 @@ private fun NavGraphBuilder.addAdvancedSettingsRoutes(
     composable<Route.DnsSettings> {
         val settingsGraphEntry = remember(navController, it) { navController.getBackStackEntry<SettingsGraph>() }
         val settingsViewModel: SettingsViewModel = hiltViewModel(settingsGraphEntry)
-        DnsSettingsRoute(onBack = { navController.popBackStack() }, viewModel = settingsViewModel)
+        DnsSettingsRoute(
+            onBack = { navController.popBackStack() },
+            savedChanges = savedChangesPanel(mainViewModel),
+            viewModel = settingsViewModel,
+        )
     }
     composable<Route.AdvancedSettings> {
         val settingsGraphEntry = remember(navController, it) { navController.getBackStackEntry<SettingsGraph>() }
@@ -104,7 +108,10 @@ private fun NavGraphBuilder.addAdvancedSettingsRoutes(
         BlockcheckRoute(onBack = { navController.popBackStack() })
     }
     composable<Route.DomainBypassList> {
-        DomainBypassListRoute(onBack = { navController.popBackStack() })
+        DomainBypassListRoute(
+            onBack = { navController.popBackStack() },
+            savedChanges = savedChangesPanel(mainViewModel),
+        )
     }
     composable<Route.AssetProvider> {
         AssetProviderRoute(onBack = { navController.popBackStack() })
@@ -113,13 +120,17 @@ private fun NavGraphBuilder.addAdvancedSettingsRoutes(
         BackupRestoreRoute(onBack = { navController.popBackStack() })
     }
     composable<Route.SplitTunnel> {
-        SplitTunnelRoute(onBack = { navController.popBackStack() })
+        SplitTunnelRoute(
+            onBack = { navController.popBackStack() },
+            savedChanges = savedChangesPanel(mainViewModel),
+        )
     }
     composable<Route.Routes> {
         RoutesRoute(
             onBack = { navController.popBackStack() },
             onAddRule = { navController.navigate(Route.RuleEditor(0L)) },
             onEditRule = { id -> navController.navigate(Route.RuleEditor(id)) },
+            savedChanges = savedChangesPanel(mainViewModel),
         )
     }
     composable<Route.RuleEditor> {

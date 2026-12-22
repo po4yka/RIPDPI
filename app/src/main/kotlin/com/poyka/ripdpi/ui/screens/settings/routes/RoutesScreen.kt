@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,6 +49,8 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiSwitch
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiSettingsScaffold
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
+import com.poyka.ripdpi.ui.screens.status.sections.ShowSavedChangesAtTop
+import com.poyka.ripdpi.ui.screens.status.sections.savedChangesItem
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
@@ -68,6 +71,7 @@ fun RoutesRoute(
     onAddRule: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RoutesViewModel = hiltViewModel(),
+    savedChanges: (@Composable () -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     RoutesScreen(
@@ -80,6 +84,7 @@ fun RoutesRoute(
         onReorder = viewModel::reorder,
         reorderFailures = viewModel.reorderFailures,
         modifier = modifier,
+        savedChanges = savedChanges,
     )
 }
 
@@ -94,6 +99,7 @@ internal fun RoutesScreen(
     onReorder: (List<Long>) -> Unit,
     modifier: Modifier = Modifier,
     reorderFailures: Flow<Unit> = emptyFlow(),
+    savedChanges: (@Composable () -> Unit)? = null,
 ) {
     // Local working order so a hand-rolled drag can reorder optimistically before persisting.
     var localRows by remember(state.rows) { mutableStateOf(state.rows) }
@@ -141,6 +147,8 @@ internal fun RoutesScreen(
         )
     }
 
+    val listState = rememberLazyListState()
+    ShowSavedChangesAtTop(savedChanges, listState)
     RipDpiSettingsScaffold(
         modifier =
             modifier
@@ -157,7 +165,9 @@ internal fun RoutesScreen(
                 modifier = Modifier.ripDpiTestTag(RipDpiTestTags.RoutesAddRule),
             )
         },
+        listState = listState,
     ) {
+        savedChangesItem(savedChanges)
         if (localRows.isEmpty()) {
             item(key = "routes_empty") {
                 WarningBanner(

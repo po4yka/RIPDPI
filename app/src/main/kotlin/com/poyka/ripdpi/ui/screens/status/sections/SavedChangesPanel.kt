@@ -1,6 +1,9 @@
 package com.poyka.ripdpi.ui.screens.status.sections
 
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -25,4 +28,19 @@ internal fun savedChangesPanel(viewModel: MainViewModel): (@Composable () -> Uni
             onCancelReconnect = viewModel.onCancelConfigurationReconnect,
         )
     }
+}
+
+@Composable
+internal fun ShowSavedChangesAtTop(
+    panel: (@Composable () -> Unit)?,
+    listState: LazyListState,
+) {
+    val shown = panel != null
+    LaunchedEffect(shown) {
+        if (shown && listState.firstVisibleItemIndex <= 1) listState.animateScrollToItem(0)
+    }
+}
+
+internal fun LazyListScope.savedChangesItem(panel: (@Composable () -> Unit)?) {
+    panel?.let { content -> item(key = "saved_changes") { content() } }
 }

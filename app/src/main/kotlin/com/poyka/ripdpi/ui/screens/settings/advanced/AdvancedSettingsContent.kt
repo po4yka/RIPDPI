@@ -16,6 +16,7 @@ import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.screens.settings.advanced.sections.AdvancedNotice
 import com.poyka.ripdpi.ui.screens.settings.advanced.sections.AdvancedSettingsActions
 import com.poyka.ripdpi.ui.screens.settings.providers.WarpEnrollmentUiState
+import com.poyka.ripdpi.ui.screens.status.sections.savedChangesItem
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
@@ -66,9 +67,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.advancedSettingsBanne
     notice: AdvancedNotice?,
     savedChanges: (@Composable () -> Unit)?,
 ) {
-    savedChanges?.let { content ->
-        item(key = "advanced_settings_saved_changes") { content() }
-    }
+    savedChangesItem(savedChanges)
     if (uiState.enableCmdSettings) {
         item(key = "advanced_settings_warning") {
             WarningBanner(
