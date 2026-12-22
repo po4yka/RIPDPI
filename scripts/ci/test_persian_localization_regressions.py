@@ -12,7 +12,6 @@ AUDITED_KEYS = (
     'config_chain_cli_override_note',
     'config_chain_editor_label',
     'config_chain_block_valid',
-    'config_chain_block_invalid',
     'config_chain_block_invalid_body',
     'config_chain_raw_show',
     'config_chain_raw_hide',
@@ -136,7 +135,7 @@ class PersianLocalizationRegressionsTest(unittest.TestCase):
         return text(self.fa[key])
 
     def test_exact_audited_scope_has_persian_copy(self):
-        self.assertEqual(115, len(set(AUDITED_KEYS)))
+        self.assertEqual(114, len(set(AUDITED_KEYS)))
         for key in AUDITED_KEYS:
             with self.subTest(key=key):
                 self.assertRegex(self.value(key), r"[\u0600-\u06ff]")

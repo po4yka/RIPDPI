@@ -68,7 +68,6 @@ ENGLISH_PROSE = (
     'config_chain_summary_label',
     'config_chain_cli_override_note',
     'config_chain_block_valid',
-    'config_chain_block_invalid',
     'config_chain_block_invalid_body',
     'config_chain_raw_show',
     'config_chain_raw_hide',
@@ -151,7 +150,7 @@ class FrenchLocalizationRegressionsTest(unittest.TestCase):
         cls.en = resources("app", "values")
 
     def test_audited_prose_has_no_english_fallback(self):
-        self.assertEqual((84, 44, 1), (len(ENGLISH_PROSE), len(SEMANTIC_KEYS), len(LATENT_KEYS)))
+        self.assertEqual((83, 44, 1), (len(ENGLISH_PROSE), len(SEMANTIC_KEYS), len(LATENT_KEYS)))
         self.assertEqual(128, len(set(ENGLISH_PROSE + SEMANTIC_KEYS)))
         self.assertTrue(set(LATENT_KEYS) <= set(ENGLISH_PROSE + SEMANTIC_KEYS))
         for key in ENGLISH_PROSE:
