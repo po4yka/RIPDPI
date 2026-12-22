@@ -1,5 +1,5 @@
 native/rust/crates/android
-native/rust/crates/diagnostics
-native/rust/crates/dpi
-native/rust/crates/runtime
-native/rust/crates/tunnel
+native/rust/network/crates/diagnostics
+native/rust/network/crates/dpi
+native/rust/network/crates/runtime
+native/rust/network/crates/tunnel

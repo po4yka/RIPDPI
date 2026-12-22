@@ -28,25 +28,25 @@ Native JSON codec  (Kotlin authoritative)
   external/android-libraries/core/engine/.../core/NativeProxy{Desync,Quic,Relay,Runtime,Warp}PreferencesMapper.kt
                        ▼   native config JSON (string over JNI)
 Rust deserialization → RuntimeConfig
-  native/rust/crates/dpi/ripdpi-proxy-config  (src/convert/, src/types/, src/presets/)
-  native/rust/crates/dpi/ripdpi-config        (src/model/, src/model/defaults.rs)
-  native/rust/crates/tunnel/ripdpi-tunnel-config
+  native/rust/network/crates/dpi/ripdpi-proxy-config  (src/convert/, src/types/, src/presets/)
+  native/rust/network/crates/dpi/ripdpi-config        (src/model/, src/model/defaults.rs)
+  native/rust/network/crates/tunnel/ripdpi-tunnel-config
 ```
 
 | Contract | Owner file(s) |
 |----------|---------------|
 | Protobuf settings schema | `external/android-libraries/core/data/model/src/main/proto/app_settings.proto` |
-| GeoSite schema for Rust and Android | `native/rust/crates/runtime/ripdpi-geo/proto/geosite.proto` |
+| GeoSite schema for Rust and Android | `native/rust/network/crates/runtime/ripdpi-geo/proto/geosite.proto` |
 | Protobuf ↔ Kotlin model | `external/android-libraries/core/data/model/src/main/kotlin/com/poyka/ripdpi/data/strategy/StrategyChain{Protobuf,Model,Parser,Validation,Dsl}.kt` |
 | Native config JSON | `external/android-libraries/core/engine/src/main/kotlin/com/poyka/ripdpi/core/preferences/RipDpiProxyJsonCodec.kt` and `external/android-libraries/core/engine/.../core/codec/*Codec.kt` |
 | Settings → native mappers | `external/android-libraries/core/engine/.../core/NativeProxy{Desync,Quic,Relay,Runtime,Warp}PreferencesMapper.kt` |
-| Rust runtime config | `native/rust/crates/dpi/ripdpi-proxy-config`, `native/rust/crates/dpi/ripdpi-config` |
-| Tunnel config | `native/rust/crates/tunnel/ripdpi-tunnel-config` |
+| Rust runtime config | `native/rust/network/crates/dpi/ripdpi-proxy-config`, `native/rust/network/crates/dpi/ripdpi-config` |
+| Tunnel config | `native/rust/network/crates/tunnel/ripdpi-tunnel-config` |
 | Resolved WARP runtime/probe JSON | `external/android-libraries/core/engine-api/.../core/RipDpiWarpRuntime.kt`, `external/android-libraries/core/engine/.../core/RipDpiWarp.kt`, and `ripdpi-warp-core/src/config.rs` |
-| Strategy-pack config | `native/rust/crates/dpi/ripdpi-strategy-config/src/lib.rs` |
-| Diagnostics wire contract | `native/rust/crates/diagnostics/ripdpi-diagnostics-contracts/src/wire.rs` |
-| Root-helper IPC protocol | `native/rust/crates/platform/ripdpi-root-helper-protocol/src/commands.rs` |
-| Telemetry payloads | `native/rust/crates/runtime/ripdpi-telemetry`, event ring `native/rust/crates/android/android-support/src/events.rs` |
+| Strategy-pack config | `native/rust/network/crates/dpi/ripdpi-strategy-config/src/lib.rs` |
+| Diagnostics wire contract | `native/rust/network/crates/diagnostics/ripdpi-diagnostics-contracts/src/wire.rs` |
+| Root-helper IPC protocol | `native/rust/network/crates/platform/ripdpi-root-helper-protocol/src/commands.rs` |
+| Telemetry payloads | `native/rust/network/crates/runtime/ripdpi-telemetry`, event ring `native/rust/crates/android/android-support/src/events.rs` |
 | Support settings deep-link packages | `external/android-libraries/core/data/settings/src/main/kotlin/com/poyka/ripdpi/data/support/*`, [`docs/support-settings-deep-links.md`](../support-settings-deep-links.md) |
 
 Resolved WARP runtime and probe JSON uses `socketProtection` values `inactive`
@@ -64,16 +64,27 @@ changes with this field.
 
 ### GeoSite and shared fixtures
 
-Edit the GeoSite schema in `native/rust/crates/runtime/ripdpi-geo/proto`.
-Run `cargo build -p ripdpi-geo --locked` from `native/rust`. Copy the
+Edit the GeoSite schema in `native/rust/network/crates/runtime/ripdpi-geo/proto`.
+Run `cargo build -p ripdpi-geo --locked` from `native/rust/network`. Copy the
 generated `out/geosite.proto.pb` from the crate build directory to
 `core/data/model/src/main/proto/` in the Android libraries. The Android
-build uses this descriptor to generate Java classes. The Rust integration
-test compares the descriptor bytes with the pinned Android release.
+build uses this descriptor to generate Java classes. Keep the same bytes in
+`ripdpi-network/contract-fixtures/runtime/geosite.proto.pb`.
 
-The Android libraries own the fixtures that both JNI clients use.
-The application owns the remaining fixtures. Use `contract_fixture_path`
-in Rust tests to resolve the owner.
+The network tests use local files in `contract-fixtures/runtime/`. After a
+library update, run `python3 scripts/ci/check_runtime_fixtures.py` to compare
+them with the application and Android library sources. Application tests use
+`repo_test_support::contract_fixture_path` to find shared fixtures.
+
+The application crate `feature-contract-harness` owns the cross-language tests.
+`round_trip` reads the Android config fixtures, `field_failure_stage` checks the
+field report contract, and `android_schema` compares the diagnostics schema
+version with Kotlin. Run all three from the repository root.
+
+```sh
+cargo test --locked --manifest-path native/rust/Cargo.toml -p feature-contract-harness \
+  --test round_trip --test field_failure_stage --test android_schema
+```
 
 ## Native VLESS admission
 
@@ -608,7 +619,7 @@ is a `kind` string), but unknown executable kinds remain rejected (§5).
   Kotlin `DiagnosticsEngineSchemaVersion` in
   `core/diagnostics/src/main/kotlin/com/poyka/ripdpi/diagnostics/contract/engine/EngineContract.kt`
   and Rust `DIAGNOSTICS_ENGINE_SCHEMA_VERSION` in
-  `native/rust/crates/diagnostics/ripdpi-diagnostics-contracts/src/wire.rs`.
+  `native/rust/network/crates/diagnostics/ripdpi-diagnostics-contracts/src/wire.rs`.
   Reading stored reports is a separate compatibility path:
   `DiagnosticsContractCodecs.kt` accepts stored report schema `8` and current
   schema `9`; that does not permit schema `8` at the live JNI boundary.

@@ -14,18 +14,23 @@ fixtures and production assets do not change.
 
 ## Regenerate the vectors
 
-Use the pinned nfqws2 executable and its matching `zapret-lib.lua`:
+Run these commands from the application root with the pinned nfqws2
+executable and its matching `zapret-lib.lua`. Set `RIPDPI_NETWORK_CHECKOUT`
+to a separate working copy of `ripdpi-network` for the generated vectors.
 
 ```sh
+export RIPDPI_NETWORK_CHECKOUT=/path/to/ripdpi-network
 nfqws2 --intercept=0 --lua-init=@path/to/zapret-lib.lua \
   --lua-init=@native/zapret2/tests/packet_vectors.lua > /tmp/packet-vectors.log
 python3 - <<'PY'
+from os import environ
 from pathlib import Path
+network = Path(environ['RIPDPI_NETWORK_CHECKOUT'])
 lines = Path('/tmp/packet-vectors.log').read_text().splitlines()
 constants = [line for line in lines if line.startswith('pub(super) const')]
 assert len(constants) == 20
 headers = [line for line in lines if line.startswith('//')]
-Path('native/rust/crates/tunnel/ripdpi-tunnel-intercept/src/egress/packet_vectors.rs').write_text(
+(network / 'crates/tunnel/ripdpi-tunnel-intercept/src/egress/packet_vectors.rs').write_text(
     '\n'.join(headers + constants) + '\n')
 PY
 ```
@@ -49,7 +54,7 @@ The existing Android incomplete-state rendering uses this report field.
 
 ## Checks
 
-From `native/rust`:
+Run these commands from the `ripdpi-network` checkout that contains the vectors.
 
 ```sh
 cargo test --locked -p ripdpi-tunnel-intercept -p ripdpi-monitor-engine
@@ -58,11 +63,11 @@ cargo clippy --locked --no-deps --all-targets \
 cargo fmt --check
 ```
 
-Run the same complete native library test binaries on Android with the owning
-NDK environment and `android-jni-dev` profile. For the monitor binary, copy the
-unchanged `native/rust/crates/diagnostics/ripdpi-monitor-engine/tests/golden` files under
-the same relative path in a temporary fixture root. Set `RIPDPI_REPO_ROOT` to
-that root when running the binary. Check each copied file hash against its
-repository source. This checks native computation
+Build the same complete native library tests with the Android NDK and run
+them on Android. The monitor reads `tests/golden` from its compile-time
+`CARGO_MANIFEST_DIR`. Map that path to a writable directory on the device
+at build time. Copy the files from
+`native/rust/network/crates/diagnostics/ripdpi-monitor-engine/tests/golden`
+and verify their hashes against the network release. This checks native computation
 and bounded local diagnostic execution. It does not prove DPI evasion, raw
 packet delivery, APK root activation or privileged VPN socket transfer.

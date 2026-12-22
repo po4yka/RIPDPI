@@ -1,7 +1,7 @@
 # Rust Soundness Policy
 
 > Status: enforced Owner: native Rust maintainers Enforced by:
-> - `[workspace.lints]` in `native/rust/Cargo.toml`
+> - `[workspace.lints]` in `native/rust/Cargo.toml` and `native/rust/network/Cargo.toml`
 > - `scripts/ci/check_unsafe_boundaries.py` + `ci/unsafe-boundary-allowlist.toml`
 > - `scripts/ci/run-rust-lint.sh` (invoked by the `rust-lint` CI job)
 > - `cargo doc --no-deps` with `-D warnings` (broken-intra-doc-links denied)
@@ -37,7 +37,7 @@ A `pub fn` / `pub(crate) fn` must not require its caller to uphold any memory-sa
 
 ## Compiler enforcement
 
-Set at `[workspace.lints]` in `native/rust/Cargo.toml`:
+Both workspaces set these rules in `[workspace.lints]`.
 
 | Lint | Level | Why |
 |---|---|---|
@@ -54,7 +54,7 @@ These coexist with two intentional `allow`s for FFI: `clippy::missing_safety_doc
 
 ## Custom scan
 
-`scripts/ci/check_unsafe_boundaries.py` is run by `run-rust-lint.sh` on every PR. It looks for the following risky patterns under `native/rust/crates/*/*/src/**`:
+`scripts/ci/check_unsafe_boundaries.py` is run by `run-rust-lint.sh` on every PR. It looks for the following risky patterns under `native/rust/{,network/}crates/*/*/src/**`:
 
 | Pattern | Concern |
 |---|---|
@@ -141,7 +141,7 @@ Concretely:
 
 3. Do not return `Option<NonNull<T>>` from a safe public function as a handle. Return `Option<&T>`, `Option<&mut T>`, or a private `OwnerHandle<T>` whose constructor is `pub(crate)` or `unsafe fn`.
 
-4. If a `NonNull<T>` field has to remain (for example to carry a raw pointer through to `Drop`), it must be a **private** field on a non-`Copy`, non-`Clone` struct, and the struct itself becomes the ownership token. The two production examples are `crates/runtime/ripdpi-geo/src/mapped_file.rs` and `crates/platform/ripdpi-privileged-ops/src/linux/mmap_region.rs`: each wraps a single `NonNull<u8>` in a non-`Copy` `struct` whose `Drop` calls `munmap` exactly once. Neither type exposes the `NonNull` to callers, so safe duplication is impossible.
+4. If a `NonNull<T>` field has to remain (for example to carry a raw pointer through to `Drop`), it must be a **private** field on a non-`Copy`, non-`Clone` struct, and the struct itself becomes the ownership token. The two production examples are `network/crates/runtime/ripdpi-geo/src/mapped_file.rs` and `network/crates/platform/ripdpi-privileged-ops/src/linux/mmap_region.rs`: each wraps a single `NonNull<u8>` in a non-`Copy` `struct` whose `Drop` calls `munmap` exactly once. Neither type exposes the `NonNull` to callers, so safe duplication is impossible.
 
 5. `debug_assert!` does not enforce ownership. A `debug_assert!(slot .is_none())` guard around a destroy/free call is compiled out of release builds and protects no one.
 
@@ -171,7 +171,7 @@ Concrete obligations:
 
 2. **Inputs from safe code are validated at the boundary, not inside an `unsafe` block.** A `pub fn` that calls `unsafe { … }` must either: - reject invalid inputs in safe code *before* the unsafe operation (`Result`, `Option`, `assert!`), or - be `unsafe fn` with a `# Safety` section that names every precondition. `debug_assert!(valid)` followed by `unsafe { do_thing() }` is not an acceptable pattern in either case.
 
-3. **`debug_assert!` is still useful for diagnostic-only checks.** When the failure of the asserted condition produces incorrect-but- safe behaviour (a stale cache entry, a wrong telemetry tag, a logical inconsistency in non-`unsafe` code), `debug_assert!` is the right tool. The three production occurrences in this workspace — two in `crates/tunnel/ripdpi-tunnel-core/src/dns/cache/state.rs` and one in `crates/diagnostics/ripdpi-monitor-engine/src/execution/lanes/https/` `sample_builder/sample_result.rs` — are all of this kind: the first pair is fronted by a release-mode `NonZeroUsize::new(max)` `.expect(…)`, and the third is a string-tag sanity check on telemetry input that can't reach unsafe code.
+3. **`debug_assert!` is still useful for diagnostic-only checks.** When the failure of the asserted condition produces incorrect-but- safe behaviour (a stale cache entry, a wrong telemetry tag, a logical inconsistency in non-`unsafe` code), `debug_assert!` is the right tool. The three production occurrences in this workspace — two in `network/crates/tunnel/ripdpi-tunnel-core/src/dns/cache/state.rs` and one in `network/crates/diagnostics/ripdpi-monitor-engine/src/execution/lanes/https/` `sample_builder/sample_result.rs` — are all of this kind: the first pair is fronted by a release-mode `NonZeroUsize::new(max)` `.expect(…)`, and the third is a string-tag sanity check on telemetry input that can't reach unsafe code.
 
 4. **Lifecycle flags are not safety guards.** Boolean flags such as `is_alive`, `destroyed`, `initialized`, `registered`, or `disowned`, combined with `debug_assert!(self.is_alive)`, are classic recipes for release-mode UAF. The fix is typestate (`fn destroy(self)` consumes the handle), RAII (`Drop` runs at most once because of move semantics), or `Option<OwnerHandle<T>>` (see "Option<NonNull<T>> ownership tokens").
 
@@ -222,9 +222,9 @@ The repository already enforces this through the following scan patterns (see "C
 
 | File | Conversion | Validity source |
 |---|---|---|
-| `crates/runtime/ripdpi-geo/src/mapped_file.rs` | `slice::from_raw_parts` → `&[u8]` | RAII `MappedFile` owns the mmap; slice borrows `&self`. |
-| `crates/platform/ripdpi-privileged-ops/.../icmp_wrapped_udp.rs` | `slice::from_raw_parts` → `&[u8]` | `recv_from` contract initialises the first `received` bytes of a stack `MaybeUninit` buffer; slice is consumed in-scope. |
-| `crates/dpi/ripdpi-desync-runtime/src/platform/registry.rs` | `&*pointer` → `&dyn TcpDesyncPlatform` | RAII `Restore` guard scoped to a closure; non-owning observer. |
+| `network/crates/runtime/ripdpi-geo/src/mapped_file.rs` | `slice::from_raw_parts` → `&[u8]` | RAII `MappedFile` owns the mmap; slice borrows `&self`. |
+| `network/crates/platform/ripdpi-privileged-ops/.../icmp_wrapped_udp.rs` | `slice::from_raw_parts` → `&[u8]` | `recv_from` contract initialises the first `received` bytes of a stack `MaybeUninit` buffer; slice is consumed in-scope. |
+| `network/crates/dpi/ripdpi-desync-runtime/src/platform/registry.rs` | `&*pointer` → `&dyn TcpDesyncPlatform` | RAII `Restore` guard scoped to a closure; non-owning observer. |
 
 ## `Clone` on owner-named types
 
@@ -779,7 +779,7 @@ Every type pun must satisfy all five preconditions below; missing any one is UB.
 
 | File | Conversion | Validity source |
 |---|---|---|
-| `crates/platform/ripdpi-privileged-ops/src/linux/fd.rs` | `&sockaddr_storage` → `&sockaddr_in` / `&sockaddr_in6` | Family-tag match on `ss_family` + compile-time `assert!(align_of::<sockaddr_storage>() >= align_of::<sockaddr_in*>())` block in `fd.rs`; only well-defined primitive fields (`sin_addr.s_addr`, `sin_port`, `sin6_addr.s6_addr`, `sin6_port`) read post-cast. |
+| `network/crates/platform/ripdpi-privileged-ops/src/linux/fd.rs` | `&sockaddr_storage` → `&sockaddr_in` / `&sockaddr_in6` | Family-tag match on `ss_family` + compile-time `assert!(align_of::<sockaddr_storage>() >= align_of::<sockaddr_in*>())` block in `fd.rs`; only well-defined primitive fields (`sin_addr.s_addr`, `sin_port`, `sin6_addr.s6_addr`, `sin6_port`) read post-cast. |
 | `network/crates/protocols/ripdpi-vless/src/reality/hook.rs` | `*mut c_void` → `&RealityCallbackState` | The pointer was produced by `Box::into_raw(Box::new(RealityCallbackState { ... }))` (issue #15 ownership audit); the `RealityHookGuard` keeps the Box alive across all callback fires; Miri test under `--features miri-stubs` validates the round-trip (4/4 stages in `run-rust-miri.sh`). |
 
 The workspace has ZERO production occurrences of `mem::transmute`, `mem::transmute_copy`, `union` declarations, `bytemuck::*`, or `zerocopy::*`. The CI scanner (`scripts/ci/check_unsafe_boundaries.py`) locks the workspace at that baseline via dedicated patterns; any new adoption requires an allowlist entry with the five-point checklist.
@@ -851,9 +851,9 @@ The audit recorded all FFI-bearing types in the workspace; each is correctly rep
 | File | Type | Layout |
 |---|---|---|
 | `network/crates/protocols/ripdpi-vless/src/reality/hook.rs` | `SslCtxHandle`, `SslHandle` | `#[repr(C)] struct H { _opaque: [u8; 0] }` opaque handle |
-| `crates/platform/ripdpi-privileged-ops/src/linux/tcp_info.rs` | `LinuxTcpInfo` | `#[repr(C)]` prefix of kernel `tcp_info`; compile-time `assert!(size_of >= 148)` + alignment relation |
-| `crates/platform/ripdpi-privileged-ops/src/linux/socket_options.rs` | `TcpMd5Sig` | `#[repr(C)]` matching Linux `tcp_md5sig`; compile-time `assert!(size_of >= sockaddr_storage + 88)` + alignment matches sockaddr_storage |
-| `crates/platform/ripdpi-privileged-ops/src/linux/tcp_repair/sockopt.rs` | `TcpRepairWindow`, `TcpRepairOpt` | `#[repr(C)]` matching Linux `tcp_repair_window` / `tcp_repair_opt`; compile-time `assert!(size_of == 20)` and `assert!(size_of == 8)` respectively |
+| `network/crates/platform/ripdpi-privileged-ops/src/linux/tcp_info.rs` | `LinuxTcpInfo` | `#[repr(C)]` prefix of kernel `tcp_info`; compile-time `assert!(size_of >= 148)` + alignment relation |
+| `network/crates/platform/ripdpi-privileged-ops/src/linux/socket_options.rs` | `TcpMd5Sig` | `#[repr(C)]` matching Linux `tcp_md5sig`; compile-time `assert!(size_of >= sockaddr_storage + 88)` + alignment matches sockaddr_storage |
+| `network/crates/platform/ripdpi-privileged-ops/src/linux/tcp_repair/sockopt.rs` | `TcpRepairWindow`, `TcpRepairOpt` | `#[repr(C)]` matching Linux `tcp_repair_window` / `tcp_repair_opt`; compile-time `assert!(size_of == 20)` and `assert!(size_of == 8)` respectively |
 | `network/crates/foundation/ripdpi-packets/src/classify.rs` | `ProtocolId` | `#[repr(u8)]` — does NOT cross FFI; the repr is for `enum_map::Enum` derive efficiency |
 
 The four JNI bridge crates (`ripdpi-android`, `ripdpi-relay-android`, `ripdpi-warp-android`, `ripdpi-tunnel-android`) carry `#[allow(improper_ctypes_definitions)]` at module level because the `jni` crate's `EnvUnowned<'_>` and `JObject<'_>` types use lifetime parameters that rustc's CType check cannot prove are FFI-safe. The actual layout IS FFI-safe (newtypes around raw pointers), validated by the `jni` crate's own test suite.
@@ -1109,9 +1109,9 @@ Audit log: the workspace has ONE production `MaybeUninit` site plus ONE producti
 
 | File | Pattern | Why panic-safe |
 |---|---|---|
-| `crates/platform/ripdpi-privileged-ops/.../icmp_wrapped_udp.rs:27` | `[MaybeUninit<u8>; 8192]` stack buffer | `u8: !Drop`, so panic leaves no resources to leak. The slice constructed in the SAFETY block is sized to `received` (the contract-fulfilled prefix). |
+| `network/crates/platform/ripdpi-privileged-ops/.../icmp_wrapped_udp.rs:27` | `[MaybeUninit<u8>; 8192]` stack buffer | `u8: !Drop`, so panic leaves no resources to leak. The slice constructed in the SAFETY block is sized to `received` (the contract-fulfilled prefix). |
 | `crates/dev/soundness-canaries/src/lib.rs::tests` (test code) | `Vec<u8>::with_capacity + spare_capacity_mut + set_len(n)` | `u8: !Drop`, plus test isolation. Documents the canonical workspace shape. |
-| `crates/platform/ripdpi-privileged-ops/.../mmap_region.rs::MmapRegion::new` | Single fallible step (`mmap_anonymous`) | Err branch: nothing has been allocated yet. Ok branch: the `NonNull<u8>` is moved into `Self` infallibly. No partial-init window. |
+| `network/crates/platform/ripdpi-privileged-ops/.../mmap_region.rs::MmapRegion::new` | Single fallible step (`mmap_anonymous`) | Err branch: nothing has been allocated yet. Ok branch: the `NonNull<u8>` is moved into `Self` infallibly. No partial-init window. |
 
 The `File::set_len` callers in the workspace are safe inherent methods, not the `unsafe Vec::set_len` form. Scanner excludes them.
 
@@ -1183,7 +1183,7 @@ The workspace has ZERO known field-order soundness bugs as of this audit. The `P
 
 ### CI surface
 
-`scripts/ci/check_drop_order.py` runs on every PR (via `scripts/ci/run-rust-lint.sh`). It walks `native/rust/crates/*/*/src/**/*.rs`, finds every struct with `impl Drop`, parses the field list, and flags structs whose field types include 2+ resource-bearing patterns (`JoinHandle`, `Runtime`, `oneshot::Sender` / `mpsc::Sender` / `flume::Sender`, `CancellationToken`, raw pointers, `NonNull`, `Box<dyn ...>`, `OwnedFd`/`RawFd`, `Mmap`/`MmapMut`, `Flock`, `MutexGuard`, `RwLockGuard`, `File`, `OwnedSemaphorePermit`, `AbortHandle`).
+`scripts/ci/check_drop_order.py` runs on every PR (via `scripts/ci/run-rust-lint.sh`). It walks `native/rust/{,network/}crates/*/*/src/**/*.rs`, finds every struct with `impl Drop`, parses the field list, and flags structs whose field types include 2+ resource-bearing patterns (`JoinHandle`, `Runtime`, `oneshot::Sender` / `mpsc::Sender` / `flume::Sender`, `CancellationToken`, raw pointers, `NonNull`, `Box<dyn ...>`, `OwnedFd`/`RawFd`, `Mmap`/`MmapMut`, `Flock`, `MutexGuard`, `RwLockGuard`, `File`, `OwnedSemaphorePermit`, `AbortHandle`).
 
 Each flagged struct MUST satisfy ONE of:
 
@@ -1215,7 +1215,7 @@ The escape valve `ManuallyDrop` provides (suppress automatic Drop while keeping 
 
 ### Rule
 
-`ManuallyDrop<T>` (qualified as `std::mem::ManuallyDrop<T>`, `core::mem::ManuallyDrop<T>`, or unqualified) is FORBIDDEN in production Rust crates under `native/rust/crates/*/*/src/**`. Any new occurrence must restructure to one of:
+`ManuallyDrop<T>` (qualified as `std::mem::ManuallyDrop<T>`, `core::mem::ManuallyDrop<T>`, or unqualified) is FORBIDDEN in production Rust crates under `native/rust/{,network/}crates/*/*/src/**`. Any new occurrence must restructure to one of:
 
 1. **`Option<T>`** with `Option::take()` for explicit teardown ordering. The borrow checker proves the value is consumed exactly once; `Drop` runs automatically on the `None` slot (which is trivial); the `Some` case runs `T`'s destructor at the explicit `take()` site. This is the canonical replacement and matches the rest of the workspace's discipline (`TemporaryProxyRuntime::handle`, `EchoLoopback::shutdown` + `join_handle`, etc.).
 2. **Private RAII guard** (`ScopedHandle<T, F>`, or `DropGuard<T, F>` with private cleanup state). The destructor is the single ownership-transfer point; safe code cannot bypass it (move-only handle, no `Copy`/`Clone`).
@@ -1275,7 +1275,7 @@ A boolean field named `registered`, `is_alive`, `destroyed`, `initialized`, `dis
 - Multiple flags acting as a manual state machine (e.g. `initialized + registered + destroyed`) — replace with an enum.
 - A "comment promise" — `// safety: the caller must ensure this flag is true` next to an `unsafe { ... }` block. Promises don't compile.
 
-**The workspace's one allowlisted use** is `RootHelperRegistration::registered` in `crates/runtime/ripdpi-proxy-runtime/src/runtime/listeners.rs`. It fits shape #2 above: the struct is move-only (no `Copy`/`Clone` — enforced by compile-fail `AmbiguousIfCopy`/`AmbiguousIfClone` blocks), the field is private (default visibility), the constructor `for_config` sets it deterministically from config, and Drop branches on it for conditional cleanup. Runtime regression tests cover sequential lifecycle, no-op drop on unregistered guards, and the `mem::forget` leak documented limitation.
+**The workspace's one allowlisted use** is `RootHelperRegistration::registered` in `network/crates/runtime/ripdpi-proxy-runtime/src/runtime/listeners.rs`. It fits shape #2 above: the struct is move-only (no `Copy`/`Clone` — enforced by compile-fail `AmbiguousIfCopy`/`AmbiguousIfClone` blocks), the field is private (default visibility), the constructor `for_config` sets it deterministically from config, and Drop branches on it for conditional cleanup. Runtime regression tests cover sequential lifecycle, no-op drop on unregistered guards, and the `mem::forget` leak documented limitation.
 
 ## `UnsafeCell<T>` discipline
 
@@ -1337,7 +1337,7 @@ Concrete obligations:
 2. live in an allowlist entry in `ci/unsafe-boundary-allowlist.toml` whose `enforcement` field reproduces the SAFETY argument in machine-readable form; and
 3. include a `const _: fn() = || { fn assert_send<T: Send>() {} assert_send::<T>(); … }` block locking the claim — any future field change that breaks Send/Sync fails to compile at the assertion, before the lefthook clippy hook ever runs.
 
-**Negative (`!Send` / `!Sync`) types** must use the trait-dispatch ambiguity trick (`AmbiguousIfSend<A>` / `AmbiguousIfSync<A>` overlapping blanket impls) to lock the absence of Send/Sync. This is the stable-Rust equivalent of `static_assertions::assert_not_impl_any!`. The pattern is in-place on `MmapRegion` in `crates/platform/ripdpi-privileged-ops/src/linux/` `mmap_region.rs`; copy it verbatim for any future `!Send` type.
+**Negative (`!Send` / `!Sync`) types** must use the trait-dispatch ambiguity trick (`AmbiguousIfSend<A>` / `AmbiguousIfSync<A>` overlapping blanket impls) to lock the absence of Send/Sync. This is the stable-Rust equivalent of `static_assertions::assert_not_impl_any!`. The pattern is in-place on `MmapRegion` in `network/crates/platform/ripdpi-privileged-ops/src/linux/` `mmap_region.rs`; copy it verbatim for any future `!Send` type.
 
 **The three manual `unsafe impl Send + Sync` impls in production**:
 
@@ -1462,7 +1462,7 @@ A `Drop` impl that runs as part of stack unwinding through an FFI boundary will 
 
 ### Enforcement
 
-`scripts/ci/check_ffi_panic_boundary.py` runs in CI. It walks every `extern "C"` / `extern "system"` / `extern "C-unwind"` / `extern "system-unwind"` definition under `native/rust/crates/*/*/src/**` and fails the build if any function's body does not contain `ffi_boundary(` or `catch_unwind(` AND is not allowlisted in `ci/ffi-panic-boundary-allowlist.toml`. The allowlist requires a `reason` field that documents the no-panic property (atomic store only, literal-value return, stub under cfg). New entries are discouraged and audited at the `review_date`.
+`scripts/ci/check_ffi_panic_boundary.py` runs in CI. It walks every `extern "C"` / `extern "system"` / `extern "C-unwind"` / `extern "system-unwind"` definition under `native/rust/{,network/}crates/*/*/src/**` and fails the build if any function's body does not contain `ffi_boundary(` or `catch_unwind(` AND is not allowlisted in `ci/ffi-panic-boundary-allowlist.toml`. The allowlist requires a `reason` field that documents the no-panic property (atomic store only, literal-value return, stub under cfg). New entries are discouraged and audited at the `review_date`.
 
 The scanner has corresponding unit tests in `scripts/ci/tests/test_check_ffi_panic_boundary.py` plus an integration test that exercises the live workspace. The runtime helper `android_support::ffi_boundary` has unit tests in `native/rust/crates/android/android-support/src/ffi_boundary.rs` covering each JNI return shape, plus a live `extern "system" fn` test that calls the ABI through a real function pointer with a panicking inner and asserts the sentinel returns without unwinding.
 
@@ -1481,7 +1481,7 @@ If self-reference is genuinely required:
 
 ### Enforcement
 
-`scripts/ci/check_pin_and_self_reference.py` runs in CI. It scans every `.rs` file under `native/rust/crates/*/*/src/**` for the six high-risk patterns (`PhantomPinned`, `get_unchecked_mut`, `map_unchecked_mut`, `Pin::new_unchecked`, `unsafe impl Unpin`, and the self-referential field names `self_ptr` / `ptr_into_buf` / `slice_ptr` / `raw_view` / `cached_ref`) and fails the build if any production hit lacks an entry in `ci/pin-allowlist.toml`. The allowlist requires a `soundness_argument` field naming what is structurally pinned, what `Drop` does, and why no safe public API can break the invariant. As of 2026-05-17 the workspace has ZERO hits across all six patterns.
+`scripts/ci/check_pin_and_self_reference.py` runs in CI. It scans every `.rs` file under `native/rust/{,network/}crates/*/*/src/**` for the six high-risk patterns (`PhantomPinned`, `get_unchecked_mut`, `map_unchecked_mut`, `Pin::new_unchecked`, `unsafe impl Unpin`, and the self-referential field names `self_ptr` / `ptr_into_buf` / `slice_ptr` / `raw_view` / `cached_ref`) and fails the build if any production hit lacks an entry in `ci/pin-allowlist.toml`. The allowlist requires a `soundness_argument` field naming what is structurally pinned, what `Drop` does, and why no safe public API can break the invariant. As of 2026-05-17 the workspace has ZERO hits across all six patterns.
 
 ## Incorrect Pin API
 

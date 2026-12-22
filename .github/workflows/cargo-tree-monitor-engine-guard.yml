@@ -7,7 +7,7 @@ name: Monitor-engine dependency guard
 #   1. Confirm the dependency is truly needed and the architectural decision has
 #      been reviewed against docs/architecture/DIAGNOSTICS_ARCHITECTURE.md and
 #      docs/architecture/NATIVE_RUST.md.
-#   2. Remove or relax the corresponding `if cargo tree --locked …` guard block below.
+#   2. Remove or relax the corresponding dependency guard block below.
 #   3. Open a PR with an explicit note in the description explaining why the
 #      formerly-dropped dependency is being reintroduced.
 
@@ -18,7 +18,6 @@ on:
       - "native/rust/Cargo.toml"
       - "native/rust/Cargo.lock"
       - "native/rust/network"
-      - "native/rust/crates/diagnostics/ripdpi-monitor-engine/**"
       - ".github/workflows/cargo-tree-monitor-engine-guard.yml"
   push:
     branches: [main]
@@ -26,7 +25,6 @@ on:
       - "native/rust/Cargo.toml"
       - "native/rust/Cargo.lock"
       - "native/rust/network"
-      - "native/rust/crates/diagnostics/ripdpi-monitor-engine/**"
       - ".github/workflows/cargo-tree-monitor-engine-guard.yml"
   workflow_dispatch:
 
@@ -54,17 +52,14 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            native/rust/target
-          key: cargo-tree-guard-${{ runner.os }}-${{ hashFiles('native/rust/Cargo.lock') }}
+          key: cargo-tree-guard-${{ runner.os }}-${{ hashFiles('native/rust/network/Cargo.lock') }}
           restore-keys: cargo-tree-guard-${{ runner.os }}-
 
       - name: Guard — ripdpi-runtime-api must not appear in monitor-engine deps
         run: |
-          if cargo tree --locked \
-               --manifest-path native/rust/Cargo.toml \
-               -p ripdpi-monitor-engine \
-               -i ripdpi-runtime-api \
-               2>/dev/null; then
+          tree=$(cargo tree --locked --manifest-path native/rust/network/Cargo.toml \
+            -p ripdpi-monitor-engine --prefix none)
+          if grep -q '^ripdpi-runtime-api ' <<<"$tree"; then
             echo "ERROR: ripdpi-monitor-engine has acquired a dependency on ripdpi-runtime-api."
             echo "This is a regression. See the update procedure in this workflow file."
             exit 1

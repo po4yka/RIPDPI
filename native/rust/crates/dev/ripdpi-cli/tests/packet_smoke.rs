@@ -1,4 +1,4 @@
-#[path = "../../../runtime/ripdpi-proxy-runtime/tests/support/mod.rs"]
+#[path = "../../../../network/crates/runtime/ripdpi-proxy-runtime/tests/support/mod.rs"]
 mod support;
 
 #[allow(dead_code)]

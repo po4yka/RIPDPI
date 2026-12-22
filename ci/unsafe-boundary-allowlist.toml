@@ -301,7 +301,7 @@ owner = "root-helper"
 review_date = "2026-11-15"
 
 [[entries]]
-file = "native/rust/crates/platform/ripdpi-runtime-platform/src/capability/process.rs"
+file = "native/rust/network/crates/platform/ripdpi-runtime-platform/src/capability/process.rs"
 pattern = 'extern "C" fn'
 reason = "Signal handler shared with the proxy runtime"
 preconditions = "Async-signal-safe body only"
@@ -314,7 +314,7 @@ review_date = "2026-11-15"
 # syscall result with a small, locally documented unsafe block.
 # ---------------------------------------------------------------------------
 [[entries]]
-file = "native/rust/crates/platform/ripdpi-privileged-ops/src/experimental_tier3/linux/icmp_wrapped_udp.rs"
+file = "native/rust/network/crates/platform/ripdpi-privileged-ops/src/experimental_tier3/linux/icmp_wrapped_udp.rs"
 pattern = "slice::from_raw_parts"
 reason = "Materialize the `received`-prefixed window of an `[MaybeUninit<u8>; 8192]` after `recv_from` reports `received` bytes"
 preconditions = "`recv_from` initialised exactly the first `received` bytes; `received <= buf.len()`"
@@ -342,7 +342,7 @@ review_date = "2026-11-15"
 # § "Compile-fail enforcement".
 # ---------------------------------------------------------------------------
 [[entries]]
-file = "native/rust/crates/ffi/ripdpi-ffi-support/src/handles.rs"
+file = "native/rust/network/crates/ffi/ripdpi-ffi-support/src/handles.rs"
 pattern = "raw usize handle in public fn"
 reason = "HandleRegistry::get/remove(&self, handle: u64) — integer keys into a Mutex<HashMap>"
 preconditions = "Handle is an index, not a pointer; `Option::None` returned for unknown keys; insert monotonically allocates new IDs"
@@ -412,7 +412,7 @@ review_date = "2026-11-15"
 # library's refcount.
 # ---------------------------------------------------------------------------
 [[entries]]
-file = "native/rust/crates/dpi/ripdpi-strategy-trait/src/lib.rs"
+file = "native/rust/network/crates/dpi/ripdpi-strategy-trait/src/lib.rs"
 pattern = "derive Clone on owner-named type"
 reason = "`StrategyDescriptorRegistration` is a link-time metadata record for `linkme::distributed_slice`, not a runtime ownership handle"
 preconditions = "Fields are `&'static str` and `fn() -> StrategyDescriptor` — both inherently `Copy`; the struct owns no allocation, file descriptor, or other resource"
@@ -421,7 +421,7 @@ owner = "strategy-trait"
 review_date = "2026-11-15"
 
 [[entries]]
-file = "native/rust/crates/runtime/ripdpi-proxy-runtime-adapter/src/model/services.rs"
+file = "native/rust/network/crates/runtime/ripdpi-proxy-runtime-adapter/src/model/services.rs"
 pattern = "derive Clone on owner-named type"
 reason = "`ReprobeResetHandle` wraps `ServicesStateHandle` which itself wraps `Arc<ServicesState>`"
 preconditions = "Inner field is an `Arc`-backed handle; cloning the outer struct delegates to `Arc::clone`, incrementing the std-managed strong count"
@@ -430,7 +430,7 @@ owner = "proxy-runtime-adapter"
 review_date = "2026-11-15"
 
 [[entries]]
-file = "native/rust/crates/runtime/ripdpi-runtime-services/src/lib.rs"
+file = "native/rust/network/crates/runtime/ripdpi-runtime-services/src/lib.rs"
 pattern = "derive Clone on owner-named type"
 reason = "`ServicesStateHandle(pub(crate) Arc<ServicesState>)` is a newtype wrapper around `Arc`"
 preconditions = "The sole field is `Arc<ServicesState>`; cloning the newtype delegates to `Arc::clone`"
@@ -439,7 +439,7 @@ owner = "runtime-services"
 review_date = "2026-11-15"
 
 [[entries]]
-file = "native/rust/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/registry.rs"
+file = "native/rust/network/crates/diagnostics/ripdpi-monitor-engine/src/engine/runners/registry.rs"
 pattern = "derive Clone on owner-named type"
 reason = "`ProbeStageRegistration` is canonical stage metadata, not an ownership guard despite the name"
 preconditions = "Fields are `&'static str`, `ExecutionStageId`, `Option<ProbeTaskFamily>`, and a function pointer; the struct owns no allocation, file descriptor, registration slot, or exclusive resource"
@@ -459,7 +459,7 @@ review_date = "2026-11-15"
 # `preconditions` and `enforcement` fields.
 # ---------------------------------------------------------------------------
 [[entries]]
-file = "native/rust/crates/dpi/ripdpi-strategy-trait/src/lib.rs"
+file = "native/rust/network/crates/dpi/ripdpi-strategy-trait/src/lib.rs"
 pattern = "derive Copy on owner-named type"
 reason = "`StrategyDescriptorRegistration` is link-time metadata for `linkme::distributed_slice`; the struct holds no resource, so the implicit duplication `Copy` produces is bitwise-equivalent to re-reading the same registration entry"
 preconditions = "Fields are `id: &'static str` (inherently `Copy`, references `'static` rodata) and `describe: fn() -> StrategyDescriptor` (function pointer, inherently `Copy`). No allocation, file descriptor, raw pointer, or kernel resource is held; no `Drop` impl exists or can be sensibly added"
@@ -606,7 +606,7 @@ review_date = "2026-11-15"
 # NonNull, no NonZero*, no bool/char/enum in either case).
 # ---------------------------------------------------------------------------
 [[entries]]
-file = "native/rust/crates/platform/ripdpi-privileged-ops/src/linux/mmap_region.rs"
+file = "native/rust/network/crates/platform/ripdpi-privileged-ops/src/linux/mmap_region.rs"
 pattern = "ptr::write_bytes"
 reason = "`ptr::write_bytes(self.ptr.as_ptr(), 0, len)` zeroes the anonymous mmap region before copying `data` into the head, in `MmapRegion::write(&mut self, data: &[u8])`"
 preconditions = "`self.ptr` is `NonNull<u8>` pointing to a writable anonymous mmap region of exactly `self.len.get()` bytes (invariant established in `MmapRegion::new` and Send/Sync-asserted under issue #8). The element type is `u8` — every bit pattern is a valid `u8` value, so zero bytes are trivially zero-valid. `len` is a fresh `NonZeroUsize` taken from the region's owned length so the write stays within bounds."
@@ -632,7 +632,7 @@ review_date = "2026-11-15"
 # entries below cover the only production occurrences in the workspace.
 # ---------------------------------------------------------------------------
 [[entries]]
-file = "native/rust/crates/platform/ripdpi-privileged-ops/src/linux/fd.rs"
+file = "native/rust/network/crates/platform/ripdpi-privileged-ops/src/linux/fd.rs"
 pattern = "cast then deref (type pun)"
 reason = "`storage_to_socket_addr` reinterprets a `&libc::sockaddr_storage` as either `&libc::sockaddr_in` (AF_INET arm, line 110) or `&libc::sockaddr_in6` (AF_INET6 arm, line 117) after the family-tag check"
 preconditions = "POSIX guarantees `sockaddr_storage` (i) has alignment ≥ any concrete `sockaddr_*` family (the `__ss_align` field) — verified at compile time by the `const _: () = { assert!(align_of::<sockaddr_storage>() >= align_of::<sockaddr_in>()); assert!(align_of::<sockaddr_storage>() >= align_of::<sockaddr_in6>()); ... }` block immediately above `storage_to_socket_addr`; (ii) has size ≥ any concrete `sockaddr_*` (also compile-time asserted); (iii) when populated by a syscall (`getsockopt(SO_ORIGINAL_DST)`, `getpeername`) the bytes through `size_of::<sockaddr_in*>()` are a valid `sockaddr_in*` whenever the corresponding family tag is set. The reference borrows `&storage` (function parameter) so no Drop runs during the pun"

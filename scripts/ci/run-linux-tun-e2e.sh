@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")"/../.. && pwd)"
-workspace_manifest="$repo_root/native/rust/Cargo.toml"
+workspace_manifest="$repo_root/native/rust/network/Cargo.toml"
 tun_device="${RIPDPI_TUN_DEVICE:-/dev/net/tun}"
 
 if [ "$(uname -s)" != "Linux" ]; then

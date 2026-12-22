@@ -28,6 +28,8 @@ plugins {
     id("ripdpi.android.rust-native")
 }
 
+val strategyAssets = rootProject.file("native/rust/network/crates/dpi/ripdpi-strategy-config/assets")
+
 extensions.configure<LibraryExtension> {
     namespace = "com.poyka.ripdpi.core.enginenative"
 
@@ -37,7 +39,6 @@ extensions.configure<LibraryExtension> {
         create("extended") { dimension = "runtimeEdition" }
     }
 
-    val strategyAssets = rootProject.file("native/rust/crates/dpi/ripdpi-strategy-config/assets")
     sourceSets["main"].assets.directories.add(strategyAssets.resolve("shared").absolutePath)
     sourceSets["standard"].assets.directories.add(strategyAssets.resolve("standard").absolutePath)
     sourceSets["extended"].assets.directories.add(strategyAssets.resolve("extended").absolutePath)
@@ -285,14 +286,13 @@ extensions.configure<LibraryAndroidComponentsExtension> {
                     val sdk = rootProject.file("external/android-libraries")
                     val script = sdk.resolve("scripts/native/runtime_archive.py")
                     val crates = rootProject.file("native/rust/crates")
-                    val assets = crates.resolve("dpi/ripdpi-strategy-config/assets")
                     inputs.file(archive)
                     inputs.files(script, sdk.resolve("gradle.properties"))
                     inputs.files(rootProject.file("gradle/library-sources.json"))
                     inputs.dir(sdk.resolve("core/engine/src/main"))
                     inputs.file(rootProject.file(".github/scripts/check-jni-symbols.sh"))
                     inputs.files(fileTree(crates.resolve("android")) { include("*/jni-symbols.baseline") })
-                    inputs.file(assets.resolve("$edition/lua/lua-manifest.json"))
+                    inputs.file(strategyAssets.resolve("$edition/lua/lua-manifest.json"))
                     inputs.property("abis", runtimeAbis)
                     outputs.file(archive.map { it.asFile.resolveSibling(it.asFile.name + ".json") })
                     commandLine(

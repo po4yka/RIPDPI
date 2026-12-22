@@ -5,7 +5,9 @@ or relay behavior**. Each section is a task checklist: the files to touch, the
 current extension path, the compatibility gates, and the mistakes that recur.
 
 Read [`ARCHITECTURE.md`](ARCHITECTURE.md) and [`NATIVE_RUST.md`](NATIVE_RUST.md)
-first — this guide assumes the module map and crate layering from those docs.
+first. For paths under `native/rust/network/`, change
+[ripdpi-network](https://github.com/po4yka/ripdpi-network) first. Then
+[update the pinned release](ANDROID_LIBRARIES.md#update-a-library).
 
 This guide describes the codebase **as it is today**. Where an extension has no
 clean abstraction and requires editing several call sites by hand, that is
@@ -56,9 +58,9 @@ these breaks something downstream:
 | Proto | `external/android-libraries/core/data/model/src/main/proto/app_settings.proto` — `StrategyTcpStep` / `StrategyUdpStep` (new *per-step parameter* only; a new step *kind* is a free-form string and needs no proto field) |
 | Kotlin model | `external/android-libraries/core/data/model/src/main/kotlin/com/poyka/ripdpi/data/strategy/StrategyChain{Model,Protobuf,Parser,Validation,Dsl}.kt` |
 | Kotlin → native | `external/android-libraries/core/engine/.../core/preferences/RipDpiProxyJsonCodec.kt` and `external/android-libraries/core/engine/.../core/codec/ChainsCodec.kt` (TCP/UDP), `FakePacketCodec.kt`; preference mappers `NativeProxyDesyncPreferencesMapper.kt` / `NativeProxyQuicPreferencesMapper.kt` |
-| Rust config model | `native/rust/crates/dpi/ripdpi-config/src/model/tcp.rs`, `model/udp.rs`, `model/group.rs` |
-| Rust planning | `native/rust/crates/dpi/ripdpi-desync` (chain planning), `ripdpi-strategy-*` impl crates registered via `ripdpi-strategy-registry` |
-| Rust execution | `native/rust/crates/dpi/ripdpi-desync-runtime`; TUN-egress mutation in `ripdpi-tunnel-intercept` |
+| Rust config model | `native/rust/network/crates/dpi/ripdpi-config/src/model/tcp.rs`, `model/udp.rs`, `model/group.rs` |
+| Rust planning | `native/rust/network/crates/dpi/ripdpi-desync` (chain planning), `ripdpi-strategy-*` impl crates registered via `ripdpi-strategy-registry` |
+| Rust execution | `native/rust/network/crates/dpi/ripdpi-desync-runtime`; TUN-egress mutation in `ripdpi-tunnel-intercept` |
 | TLS profiles | `native/rust/network/crates/foundation/ripdpi-tls-profiles` (for a `tls_fake_profile` / `tls_fingerprint_profile` catalog entry) |
 
 ### Current extension path
@@ -178,7 +180,7 @@ approximation or be inert when root is unavailable. `multidisorder` is
 | Proto | `app_settings.proto` — `relay_kind` (field 171, free string) + any `relay_*` parameter fields |
 | Kotlin resolver | `core/service/.../service/relay/kind/<Name>RelayKindResolver.kt` + register in `RelayKindResolverRegistry.kt` (see existing `Masque*`, `Naive*`, `ShadowTls*`, `ChainRelay*`, `CloudflareTunnel*` resolvers) |
 | Kotlin bridge | `external/android-libraries/core/engine/.../core/RipDpiRelay.kt`; `RipDpiProxyUIRelayNormalization.kt`, `NativeProxyRelayPreferencesMapper.kt`, `codec/RelaySectionCodec.kt` |
-| Rust transport | a crate under `native/rust/crates/` (reuse `ripdpi-vless`/`ripdpi-xhttp`/`ripdpi-tuic`/… or add a new crate in `protocols`) wired into `ripdpi-relay-core` |
+| Rust transport | a crate under `native/rust/network/crates/protocols/` (reuse `ripdpi-vless`/`ripdpi-xhttp`/`ripdpi-tuic`/… or add a new crate in `protocols`) wired into `ripdpi-relay-core` |
 | Rust config | `ripdpi-proxy-config` carries the relay runtime config to the Rust boundary |
 | Artifact | `libripdpi-relay.so` is built from `crates/android/ripdpi-relay-android` (a JNI cdylib — **not** linked into `libripdpi.so`) |
 
@@ -278,7 +280,7 @@ still function with no relay configured (proxy/VPN modes work standalone).
 
 | Side | Location |
 |------|----------|
-| Rust contracts | `native/rust/crates/diagnostics/ripdpi-diagnostics-contracts` — `types/` (`scan.rs`, `request.rs`, `observation.rs`) and `wire/` (`request_wire.rs`, `report_wire.rs`, `progress_wire.rs`); `DIAGNOSTICS_ENGINE_SCHEMA_VERSION` in `wire.rs` |
+| Rust contracts | `native/rust/network/crates/diagnostics/ripdpi-diagnostics-contracts` — `types/` (`scan.rs`, `request.rs`, `observation.rs`) and `wire/` (`request_wire.rs`, `report_wire.rs`, `progress_wire.rs`); `DIAGNOSTICS_ENGINE_SCHEMA_VERSION` in `wire.rs` |
 | Rust probe | a probe crate under `ripdpi-diagnostics-*` (e.g. `-http`, `-tls`, `-dns`, `-transport`); aggregated by `ripdpi-diagnostics-runner` |
 | Rust engine | `ripdpi-monitor-engine` (`src/contracts.rs`, `src/wire.rs`); lane wiring in `ripdpi-monitor-lane-adapter` |
 | Kotlin | `:core:diagnostics`, `:core:diagnostics-data`; bridge `external/android-libraries/core/engine/.../core/NetworkDiagnostics.kt` |
@@ -476,7 +478,7 @@ when `root_mode_authorized` is off or root is unavailable.
 
 | Side | Location |
 |------|----------|
-| Rust | `native/rust/crates/runtime/ripdpi-telemetry` (`src/lib.rs`, `src/recorder/` — `snapshot.rs`, `state.rs`, `registration.rs`, counters/histograms) |
+| Rust | `native/rust/network/crates/runtime/ripdpi-telemetry` (`src/lib.rs`, `src/recorder/` — `snapshot.rs`, `state.rs`, `registration.rs`, counters/histograms) |
 | Rust emitters | the runtime crate that observes the event (`ripdpi-proxy-runtime`, `ripdpi-tunnel-core`/`ripdpi-tunnel-android`, `ripdpi-monitor-engine`) |
 | Kotlin consumer | `:core:service` telemetry coordinators — `ProxyTelemetryCoordinator.kt`, `VpnTelemetryCoordinator.kt`, `VpnTelemetrySnapshot.kt`, `ServiceTelemetryLoopCoordinator.kt` |
 
@@ -530,10 +532,10 @@ Not root-related.
 
 | Side | Location |
 |------|----------|
-| Protocol | `native/rust/crates/platform/ripdpi-root-helper-protocol` — `commands.rs` (the `CMD_*` string constants), `params.rs`, `wire.rs`, `scm_rights.rs` |
+| Protocol | `native/rust/network/crates/platform/ripdpi-root-helper-protocol` — `commands.rs` (the `CMD_*` string constants), `params.rs`, `wire.rs`, `scm_rights.rs` |
 | Helper binary | `native/rust/crates/helpers/ripdpi-root-helper` — `src/dispatch.rs` + `dispatch/`, `src/main.rs` |
-| Privileged impl | `native/rust/crates/platform/ripdpi-privileged-ops` — the raw-socket / `TCP_REPAIR` / fragmentation primitives |
-| Runtime dispatch | `native/rust/crates/platform/ripdpi-runtime-platform` — `root_helper.rs`, `root_helper_client.rs`, `fake_send/root_helper_dispatch.rs`, and the relevant op module (`raw_packet.rs`, `ip_fragmentation/`, …) |
+| Privileged impl | `native/rust/network/crates/platform/ripdpi-privileged-ops` — the raw-socket / `TCP_REPAIR` / fragmentation primitives |
+| Runtime dispatch | `native/rust/network/crates/platform/ripdpi-runtime-platform` — `root_helper.rs`, `root_helper_client.rs`, `fake_send/root_helper_dispatch.rs`, and the relevant op module (`raw_packet.rs`, `ip_fragmentation/`, …) |
 | Kotlin lifecycle | `core/service/.../service/packetbackend/RootHelperManager.kt` (extract/start/stop), `RootDetector.kt` (root test) |
 
 ### Current extension path
@@ -650,7 +652,7 @@ tree, so a single edit to a manifest propagates to both languages.
 | Domain term definitions | [`GLOSSARY.md`](GLOSSARY.md) |
 | Module map, control flow, config flow | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
 | Crate taxonomy + dependency direction | [`NATIVE_RUST.md`](NATIVE_RUST.md) |
-| Desync chains, `TcpChainStep`, fake-TTL | `native/rust/crates/dpi/ripdpi-desync` |
+| Desync chains, `TcpChainStep`, fake-TTL | `native/rust/network/crates/dpi/ripdpi-desync` |
 | Scan pipeline, `ScanRequest`, probe families | [`DIAGNOSTICS_ARCHITECTURE.md`](DIAGNOSTICS_ARCHITECTURE.md) |
 | Telemetry channels, bounded ring, goldens | [`TELEMETRY_CONTRACT.md`](TELEMETRY_CONTRACT.md) |
 | Proto field discipline, Room protobuf round-trip | [`CONFIG_CONTRACTS.md`](CONFIG_CONTRACTS.md) |

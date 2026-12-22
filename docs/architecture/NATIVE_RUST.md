@@ -1,6 +1,6 @@
 # Native Rust Workspace — Ownership & Dependency Direction
 
-How the `native/rust/` Cargo workspace is grouped, what it builds, and which
+How the two Cargo workspaces are grouped, what they build, and which
 way dependencies are allowed to point. This is the ownership map for the Rust
 side of RIPDPI; for the whole-app picture see
 [`ARCHITECTURE.md`](ARCHITECTURE.md).
@@ -13,18 +13,15 @@ the `native/rust/crates/` and `native/rust/network/crates/` trees.
 
 ## Workspace facts
 
-- There are two workspaces. `native/rust/network/` is the network workspace:
-  the groups `foundation`, `dns`, `protocols`, `wireguard`, and `relay`, three
-  `dev` helpers, `ripdpi-native-log`, and all vendored forks, with its own
-  `Cargo.toml` and `Cargo.lock`. `native/rust/` is the application workspace.
-  It excludes `network` and names the network crates by path. See
-  [§ Two workspaces](#two-workspaces) and
-  [ADR 0040](../adr/0040-network-cargo-workspace.md).
+- The application workspace (`native/rust/`) excludes `network` and uses path
+  dependencies on the pinned [ripdpi-network](https://github.com/po4yka/ripdpi-network)
+  release. Each workspace has its own version, manifest and lock file.
+  See [Two workspaces](#two-workspaces) and [ADR 0040](../adr/0040-network-cargo-workspace.md).
 - **All crates** under `native/rust/crates/` and `native/rust/network/crates/`
   are declared as `[workspace]` members of their workspace — **no orphan
   directories, no missing members.**
-- `edition = "2024"`, `version = "0.1.0"`, `license = "AGPL-3.0-only"` (workspace-inherited).
-- Build profiles: `release` (thin LTO, `panic = "abort"`, stripped),
+- `edition = "2024"` and `license = "AGPL-3.0-only"` apply to both workspaces.
+- Application build profiles include `release` (thin LTO, `panic = "abort"`, stripped),
   `android-jni` (inherits `release`, **fat LTO**, `opt-level = "z"`,
   `panic = "unwind"`), `android-jni-dev`, `bench`.
 - `[patch.crates-io] boring-sys` points at `native/rust/network/vendor/boring-sys` — a
@@ -50,7 +47,7 @@ the `native/rust/crates/` and `native/rust/network/crates/` trees.
   [ADR 0041](../adr/0041-snell-relay-cargo-feature.md).
 - `[workspace.metadata.ripdpi.group-dependencies]` is the one table of allowed
   dependency edges between crate groups (see [§3](#3-dependency-direction)).
-  The rows of the five network groups are in `native/rust/network/Cargo.toml`;
+  The network group rows are in `native/rust/network/Cargo.toml`;
   all other rows are in `native/rust/Cargo.toml`. The gate reads them as one
   table.
 
@@ -88,7 +85,7 @@ convention plugin
 `:core:engine` uses `:core:engine-native` at runtime. The standard AAR uses
 `buildPlayRustNativeLibs`. The extended AAR uses `buildRustNativeLibs` and
 includes the root helper and nfqws2. Both variants package their own Lua
-files from `native/rust/crates/dpi/ripdpi-strategy-config/assets`.
+files from `native/rust/network/crates/dpi/ripdpi-strategy-config/assets`.
 The table shows the extended tasks.
 
 | Artifact | Crate (root) | Kind | Built by | Packaged as |
@@ -157,10 +154,16 @@ to a group. A crate changes group only when its directory moves.
 | `helpers` | Helper executables that run as subprocesses |
 | `dev` | Test support, fixtures, benchmarks, and the desktop CLI |
 
-The **network set** is `foundation`, `dns`, `protocols`, `wireguard`, and
-`relay`. It has no knowledge of DPI evasion, Android, or diagnostics, so it can
-move to its own repository and serve another host. All other groups are the
-**engine set**.
+The **application workspace** owns `android`, `apple` and `helpers`. The
+**network workspace** owns every other production group, including `platform`,
+`dpi`, `runtime`, `tunnel`, `diagnostics`, `ffi` and `host`. Platform adapters
+supply the callbacks and resources that the runtime needs.
+
+Both workspaces have a `dev` group. Network tests use local fixtures and test
+helpers, including `native-soak-support` and `quic-mtu-test-util`. The CLI,
+benchmarks, soundness canaries, `repo-test-support` and
+[Android contract tests](CONFIG_CONTRACTS.md#geosite-and-shared-fixtures)
+stay in the application workspace.
 
 Some crate READMEs and source comments name a layer from `L0` to `L8`. Those
 labels are from the layout before the groups. They describe a role and are not
@@ -186,13 +189,15 @@ Rules:
    target-specific ones included) from a crate in group X to a crate in group Y
    is permitted only if the row of X lists Y. Crates in one group can depend on
    each other. A development dependency has no group limit.
-2. **The network set does not point at the engine set.** No row of a network
-   group lists an engine group.
+2. **Dependencies cross repositories in one direction.** Network crates,
+   including their tests, must build without the application checkout.
+   The protocol groups (`foundation`, `dns`, `protocols`, `wireguard` and `relay`)
+   also stay independent of the runtime and platform groups.
 3. **`dev` is for development dependencies only.** No row lists `dev`, so no
    production crate can depend on a `dev` crate. A `dev` crate can depend on
    any group.
-4. **Each crate has a group.** A workspace crate directly in
-   `native/rust/crates/`, or in a directory that the table does not name, fails
+4. **Each crate has a group.** A crate directly in either workspace's
+   `crates/` directory, or in a directory that the table does not name, fails
    the gate. The vendored crates in `native/rust/network/vendor/` are outside the groups.
 5. **JNI containment.** Only a crate in `android` can have a production
    dependency on `jni`, `android-support`, `android_logger`, or an `ndk-*`
@@ -206,7 +211,7 @@ Rules:
    the privileged binary supply the implementation. The `protocols` and `relay`
    crates receive socket protection as a `SocketProtectionPolicy` value that
    carries its `ProtectCallback`. The process-global callback registry is
-   `ripdpi-protect-registry` in the `platform` group, so the network groups
+   `ripdpi-protect-registry` in the `platform` group, so the protocol groups
    cannot depend on it. The registry serves the composition roots only: the
    `android` adapters, `ripdpi-runtime-platform`, and the diagnostics probes.
 8. **Contracts are a stable ABI.** A crate that carries a wire contract or a
@@ -234,13 +239,11 @@ not machine-checked; verify them in review.
    it must depend on. If the crate needs an edge that its group does not have,
    it is in the wrong group or it mixes two concerns: split it. Do not add an
    edge to the table to make one crate fit.
-2. Create the crate at `native/rust/crates/<group>/<crate>`, add it to
-   `members` and to `[workspace.dependencies]` in `native/rust/Cargo.toml`, and
-   give it a README that states its responsibility. A crate of a network group
-   goes to `native/rust/network/crates/<group>/<crate>` and to `members` and
-   `[workspace.dependencies]` in `native/rust/network/Cargo.toml`; the
-   application manifest gets a `[workspace.dependencies]` entry with the
-   `network/` path only when an application crate uses it.
+2. Create `crates/<group>/<crate>` in the owning repository. Update `members`
+   and `[workspace.dependencies]` in that workspace and document the crate's
+   responsibility. For a network crate, [update the application pin](ANDROID_LIBRARIES.md#update-a-library)
+   after release. Add a `network/` dependency path in the application manifest
+   only if an application crate uses it.
 3. To move a crate, move its directory with `git mv` and update each path that
    names it. The gate then checks the crate against the row of its new group.
 4. A change to the table itself is an architecture decision. Record the reason
@@ -269,8 +272,10 @@ group of a crate from its directory, so the script has no list of crate names.
 
 ### Crates that must compile for iOS
 
-`just check-ios` checks each network crate separately for `aarch64-apple-ios`
-and `aarch64-apple-ios-sim`. The network manifest defines the relay and
+`just check-ios` checks the portable network crates and the application
+adapter `ripdpi-ios` for `aarch64-apple-ios` and `aarch64-apple-ios-sim`.
+[The network check](../../native/rust/network/check_ios_crates.py) defines the
+platform and host exclusions. The network manifest defines the relay and
 standalone protocol sets in `workspace.metadata.ripdpi.protocol-profiles`.
 Android selects Tor and Snell. The iOS relay profile selects Tor and excludes
 Snell ([ADR 0041](../adr/0041-snell-relay-cargo-feature.md)).
@@ -348,7 +353,7 @@ features must degrade gracefully when root is unavailable — see
 
 ## 8. Test, support, and local-debug crates
 
-The crates in `native/rust/crates/dev/` are test support, fixtures, benchmark
+The crates in both `dev` groups provide test support, fixtures, benchmark
 harnesses, and the desktop CLI (`ripdpi-cli`, the `ripdpi` binary for macOS and
 Linux). None is a runtime artifact and none is in the APK. A production crate
 can use a `dev` crate only as a development dependency

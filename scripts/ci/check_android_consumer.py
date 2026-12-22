@@ -55,7 +55,7 @@ def verify(apk: Path, edition: str, abi: str, linked_xray: bool) -> None:
             raise SystemExit(f"{apk}: standard edition contains a privileged helper")
         if missing := required - names:
             raise SystemExit(f"{apk}: missing {sorted(missing)}")
-        assets = ROOT / "native/rust/crates/dpi/ripdpi-strategy-config/assets"
+        assets = ROOT / "native/rust/network/crates/dpi/ripdpi-strategy-config/assets"
         if archive.read("assets/lua/lua-manifest.json") != (assets / edition / "lua/lua-manifest.json").read_bytes():
             raise SystemExit(f"{apk}: wrong Lua manifest for {edition}")
         print(f"{apk.name}: {edition} runtime present for {abi}")

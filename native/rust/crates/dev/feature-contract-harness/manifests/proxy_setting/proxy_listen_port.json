@@ -25,13 +25,13 @@
     },
     {
       "id": "rust_runtime_config",
-      "path": "native/rust/crates/dpi/ripdpi-config/src/model/runtime.rs",
+      "path": "native/rust/network/crates/dpi/ripdpi-config/src/model/runtime.rs",
       "marker": "pub listen_port: u16",
       "fixHint": "Add the field to the Rust runtime model with #[serde(default = \"…\")] so older JSON without the field still loads."
     },
     {
       "id": "rust_defaults",
-      "path": "native/rust/crates/dpi/ripdpi-config/src/model/defaults.rs",
+      "path": "native/rust/network/crates/dpi/ripdpi-config/src/model/defaults.rs",
       "marker": "listen_port: 1080",
       "fixHint": "Add a matching default in defaults.rs so the runtime model reproduces the pre-existing inert behavior when the field is absent."
     }
@@ -41,8 +41,8 @@
     "external/android-libraries/core/data/model/src/main/kotlin/com/poyka/ripdpi/data/SettingsSections.kt — add the field to the matching *SettingsSection data class.",
     "external/android-libraries/core/data/model/src/main/kotlin/com/poyka/ripdpi/data/AppSettingsSectionMapper.kt — project the proto field into the section field.",
     "external/android-libraries/core/engine/src/main/kotlin/com/poyka/ripdpi/core/preferences/RipDpiProxyJsonCodec.kt — surface the setting in the wire JSON if it should reach Rust.",
-    "native/rust/crates/dpi/ripdpi-config/src/model/runtime.rs — add the consuming field with `#[serde(default)]`.",
-    "native/rust/crates/dpi/ripdpi-config/src/model/defaults.rs — add a matching default to keep older configs loading.",
+    "native/rust/network/crates/dpi/ripdpi-config/src/model/runtime.rs — add the consuming field with `#[serde(default)]`.",
+    "native/rust/network/crates/dpi/ripdpi-config/src/model/defaults.rs — add a matching default to keep older configs loading.",
     "Existing tests to extend: AppSettingsSectionMapperTest, RipDpiProxyJsonCodecTest, ripdpi-config model tests."
   ]
 }

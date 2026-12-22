@@ -3,7 +3,7 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")"/../.. && pwd)"
 
-workspace_manifest="$repo_root/native/rust/Cargo.toml"
+workspace_manifest="$repo_root/native/rust/network/Cargo.toml"
 
 NEXTEST_PROFILE="${CI:+ci}"
 NEXTEST_ARGS=(${NEXTEST_PROFILE:+--profile "$NEXTEST_PROFILE"})
@@ -23,7 +23,7 @@ fi
 
 if [[ "$(uname -s)" == "Linux" ]]; then
     echo "==> socket-filter proxy E2E (runner UID with CAP_NET_ADMIN)"
-    python3 "$repo_root/scripts/ci/run-linux-bpf-tests.py" --suite network-e2e
+    python3 "$repo_root/native/rust/network/ci/run-linux-bpf-tests.py" --suite network-e2e
 fi
 
 echo "==> standalone AmneziaWG independent peer interoperability"

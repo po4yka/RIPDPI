@@ -10,8 +10,8 @@ export RIPDPI_GOLDEN_ARTIFACT_DIR="${RIPDPI_GOLDEN_ARTIFACT_DIR:-$repo_root/nati
 echo "==> bless Rust telemetry/logging goldens"
 cargo test --manifest-path "$repo_root/native/rust/network/Cargo.toml" -p ripdpi-native-log
 cargo test --manifest-path "$workspace_manifest" -p ripdpi-android
-cargo test --manifest-path "$workspace_manifest" -p ripdpi-tunnel-session
-cargo test --manifest-path "$workspace_manifest" -p ripdpi-monitor-engine
+cargo test --manifest-path "$repo_root/native/rust/network/Cargo.toml" -p ripdpi-tunnel-session
+cargo test --manifest-path "$repo_root/native/rust/network/Cargo.toml" -p ripdpi-monitor-engine
 
 echo "==> bless JVM telemetry/logging goldens"
 (cd "$repo_root" && ./gradlew \

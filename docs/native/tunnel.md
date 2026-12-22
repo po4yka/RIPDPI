@@ -197,11 +197,11 @@ child could keep the TUN fd open after the worker closes its own copy.
 
 | Method | Defined in | Reached from | Current status | Purpose |
 | --- | --- | --- | --- | --- |
-| `ripdpi_tunnel_core::run_tunnel` | `native/rust/crates/tunnel/ripdpi-tunnel-core/src/tunnel_api.rs` | `jniStart(handle, tunFd)` worker thread | Used | Runs the tunnel runtime from the in-memory config and Android TUN fd. |
+| `ripdpi_tunnel_core::run_tunnel` | `native/rust/network/crates/tunnel/ripdpi-tunnel-core/src/tunnel_api.rs` | `jniStart(handle, tunFd)` worker thread | Used | Runs the tunnel runtime from the in-memory config and Android TUN fd. |
 | `CancellationToken::cancel` | `tokio-util` | `jniStop(handle)` | Used | Requests tunnel shutdown from another thread. |
-| `Stats::snapshot` | `native/rust/crates/tunnel/ripdpi-tunnel-core/src/stats.rs` | `jniGetStats(handle)` | Used | Returns packet and byte counters. |
+| `Stats::snapshot` | `native/rust/network/crates/tunnel/ripdpi-tunnel-core/src/stats.rs` | `jniGetStats(handle)` | Used | Returns packet and byte counters. |
 | tunnel telemetry snapshot assembly | `native/rust/crates/android/ripdpi-tunnel-android/src/lib.rs` | `jniGetTelemetry(handle)` | Used | Returns tunnel lifecycle, counters, last error, resolver endpoint/latency/fallback fields, and a bounded drained event ring. |
-| raw packet emission | `native/rust/crates/platform/ripdpi-runtime-platform/src/raw_packet/experimental.rs` | TUN-egress `fake`, `udplen`, `ipv6Ext`, and Lua `rawsend` actions | Used when action applies | Sends crafted IPv4/IPv6 packets through the registered root-helper socket when available. |
+| raw packet emission | `native/rust/network/crates/platform/ripdpi-runtime-platform/src/raw_packet/experimental.rs` | TUN-egress `fake`, `udplen`, `ipv6Ext`, and Lua `rawsend` actions | Used when action applies | Sends crafted IPv4/IPv6 packets through the registered root-helper socket when available. |
 
 ## JNI Surface Exposed to Kotlin
 

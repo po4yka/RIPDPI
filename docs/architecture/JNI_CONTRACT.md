@@ -543,7 +543,7 @@ receives fds via `SCM_RIGHTS`, calls `VpnService::protect`, and writes a 1-byte
 ack.
 
 **Registry & selection.** `ripdpi_protect_registry`
-(`native/rust/crates/platform/ripdpi-protect-registry/src/lib.rs`) holds a global
+(`native/rust/network/crates/platform/ripdpi-protect-registry/src/lib.rs`) holds a global
 `RwLock<Option<Arc<dyn ProtectCallback>>>` with `register_protect_callback`,
 `unregister_protect_callback`, `has_protect_callback`, and
 `protect_socket_via_callback`. `ripdpi-runtime-platform` picks Mechanism A when

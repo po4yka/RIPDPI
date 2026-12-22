@@ -8,7 +8,7 @@ from pathlib import Path
 import unittest
 
 
-PATH = Path(__file__).resolve().parents[1] / "ci/run-linux-bpf-tests.py"
+PATH = Path(__file__).resolve().parents[2] / "native/rust/network/ci/run-linux-bpf-tests.py"
 spec = importlib.util.spec_from_file_location("linux_bpf_runner", PATH)
 runner = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(runner)

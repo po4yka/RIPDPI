@@ -43,7 +43,7 @@ Read the failed step's actual command and called script. Derive task names, flag
 | Failure | Next source or check |
 | --- | --- |
 | Gradle/Kotlin or native build | Failed Gradle task or script; [build setup and performance](build-performance.md) for checkout and environment issues |
-| Rust lint or tests | Failed script and [workspace manifest](../../native/rust/Cargo.toml); retain `--locked` when Cargo resolves dependencies |
+| Rust lint or tests | Check the failed script and its [application](../../native/rust/Cargo.toml) or [network](../../native/rust/network/Cargo.toml) manifest. Retain `--locked` when Cargo resolves dependencies |
 | Android/device or UI automation | Run-specific test reports, logcat, emulator, or automation artifacts named by the upload step; [automation guide](../automation/README.md) for the affected suite |
 | Golden mismatch | Inspect expected/actual/diff artifacts and follow [golden discipline](../../.claude/rules/golden-bless-discipline.md) before changing fixtures |
 | Agent harness | [Agent instructions](../../AGENTS.md) and `just harness-check` |

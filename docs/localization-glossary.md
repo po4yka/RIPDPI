@@ -64,7 +64,7 @@ Han script.
 > `RelayBackendConfig` enum in
 > `native/rust/network/crates/relay/ripdpi-relay-core/src/config/kind.rs` and
 > `…/src/config/backend.rs` (a). WireGuard / AmneziaWG detection is in
-> `native/rust/crates/dpi/ripdpi-protocol-detect/src/lib.rs` (b). Casing for the
+> `native/rust/network/crates/dpi/ripdpi-protocol-detect/src/lib.rs` (b). Casing for the
 > remaining acronyms (QUIC, SNI, ECH, MTU, DoH, DoT, XHTTP, gRPC, WebSocket,
 > SOCKS5) was taken verbatim from `app/src/main/res/values/strings.xml`.
 

@@ -36,8 +36,8 @@ ripdpi-telemetry recorder (counters/gauges/histograms) ─┤
 
 | Telemetry artifact | Producer (Rust) | Consumer (Kotlin) |
 |--------------------|-----------------|-------------------|
-| Process-global metrics recorder — counters, gauges, latency histograms; `RecorderSnapshot`, `LatencyPercentiles`, `LatencyDistributions` | `native/rust/crates/runtime/ripdpi-telemetry` (`src/lib.rs`, `src/recorder/`) | latency portion projected into `NativeRuntimeSnapshot` |
-| Runtime snapshot — `NativeRuntimeSnapshot` plus `NativeRuntimeEvent`, `DirectPathLearningSignal`, `TunnelStatsSnapshot` | `native/rust/crates/host/ripdpi-proxy-telemetry` (`src/types.rs`, `src/state/snapshot.rs`, `src/state/sink.rs`) | `external/android-libraries/core/engine-model/.../data/NativeRuntimeSnapshot.kt` |
+| Process-global metrics recorder — counters, gauges, latency histograms; `RecorderSnapshot`, `LatencyPercentiles`, `LatencyDistributions` | `native/rust/network/crates/runtime/ripdpi-telemetry` (`src/lib.rs`, `src/recorder/`) | latency portion projected into `NativeRuntimeSnapshot` |
+| Runtime snapshot — `NativeRuntimeSnapshot` plus `NativeRuntimeEvent`, `DirectPathLearningSignal`, `TunnelStatsSnapshot` | `native/rust/network/crates/host/ripdpi-proxy-telemetry` (`src/types.rs`, `src/state/snapshot.rs`, `src/state/sink.rs`) | `external/android-libraries/core/engine-model/.../data/NativeRuntimeSnapshot.kt` |
 | Native event ring — `NativeEventRecord`, private `RingConfig` / `EventRing`, and string-based source routing | `native/rust/crates/android/android-support` (`src/events.rs`) | drained into `NativeRuntimeSnapshot.nativeEvents` |
 | Telemetry projection / enrichment | — | `core/service/.../service/telemetry/RuntimeTelemetryProjection.kt` |
 | Telemetry persistence | — | `core/diagnostics-data/.../data/diagnostics/schema/telemetry/DiagnosticsTelemetryEntities.kt` (`TelemetrySampleEntity`, `NativeSessionEventEntity`) |

@@ -2,7 +2,7 @@
 
 This document describes the packet-strategy runtime added around the Android VPN path. It covers how saved strategy configs, Lua scripts, TUN-egress packet actions, and the optional root helper cooperate during a running VPN session.
 
-The runtime is local to the device. Strategy configs are parsed by in-repository Rust crates, carried through the Kotlin service layer, and applied by the native proxy or tunnel before sessions leave the app process.
+The runtime is local to the device. Strategy configs are parsed by `ripdpi-network` crates, carried through the Kotlin service layer, and applied by the native proxy or tunnel before sessions leave the app process.
 
 ## Implemented Surface
 
@@ -213,7 +213,8 @@ Relevant local checks for future changes:
 
 ```bash
 ./gradlew :core:engine:testDebugUnitTest :core:service:testDebugUnitTest -Pripdpi.skipNativeBuild=true
-cargo test --manifest-path native/rust/Cargo.toml --locked -p ripdpi-tunnel-core -p ripdpi-root-helper
+cargo test --manifest-path native/rust/network/Cargo.toml --locked -p ripdpi-tunnel-core
+cargo test --manifest-path native/rust/Cargo.toml --locked -p ripdpi-root-helper
 ```
 
 Use the full native build and emulator proof path when changing raw packet construction, root-helper IPC, or TUN packet parsing.

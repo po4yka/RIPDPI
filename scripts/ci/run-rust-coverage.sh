@@ -146,14 +146,14 @@ run_bpf_coverage() {
     local coverage_env
     coverage_env="$(cd "$target_dir" && pwd)/bpf-coverage-env.sh"
     (
-        cd "$repo_root/native/rust"
+        cd "$repo_root/native/rust/network"
         # cargo-llvm-cov's external-test protocol keeps the exact instrumented
         # target and profile pattern. Do not clean here: earlier profiles merge.
         cargo llvm-cov --locked show-env --sh > "$coverage_env"
         # shellcheck disable=SC1090
         source "$coverage_env"
         for suite in "${suites[@]}"; do
-            python3 "$repo_root/scripts/ci/run-linux-bpf-tests.py" --suite "$suite"
+            python3 "$repo_root/native/rust/network/ci/run-linux-bpf-tests.py" --suite "$suite"
         done
     )
 }
@@ -178,7 +178,7 @@ coverage_pass() {
     echo "==> rust coverage run"
     run_coverage
 
-    if [[ "$workspace_manifest" == "$app_manifest" ]]; then
+    if [[ "$workspace_manifest" == "$network_manifest" ]]; then
         echo "==> instrumented socket-filter coverage"
         run_bpf_coverage
     fi

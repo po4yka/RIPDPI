@@ -39,7 +39,7 @@ cargo +nightly miri test --locked -p soundness-canaries
 # audited zero-init code paths against the strict-provenance machine
 # so a future regression that swaps the u8 destination for a
 # non-zero-valid element type fails CI.
-cargo +nightly miri test --locked -p ripdpi-privileged-ops experimental_tier3
+(cd network && cargo +nightly miri test --locked -p ripdpi-privileged-ops experimental_tier3)
 
 # TODO(M9): extend Miri coverage toward the full unsafe-gap set.
 #

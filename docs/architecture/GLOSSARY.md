@@ -14,13 +14,13 @@ fails for a specific reason (TCP reset, TLS error, HTTP redirect, connect
 failure), automatically re-evaluates and ranks alternative transport arms
 instead of staying on a dead strategy. Gated by the `adaptive_fallback_*`
 fields in `app_settings.proto`; the ranking logic lives in
-`native/rust/crates/runtime/ripdpi-runtime-adaptive`. Distinct from a **strategy
+`native/rust/network/crates/runtime/ripdpi-runtime-adaptive`. Distinct from a **strategy
 chain**, which is a fixed ordered list; adaptive fallback *chooses between*
 options at runtime.
 
 **candidate** — One concrete **strategy** configuration that a strategy
 **probe** tests during a diagnostics scan. The current TCP and QUIC suites are
-planned by `native/rust/crates/diagnostics/ripdpi-diagnostics-candidates` (see
+planned by `native/rust/network/crates/diagnostics/ripdpi-diagnostics-candidates` (see
 [`DIAGNOSTICS_ARCHITECTURE.md`](DIAGNOSTICS_ARCHITECTURE.md) § Probe & candidate
 registration flow); exact membership
 depends on the selected suite and runtime capability probes. A candidate is
@@ -42,7 +42,7 @@ call per packet would be a measurable bottleneck. Contrast **control plane**.
 packet sequence (segment splitting, disorder, fake-packet injection, OOB bytes,
 TLS-record fragmentation, IP fragmentation) so a Deep Packet Inspection
 middlebox cannot match or block the flow. Planning lives in
-`native/rust/crates/dpi/ripdpi-desync`; execution in `ripdpi-desync-runtime`.
+`native/rust/network/crates/dpi/ripdpi-desync`; execution in `ripdpi-desync-runtime`.
 
 **exact config replay** — Replaying a previously validated network's strategy
 configuration verbatim. The normalized `proxyConfigJson` is persisted in
@@ -61,7 +61,7 @@ Selected by the scan request path mode `in_path`. Contrast
 engine — there is a TCP lane and a QUIC lane, and strategy-probe progress
 reports the active lane plus the candidate index within it. The diagnostics
 probe crates are adapted into lanes by
-`native/rust/crates/diagnostics/ripdpi-monitor-lane-adapter` and driven by
+`native/rust/network/crates/diagnostics/ripdpi-monitor-lane-adapter` and driven by
 `ripdpi-monitor-engine`.
 
 **native handle** — An opaque `jlong` returned by a `jniCreate` export that
@@ -85,7 +85,7 @@ profile** and not the UI's starter `PresetCard`.
 
 **privileged operation** — A raw-socket, `TCP_REPAIR`, or IP-fragmentation
 operation that requires `uid 0` (FakeRst, MultiDisorder, raw IPv4/IPv6 emit,
-…). Primitives live in `native/rust/crates/platform/ripdpi-privileged-ops`; each is
+…). Primitives live in `native/rust/network/crates/platform/ripdpi-privileged-ops`; each is
 dispatched to the **root helper** when available and **must** fall back to a
 local non-privileged path otherwise. Opt-in behind `root_mode_authorized`.
 

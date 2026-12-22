@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,8 +11,8 @@ from typing import Any
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO_ROOT
-WORKSPACE_MANIFEST = REPO_ROOT / "native/rust/Cargo.toml"
+from check_rust_api_snapshots import load_cargo_metadata
+
 
 RUNTIME_API_FORBIDDEN_PROD_DEPS = {
     "ripdpi-capabilities",
@@ -75,19 +74,7 @@ def load_metadata(metadata_file: Path | None) -> dict[str, Any]:
     if metadata_file is not None:
         return json.loads(metadata_file.read_text(encoding="utf-8"))
 
-    output = subprocess.check_output(
-        [
-            "cargo",
-            "metadata",
-            "--locked",
-            "--manifest-path",
-            str(WORKSPACE_MANIFEST),
-            "--format-version",
-            "1",
-        ],
-        text=True,
-    )
-    return json.loads(output)
+    return load_cargo_metadata()
 
 
 def workspace_package_names(metadata: dict[str, Any]) -> set[str]:

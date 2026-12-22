@@ -12,14 +12,14 @@ cargo-fuzz = true
 [dependencies]
 ripdpi-ech-dns = { path = "../network/crates/dns/ripdpi-ech-dns" }
 libfuzzer-sys = "0.4"
-ripdpi-config = { path = "../crates/dpi/ripdpi-config" }
-ripdpi-desync = { path = "../crates/dpi/ripdpi-desync" }
+ripdpi-config = { path = "../network/crates/dpi/ripdpi-config" }
+ripdpi-desync = { path = "../network/crates/dpi/ripdpi-desync" }
 ripdpi-failure-classifier = { path = "../network/crates/foundation/ripdpi-failure-classifier" }
 ripdpi-dns-resolver = { path = "../network/crates/dns/ripdpi-dns-resolver" }
 ripdpi-packets = { path = "../network/crates/foundation/ripdpi-packets" }
-ripdpi-proxy-config = { path = "../crates/dpi/ripdpi-proxy-config" }
+ripdpi-proxy-config = { path = "../network/crates/dpi/ripdpi-proxy-config" }
 ripdpi-session = { path = "../network/crates/foundation/ripdpi-session" }
-ripdpi-tunnel-config = { path = "../crates/tunnel/ripdpi-tunnel-config" }
+ripdpi-tunnel-config = { path = "../network/crates/tunnel/ripdpi-tunnel-config" }
 ripdpi-vless = { path = "../network/crates/protocols/ripdpi-vless" }
 ripdpi-ws-tunnel = { path = "../network/crates/protocols/ripdpi-ws-tunnel" }
 ripdpi-xhttp = { path = "../network/crates/protocols/ripdpi-xhttp" }

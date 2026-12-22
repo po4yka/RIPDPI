@@ -308,7 +308,7 @@ class ConfigOwnershipTests(unittest.TestCase):
         source = """
 pub fn parse_something() {}
 """
-        violations = sut.config_ownership_violations(Path("native/rust/crates/dpi/ripdpi-config/src/model.rs"), source)
+        violations = sut.config_ownership_violations(Path("native/rust/network/crates/dpi/ripdpi-config/src/model.rs"), source)
         self.assertEqual(len(violations), 1)
         self.assertIn("parse-owned function `parse_something`", violations[0].message)
 
@@ -318,7 +318,7 @@ pub struct StartupEnv;
 
 impl StartupEnv {}
 """
-        violations = sut.config_ownership_violations(Path("native/rust/crates/dpi/ripdpi-config/src/model.rs"), source)
+        violations = sut.config_ownership_violations(Path("native/rust/network/crates/dpi/ripdpi-config/src/model.rs"), source)
         self.assertEqual(len(violations), 1)
         self.assertIn("`StartupEnv` must live under", violations[0].message)
 
@@ -333,7 +333,7 @@ pub fn normalize_quic_fake_host() {}
 pub fn data_from_str() {}
 """
         violations = sut.config_ownership_violations(
-            Path("native/rust/crates/dpi/ripdpi-config/src/parse/startup_env.rs"),
+            Path("native/rust/network/crates/dpi/ripdpi-config/src/parse/startup_env.rs"),
             source,
         )
         self.assertEqual(violations, [])
@@ -408,7 +408,7 @@ pub(crate) mod dns {
 }
 """
         violations = sut.diagnostics_lane_adapter_violations(
-            Path("native/rust/crates/diagnostics/ripdpi-diagnostics-runner/src/connectivity/adapters.rs"),
+            Path("native/rust/network/crates/diagnostics/ripdpi-diagnostics-runner/src/connectivity/adapters.rs"),
             source,
         )
         self.assertEqual(violations, [])
@@ -421,7 +421,7 @@ pub(crate) mod dns {
 use crate::connectivity::adapters::dns::*;
 """
         violations = sut.diagnostics_lane_adapter_violations(
-            Path("native/rust/crates/diagnostics/ripdpi-diagnostics-runner/src/connectivity/adapters.rs"),
+            Path("native/rust/network/crates/diagnostics/ripdpi-diagnostics-runner/src/connectivity/adapters.rs"),
             source,
         )
         messages = [violation.message for violation in violations]
@@ -451,10 +451,10 @@ class RepoCollectionTests(unittest.TestCase):
                 repo_root / "native/rust/Cargo.toml",
                 '[workspace]\nmembers = ["crates/*/*"]\n\n'
                 '[workspace.metadata.ripdpi.group-dependencies]\n'
-                'runtime = ["dpi"]\ndiagnostics = ["dpi"]\ndpi = []\n',
+                'android = ["runtime"]\n',
             )
             self._write(
-                repo_root / "native/rust/crates/dpi/ripdpi-proxy-config/Cargo.toml",
+                repo_root / "native/rust/network/crates/dpi/ripdpi-proxy-config/Cargo.toml",
                 self._manifest("ripdpi-proxy-config", set()),
             )
             self._write(
@@ -470,36 +470,37 @@ class RepoCollectionTests(unittest.TestCase):
                 "pub(crate) fn tunnel_start_entry() {}\n",
             )
             self._write(
-                repo_root / "native/rust/crates/dpi/ripdpi-config/src/model.rs",
+                repo_root / "native/rust/network/crates/dpi/ripdpi-config/src/model.rs",
                 "pub fn model_helper() {}\n",
             )
             self._write(
-                repo_root / "native/rust/crates/dpi/ripdpi-config/src/parse/startup_env.rs",
+                repo_root / "native/rust/network/crates/dpi/ripdpi-config/src/parse/startup_env.rs",
                 "pub struct StartupEnv;\nimpl StartupEnv {}\n",
             )
             self._write(
-                repo_root / "native/rust/crates/runtime/ripdpi-runtime-decision-ports/src/lib.rs",
+                repo_root / "native/rust/network/crates/runtime/ripdpi-runtime-decision-ports/src/lib.rs",
                 "pub use ripdpi_runtime_policy::{ConnectionRoute, PolicyPort};\n",
             )
             self._write(
-                repo_root / "native/rust/crates/runtime/ripdpi-runtime-decision-ports/Cargo.toml",
+                repo_root / "native/rust/network/crates/runtime/ripdpi-runtime-decision-ports/Cargo.toml",
                 self._manifest("ripdpi-runtime-decision-ports", {"ripdpi-proxy-config"}),
             )
             self._write(
-                repo_root / "native/rust/crates/diagnostics/ripdpi-diagnostics-runner/src/connectivity/adapters.rs",
+                repo_root / "native/rust/network/crates/diagnostics/ripdpi-diagnostics-runner/src/connectivity/adapters.rs",
                 "pub(crate) mod dns { pub use ripdpi_diagnostics_dns::dns::resolve_via_udp_with_raw; }\n",
             )
             self._write(
-                repo_root / "native/rust/crates/diagnostics/ripdpi-diagnostics-runner/src/strategy/adapters.rs",
+                repo_root / "native/rust/network/crates/diagnostics/ripdpi-diagnostics-runner/src/strategy/adapters.rs",
                 "pub(crate) mod dns { pub use ripdpi_diagnostics_dns::dns::resolve_via_encrypted_dns; }\n",
             )
             self._write(
-                repo_root / "native/rust/crates/diagnostics/ripdpi-monitor-engine/Cargo.toml",
+                repo_root / "native/rust/network/crates/diagnostics/ripdpi-monitor-engine/Cargo.toml",
                 self._manifest("ripdpi-monitor-engine", {"ripdpi-diagnostics-contracts"}),
             )
             self._write(
                 repo_root / "native/rust/network/Cargo.toml",
-                '[workspace]\nmembers = ["crates/*/*"]\n\n[workspace.metadata.ripdpi.group-dependencies]\nfoundation = []\n',
+                '[workspace]\nmembers = ["crates/*/*"]\n\n[workspace.metadata.ripdpi.group-dependencies]\nfoundation = []\n'
+                'runtime = ["dpi"]\ndiagnostics = ["dpi"]\ndpi = []\n',
             )
             self._write(repo_root / "native/rust/fuzz/Cargo.toml", '[package]\nname = "fuzz"\n')
             for workspace in ("native/rust", "native/rust/network", "native/rust/fuzz"):
@@ -527,7 +528,7 @@ class RepoCollectionTests(unittest.TestCase):
             self.assertEqual(violations, [])
 
             self._write(
-                repo_root / "native/rust/crates/dpi/ripdpi-proxy-config/Cargo.toml",
+                repo_root / "native/rust/network/crates/dpi/ripdpi-proxy-config/Cargo.toml",
                 self._manifest("ripdpi-proxy-config", {"jni", "ripdpi-monitor-engine"}),
             )
 

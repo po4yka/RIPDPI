@@ -101,13 +101,13 @@ class ShippedAssetSecretsTest(unittest.TestCase):
     def test_strategy_assets_are_scanned_for_each_runtime_edition(self) -> None:
         for edition in ("shared", "standard", "extended"):
             self.write(
-                f"native/rust/crates/dpi/ripdpi-strategy-config/assets/{edition}/lua/preset.json",
+                f"native/rust/network/crates/dpi/ripdpi-strategy-config/assets/{edition}/lua/preset.json",
                 f'{{"password":"{FAKE}"}}',
             )
         self.assertEqual(3, len(self.violations()))
 
     def test_numeric_code_constant_named_like_a_key_passes(self) -> None:
-        self.write("native/rust/crates/dpi/ripdpi-strategy-config/assets/standard/lua/lib.lua", "local TLS_EXT_PRE_SHARED_KEY = 41\nRESET_TOKEN=0x02\n")
+        self.write("native/rust/network/crates/dpi/ripdpi-strategy-config/assets/standard/lua/lib.lua", "local TLS_EXT_PRE_SHARED_KEY = 41\nRESET_TOKEN=0x02\n")
         self.assertEqual([], self.violations())
 
     def test_vless_user_id_uuid_auth_token_secret_and_obfs_are_rejected(self) -> None:

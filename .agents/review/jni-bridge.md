@@ -83,8 +83,8 @@ For sockets that can run while a VPN protection callback is active, verify every
 Audit recipe:
 ```bash
 rg "TcpStream::connect|UdpSocket::bind|mio::net::TcpSocket::connect|tokio::net::TcpStream::connect" \
-   native/rust/crates/runtime/ripdpi-proxy-runtime/ \
-   native/rust/crates/platform/ripdpi-runtime-platform/ \
+   native/rust/network/crates/runtime/ripdpi-proxy-runtime/ \
+   native/rust/network/crates/platform/ripdpi-runtime-platform/ \
    native/rust/network/crates/dns/ripdpi-dns-resolver/ \
    native/rust/network/crates/protocols/ripdpi-ws-tunnel/ \
    --type rust -n
@@ -116,7 +116,7 @@ Blocking `read(2)` / `write(2)` directly on `tun_fd` from a tokio worker thread 
 
 Pattern audit:
 ```bash
-rg "AsyncFd|spawn_blocking|tun_fd" native/rust/crates/*/ripdpi-tunnel-* --type rust -n
+rg "AsyncFd|spawn_blocking|tun_fd" native/rust/crates/android/ripdpi-tunnel-android native/rust/network/crates/tunnel --type rust -n
 ```
 For every site that touches `tun_fd`, confirm it goes through `AsyncFd` or `spawn_blocking`.
 

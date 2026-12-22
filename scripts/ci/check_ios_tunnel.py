@@ -11,11 +11,10 @@ from check_ios_crates import IOS_TARGETS, dependencies, forbidden_links, workspa
 
 def main() -> None:
     excluded = set(workspace_metadata()["metadata"]["ripdpi"]["protocol-profiles"]["android-only"])
-    excluded.add("ripdpi-protect-registry")
     for target in IOS_TARGETS:
         args = [
             "--locked", "--manifest-path", str(WORKSPACE / "Cargo.toml"),
-            "--target", target, "-p", "ripdpi-tunnel-core", "-p", "ripdpi-ios", "--no-default-features",
+            "--target", target, "-p", "ripdpi-ios", "--no-default-features",
         ]
         forbidden = forbidden_links(dependencies(args), excluded)
         if forbidden:

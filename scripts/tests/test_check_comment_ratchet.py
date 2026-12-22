@@ -157,6 +157,24 @@ class RenameSourcesTests(unittest.TestCase):
             self.assertTrue(sut.raised_entries({old: 1}, {new: 2}, sources))
 
 
+    def test_runtime_move_transfers_only_the_deleted_source_budget(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            old = Path("native/rust/crates/tunnel/example/src/lib.rs")
+            new = sut.NETWORK_WORKSPACE / old.relative_to("native/rust")
+            (root / old).parent.mkdir(parents=True)
+            (root / old).write_text("// tunnel\nfn run() {}\n")
+            sut.git(root, "init", "-q")
+            sut.git(root, "add", ".")
+            sut.git(root, "-c", "user.name=ratchet", "-c", "user.email=ratchet@example.invalid", "commit", "-qm", "base")
+            (root / new).parent.mkdir(parents=True)
+            (root / new).write_bytes((root / old).read_bytes())
+            self.assertEqual(sut.rename_sources(root, "HEAD"), {})
+            (root / old).unlink()
+            sources = sut.rename_sources(root, "HEAD")
+            self.assertEqual(sut.raised_entries({str(old): 1}, {str(new): 1}, sources), [])
+            self.assertTrue(sut.raised_entries({str(old): 1}, {str(new): 2}, sources))
+
     def test_renames_are_found_past_the_git_rename_limit(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

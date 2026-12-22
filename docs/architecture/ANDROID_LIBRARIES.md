@@ -25,7 +25,7 @@ It includes the sample consumer and standalone build files.
 
 ## Update a library
 
-The application uses two Git submodules. Cargo resolves the workspace from
+The application uses two Git submodules. Cargo resolves the portable runtime from
 [`native/rust/network`](https://github.com/po4yka/ripdpi-network).
 Gradle reads the engine, its API, the shared engine models and four data modules from
 [`external/android-libraries`](https://github.com/po4yka/ripdpi-android-libraries).

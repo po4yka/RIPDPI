@@ -25,7 +25,8 @@ use super::session::{
     remove_proxy_session, request_proxy_stop, try_mark_proxy_running,
 };
 
-const GEOIP_ASN_FIXTURE: &[u8] = include_bytes!("../../../runtime/ripdpi-geo/tests/fixtures/GeoLite2-ASN-Test.mmdb");
+const GEOIP_ASN_FIXTURE: &[u8] =
+    include_bytes!("../../../../network/crates/runtime/ripdpi-geo/tests/fixtures/GeoLite2-ASN-Test.mmdb");
 
 #[test]
 fn open_proxy_listener_records_telemetry_when_bind_fails() {
@@ -286,8 +287,11 @@ fn exported_jni_geo_validation_uses_complete_format_and_recovers_after_errors() 
     let _serial = lock_jni_tests();
     let dir = temp_dir();
     let country = dir.join("country.mmdb");
-    fs::write(&country, include_bytes!("../../../runtime/ripdpi-geo/tests/fixtures/GeoIP2-Country-Test.mmdb"))
-        .expect("country fixture");
+    fs::write(
+        &country,
+        include_bytes!("../../../../network/crates/runtime/ripdpi-geo/tests/fixtures/GeoIP2-Country-Test.mmdb"),
+    )
+    .expect("country fixture");
     let geosite = dir.join("geosite.dat");
     let tiny = b"\x0a\x0b\x0a\x02US\x12\x05\x08\x03\x12\x01x";
     fs::write(&geosite, tiny).expect("tiny protobuf fixture");

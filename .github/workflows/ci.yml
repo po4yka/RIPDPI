@@ -463,6 +463,9 @@ jobs:
       - name: Run cross-language runtime contract policy check
         run: python3 scripts/ci/check_cross_language_runtime_contracts.py
 
+      - name: Check runtime fixtures
+        run: python3 scripts/ci/check_runtime_fixtures.py
+
       - name: Run vendored deploy contract drift unit tests
         run: python3 -m unittest scripts.tests.test_vendored_deploy_contracts
 
@@ -1765,11 +1768,11 @@ jobs:
       # must compile with it OFF (root exports unconditional) and ON.
       - name: Check ripdpi-diagnostics-probes (compat-facade OFF)
         if: ${{ !cancelled() }}
-        run: cargo check --manifest-path native/rust/Cargo.toml -p ripdpi-diagnostics-probes --no-default-features --locked
+        run: cargo check --manifest-path native/rust/network/Cargo.toml -p ripdpi-diagnostics-probes --no-default-features --locked
 
       - name: Check ripdpi-diagnostics-probes (compat-facade ON)
         if: ${{ !cancelled() }}
-        run: cargo check --manifest-path native/rust/Cargo.toml -p ripdpi-diagnostics-probes --no-default-features --features compat-facade --locked
+        run: cargo check --manifest-path native/rust/network/Cargo.toml -p ripdpi-diagnostics-probes --no-default-features --features compat-facade --locked
 
       - name: Check ripdpi-tls-profiles (boring OFF)
         if: ${{ !cancelled() }}

@@ -109,8 +109,8 @@ Relevant sources:
 - `external/android-libraries/core/engine/src/main/kotlin/com/poyka/ripdpi/core/RipDpiProxy.kt`
 - `external/android-libraries/core/engine/src/main/kotlin/com/poyka/ripdpi/core/NetworkDiagnostics.kt`
 - `native/rust/crates/android/ripdpi-android/src/lib.rs`
-- `native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime.rs`
-- `native/rust/crates/diagnostics/ripdpi-monitor-engine/src/lib.rs`
+- `native/rust/network/crates/runtime/ripdpi-proxy-runtime/src/runtime.rs`
+- `native/rust/network/crates/diagnostics/ripdpi-monitor-engine/src/lib.rs`
 
 ## QUIC ClientHello recognition
 
@@ -125,14 +125,14 @@ observation. Packet editing still uses positions in the current datagram.
 
 | Method | Defined in | Reached from | When it is used | Purpose |
 | --- | --- | --- | --- | --- |
-| `ripdpi_config::parse_cli` | `native/rust/crates/dpi/ripdpi-config/src/lib.rs` | `jniCreate(configJson)` | Command-line mode only | Parses user-supplied CLI arguments into a `RuntimeConfig`. |
-| `ripdpi_config::parse_hosts_spec` | `native/rust/crates/dpi/ripdpi-config/src/lib.rs` | `jniCreate(configJson)` | UI mode host list setup | Parses the app host list string into normalized host rules. |
-| `ripdpi_proxy_runtime::create_listener` | `native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime.rs` | `jniStart(handle)` | Start only | Opens the local listening socket for the proxy runtime. |
-| `ripdpi_proxy_runtime::run_proxy_with_embedded_control` | `native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime.rs` | `jniStart(handle)` | Always after session start | Runs the Rust proxy loop on the listener owned by the native session, with session-local shutdown state, telemetry sink, and runtime context. |
-| `EmbeddedProxyControl::request_shutdown` | `native/rust/crates/runtime/ripdpi-proxy-runtime/src/lib.rs` | `jniStop(handle)` | Stop path | Signals the active embedded proxy session to exit without relying on standalone daemon/process control. |
-| `platform::detect_default_ttl` | `native/rust/crates/runtime/ripdpi-proxy-runtime-adapter/src/platform.rs` via `ripdpi-runtime-platform::capability` | `runtime::run_proxy_with_embedded_control` | When custom TTL is not supplied | Detects the system default TTL before the proxy loop starts. |
-| `MonitorSession::start_scan` | `native/rust/crates/diagnostics/ripdpi-monitor-engine/src/lib.rs` | `NetworkDiagnostics.jniStartScan()` | Diagnostics screen | Starts an active diagnostics session with structured phase progress, live strategy-candidate progress, and reports. |
-| `MonitorSession::poll_progress_json` / `take_report_json` / `poll_passive_events_json` | `native/rust/crates/diagnostics/ripdpi-monitor-engine/src/lib.rs` | `NetworkDiagnostics` JNI methods | Diagnostics screen | Returns scan progress, scan report, and scan-time native events. |
+| `ripdpi_config::parse_cli` | `native/rust/network/crates/dpi/ripdpi-config/src/lib.rs` | `jniCreate(configJson)` | Command-line mode only | Parses user-supplied CLI arguments into a `RuntimeConfig`. |
+| `ripdpi_config::parse_hosts_spec` | `native/rust/network/crates/dpi/ripdpi-config/src/lib.rs` | `jniCreate(configJson)` | UI mode host list setup | Parses the app host list string into normalized host rules. |
+| `ripdpi_proxy_runtime::create_listener` | `native/rust/network/crates/runtime/ripdpi-proxy-runtime/src/runtime.rs` | `jniStart(handle)` | Start only | Opens the local listening socket for the proxy runtime. |
+| `ripdpi_proxy_runtime::run_proxy_with_embedded_control` | `native/rust/network/crates/runtime/ripdpi-proxy-runtime/src/runtime.rs` | `jniStart(handle)` | Always after session start | Runs the Rust proxy loop on the listener owned by the native session, with session-local shutdown state, telemetry sink, and runtime context. |
+| `EmbeddedProxyControl::request_shutdown` | `native/rust/network/crates/runtime/ripdpi-proxy-runtime/src/lib.rs` | `jniStop(handle)` | Stop path | Signals the active embedded proxy session to exit without relying on standalone daemon/process control. |
+| `platform::detect_default_ttl` | `native/rust/network/crates/runtime/ripdpi-proxy-runtime-adapter/src/platform.rs` via `ripdpi-runtime-platform::capability` | `runtime::run_proxy_with_embedded_control` | When custom TTL is not supplied | Detects the system default TTL before the proxy loop starts. |
+| `MonitorSession::start_scan` | `native/rust/network/crates/diagnostics/ripdpi-monitor-engine/src/lib.rs` | `NetworkDiagnostics.jniStartScan()` | Diagnostics screen | Starts an active diagnostics session with structured phase progress, live strategy-candidate progress, and reports. |
+| `MonitorSession::poll_progress_json` / `take_report_json` / `poll_passive_events_json` | `native/rust/network/crates/diagnostics/ripdpi-monitor-engine/src/lib.rs` | `NetworkDiagnostics` JNI methods | Diagnostics screen | Returns scan progress, scan report, and scan-time native events. |
 
 ## UI Mode Compatibility
 
@@ -528,7 +528,7 @@ All markers support delta arithmetic: `sniext+1`, `echext+4`, `host-2`.
 - `QuicFakeVersion` (aliases: `quic_fake_version`) -- replace QUIC version field to alter parser assumptions on the path
 - `IpFrag2Udp` (wire name: `ipfrag2_udp`) -- IP-level fragmentation of QUIC Initial packet (8-byte aligned)
 
-Additional QUIC chain step kinds accepted by the parser (`native/rust/crates/dpi/ripdpi-proxy-config/src/convert/chain/udp.rs::parse_udp_chain_step_kind`): `fake_burst`, `quic_crypto_split`, `quic_padding_ladder`, `quic_cid_churn`, `quic_packet_number_gap`, `quic_version_negotiation_decoy`, `quic_multi_initial_realistic`.
+Additional QUIC chain step kinds accepted by the parser (`native/rust/network/crates/dpi/ripdpi-proxy-config/src/convert/chain/udp.rs::parse_udp_chain_step_kind`): `fake_burst`, `quic_crypto_split`, `quic_padding_ladder`, `quic_cid_churn`, `quic_packet_number_gap`, `quic_version_negotiation_decoy`, `quic_multi_initial_realistic`.
 
 The native parser matches literal wire strings: it accepts a collapsed all-lowercase spelling and a snake_case spelling for most kinds (e.g. `quicsnisplit` or `quic_sni_split`). It does **not** lowercase its input, so raw PascalCase (`QuicSniSplit`) is rejected with an unknown-kind error -- the Kotlin layer lowercases wire names before they reach Rust. Exceptions accepted in their exact snake form only: `fake_burst` and `ipfrag2_udp`.
 
@@ -968,7 +968,7 @@ Relevant sources:
 - `native/rust/network/crates/protocols/ripdpi-ws-tunnel/src/mtproto.rs`
 - `native/rust/network/crates/protocols/ripdpi-ws-tunnel/src/connect.rs`
 - `native/rust/network/crates/protocols/ripdpi-ws-tunnel/src/relay.rs`
-- `native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/handshake/ws_tunnel.rs`
+- `native/rust/network/crates/runtime/ripdpi-proxy-runtime/src/runtime/handshake/ws_tunnel.rs`
 
 ## Failure Classification and Block Detection
 

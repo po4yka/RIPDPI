@@ -26,7 +26,7 @@ fn root_helper_command_manifest_wire_ids_resolve_in_the_descriptor_table() {
         let descriptor = command_descriptor(&manifest.wire_id).unwrap_or_else(|| {
             panic!(
                 "root_helper_command manifest {} declares wireId `{}` that does not appear in COMMAND_DESCRIPTORS \
-                 (native/rust/crates/platform/ripdpi-root-helper-protocol/src/command_descriptor.rs).\n\
+                 (native/rust/network/crates/platform/ripdpi-root-helper-protocol/src/command_descriptor.rs).\n\
                  Known commands: {known:?}.\n\
                  Add a `CommandDescriptor {{ command: CMD_<NAME>, … }}` row, then also extend ALL_COMMANDS \
                  (and FD_CARRYING_COMMANDS if the command exchanges an fd) in the same file's tests module.",

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")"/../.. && pwd)"
-workspace_manifest="$repo_root/native/rust/Cargo.toml"
+workspace_manifest="$repo_root/native/rust/network/Cargo.toml"
 
 for command in cargo python3; do
     command -v "$command" >/dev/null || { echo "required command is unavailable: $command" >&2; exit 1; }

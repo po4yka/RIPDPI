@@ -42,10 +42,10 @@ patch -d /path/to/Xray-core -p1 < docs/examples/finalmask/xray-header-closewrite
 (cd /path/to/Xray-core && go build -mod=readonly -o /path/to/xray ./main)
 ```
 
-Then run from the repository, using the pinned Rust toolchain under `native/rust`:
+Then run from the repository, using the pinned Rust toolchain under `native/rust/network`:
 
 ```sh
-(cd native/rust && build-gate --lane ripdpi -- cargo build --locked -p ripdpi-xhttp --example finalmask_peer --jobs 2)
+(cd native/rust/network && build-gate --lane ripdpi -- cargo build --locked -p ripdpi-xhttp --example finalmask_peer --jobs 2)
 python3 scripts/tests/run-finalmask-peer.py --xray /path/to/xray --client /path/to/cargo-target/debug/examples/finalmask_peer
 ```
 

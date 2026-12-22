@@ -36,15 +36,15 @@ ADAPTER_FILES = (
     Path("native/rust/crates/android/ripdpi-android-diagnostics-adapter/src/lib.rs"),
     Path("native/rust/crates/android/ripdpi-tunnel-android/src/session.rs"),
 )
-CONFIG_ROOT = Path("native/rust/crates/dpi/ripdpi-config/src")
+CONFIG_ROOT = Path("native/rust/network/crates/dpi/ripdpi-config/src")
 CONFIG_PARSE_ROOT = CONFIG_ROOT / "parse"
 CONFIG_MODEL_PATH = CONFIG_ROOT / "model" / "mod.rs"
-RUNTIME_DECISION_PORTS_PATH = Path("native/rust/crates/runtime/ripdpi-runtime-decision-ports/src/lib.rs")
-RUNTIME_DECISION_PORTS_CARGO_PATH = Path("native/rust/crates/runtime/ripdpi-runtime-decision-ports/Cargo.toml")
-MONITOR_ENGINE_CARGO_PATH = Path("native/rust/crates/diagnostics/ripdpi-monitor-engine/Cargo.toml")
+RUNTIME_DECISION_PORTS_PATH = Path("native/rust/network/crates/runtime/ripdpi-runtime-decision-ports/src/lib.rs")
+RUNTIME_DECISION_PORTS_CARGO_PATH = Path("native/rust/network/crates/runtime/ripdpi-runtime-decision-ports/Cargo.toml")
+MONITOR_ENGINE_CARGO_PATH = Path("native/rust/network/crates/diagnostics/ripdpi-monitor-engine/Cargo.toml")
 DIAGNOSTICS_RUNNER_ADAPTER_FILES = (
-    Path("native/rust/crates/diagnostics/ripdpi-diagnostics-runner/src/connectivity/adapters.rs"),
-    Path("native/rust/crates/diagnostics/ripdpi-diagnostics-runner/src/strategy/adapters.rs"),
+    Path("native/rust/network/crates/diagnostics/ripdpi-diagnostics-runner/src/connectivity/adapters.rs"),
+    Path("native/rust/network/crates/diagnostics/ripdpi-diagnostics-runner/src/strategy/adapters.rs"),
 )
 PARSE_OWNED_FN_PREFIXES = ("parse_", "normalize_")
 PARSE_OWNED_FN_NAMES = {"data_from_str", "file_or_inline_bytes"}

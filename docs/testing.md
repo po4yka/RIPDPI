@@ -123,7 +123,9 @@ Pipeline operation details live in [docs/offline-analytics-pipeline.md](offline-
 
 ## Rust native tests
 
-The Rust workspace contains several test styles:
+Use the network workspace for runtime tests. Run tests for adapters, helper
+binaries and [cross-language contracts](architecture/CONFIG_CONTRACTS.md#geosite-and-shared-fixtures)
+in the application workspace. The two workspaces cover these cases.
 
 - unit tests for JNI adapters and helpers
 - property-based and fuzz-style parsing coverage with `proptest`
@@ -145,20 +147,20 @@ Main CI-parity command:
 bash scripts/ci/run-rust-native-checks.sh
 ```
 
-That script runs:
+The script checks both Cargo workspaces.
 
 - `cargo fmt --check`
-- `cargo clippy --workspace --all-targets -D warnings`
+- `cargo clippy --locked --workspace --all-targets -- -D warnings`
 - workspace Rust tests through `cargo nextest`
 
 
 Focused native commands for the current policy/runtime surface:
 
 ```bash
-(cd native/rust && cargo test -p ripdpi-proxy-runtime --lib)
-(cd native/rust && cargo test -p ripdpi-monitor-engine --lib)
-(cd native/rust && cargo test -p ripdpi-android --lib)
-(cd native/rust && cargo test -p ripdpi-masque -p ripdpi-relay-core -p ripdpi-xhttp -p ripdpi-naiveproxy -p ripdpi-cloudflare-origin -p ripdpi-trojan -p ripdpi-anytls -p ripdpi-shadowsocks -p ripdpi-tor)
+(cd native/rust/network && cargo test --locked -p ripdpi-proxy-runtime -p ripdpi-monitor-engine --lib)
+(cd native/rust/network && cargo test --locked -p ripdpi-masque -p ripdpi-relay-core -p ripdpi-xhttp -p ripdpi-trojan -p ripdpi-anytls -p ripdpi-shadowsocks -p ripdpi-tor)
+(cd native/rust && cargo test --locked -p ripdpi-android --lib)
+(cd native/rust && cargo test --locked -p ripdpi-naiveproxy -p ripdpi-cloudflare-origin -p feature-contract-harness)
 ./gradlew :core:engine:testDebugUnitTest \
   --tests com.poyka.ripdpi.core.NativeTelemetryGoldenTest \
   -x :core:engine-native:buildRustNativeLibs
@@ -734,7 +736,7 @@ RIPDPI_RUN_TUN_E2E=1 RIPDPI_SOAK_PROFILE=smoke \
   bash scripts/ci/run-linux-tun-soak.sh
 ```
 
-The native workspace registers separate `linux_tun_e2e` and `linux_tun_soak` entrypoints. Both wrappers fail closed when the target, Linux host, or `/dev/net/tun` is unavailable. The E2E TCP case requires an exact echo roundtrip plus non-zero TUN TX/RX counters and fixture relay events. The soak wrapper records the resolved profile and iteration count in `effective-profile.txt` beside its log.
+The network workspace registers separate `linux_tun_e2e` and `linux_tun_soak` entrypoints. Both wrappers fail closed when the target, Linux host, or `/dev/net/tun` is unavailable. The E2E TCP case requires an exact echo roundtrip plus non-zero TUN TX/RX counters and fixture relay events. The soak wrapper records the resolved profile and iteration count in `effective-profile.txt` beside its log.
 
 The scheduled/manual `so-bindtodevice-e2e` job is a separate physical-kernel
 adversarial gate. It creates an isolated IPv4/IPv6 veth peer, a real interface
@@ -796,7 +798,7 @@ This section is the human-curated companion to the feature-test checklist. It re
 
 Findings from earlier audits that were still open at the start of 2026-Q2 and have since landed. Re-verify before re-investigating.
 
-- **B-1** -- "Unbounded retry loop in `connect_target_with_route`." Bounded in `native/rust/crates/runtime/ripdpi-proxy-runtime/src/runtime/routing/retry.rs` by `state.max_route_retries()`, default 8. Covered by `max_route_retries_default_is_eight` and `max_route_retries_is_customizable` unit tests in the same file.
+- **B-1** -- "Unbounded retry loop in `connect_target_with_route`." Bounded in `native/rust/network/crates/runtime/ripdpi-proxy-runtime/src/runtime/routing/retry.rs` by `state.max_route_retries()`, default 8. Covered by `max_route_retries_default_is_eight` and `max_route_retries_is_customizable` unit tests in the same file.
 - **C-1** -- "Dual adaptive systems (`adaptive_tuning` + `strategy_evolver`) uncoordinated." Resolved via a documented priority chain in `ripdpi-runtime-strategy/src/strategy_evolver.rs` and `ripdpi-runtime-adaptive/src/adaptive_tuning.rs`: evolver hints override per-flow adaptive hints when the evolver is enabled, otherwise per-flow cycling drives the dimensions.
 - **E-1** -- "`adaptive_tuning.rs` has no dedicated unit tests." `#[cfg(test)] mod tests;` is declared and the module covers candidate cycling and dimension-order shuffling.
 - **VPN/DNS-leak instrumentation matrix** -- landed as JVM coverage under `core/service/src/test/kotlin/com/poyka/ripdpi/service/`: Historical: the leak-detector classes and `services/leak/*` tests were removed with the dead leak-detection cluster. Current coverage of DNS policy and VPN lifecycle lives in the other tests under that directory.
@@ -864,7 +866,7 @@ PR CI includes:
 - `release-verification` -- one R8 release variant per shard. Pull requests build the GitHub variant; main builds all three. Only the github shard skips lintVital (`-Pripdpi.lintReleaseBuilds=false`)
 - `release-instrumentation-apk` -- the GitHub release instrumentation APK, in its own job
 - `rust-lint` -- Rust fmt/clippy, policy scanners, and the `ripdpi-diagnostics-probes` compat-facade feature checks
-- `rust-workspace-tests` / `rust-workspace-test-shards` -- one job builds the workspace test binaries into a nextest archive; two shards run them with `--partition slice:K/2` (`scripts/ci/run-rust-workspace-tests.sh archive` / `shard`)
+- `rust-workspace-tests` / `rust-workspace-test-shards` -- one job builds a nextest archive for each workspace. Two shards run both archives with `--partition slice:K/2` (`scripts/ci/run-rust-workspace-tests.sh archive` / `shard`)
 - `rust-network-e2e` -- native architecture checks, socket-filter tests, host-side proxy E2E against local fixture, and deterministic turmoil fault-injection tests
 - Host-only Rust lanes (workspace tests, network E2E, miri, loom, fuzz smoke, relay interoperability, CLI packet smoke, and the TUN/soak/load lanes) run on free `ubuntu-24.04-arm` runners; `rust-lint`, `runtime-api-snapshot`, coverage, and criterion stay on x64
 - `android-network-e2e` -- opt-in instrumentation E2E when its dispatch/label condition is satisfied
@@ -912,7 +914,12 @@ or:
 just coverage-rust
 ```
 
-The script uses `cargo llvm-cov` against the full native workspace for execution, but the generated report is intentionally scoped to the native packages that carry the user-facing proxy, tunnel, diagnostics, WebSocket tunnel, and Android JNI facade surfaces: `ripdpi-ws-tunnel`, `ripdpi-proxy-runtime`, `ripdpi-tunnel-core`, `ripdpi-monitor-engine`, `ripdpi-diagnostics-classification`, and `ripdpi-android`. Reports are written under `native/rust/target/coverage/` as HTML, LCOV, text summary, JSON summary, and `metrics.env`.
+The script runs `cargo llvm-cov` for each workspace. It writes HTML, LCOV,
+text and JSON reports for `ripdpi-android` under `native/rust/target/coverage/`.
+The `network/` subdirectory holds the reports for `ripdpi-ws-tunnel`,
+`ripdpi-proxy-runtime`, `ripdpi-monitor-proxy-runtime`, `ripdpi-tunnel-core`,
+`ripdpi-monitor-engine` and `ripdpi-diagnostics-classification`. The script
+combines the line counts from both workspaces in `metrics.env`.
 
 Coverage enforcement is enabled in CI with `RIPDPI_ENFORCE_COVERAGE_THRESHOLDS=1`. The default minimum line threshold is `78%` (`RIPDPI_RUST_COVERAGE_MIN_LINE`), and `scripts/ci/rust-coverage-critical-files.txt` lists critical native files that must not fall to `0%` line coverage. The normal coverage lane skips privileged CAP_NET_ADMIN tests plus one host UDP readiness test that is unstable under `cargo llvm-cov` instrumentation; that UDP test remains covered by the non-instrumented workspace test lane.
 

@@ -305,8 +305,15 @@ def rename_sources(root: Path, rev: str) -> dict[str, str]:
         fields = line.split("\t")
         if len(fields) == 3 and fields[0][:1] in "RC":
             pairs[fields[2]] = fields[1]
-        elif fields[0] == "D" and fields[1].startswith("core/"):
-            moved = ANDROID_LIBRARIES / fields[1]
+        elif fields[0] == "D":
+            if fields[1].startswith("core/"):
+                moved = ANDROID_LIBRARIES / fields[1]
+            elif fields[1].startswith("native/rust/crates/"):
+                moved = NETWORK_WORKSPACE / Path(fields[1]).relative_to("native/rust")
+            elif fields[1] == "scripts/ci/run-linux-bpf-tests.py":
+                moved = NETWORK_WORKSPACE / "ci/run-linux-bpf-tests.py"
+            else:
+                continue
             if (root / moved).is_file():
                 pairs[moved.as_posix()] = fields[1]
     for library in (ANDROID_LIBRARIES, NETWORK_WORKSPACE):

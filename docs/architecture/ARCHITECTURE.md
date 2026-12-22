@@ -97,7 +97,10 @@ classpath. Native-crate dependency direction is enforced separately by
 
 ## 4. Native Rust artifact map
 
-The Rust workspace is at [`native/rust/`](../../native/rust/Cargo.toml).
+The [application workspace](../../native/rust/Cargo.toml) owns the JNI and
+Apple adapters, helper executables and repository tests. It uses the pinned
+[network workspace](../../native/rust/network/Cargo.toml) for the portable
+runtime, strategies, diagnostics, protocols and tunnel.
 [`:core:engine-native`](../../core/engine-native/build.gradle.kts)
 builds it via the `ripdpi.android.rust-native` convention plugin: **five** JNI
 `.so` libraries, three managed Rust helper binaries, and pluggable-transport

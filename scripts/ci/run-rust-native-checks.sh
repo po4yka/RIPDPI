@@ -105,6 +105,7 @@ else
       echo "  -> $target"
       clean_android_boring_sys_build_cache "${CARGO_TARGET_DIR:-$repo_root/native/rust/target}" "$target"
       RUSTC_WRAPPER="" cargo check --locked --manifest-path "$workspace_manifest" --workspace --target "$target"
+      RUSTC_WRAPPER="" cargo check --locked --manifest-path "$repo_root/native/rust/network/Cargo.toml" --workspace --target "$target"
     done
 
     if [[ "$previous_boring_cpplib_was_set" -eq 1 ]]; then

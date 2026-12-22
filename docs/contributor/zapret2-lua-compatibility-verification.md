@@ -33,14 +33,18 @@ Observed on 2026-09-29 in the combined implementation tree:
 Commands:
 
 ```sh
-cd native/rust
+cd native/rust/network
 cargo test --locked --offline -p ripdpi-strategy-lua -p ripdpi-strategy-registry \
   -p ripdpi-proxy-runtime-desync-adapter -p ripdpi-tunnel-intercept \
   -p ripdpi-proxy-runtime -p ripdpi-protocol-detect \
-  -p ripdpi-root-helper -p ripdpi-root-helper-protocol
+  -p ripdpi-root-helper-protocol
 cargo clippy --locked --offline -p ripdpi-strategy-lua \
   -p ripdpi-proxy-runtime-desync-adapter -p ripdpi-protocol-detect \
-  -p ripdpi-root-helper -p ripdpi-root-helper-protocol --all-targets -- -D warnings
+  -p ripdpi-root-helper-protocol --all-targets -- -D warnings
+cargo fmt --check
+cd ..
+cargo test --locked --offline -p ripdpi-root-helper
+cargo clippy --locked --offline -p ripdpi-root-helper --all-targets -- -D warnings
 cargo fmt --check
 cd ../..
 ./gradlew -Pripdpi.skipNativeBuild=true :core:service:testExtendedDebugUnitTest \

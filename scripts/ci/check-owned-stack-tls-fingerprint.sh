@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")"/../.. && pwd)"
-workspace_manifest="$repo_root/native/rust/Cargo.toml"
+workspace_manifest="$repo_root/native/rust/network/Cargo.toml"
 
 echo "==> owned-stack TLS JA3/JA4 fingerprint snapshot"
 cargo test --locked --manifest-path "$workspace_manifest" \
