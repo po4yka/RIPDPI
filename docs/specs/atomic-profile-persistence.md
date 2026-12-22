@@ -31,6 +31,13 @@ commits, and persistence MUST NOT require an application write-ahead journal.
 - **THEN** the complete new state remains saved, and receipt publication that must
   precede the next authority transition has already finished under the same lock.
 
+#### Scenario: Saved groups exceed the Android cursor window
+
+- **WHEN** the encrypted group record is larger than the 2 MB row limit of an
+  Android cursor window
+- **THEN** reads and observers MUST return the complete record, also for a record
+  that an earlier version wrote.
+
 ### Requirement: REQ-PERSIST-BACKUP — Transactional backup and reset
 
 The application MUST read a private backup from one database snapshot and replace

@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -130,10 +129,8 @@ internal class ProfileDatabase
         }
 
         fun observe(namespace: String): Flow<Map<String, ByteArray>> =
-            afterInitialization(database.profileRecordDao().observeNamespace(namespace))
-                .map { records ->
-                    records.associate { it.id to cipher.open(it.namespace, it.id, it.payload) }
-                }.flowOn(Dispatchers.IO)
+            afterInitialization(database.profileRecordDao().observeKeys(namespace))
+                .map { read { rows -> rows.records.entries(namespace) } }
 
         fun <T> afterInitialization(records: Flow<T>): Flow<T> =
             flow {
