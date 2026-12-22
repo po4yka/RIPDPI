@@ -734,7 +734,12 @@ app:config_relay_finalmask_off_help
 app:config_relay_finalmask_sudoku
 app:config_relay_finalmask_sudoku_help
 app:config_relay_finalmask_title
+app:config_relay_fingerprint_app_default
+app:config_relay_hysteria_hop_interval
+app:config_relay_hysteria_hop_interval_helper
+app:config_relay_hysteria_hop_ports
 app:config_relay_hysteria_password
+app:config_relay_hysteria_realm
 app:config_relay_hysteria_salamander
 app:config_relay_import
 app:config_relay_kind_chain
@@ -761,6 +766,7 @@ app:config_relay_masque_privacy_pass_available
 app:config_relay_masque_privacy_pass_invalid_provider
 app:config_relay_masque_privacy_pass_missing_provider
 app:config_relay_masque_root_certificate
+app:config_relay_masque_tcp_protocol
 app:config_relay_masque_token
 app:config_relay_masque_url
 app:config_relay_naive_check
@@ -807,11 +813,14 @@ app:config_relay_reality_short_id
 app:config_relay_section
 app:config_relay_server
 app:config_relay_server_name
+app:config_relay_server_pin_helper
 app:config_relay_server_port
 app:config_relay_shadowsocks_method
 app:config_relay_shadowsocks_password
 app:config_relay_shadowtls_inner_profile_id
 app:config_relay_shadowtls_password
+app:config_relay_snell_psk
+app:config_relay_snell_user_key
 app:config_relay_title
 app:config_relay_trojan_password
 app:config_relay_tuic_alpn
@@ -826,6 +835,7 @@ app:config_relay_vless_flow
 app:config_relay_vless_transport
 app:config_relay_vless_uuid
 app:config_relay_xhttp_host
+app:config_relay_xhttp_max_connections
 app:config_relay_xhttp_mode
 app:config_relay_xhttp_path
 app:config_removal_undo
@@ -3007,6 +3017,8 @@ app:dns_protocol_odoh_body
 app:dns_protocol_section
 app:dns_proxy_banner_body
 app:dns_proxy_banner_title
+app:dns_relay_bypass_body
+app:dns_relay_bypass_title
 app:dns_resolver_adguard_body
 app:dns_resolver_adguard_title
 app:dns_resolver_cloudflare_body
@@ -3017,6 +3029,8 @@ app:dns_resolver_quad9_body
 app:dns_resolver_quad9_title
 app:dns_resolvers_section
 app:dns_save_in_progress
+app:dns_tls_roots_error
+app:dns_tls_roots_label
 app:domain_bypass_cleared
 app:domain_bypass_clipboard_empty
 app:domain_bypass_copied
@@ -3412,6 +3426,7 @@ app:mieru_editor_title
 app:mieru_experimental_body
 app:mieru_experimental_title
 app:mieru_field_display_name
+app:mieru_field_handshake
 app:mieru_field_invalid
 app:mieru_field_mtu
 app:mieru_field_multiplexing
@@ -3419,6 +3434,7 @@ app:mieru_field_password
 app:mieru_field_protocol
 app:mieru_field_server
 app:mieru_field_server_port
+app:mieru_field_traffic_pattern
 app:mieru_field_username
 app:mieru_mux_high
 app:mieru_mux_low
@@ -4485,6 +4501,8 @@ app:settings_telemetry_salt_reset_action
 app:settings_telemetry_salt_reset_body
 app:settings_tethering_dns_warning_body
 app:settings_tethering_dns_warning_title
+app:settings_udp_associate_body
+app:settings_udp_associate_title
 app:settings_vpn_flag_warning_body
 app:settings_vpn_flag_warning_title
 app:settings_warning_backup_pin_body
@@ -5166,6 +5184,13 @@ app:strategy_pack_last_fetch_never
 app:strategy_pack_last_refresh_attempt_label
 app:strategy_pack_last_refresh_attempt_never
 app:strategy_pack_last_rejected_sequence_label
+app:strategy_pack_option_channel
+app:strategy_pack_option_channel_beta
+app:strategy_pack_option_channel_stable
+app:strategy_pack_option_pack
+app:strategy_pack_option_pack_latest
+app:strategy_pack_option_pack_missing
+app:strategy_pack_option_refresh_policy
 app:strategy_pack_refresh_action
 app:strategy_pack_refresh_in_progress
 app:strategy_pack_refresh_source_hint
@@ -5236,6 +5261,14 @@ app:subscription_home_expired_title
 app:subscription_home_expiring_title
 app:subscription_home_invalidated_body
 app:subscription_home_invalidated_title
+app:subscription_options_auto_update
+app:subscription_options_check_interval
+app:subscription_options_check_tolerance
+app:subscription_options_check_url
+app:subscription_options_save_failed
+app:subscription_options_update_interval
+app:subscription_options_use_declared_check
+app:subscription_options_user_agent
 app:subscription_signal_banner_expired_title
 app:subscription_signal_banner_revoked_title
 app:subscription_signal_banner_stale_title

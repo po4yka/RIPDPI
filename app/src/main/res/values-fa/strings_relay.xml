@@ -454,4 +454,14 @@
     <string name="warp_registration_failed">ایجاد نمایه WARP ممکن نشد. اتصال را بررسی کنید و دوباره تلاش کنید.</string>
     <string name="warp_import_failed">وارد کردن نمایه ممکن نشد. یک نمایه کامل و معتبر Zero Trust انتخاب کنید.</string>
     <string name="warp_profile_saved">نمایه ذخیره شد</string>
+    <string name="subscription_options_auto_update">به‌روزرسانی خودکار</string>
+    <string name="subscription_options_update_interval">فاصله به‌روزرسانی، دقیقه</string>
+    <string name="subscription_options_user_agent">User-Agent</string>
+    <string name="subscription_options_check_url">نشانی بررسی سرورها</string>
+    <string name="subscription_options_check_interval">فاصله بررسی، ثانیه</string>
+    <string name="subscription_options_check_tolerance">آستانه تغییر سرور، میلی‌ثانیه</string>
+    <string name="subscription_options_use_declared_check">استفاده از بررسی اشتراک</string>
+    <string name="mieru_field_handshake">دست‌دهی</string>
+    <string name="mieru_field_traffic_pattern">الگوی ترافیک</string>
+    <string name="subscription_options_save_failed">ذخیره نشد. دوباره تلاش کنید.</string>
 </resources>

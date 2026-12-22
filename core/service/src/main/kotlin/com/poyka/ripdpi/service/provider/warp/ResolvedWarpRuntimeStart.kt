@@ -71,6 +71,7 @@ internal fun resolveConsumedWarp(
         amnezia = config.amnezia,
         localSocksHost = config.localSocksHost,
         localSocksPort = config.localSocksPort,
+        localSocksAuth = config.localSocksAuth,
     )
 }
 

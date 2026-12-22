@@ -6,6 +6,7 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayPassword
 import com.poyka.ripdpi.ui.feature.connection.relay.RelayPasswordField
+import com.poyka.ripdpi.ui.feature.connection.relay.hysteriaTlsUnverified
 import com.poyka.ripdpi.ui.screens.connection.relay.RelayHysteriaActions
 import com.poyka.ripdpi.ui.screens.connection.relay.validationMessage
 
@@ -21,6 +22,7 @@ internal fun HysteriaRelayFields(
         onValueChange = actions.onRelayHysteriaPasswordChanged,
         errorText = validationMessage(errors[ConnectionFieldRelayPassword]),
     )
+    if (draft.hysteriaTlsUnverified()) HysteriaUnverifiedTlsWarning()
 }
 
 @Composable

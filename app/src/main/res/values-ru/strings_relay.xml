@@ -463,4 +463,14 @@
     <string name="warp_registration_failed">Не удалось создать профиль WARP. Проверьте соединение и повторите попытку.</string>
     <string name="warp_import_failed">Не удалось импортировать профиль. Выберите полный и корректный профиль Zero Trust.</string>
     <string name="warp_profile_saved">Профиль сохранён</string>
+    <string name="subscription_options_auto_update">Обновлять автоматически</string>
+    <string name="subscription_options_update_interval">Интервал обновления, минуты</string>
+    <string name="subscription_options_user_agent">User-Agent</string>
+    <string name="subscription_options_check_url">URL проверки серверов</string>
+    <string name="subscription_options_check_interval">Интервал проверки, секунды</string>
+    <string name="subscription_options_check_tolerance">Порог переключения, мс</string>
+    <string name="subscription_options_use_declared_check">Вернуть проверку из подписки</string>
+    <string name="mieru_field_handshake">Рукопожатие</string>
+    <string name="mieru_field_traffic_pattern">Шаблон трафика</string>
+    <string name="subscription_options_save_failed">Не удалось сохранить. Повторите попытку.</string>
 </resources>

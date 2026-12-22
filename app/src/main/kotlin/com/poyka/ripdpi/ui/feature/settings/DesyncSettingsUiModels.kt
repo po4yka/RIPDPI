@@ -70,6 +70,7 @@ data class ProxyNetworkUiState(
     val noDomain: Boolean = false,
     val tcpFastOpen: Boolean = false,
     val mixedInboundEnabled: Boolean = false,
+    val udpAssociateEnabled: Boolean = true,
     val allowLan: Boolean = false,
     val lanAuthToken: String = "",
     val appendHttpProxy: Boolean = false,

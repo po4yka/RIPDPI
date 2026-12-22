@@ -457,4 +457,14 @@
     <string name="warp_registration_failed">No se pudo crear el perfil WARP. Comprueba la conexión y vuelve a intentarlo.</string>
     <string name="warp_import_failed">No se pudo importar el perfil. Selecciona un perfil Zero Trust completo y válido.</string>
     <string name="warp_profile_saved">Perfil guardado</string>
+    <string name="subscription_options_auto_update">Actualizar automáticamente</string>
+    <string name="subscription_options_update_interval">Intervalo de actualización, minutos</string>
+    <string name="subscription_options_user_agent">User-Agent</string>
+    <string name="subscription_options_check_url">URL de comprobación de servidores</string>
+    <string name="subscription_options_check_interval">Intervalo de comprobación, segundos</string>
+    <string name="subscription_options_check_tolerance">Tolerancia de cambio, ms</string>
+    <string name="subscription_options_use_declared_check">Usar la comprobación de la suscripción</string>
+    <string name="mieru_field_handshake">Handshake</string>
+    <string name="mieru_field_traffic_pattern">Patrón de tráfico</string>
+    <string name="subscription_options_save_failed">No se pudo guardar. Inténtalo de nuevo.</string>
 </resources>

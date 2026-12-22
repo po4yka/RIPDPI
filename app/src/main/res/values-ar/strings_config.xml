@@ -1529,4 +1529,21 @@ fakeddisorder endhost</string>
     <string name="profile_lookup_invalid_target">أدخل اسم مضيف أو عنوان IP صالحًا ومنفذًا بين 1 و65535.</string>
     <string name="profile_lookup_invalid_config">إعدادات ملف التعريف الحالي غير صالحة.</string>
     <string name="profile_lookup_unavailable">التحقق من ملف التعريف غير متاح.</string>
+    <string name="config_relay_server_pin_helper">بصمة SHA-256 لشهادة الخادم بالنظام الست عشري.</string>
+    <string name="config_relay_hysteria_hop_ports">التنقل بين المنافذ (اختياري)</string>
+    <string name="config_relay_hysteria_hop_interval">فترة التنقل بالثواني</string>
+    <string name="config_relay_hysteria_hop_interval_helper">5 على الأقل. استخدم 30-60 لفترة عشوائية.</string>
+    <string name="config_relay_hysteria_realm">Realm</string>
+    <string name="config_relay_fingerprint_app_default">مثل التطبيق</string>
+    <string name="config_relay_xhttp_max_connections">الحد الأقصى للاتصالات</string>
+    <string name="config_relay_masque_tcp_protocol">بروتوكول TCP</string>
+    <string name="config_relay_snell_psk">المفتاح المشترك مسبقًا</string>
+    <string name="config_relay_snell_user_key">مفتاح المستخدم (اختياري)</string>
+    <string name="strategy_pack_option_refresh_policy">التحديثات</string>
+    <string name="strategy_pack_option_channel">القناة</string>
+    <string name="strategy_pack_option_channel_stable">مستقرة</string>
+    <string name="strategy_pack_option_channel_beta">تجريبية</string>
+    <string name="strategy_pack_option_pack">الحزمة</string>
+    <string name="strategy_pack_option_pack_latest">الأحدث</string>
+    <string name="strategy_pack_option_pack_missing">%1$s (غير متاحة)</string>
 </resources>

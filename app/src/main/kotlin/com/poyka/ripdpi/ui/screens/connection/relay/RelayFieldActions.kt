@@ -25,6 +25,15 @@ internal data class RelayAdditionalKindActions(
     val onAppsScriptVerifySslChanged: (Boolean) -> Unit = {},
     val onAppsScriptDirectHostsChanged: (String) -> Unit = {},
     val onAppsScriptAuthKeyChanged: (String) -> Unit = {},
+    val onHysteriaPinChanged: (String) -> Unit = {},
+    val onHysteriaHopPortsChanged: (String) -> Unit = {},
+    val onHysteriaHopIntervalChanged: (String) -> Unit = {},
+    val onAnyTlsPinChanged: (String) -> Unit = {},
+    val onVlessFingerprintChanged: (String) -> Unit = {},
+    val onXhttpMaxConnectionsChanged: (String) -> Unit = {},
+    val onMasqueTcpProtocolChanged: (String) -> Unit = {},
+    val onSnellPskChanged: (String) -> Unit = {},
+    val onSnellUserKeyChanged: (String) -> Unit = {},
 )
 
 internal data class RelayEndpointActions(

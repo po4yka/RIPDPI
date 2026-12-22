@@ -75,7 +75,12 @@ fun DnsSettingsRoute(
         onIpv6Changed = { enabled ->
             viewModel.dnsActions.setIpv6Enabled(enabled)
         },
-        localNetworkDns = { LocalNetworkDnsRoute() },
+        extras =
+            DnsSettingsExtras(
+                onSaveTlsRoots = viewModel.dnsActions::setTlsRoots,
+                onSendDnsThroughRelay = viewModel.dnsActions::sendDnsThroughRelay,
+                localNetworkDns = { LocalNetworkDnsRoute() },
+            ),
         modifier = modifier,
     )
 }

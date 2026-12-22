@@ -361,6 +361,13 @@ credential field must contain 1 to 255 UTF-8 bytes.
   fixtures stay byte-identical. Set both or neither; Rust rejects a half-set or
   empty pair. `ProxyUiRelayConfig` reads them but never serializes them, so
   reports and recommendations cannot contain them.
+- WARP and AmneziaWG wire: `localSocksAuth` (`username`, `password`) on
+  `ResolvedRipDpiWarpConfig` and `ResolvedRipDpiAmneziaWgConfig` (Rust
+  `LocalSocksAuth`), and on the proxy `warp` section (Rust
+  `ProxyUiWarpSocksAuth`). Kotlin omits it when it is `null`. Rust rejects an
+  empty field, and the proxy section never serializes it. The supervisor makes
+  one pair for each session. An AmneziaWG carrier recovery keeps the pair
+  because the native proxy stays active.
 - Both NaiveProxy subprocess clients, the Rust helper and the pinned Chromium
   client, require the generated local listener pair. The authenticated readiness
   probe and the in-app SOCKS clients use the same pair. Local readiness does not

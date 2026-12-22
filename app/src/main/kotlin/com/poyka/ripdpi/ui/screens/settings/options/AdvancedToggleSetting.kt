@@ -8,6 +8,7 @@ internal enum class AdvancedToggleSetting {
     NoDomain,
     TcpFastOpen,
     MixedInbound,
+    UdpAssociate,
     DropSack,
     Md5Sig,
     TlsMinor,

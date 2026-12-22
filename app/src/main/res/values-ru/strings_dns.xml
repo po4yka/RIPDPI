@@ -93,4 +93,8 @@
     <string name="dns_local_unavailable">Подключитесь к Wi-Fi и включите геолокацию, чтобы определить сеть.</string>
     <string name="dns_local_resolver">DNS сети Wi-Fi · %1$s</string>
     <string name="dns_local_system">Android использует DNS этой сети Wi-Fi.</string>
+    <string name="dns_tls_roots_label">Сертификат частного ЦС (PEM)</string>
+    <string name="dns_tls_roots_error">Вставьте один или несколько сертификатов PEM без закрытого ключа.</string>
+    <string name="dns_relay_bypass_title">DNS не идёт через релей</string>
+    <string name="dns_relay_bypass_body">Нажмите, чтобы отправлять DNS через сервер релея.</string>
 </resources>

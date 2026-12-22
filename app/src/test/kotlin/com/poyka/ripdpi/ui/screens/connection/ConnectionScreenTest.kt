@@ -336,12 +336,12 @@ class ConnectionScreenTest {
             "naiveproxy",
             "shadowtls_v3",
             "masque",
+            "snell",
             "tor",
             "chain_relay",
         ).forEach { kind ->
             composeRule.onNodeWithTag(RipDpiTestTags.connectionAddServerKind(kind)).assertExists()
         }
-        composeRule.onNodeWithTag(RipDpiTestTags.connectionAddServerKind("snell")).assertDoesNotExist()
         composeRule
             .onNodeWithTag(RipDpiTestTags.connectionAddServerKind("trojan"))
             .performScrollTo()

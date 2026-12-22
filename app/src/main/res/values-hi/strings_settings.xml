@@ -366,4 +366,6 @@
     <string name="settings_advanced_group_title">रूटिंग, बायपास और उन्नत सेटिंग</string>
     <string name="settings_system_screen_unavailable">Android यह सेटिंग स्क्रीन नहीं खोल सका।</string>
     <string name="settings_start_on_boot_vendor_settings">डिवाइस पर RIPDPI का ऑटोस्टार्ट प्रबंधित करें</string>
+    <string name="settings_udp_associate_title">SOCKS5 पर UDP</string>
+    <string name="settings_udp_associate_body">बंद होने पर प्रॉक्सी केवल TCP स्वीकार करता है।</string>
 </resources>

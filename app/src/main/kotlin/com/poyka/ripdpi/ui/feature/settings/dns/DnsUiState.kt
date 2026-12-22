@@ -3,6 +3,9 @@ package com.poyka.ripdpi.ui.feature.settings.dns
 import androidx.compose.runtime.Stable
 import com.poyka.ripdpi.data.dns.EncryptedDnsOdohConfigSourceBundled
 import com.poyka.ripdpi.data.dns.EncryptedDnsOdohConfigSourceCustomBytes
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDoh
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolDot
+import com.poyka.ripdpi.data.dns.EncryptedDnsProtocolOdoh
 import com.poyka.ripdpi.data.dns.canonicalDefaultEncryptedDnsSettings
 import com.poyka.ripdpi.diagnostics.model.network.SystemPrivateDnsStatus
 import kotlinx.collections.immutable.ImmutableList
@@ -13,6 +16,9 @@ private val DefaultDnsUiSeed = canonicalDefaultEncryptedDnsSettings()
 private const val MaxDnsPort = 65_535
 internal const val MillisecondsPerSecond = 1_000
 internal const val LegacyOdohConfigSourceCustom = "custom"
+
+internal fun usesTlsRoots(protocol: String): Boolean =
+    protocol == EncryptedDnsProtocolDoh || protocol == EncryptedDnsProtocolDot || protocol == EncryptedDnsProtocolOdoh
 
 @Stable
 data class DnsUiState(
@@ -32,6 +38,8 @@ data class DnsUiState(
     // configured. Never a VPN DNS policy source; used to surface an educational
     // note (and a conditional warning) in the DNS settings screen.
     val systemPrivateDnsStatus: String = SystemPrivateDnsStatus.UNKNOWN.wireValue,
+    val tlsRootsPem: String = "",
+    val bypassesRelay: Boolean = false,
 )
 
 @Stable

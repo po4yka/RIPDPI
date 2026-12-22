@@ -140,7 +140,7 @@ private fun DiagnosticsHistorySettingsContent(
     )
     if (BuildConfig.DEBUG) {
         StrategyPackRollbackOverrideToggle(
-            enabled = uiState.strategyPackAllowRollbackOverride,
+            enabled = uiState.strategyPacks.allowRollbackOverride,
             onToggleChanged = onToggleChanged,
         )
     }
@@ -497,6 +497,15 @@ private fun ProxyToggleSettings(
         testTag = RipDpiTestTags.advancedToggle(AdvancedToggleSetting.MixedInbound),
     )
     SettingsRow(
+        title = stringResource(R.string.settings_udp_associate_title),
+        subtitle = stringResource(R.string.settings_udp_associate_body),
+        checked = uiState.proxy.udpAssociateEnabled,
+        onCheckedChange = { onToggleChanged(AdvancedToggleSetting.UdpAssociate, it) },
+        enabled = visualEditorEnabled,
+        showDivider = true,
+        testTag = RipDpiTestTags.advancedToggle(AdvancedToggleSetting.UdpAssociate),
+    )
+    SettingsRow(
         title = stringResource(R.string.settings_append_http_proxy_title),
         subtitle = stringResource(R.string.settings_append_http_proxy_body),
         checked = uiState.proxy.appendHttpProxy,
@@ -774,16 +783,18 @@ internal fun LazyListScope.wsTunnelSection(
                         )
                     },
                 )
-                SettingsRow(
-                    title = stringResource(R.string.ws_tunnel_allow_insecure_sni_label),
-                    subtitle = stringResource(R.string.ws_tunnel_allow_insecure_sni_helper),
-                    checked = uiState.autolearn.wsTunnelAllowInsecureSni,
-                    onCheckedChange = {
-                        onToggleChanged(AdvancedToggleSetting.WsTunnelAllowInsecureSni, it)
-                    },
-                    enabled = visualEditorEnabled,
-                    testTag = RipDpiTestTags.advancedToggle(AdvancedToggleSetting.WsTunnelAllowInsecureSni),
-                )
+                if (uiState.autolearn.wsTunnelInsecureSniActive) {
+                    SettingsRow(
+                        title = stringResource(R.string.ws_tunnel_allow_insecure_sni_label),
+                        subtitle = stringResource(R.string.ws_tunnel_allow_insecure_sni_helper),
+                        checked = true,
+                        onCheckedChange = {
+                            onToggleChanged(AdvancedToggleSetting.WsTunnelAllowInsecureSni, it)
+                        },
+                        enabled = visualEditorEnabled,
+                        testTag = RipDpiTestTags.advancedToggle(AdvancedToggleSetting.WsTunnelAllowInsecureSni),
+                    )
+                }
                 WsTunnelWorkerSettingsUi(
                     workerUrl = uiState.autolearn.wsTunnelWorkerUrl,
                     credentialRef = uiState.autolearn.wsTunnelWorkerCredentialRef,

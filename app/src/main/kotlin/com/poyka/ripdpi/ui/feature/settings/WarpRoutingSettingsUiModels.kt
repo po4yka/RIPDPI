@@ -29,7 +29,7 @@ data class HostAutolearnUiState(
     val hostAutolearnMaxHosts: Int = DefaultHostAutolearnMaxHosts,
     val networkStrategyMemoryEnabled: Boolean = false,
     val wsTunnelMode: String = "off",
-    val wsTunnelAllowInsecureSni: Boolean = false,
+    val wsTunnelInsecureSniActive: Boolean = false,
     val wsTunnelWorkerUrl: String = "",
     val wsTunnelWorkerCredentialRef: String = "",
     val rememberedNetworkCount: Int = 0,

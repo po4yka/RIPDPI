@@ -50,3 +50,32 @@ The client MUST validate each inline hop and accept an empty short ID on either 
 
 - **WHEN** the editor migrates a chain with inline endpoints
 - **THEN** the client must validate each inline hop and accept an empty short ID on either hop.
+
+### Requirement: REQ-RLY-SERVER-OPTIONS — Edit and show every server option that is in effect
+
+The editors MUST let the user edit the Hysteria2 certificate pin and port hopping, the AnyTLS certificate pin, the VLESS and VLESS Reality TLS fingerprint, the xHTTP connection limit, and the Snell keys. They MUST offer only values that the runtime accepts. They MUST show, without an editor, an unverified Hysteria2 certificate, a Hysteria2 realm name without its token, and the Mieru handshake mode and traffic pattern.
+
+#### Scenario: Hysteria2 server without certificate verification
+
+- **WHEN** a Hysteria2 server has verification off and no certificate pin
+- **THEN** the editor shows a warning, and a valid pin removes it
+
+#### Scenario: Hysteria2 port hopping
+
+- **WHEN** the user enters ports such as `443,20000-30000` and an interval of at least 5 seconds
+- **THEN** the profile saves both, and an empty port list turns hopping off
+
+#### Scenario: Port hopping with a realm server
+
+- **WHEN** a profile has a realm server and the user enters hopping ports
+- **THEN** the editor rejects the combination before saving
+
+#### Scenario: Unsupported MASQUE protocol for TCP
+
+- **WHEN** a MASQUE server, or a MASQUE server used as a chain hop, has HTTP/3 as its TCP protocol
+- **THEN** validation fails, and the MASQUE editor offers HTTP/2 as the replacement
+
+#### Scenario: Add a Snell server
+
+- **WHEN** the user selects Snell and enters an address, a port, and a pre-shared key
+- **THEN** the editor saves a Snell profile, and the user key is optional

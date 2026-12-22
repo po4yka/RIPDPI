@@ -28,7 +28,7 @@ internal fun AppSettings.buildAutolearnUiState(runtime: SettingsRuntimeInputs): 
         hostAutolearnMaxHosts = normalizeHostAutolearnMaxHosts(hostAutolearnMaxHosts),
         networkStrategyMemoryEnabled = networkStrategyMemoryEnabled,
         wsTunnelMode = wsTunnelMode.ifEmpty { if (wsTunnelEnabled) "always" else "off" },
-        wsTunnelAllowInsecureSni = wsTunnelAllowInsecureSni,
+        wsTunnelInsecureSniActive = hasActiveInsecureWsTunnelSni(),
         wsTunnelWorkerUrl = wsTunnelWorkerUrl,
         wsTunnelWorkerCredentialRef = wsTunnelWorkerCredentialRef,
         rememberedNetworkCount = runtime.rememberedNetworkCount,

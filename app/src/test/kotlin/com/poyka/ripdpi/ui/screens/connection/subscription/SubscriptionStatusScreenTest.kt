@@ -2,18 +2,25 @@ package com.poyka.ripdpi.ui.screens.connection.subscription
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.Subscription
 import com.poyka.ripdpi.data.SubscriptionKind
+import com.poyka.ripdpi.subscription.SubscriptionOptions
+import com.poyka.ripdpi.subscription.SubscriptionUpdateOptions
 import com.poyka.ripdpi.subscription.subscriptionDetailUiState
 import com.poyka.ripdpi.subscription.subscriptionExpiryUiState
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
+import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -123,6 +130,28 @@ class SubscriptionStatusScreenTest {
     }
 
     @Test
+    fun `update interval below the minimum cannot be saved`() {
+        val update = SubscriptionUpdateOptions(automatic = true, intervalMinutes = 60, userAgent = "")
+        var saved: SubscriptionOptions? = null
+        render(
+            uiState =
+                state(expiry = Now + EightDaysMillis)
+                    .copy(options = persistentMapOf(GroupId to SubscriptionOptions(update, check = null))),
+            onSaveOptions = { _, options -> saved = options },
+        )
+        composeRule.onNodeWithText(string(R.string.relay_editor_advanced)).performScrollTo().performClick()
+        val interval = composeRule.onNode(hasSetTextAction() and hasText("60"))
+        val save = composeRule.onNodeWithText(string(R.string.config_save))
+
+        interval.performScrollTo().performTextReplacement("14")
+        save.performScrollTo().assertIsNotEnabled()
+
+        composeRule.onNode(hasSetTextAction() and hasText("14")).performTextReplacement("15")
+        save.performScrollTo().performClick()
+        composeRule.runOnIdle { assertEquals(update.copy(intervalMinutes = 15), saved?.update) }
+    }
+
+    @Test
     fun `empty status offers adding a subscription`() {
         var addRequests = 0
         render(uiState = SubscriptionStatusUiState(), onAddSubscription = { addRequests++ })
@@ -139,6 +168,7 @@ class SubscriptionStatusScreenTest {
         onToggleSecrets: () -> Unit = {},
         onRefresh: (String) -> Unit = {},
         onAddSubscription: () -> Unit = {},
+        onSaveOptions: (String, SubscriptionOptions) -> Unit = { _, _ -> },
     ) {
         composeRule.setContent {
             RipDpiTheme {
@@ -149,6 +179,7 @@ class SubscriptionStatusScreenTest {
                     onRefresh = onRefresh,
                     onDelete = {},
                     onAddSubscription = onAddSubscription,
+                    onSaveOptions = onSaveOptions,
                     migrationContent = {},
                 )
             }

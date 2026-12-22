@@ -81,6 +81,7 @@ class AnyTlsProfileViewModelTest {
             viewModel.onFieldChanged(AnyTlsEditorField.SERVER, "anytls.example.com")
             viewModel.onFieldChanged(AnyTlsEditorField.SERVER_PORT, "443")
             viewModel.onFieldChanged(AnyTlsEditorField.PASSWORD, passwordFixture)
+            viewModel.onFieldChanged(AnyTlsEditorField.PIN, "AB".repeat(32))
             viewModel.savedEvents.test {
                 viewModel.onSave()
                 advanceUntilIdle()
@@ -106,6 +107,7 @@ class AnyTlsProfileViewModelTest {
 
             val credentials = credentialStore.load("anytls")
             assertEquals(passwordFixture, credentials?.anyTlsPassword)
+            assertEquals("ab".repeat(32), credentials?.anyTlsPinSha256)
         }
 
     @Test

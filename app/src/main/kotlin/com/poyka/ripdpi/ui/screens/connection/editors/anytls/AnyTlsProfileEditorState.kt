@@ -1,6 +1,7 @@
 package com.poyka.ripdpi.ui.screens.connection.editors.anytls
 
 import com.poyka.ripdpi.data.ProxyProfile
+import com.poyka.ripdpi.data.relay.normalizeHysteria2PinSha256
 import java.util.UUID
 
 /** Lower bound (inclusive) of a valid TCP/UDP port. */
@@ -23,6 +24,7 @@ enum class AnyTlsEditorField {
     SERVER_PORT,
     PASSWORD,
     SNI,
+    PIN,
     ;
 
     /** Validates [raw] for this field, returning the parsed value when legal or `null` when not. */
@@ -33,6 +35,8 @@ enum class AnyTlsEditorField {
             PASSWORD -> raw.takeIf { it.isNotBlank() }
 
             SERVER -> raw.takeIf { it.isNotBlank() }
+
+            PIN -> normalizeHysteria2PinSha256(raw)
 
             // Display name and the optional SNI override are free-form text.
             else -> raw
@@ -72,13 +76,14 @@ data class AnyTlsProfileEditorState(
 
     /**
      * `true` when every required field (server, port, password) validates. The
-     * optional SNI override is never blocking.
+     * optional SNI override is never blocking; the optional pin blocks only when it is malformed.
      */
     val isComplete: Boolean
         get() =
             AnyTlsEditorField.SERVER.validate(rawText(AnyTlsEditorField.SERVER)) != null &&
                 AnyTlsEditorField.SERVER_PORT.validate(rawText(AnyTlsEditorField.SERVER_PORT)) != null &&
-                AnyTlsEditorField.PASSWORD.validate(rawText(AnyTlsEditorField.PASSWORD)) != null
+                AnyTlsEditorField.PASSWORD.validate(rawText(AnyTlsEditorField.PASSWORD)) != null &&
+                !hasFieldError(AnyTlsEditorField.PIN)
 
     /**
      * Builds a [ProxyProfile.AnyTls] from the current editor state, or `null`
@@ -102,6 +107,7 @@ data class AnyTlsProfileEditorState(
                 serverPort = it,
                 serverName = serverName,
                 password = password,
+                pinSha256 = normalizeHysteria2PinSha256(rawText(AnyTlsEditorField.PIN)),
             )
         }
     }

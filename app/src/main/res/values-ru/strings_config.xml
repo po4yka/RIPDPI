@@ -1487,4 +1487,21 @@ fakeddisorder endhost</string>
     <string name="profile_lookup_invalid_target">Укажите корректное имя хоста или IP-адрес и порт от 1 до 65535.</string>
     <string name="profile_lookup_invalid_config">В текущей конфигурации профиля есть ошибка.</string>
     <string name="profile_lookup_unavailable">Проверка профиля недоступна.</string>
+    <string name="config_relay_server_pin_helper">SHA-256 сертификата сервера в hex.</string>
+    <string name="config_relay_hysteria_hop_ports">Смена портов (необязательно)</string>
+    <string name="config_relay_hysteria_hop_interval">Интервал смены, секунды</string>
+    <string name="config_relay_hysteria_hop_interval_helper">Не меньше 5. 30-60 задаёт случайный интервал.</string>
+    <string name="config_relay_hysteria_realm">Realm</string>
+    <string name="config_relay_fingerprint_app_default">Как в приложении</string>
+    <string name="config_relay_xhttp_max_connections">Максимум соединений</string>
+    <string name="config_relay_masque_tcp_protocol">Протокол TCP</string>
+    <string name="config_relay_snell_psk">Общий ключ (PSK)</string>
+    <string name="config_relay_snell_user_key">Ключ пользователя (необязательно)</string>
+    <string name="strategy_pack_option_refresh_policy">Обновления</string>
+    <string name="strategy_pack_option_channel">Канал</string>
+    <string name="strategy_pack_option_channel_stable">Стабильный</string>
+    <string name="strategy_pack_option_channel_beta">Бета</string>
+    <string name="strategy_pack_option_pack">Набор</string>
+    <string name="strategy_pack_option_pack_latest">Самый новый</string>
+    <string name="strategy_pack_option_pack_missing">%1$s (недоступен)</string>
 </resources>

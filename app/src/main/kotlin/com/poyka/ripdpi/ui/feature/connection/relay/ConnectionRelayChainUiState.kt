@@ -11,6 +11,7 @@ import com.poyka.ripdpi.data.RelayKindNaiveProxy
 import com.poyka.ripdpi.data.RelayKindObfs4
 import com.poyka.ripdpi.data.RelayKindShadowTlsV3
 import com.poyka.ripdpi.data.RelayKindShadowsocks
+import com.poyka.ripdpi.data.RelayKindSnell
 import com.poyka.ripdpi.data.RelayKindSnowflake
 import com.poyka.ripdpi.data.RelayKindSsh
 import com.poyka.ripdpi.data.RelayKindTor
@@ -195,6 +196,7 @@ private val RelayKindLabels: Map<String, String> =
         RelayKindTrojan to "Trojan",
         RelayKindAnyTls to "AnyTLS",
         RelayKindShadowsocks to "Shadowsocks",
+        RelayKindSnell to "Snell",
         RelayKindSnowflake to "Snowflake",
         RelayKindWebTunnel to "WebTunnel",
         RelayKindObfs4 to "obfs4",

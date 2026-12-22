@@ -1428,4 +1428,21 @@ fakeddisorder endhost</string>
     <string name="profile_lookup_invalid_target">请输入有效的主机名或 IP 地址，以及 1 至 65535 范围内的端口。</string>
     <string name="profile_lookup_invalid_config">当前配置文件无效。</string>
     <string name="profile_lookup_unavailable">无法检查配置文件。</string>
+    <string name="config_relay_server_pin_helper">服务器证书的 SHA-256（十六进制）。</string>
+    <string name="config_relay_hysteria_hop_ports">端口跳跃（可选）</string>
+    <string name="config_relay_hysteria_hop_interval">跳跃间隔（秒）</string>
+    <string name="config_relay_hysteria_hop_interval_helper">至少为 5。填写 30-60 可使用随机间隔。</string>
+    <string name="config_relay_hysteria_realm">Realm</string>
+    <string name="config_relay_fingerprint_app_default">与应用相同</string>
+    <string name="config_relay_xhttp_max_connections">最大连接数</string>
+    <string name="config_relay_masque_tcp_protocol">TCP 协议</string>
+    <string name="config_relay_snell_psk">预共享密钥</string>
+    <string name="config_relay_snell_user_key">用户密钥（可选）</string>
+    <string name="strategy_pack_option_refresh_policy">更新</string>
+    <string name="strategy_pack_option_channel">通道</string>
+    <string name="strategy_pack_option_channel_stable">稳定版</string>
+    <string name="strategy_pack_option_channel_beta">测试版</string>
+    <string name="strategy_pack_option_pack">策略包</string>
+    <string name="strategy_pack_option_pack_latest">最新</string>
+    <string name="strategy_pack_option_pack_missing">%1$s（不可用）</string>
 </resources>

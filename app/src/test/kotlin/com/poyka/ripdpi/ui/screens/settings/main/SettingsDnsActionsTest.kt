@@ -23,6 +23,8 @@ import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.testsupport.testPauseAuthority
 import com.poyka.ripdpi.ui.feature.settings.dns.OdohResolverFields
+import com.poyka.ripdpi.ui.feature.settings.toUiState
+import com.poyka.ripdpi.ui.screens.settings.dns.TestCaPem
 import com.poyka.ripdpi.ui.screens.settings.options.defaultValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,6 +37,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -187,6 +190,46 @@ class SettingsDnsActionsTest {
             advanceUntilIdle()
 
             assertEquals(listOf(Mode.VPN), serviceController.startedModes)
+        }
+
+    @Test
+    fun `private roots survive an ipv6 edit and leave with the resolver that needed them`() =
+        runTest {
+            val repository = FakeAppSettingsRepository()
+            val actions = createActions(repository, FakeServiceStateStore(), FakeServiceController())
+
+            actions.setTlsRoots(" $TestCaPem\n")
+            actions.setIpv6Enabled(true)
+            advanceUntilIdle()
+            assertEquals(TestCaPem, repository.snapshot().encryptedDnsTlsRootsPem)
+
+            actions.selectBuiltInDnsProvider(DnsProviderCloudflare)
+            advanceUntilIdle()
+            assertEquals("", repository.snapshot().encryptedDnsTlsRootsPem)
+        }
+
+    @Test
+    fun `dns can be sent back through the relay`() =
+        runTest {
+            val relayOnDnsOff =
+                com.poyka.ripdpi.data.AppSettingsSerializer.defaultValue
+                    .toBuilder()
+                    .setRelayEnabled(true)
+                    .setRelayKind("hysteria2")
+                    .setRelayDnsOverTunnelEnabled(false)
+                    .build()
+            val repository = FakeAppSettingsRepository(relayOnDnsOff)
+            assertTrue(relayOnDnsOff.toUiState().dns.bypassesRelay)
+
+            createActions(repository, FakeServiceStateStore(), FakeServiceController()).sendDnsThroughRelay()
+            advanceUntilIdle()
+
+            assertFalse(
+                repository
+                    .snapshot()
+                    .toUiState()
+                    .dns.bypassesRelay,
+            )
         }
 
     @Test

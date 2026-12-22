@@ -94,4 +94,8 @@
     <string name="dns_local_unavailable">नेटवर्क की पहचान के लिए वाई-फ़ाई से कनेक्ट करें और डिवाइस की जगह की सुविधा चालू करें।</string>
     <string name="dns_local_resolver">वाई-फ़ाई DNS · %1$s</string>
     <string name="dns_local_system">Android इस वाई-फ़ाई नेटवर्क का DNS इस्तेमाल करता है।</string>
+    <string name="dns_tls_roots_label">निजी CA प्रमाणपत्र (PEM)</string>
+    <string name="dns_tls_roots_error">एक या अधिक PEM प्रमाणपत्र पेस्ट करें, निजी कुंजी के बिना।</string>
+    <string name="dns_relay_bypass_title">DNS रिले का उपयोग नहीं करता</string>
+    <string name="dns_relay_bypass_body">रिले सर्वर से DNS भेजने के लिए टैप करें।</string>
 </resources>

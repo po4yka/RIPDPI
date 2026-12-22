@@ -368,4 +368,6 @@
     <string name="settings_advanced_group_title">Routing, Bypass und erweiterte Einstellungen</string>
     <string name="settings_system_screen_unavailable">Android konnte diese Einstellungsseite nicht öffnen.</string>
     <string name="settings_start_on_boot_vendor_settings">Geräte-Autostart für RIPDPI verwalten</string>
+    <string name="settings_udp_associate_title">UDP über SOCKS5</string>
+    <string name="settings_udp_associate_body">Wenn aus, akzeptiert der Proxy nur TCP.</string>
 </resources>

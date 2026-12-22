@@ -405,6 +405,6 @@ private data class ConnectionEditorDraftRecord(
 private fun ConnectionEditorSession.isRecoverable(): Boolean =
     !hydrationPending && presetId != null && baselineDraft != null && draft != null && isDirty
 
-private const val SchemaVersion = 1
+private const val SchemaVersion = 2
 private const val MaxPresetIdLength = 128
 private const val ClockSkewToleranceMillis = 5L * 60L * 1000L

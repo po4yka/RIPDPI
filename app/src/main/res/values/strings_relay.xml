@@ -462,4 +462,14 @@
     <string name="warp_registration_failed">Could not create the WARP profile. Check your connection and try again.</string>
     <string name="warp_import_failed">Could not import the profile. Select a complete, valid Zero Trust profile.</string>
     <string name="warp_profile_saved">Profile saved</string>
+    <string name="subscription_options_auto_update">Update automatically</string>
+    <string name="subscription_options_update_interval">Update interval, minutes</string>
+    <string name="subscription_options_user_agent">User-Agent</string>
+    <string name="subscription_options_check_url">Server check URL</string>
+    <string name="subscription_options_check_interval">Check interval, seconds</string>
+    <string name="subscription_options_check_tolerance">Switch tolerance, ms</string>
+    <string name="subscription_options_use_declared_check">Use the subscription’s check</string>
+    <string name="mieru_field_handshake">Handshake</string>
+    <string name="mieru_field_traffic_pattern">Traffic pattern</string>
+    <string name="subscription_options_save_failed">Could not save. Try again.</string>
 </resources>

@@ -28,6 +28,9 @@ internal enum class AdvancedOptionSetting {
     QuicFakeProfile,
     AppRoutingPolicyMode,
     DhtMitigationMode,
+    StrategyPackRefreshPolicy,
+    StrategyPackChannel,
+    StrategyPackPin,
 }
 
 internal enum class ActivationWindowDimension {

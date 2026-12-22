@@ -93,4 +93,8 @@
     <string name="dns_local_unavailable">به وای‌فای وصل شوید و مکان‌یابی دستگاه را روشن کنید تا شبکه شناسایی شود.</string>
     <string name="dns_local_resolver">DNS وای‌فای · %1$s</string>
     <string name="dns_local_system">Android از DNS این شبکهٔ وای‌فای استفاده می‌کند.</string>
+    <string name="dns_tls_roots_label">گواهی CA خصوصی (PEM)</string>
+    <string name="dns_tls_roots_error">یک یا چند گواهی PEM را بدون کلید خصوصی جای‌گذاری کنید.</string>
+    <string name="dns_relay_bypass_title">DNS از رله عبور نمی‌کند</string>
+    <string name="dns_relay_bypass_body">برای ارسال DNS از طریق سرور رله ضربه بزنید.</string>
 </resources>

@@ -554,6 +554,22 @@ class DnsSettingsScreenTest {
     }
 
     @Test
+    fun `Back asks while the private certificate field has unsaved text`() {
+        var exits = 0
+        setCustomDotContent(host = "dns.example", tlsServerName = "dns.example", onBack = { exits++ })
+        val back = RuntimeEnvironment.getApplication().getString(R.string.navigation_back)
+
+        composeRule.onNodeWithTag(RipDpiTestTags.DnsTlsRoots).performTextReplacement(TestCaPem)
+        composeRule.onNodeWithContentDescription(back).performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.runOnIdle { assertEquals(0, exits) }
+        composeRule.onNodeWithTag(RipDpiTestTags.UnsavedChangesKeepEditing).performClick()
+
+        composeRule.onNodeWithTag(RipDpiTestTags.DnsTlsRoots).performTextReplacement("")
+        composeRule.onNodeWithContentDescription(back).performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.runOnIdle { assertEquals(1, exits) }
+    }
+
+    @Test
     fun `a custom draft survives a look at another DNS mode`() {
         setCustomDotContent(host = "dns.example", tlsServerName = "dns.example")
         composeRule.onNodeWithTag(RipDpiTestTags.DnsCustomHost).performTextReplacement("other.example")

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.LogTags
+import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.profile.PauseMutationPreparationSource
 import com.poyka.ripdpi.data.runtime.state.AppliedRuntimeConfigurationSource
@@ -15,17 +16,23 @@ import com.poyka.ripdpi.data.store.awg.SavedAwgProfile
 import com.poyka.ripdpi.data.subscription.ImportRejection
 import com.poyka.ripdpi.subscription.SubscriptionExpiryClock
 import com.poyka.ripdpi.subscription.SubscriptionExpirySummaryUiState
+import com.poyka.ripdpi.subscription.SubscriptionOptions
+import com.poyka.ripdpi.subscription.SubscriptionOptionsStore
 import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshCoordinator
 import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshResult
 import com.poyka.ripdpi.subscription.refresh.subscriptionHost
 import com.poyka.ripdpi.subscription.subscriptionDetailUiState
 import com.poyka.ripdpi.subscription.subscriptionExpiryUiState
+import com.poyka.ripdpi.subscription.subscriptionOptions
 import com.poyka.ripdpi.ui.feature.connection.xray.awgProfileId
 import com.poyka.ripdpi.ui.feature.connection.xray.runningSelections
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.ImmutableSet
+import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,6 +59,8 @@ data class SubscriptionStatusUiState(
     val inUseGroupIds: ImmutableSet<String> = persistentSetOf(),
     /** Groups named after their subscription host or link, which the delete dialog does not repeat. */
     val addressNamedGroupIds: ImmutableSet<String> = persistentSetOf(),
+    val options: ImmutableMap<String, SubscriptionOptions> = persistentMapOf(),
+    val optionsFailedGroupId: String? = null,
 )
 
 @HiltViewModel
@@ -61,6 +70,7 @@ class SubscriptionStatusViewModel internal constructor(
     private val profileMutations: PauseMutationPreparationSource,
     private val awgRepository: AwgProfileRepository,
     private val applied: AppliedRuntimeConfigurationSource,
+    private val options: SubscriptionOptionsActions,
     private val refreshGroup: suspend (String) -> SubscriptionRefreshResult,
 ) : ViewModel() {
     @Inject
@@ -71,14 +81,27 @@ class SubscriptionStatusViewModel internal constructor(
         profileMutations: PauseMutationPreparationSource,
         awgRepository: AwgProfileRepository,
         applied: AppliedRuntimeConfigurationSource,
-    ) : this(repository, expiryClock, profileMutations, awgRepository, applied, { groupId ->
-        refreshCoordinator.refresh(groupId)
-    })
+        optionsStore: SubscriptionOptionsStore,
+    ) : this(
+        repository,
+        expiryClock,
+        profileMutations,
+        awgRepository,
+        applied,
+        SubscriptionOptionsActions(
+            optionsStore::optionsOf,
+            optionsStore::save,
+            optionsStore::useDeclaredCheck,
+            optionsStore::forget,
+        ),
+        { groupId -> refreshCoordinator.refresh(groupId) },
+    )
 
     private val secretsRevealed = MutableStateFlow(false)
     private val refreshingGroupId = MutableStateFlow<String?>(null)
     private val refreshFailedGroupId = MutableStateFlow<String?>(null)
     private val deleteFailedGroupId = MutableStateFlow<String?>(null)
+    private val optionsFailedGroupId = MutableStateFlow<String?>(null)
     private val deletingGroupIds = MutableStateFlow<Set<String>>(emptySet())
 
     // shortcut: the cause lives only in this screen's memory, persist it with the subscription if it must survive.
@@ -125,11 +148,14 @@ class SubscriptionStatusViewModel internal constructor(
                                 true
                         }.map { it.id }
                         .toImmutableSet(),
+                options = groups.associate { it.id to options.of(it) }.toImmutableMap(),
             )
         }.combine(combine(deleteFailedGroupId, deletingGroupIds, ::Pair)) { state, (failed, deleting) ->
             state.copy(deleteFailedGroupId = failed, deletingGroupIds = deleting.toImmutableSet())
         }.combine(combine(applied.applications, awgRepository.observeProfiles(), ::inUseGroups)) { state, inUse ->
             state.copy(inUseGroupIds = inUse.toImmutableSet())
+        }.combine(optionsFailedGroupId) { state, failed ->
+            state.copy(optionsFailedGroupId = failed)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -165,6 +191,34 @@ class SubscriptionStatusViewModel internal constructor(
         job.invokeOnCompletion { refreshingGroupId.compareAndSet(groupId, null) }
     }
 
+    fun saveOptions(
+        groupId: String,
+        value: SubscriptionOptions,
+    ) {
+        changeOptions(groupId) { options.save(groupId, value) }
+    }
+
+    fun useDeclaredCheck(groupId: String) {
+        changeOptions(groupId) { options.useDeclaredCheck(groupId) }
+    }
+
+    private fun changeOptions(
+        groupId: String,
+        change: suspend () -> Unit,
+    ) {
+        optionsFailedGroupId.value = null
+        viewModelScope.launch {
+            try {
+                change()
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (expectedFailure: Exception) {
+                Logger.w(tag = LogTags.UI) { "Subscription options save failed: ${expectedFailure::class.simpleName}" }
+                optionsFailedGroupId.value = groupId
+            }
+        }
+    }
+
     /**
      * Deletes the group and the AmneziaWG profiles it imported. A repeat call while it runs, or a group the running
      * session uses, is ignored. The AmneziaWG profiles go first, so a failure leaves the group for a retry.
@@ -181,6 +235,7 @@ class SubscriptionStatusViewModel internal constructor(
                     awgRepository.deleteSubscriptionProfiles(groupId)
                     // Saved edit: the group is not in use, so the delete must not stop the runtime or cancel a pause.
                     repository.delete(profileMutations.captureMutation(ProfileMutationOrigin.SavedEdit), groupId)
+                    options.forget(groupId)
                 } catch (cancellation: CancellationException) {
                     throw cancellation
                 } catch (expectedFailure: Exception) {
@@ -196,6 +251,13 @@ class SubscriptionStatusViewModel internal constructor(
         super.onCleared()
     }
 }
+
+internal class SubscriptionOptionsActions(
+    val of: (ProxyGroup) -> SubscriptionOptions = { it.subscriptionOptions() },
+    val save: suspend (String, SubscriptionOptions) -> Unit = { _, _ -> },
+    val useDeclaredCheck: suspend (String) -> Unit = {},
+    val forget: (String) -> Unit = {},
+)
 
 private fun inUseGroups(
     applications: Map<Mode, RuntimeConfigurationApplication>,

@@ -455,4 +455,14 @@
     <string name="warp_registration_failed">WARP प्रोफ़ाइल नहीं बनाई जा सकी। कनेक्शन जाँचें और फिर से प्रयास करें।</string>
     <string name="warp_import_failed">प्रोफ़ाइल आयात नहीं की जा सकी। एक पूर्ण और मान्य Zero Trust प्रोफ़ाइल चुनें।</string>
     <string name="warp_profile_saved">प्रोफ़ाइल सहेजी गई</string>
+    <string name="subscription_options_auto_update">अपने आप अपडेट करें</string>
+    <string name="subscription_options_update_interval">अपडेट अंतराल, मिनट</string>
+    <string name="subscription_options_user_agent">User-Agent</string>
+    <string name="subscription_options_check_url">सर्वर जाँच URL</string>
+    <string name="subscription_options_check_interval">जाँच अंतराल, सेकंड</string>
+    <string name="subscription_options_check_tolerance">स्विच सहनशीलता, मि.से.</string>
+    <string name="subscription_options_use_declared_check">सदस्यता की जाँच का उपयोग करें</string>
+    <string name="mieru_field_handshake">हैंडशेक</string>
+    <string name="mieru_field_traffic_pattern">ट्रैफ़िक पैटर्न</string>
+    <string name="subscription_options_save_failed">सहेजा नहीं जा सका। फिर से कोशिश करें।</string>
 </resources>

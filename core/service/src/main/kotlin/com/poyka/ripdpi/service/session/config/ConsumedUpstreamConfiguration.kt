@@ -50,6 +50,7 @@ internal class ConsumedUpstreamConfiguration private constructor(
                         scannerEnabled = false,
                         scannerParallelism = 0,
                         scannerMaxRttMs = 0,
+                        localSocksAuth = null,
                     ),
                 ),
                 com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection(
