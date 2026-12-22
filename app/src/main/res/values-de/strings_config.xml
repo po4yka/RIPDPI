@@ -631,6 +631,8 @@ Quelle: %2$s</string>
     <string name="config_chain_move_up">Block nach oben verschieben</string>
     <string name="config_chain_move_down">Block nach unten verschieben</string>
     <string name="config_chain_remove_block">Block entfernen</string>
+    <string name="config_chain_step_removed">Block entfernt</string>
+    <string name="config_removal_undo">Rückgängig</string>
     <string name="config_error_invalid_chain">Geben Sie eine gültige Bypass-Strategie-DSL ein.</string>
     <string name="config_error_out_of_range">Wert liegt außerhalb des zulässigen Bereichs.</string>
     <string name="config_listen_address_summary">Wo der lokale Proxy-Listener bindet</string>
@@ -862,6 +864,7 @@ Quelle: %2$s</string>
     <string name="config_relay_chain_hop_empty_profiles">Speichern Sie zuerst Server und wählen Sie sie dann als Ketten-Hops aus.</string>
     <string name="config_relay_chain_hop_add">Hop hinzufügen</string>
     <string name="config_relay_chain_hop_remove">Hop entfernen</string>
+    <string name="config_relay_chain_hop_removed">Hop entfernt</string>
     <string name="config_relay_chain_hop_move_up">Hop nach oben</string>
     <string name="config_relay_chain_hop_move_down">Hop nach unten</string>
     <string name="config_relay_chain_cumulative_caveat_title">Jeder Hop erhöht die Latenz</string>

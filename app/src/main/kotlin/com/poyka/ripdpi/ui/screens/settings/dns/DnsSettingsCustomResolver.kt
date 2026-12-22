@@ -26,6 +26,7 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.feature.connection.relay.RelayHostField
 import com.poyka.ripdpi.ui.feature.connection.relay.RelayPortField
+import com.poyka.ripdpi.ui.feature.connection.relay.RelayPortRange
 import com.poyka.ripdpi.ui.feature.connection.relay.RelayUrlField
 import com.poyka.ripdpi.ui.feature.connection.relay.RelayValueField
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
@@ -39,6 +40,7 @@ import java.net.URI
 @Suppress("LongParameterList", "LongMethod", "CyclomaticComplexMethod")
 internal fun CustomEncryptedDnsSection(
     uiState: SettingsUiState,
+    odohInput: OdohInputState,
     protocolChanged: Boolean = false,
     dohUrl: String,
     onDohUrlChange: (String) -> Unit,
@@ -74,6 +76,7 @@ internal fun CustomEncryptedDnsSection(
     when (uiState.dns.encryptedDnsProtocol) {
         EncryptedDnsProtocolOdoh -> {
             OdohDnsEditor(
+                input = odohInput,
                 current = uiState.dns.odoh,
                 protocolChanged = protocolChanged,
                 currentBootstrapIps = uiState.dns.encryptedDnsBootstrapIps,
@@ -160,11 +163,13 @@ internal fun CustomEncryptedDnsSection(
                     style = type.caption,
                     color = colors.mutedForeground,
                 )
-            } else if (!(customDotValid && customDotDirty)) {
-                Text(
-                    text = stringResource(R.string.dns_custom_save_requirements_hint),
-                    style = type.caption,
-                    color = colors.mutedForeground,
+            } else {
+                DnsSaveRequirements(
+                    invalidEndpointFields(dotHost, portInput) +
+                        listOfNotNull(
+                            R.string.dns_custom_bootstrap_label.takeUnless { bootstrapIpsValid },
+                            R.string.dns_custom_tls_server_name_label.takeIf { tlsServerNameInput.isBlank() },
+                        ),
                 )
             }
         }
@@ -249,13 +254,14 @@ internal fun CustomEncryptedDnsSection(
                         .fillMaxWidth()
                         .ripDpiTestTag(RipDpiTestTags.DnsCustomSave),
             )
-            if (!(customDnsCryptValid && customDnsCryptDirty)) {
-                Text(
-                    text = stringResource(R.string.dns_custom_save_requirements_hint),
-                    style = type.caption,
-                    color = colors.mutedForeground,
-                )
-            }
+            DnsSaveRequirements(
+                invalidEndpointFields(dnscryptHost, portInput) +
+                    listOfNotNull(
+                        R.string.dns_custom_bootstrap_label.takeUnless { bootstrapIpsValid },
+                        R.string.dns_custom_dnscrypt_provider_label.takeIf { dnscryptProviderInput.isBlank() },
+                        R.string.dns_custom_dnscrypt_public_key_label.takeUnless { dnscryptPublicKeyValid },
+                    ),
+            )
         }
 
         else -> {
@@ -324,16 +330,36 @@ internal fun CustomEncryptedDnsSection(
                         .fillMaxWidth()
                         .ripDpiTestTag(RipDpiTestTags.DnsCustomSave),
             )
-            if (!(customDohValid && customDohDirty)) {
-                Text(
-                    text = stringResource(R.string.dns_custom_save_requirements_hint),
-                    style = type.caption,
-                    color = colors.mutedForeground,
-                )
-            }
+            DnsSaveRequirements(
+                listOfNotNull(
+                    R.string.dns_custom_doh_url_label.takeUnless { isValidHttpsUrl(dohUrl.trim()) },
+                    R.string.dns_custom_bootstrap_label.takeUnless { bootstrapIpsValid },
+                ),
+            )
         }
     }
 }
+
+@Composable
+internal fun DnsSaveRequirements(labels: List<Int>) {
+    if (labels.isEmpty()) return
+    val names = labels.map { stringResource(it) }
+    Text(
+        text = stringResource(R.string.dns_custom_save_requirements_hint, names.joinToString()),
+        style = RipDpiThemeTokens.type.caption,
+        color = RipDpiThemeTokens.colors.mutedForeground,
+        modifier = Modifier.ripDpiTestTag(RipDpiTestTags.DnsSaveRequirements),
+    )
+}
+
+private fun invalidEndpointFields(
+    host: String,
+    portInput: String,
+): List<Int> =
+    listOfNotNull(
+        R.string.dns_custom_host_label.takeIf { host.isBlank() },
+        R.string.dns_custom_port_label.takeUnless { portInput.toIntOrNull() in RelayPortRange },
+    )
 
 @Composable
 internal fun CommonEndpointFields(

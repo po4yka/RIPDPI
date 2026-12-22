@@ -78,6 +78,11 @@ data class SshProfileEditorState(
         return raw.isNotEmpty() && field.validate(raw) == null
     }
 
+    fun differsFrom(loaded: SshProfileEditorState): Boolean = comparable() != loaded.comparable()
+
+    private fun comparable(): SshProfileEditorState =
+        relockSecrets().copy(rawTextByField = rawTextByField.filterValues(String::isNotEmpty))
+
     /** Applies a user edit of [field] to [raw], tracking the keystrokes regardless of validity. */
     fun updateField(
         field: SshEditorField,

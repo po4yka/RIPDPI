@@ -84,6 +84,15 @@ The DNS settings screen MUST prevent saving an invalid, stale, or incomplete ODo
 - **WHEN** DoQ is saved and Proxy mode runs
 - **THEN** RIPDPI can resolve hostnames handled by its local proxy through DoQ, while Android device DNS remains unchanged
 
+### Requirement: REQ-DNS-SAVE-HINT — Name the fields that block Save
+
+While a DNS resolver form has missing or invalid fields, it MUST name those fields next to the disabled Save action. It MUST NOT show the hint when only a change is missing.
+
+#### Scenario: Port out of range
+
+- **WHEN** every field of a custom resolver is valid except its port
+- **THEN** Save is disabled and the hint names only the port
+
 ### Requirement: REQ-DNS-PRIVATE-ROOTS — Private certificate authority for a custom resolver
 
 The DNS settings screen MUST offer a PEM certificate field for a saved custom DoH, DoT, or ODoH resolver in VPN mode, and MUST show it whenever a value is saved. It MUST accept only complete certificates. A change to a built-in resolver, plain DNS, DNSCrypt, or DoQ MUST remove the value.

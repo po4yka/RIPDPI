@@ -1,11 +1,10 @@
 package com.poyka.ripdpi.ui.screens.settings.dns
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.DnsModePlainUdp
 import com.poyka.ripdpi.data.dns.DnsProviderCustom
@@ -39,7 +38,30 @@ internal data class DnsSettingsInputState(
     val onDnscryptProviderInputChange: (String) -> Unit,
     val dnscryptPublicKeyInput: String,
     val onDnscryptPublicKeyInputChange: (String) -> Unit,
+    val odoh: OdohInputState,
+    val dirty: Boolean,
 )
+
+internal class DnsInputField(
+    private val saved: String,
+    private val state: MutableState<String>,
+) {
+    val value: String get() = state.value
+    val changed: Boolean get() = value.trim() != saved.trim()
+
+    fun update(value: String) {
+        state.value = value
+    }
+}
+
+@Composable
+internal fun rememberDnsInputField(
+    dns: DnsUiState,
+    saved: String,
+): DnsInputField {
+    val state = rememberSaveable(saved, dns.encryptedDnsProtocol) { mutableStateOf(saved) }
+    return DnsInputField(saved, state)
+}
 
 internal data class DnsSettingsValidation(
     val trimmedPlainDns: String,
@@ -70,72 +92,44 @@ internal fun rememberDnsSettingsInputState(dns: DnsUiState): DnsSettingsInputSta
     val isTlsResolver =
         dns.encryptedDnsProtocol == EncryptedDnsProtocolDot ||
             dns.encryptedDnsProtocol == EncryptedDnsProtocolDoq
-    var plainDnsInput by rememberSaveable(dns.dnsIp, dns.dnsMode) {
-        mutableStateOf(if (dns.dnsMode == DnsModePlainUdp) dns.dnsIp else "")
-    }
-    var customDohUrl by rememberSaveable(dns.encryptedDnsDohUrl, dns.encryptedDnsProtocol) {
-        mutableStateOf(if (dns.encryptedDnsProtocol == EncryptedDnsProtocolDoh) dns.encryptedDnsDohUrl else "")
-    }
-    var customDotHost by rememberSaveable(dns.encryptedDnsHost, dns.encryptedDnsProtocol) {
-        mutableStateOf(if (isTlsResolver) dns.encryptedDnsHost else "")
-    }
-    var customDnsCryptHost by rememberSaveable(dns.encryptedDnsHost, dns.encryptedDnsProtocol) {
-        mutableStateOf(if (dns.encryptedDnsProtocol == EncryptedDnsProtocolDnsCrypt) dns.encryptedDnsHost else "")
-    }
-    var portInput by rememberSaveable(dns.encryptedDnsPort, dns.encryptedDnsProtocol) {
-        mutableStateOf(encryptedPortInput(dns))
-    }
-    var tlsServerNameInput by rememberSaveable(dns.encryptedDnsTlsServerName, dns.encryptedDnsProtocol) {
-        mutableStateOf(if (isTlsResolver) dns.encryptedDnsTlsServerName else "")
-    }
-    var bootstrapInput by rememberSaveable(dns.encryptedDnsBootstrapIps, dns.encryptedDnsProtocol) {
-        mutableStateOf(
-            if (dns.dnsMode == DnsModeEncrypted) dns.encryptedDnsBootstrapIps.joinToString(separator = ", ") else "",
-        )
-    }
-    var dnscryptProviderInput by rememberSaveable(
-        dns.encryptedDnsDnscryptProviderName,
-        dns.encryptedDnsProtocol,
-    ) {
-        mutableStateOf(
-            if (dns.encryptedDnsProtocol == EncryptedDnsProtocolDnsCrypt) {
-                dns.encryptedDnsDnscryptProviderName
-            } else {
-                ""
-            },
-        )
-    }
-    var dnscryptPublicKeyInput by rememberSaveable(
-        dns.encryptedDnsDnscryptPublicKey,
-        dns.encryptedDnsProtocol,
-    ) {
-        mutableStateOf(
-            if (dns.encryptedDnsProtocol == EncryptedDnsProtocolDnsCrypt) {
-                dns.encryptedDnsDnscryptPublicKey
-            } else {
-                ""
-            },
-        )
-    }
+    val isDnsCrypt = dns.encryptedDnsProtocol == EncryptedDnsProtocolDnsCrypt
+    val isDoh = dns.encryptedDnsProtocol == EncryptedDnsProtocolDoh
+    val savedBootstrap = dns.encryptedDnsBootstrapIps.joinToString(separator = ", ")
+    val plainDns = rememberDnsInputField(dns, if (dns.dnsMode == DnsModePlainUdp) dns.dnsIp else "")
+    val dohUrl = rememberDnsInputField(dns, if (isDoh) dns.encryptedDnsDohUrl else "")
+    val dotHost = rememberDnsInputField(dns, if (isTlsResolver) dns.encryptedDnsHost else "")
+    val dnscryptHost = rememberDnsInputField(dns, if (isDnsCrypt) dns.encryptedDnsHost else "")
+    val port = rememberDnsInputField(dns, encryptedPortInput(dns))
+    val tlsServerName = rememberDnsInputField(dns, if (isTlsResolver) dns.encryptedDnsTlsServerName else "")
+    val bootstrap = rememberDnsInputField(dns, savedBootstrap)
+    val dnscryptProvider = rememberDnsInputField(dns, if (isDnsCrypt) dns.encryptedDnsDnscryptProviderName else "")
+    val dnscryptPublicKey = rememberDnsInputField(dns, if (isDnsCrypt) dns.encryptedDnsDnscryptPublicKey else "")
+    val odoh = rememberOdohInputState(dns)
+    val fields =
+        listOf(plainDns, dohUrl, dotHost, dnscryptHost, port, tlsServerName, dnscryptProvider, dnscryptPublicKey)
     return DnsSettingsInputState(
-        plainDnsInput = plainDnsInput,
-        onPlainDnsInputChange = { plainDnsInput = it },
-        customDohUrl = customDohUrl,
-        onCustomDohUrlChange = { customDohUrl = it },
-        customDotHost = customDotHost,
-        onCustomDotHostChange = { customDotHost = it },
-        customDnsCryptHost = customDnsCryptHost,
-        onCustomDnsCryptHostChange = { customDnsCryptHost = it },
-        portInput = portInput,
-        onPortInputChange = { portInput = it },
-        tlsServerNameInput = tlsServerNameInput,
-        onTlsServerNameInputChange = { tlsServerNameInput = it },
-        bootstrapInput = bootstrapInput,
-        onBootstrapInputChange = { bootstrapInput = it },
-        dnscryptProviderInput = dnscryptProviderInput,
-        onDnscryptProviderInputChange = { dnscryptProviderInput = it },
-        dnscryptPublicKeyInput = dnscryptPublicKeyInput,
-        onDnscryptPublicKeyInputChange = { dnscryptPublicKeyInput = it },
+        plainDnsInput = plainDns.value,
+        onPlainDnsInputChange = plainDns::update,
+        customDohUrl = dohUrl.value,
+        onCustomDohUrlChange = dohUrl::update,
+        customDotHost = dotHost.value,
+        onCustomDotHostChange = dotHost::update,
+        customDnsCryptHost = dnscryptHost.value,
+        onCustomDnsCryptHostChange = dnscryptHost::update,
+        portInput = port.value,
+        onPortInputChange = port::update,
+        tlsServerNameInput = tlsServerName.value,
+        onTlsServerNameInputChange = tlsServerName::update,
+        bootstrapInput = bootstrap.value,
+        onBootstrapInputChange = bootstrap::update,
+        dnscryptProviderInput = dnscryptProvider.value,
+        onDnscryptProviderInputChange = dnscryptProvider::update,
+        dnscryptPublicKeyInput = dnscryptPublicKey.value,
+        onDnscryptPublicKeyInputChange = dnscryptPublicKey::update,
+        odoh = odoh,
+        dirty =
+            fields.any(DnsInputField::changed) || odoh.changed ||
+                parseBootstrapIps(bootstrap.value) != parseBootstrapIps(savedBootstrap),
     )
 }
 

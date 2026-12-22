@@ -35,7 +35,11 @@ data class MieruProfileUiState(
     val editing: Boolean = false,
     @StringRes val errorMessage: Int? = null,
     val notFound: Boolean = false,
-)
+    val loadedEditor: MieruProfileEditorState = editor,
+) {
+    val dirty: Boolean
+        get() = editor.differsFrom(loadedEditor)
+}
 
 /**
  * Backing [ViewModel] for the Mieru profile editor screen.
@@ -80,8 +84,9 @@ class MieruProfileViewModel
                         _uiState.update { it.copy(loading = false, notFound = notFound, errorMessage = error) }
                     } ?: return@launch
                 editingDraft = draft
+                val editor = MieruProfileEditorState.fromDraft(draft)
                 _uiState.update {
-                    it.copy(editor = MieruProfileEditorState.fromDraft(draft), loading = false, editing = true)
+                    it.copy(editor = editor, loadedEditor = editor, loading = false, editing = true)
                 }
             }
         }

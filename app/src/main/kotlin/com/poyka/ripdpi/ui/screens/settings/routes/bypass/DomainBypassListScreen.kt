@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,6 +43,8 @@ import com.poyka.ripdpi.ui.components.scaffold.RipDpiSettingsScaffold
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.screens.settings.strategy.boundedUtf8
+import com.poyka.ripdpi.ui.screens.status.sections.ShowSavedChangesAtTop
+import com.poyka.ripdpi.ui.screens.status.sections.savedChangesItem
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
@@ -66,6 +69,7 @@ fun DomainBypassListRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DomainBypassListViewModel = hiltViewModel(),
+    savedChanges: (@Composable () -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -134,6 +138,7 @@ fun DomainBypassListRoute(
             }
         },
         modifier = modifier,
+        savedChanges = savedChanges,
     )
 }
 
@@ -158,7 +163,10 @@ internal fun DomainBypassListScreen(
     onCopyToClipboard: () -> Unit,
     onMoveToRuleEditor: () -> Unit,
     modifier: Modifier = Modifier,
+    savedChanges: (@Composable () -> Unit)? = null,
 ) {
+    val listState = rememberLazyListState()
+    ShowSavedChangesAtTop(savedChanges, listState)
     RipDpiSettingsScaffold(
         modifier =
             modifier
@@ -167,7 +175,9 @@ internal fun DomainBypassListScreen(
         title = stringResource(R.string.title_domain_bypass_list),
         navigationIcon = RipDpiIcons.Back,
         onNavigationClick = onBack,
+        listState = listState,
     ) {
+        savedChangesItem(savedChanges)
         item(key = "domain_bypass_intro") {
             RipDpiPanelHeader(
                 title = stringResource(R.string.domain_bypass_intro_title),

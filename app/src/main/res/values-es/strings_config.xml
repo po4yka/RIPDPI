@@ -631,6 +631,8 @@ Origen: %2$s</string>
     <string name="config_chain_move_up">Subir bloque</string>
     <string name="config_chain_move_down">Bajar bloque</string>
     <string name="config_chain_remove_block">Eliminar bloque</string>
+    <string name="config_chain_step_removed">Bloque eliminado</string>
+    <string name="config_removal_undo">Deshacer</string>
     <string name="config_error_invalid_chain">Introduce una cadena DSL de estrategia válida.</string>
     <string name="config_error_out_of_range">El valor está fuera del rango permitido.</string>
     <string name="config_listen_address_summary">Dónde se vincula el receptor proxy local</string>
@@ -862,6 +864,7 @@ Origen: %2$s</string>
     <string name="config_relay_chain_hop_empty_profiles">Guarda primero los servidores de relé y luego elígelos como saltos de la cadena.</string>
     <string name="config_relay_chain_hop_add">Añadir salto</string>
     <string name="config_relay_chain_hop_remove">Quitar salto</string>
+    <string name="config_relay_chain_hop_removed">Salto quitado</string>
     <string name="config_relay_chain_hop_move_up">Subir salto</string>
     <string name="config_relay_chain_hop_move_down">Bajar salto</string>
     <string name="config_relay_chain_cumulative_caveat_title">Cada salto añade latencia</string>

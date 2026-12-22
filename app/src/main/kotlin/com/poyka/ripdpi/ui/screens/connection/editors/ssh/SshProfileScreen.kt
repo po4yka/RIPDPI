@@ -133,6 +133,7 @@ internal fun SshProfileScreen(
             RelayEditorStatus(
                 complete = editor.isComplete,
                 saving = uiState.saving,
+                dirty = uiState.dirty,
                 loading = uiState.loading,
                 notFound = uiState.notFound,
                 errorMessage = uiState.errorMessage,
@@ -224,7 +225,14 @@ private fun HostKeySection(
             checked = editor.strictHostKey,
             onCheckedChange = onStrictHostKeyChanged,
             label = stringResource(R.string.ssh_field_strict_host_key),
-            helperText = stringResource(R.string.ssh_field_strict_host_key_body),
+            helperText =
+                stringResource(
+                    if (editor.strictHostKey) {
+                        R.string.ssh_field_strict_host_key_body
+                    } else {
+                        R.string.ssh_field_strict_host_key_off_body
+                    },
+                ),
             modifier = Modifier.fillMaxWidth(),
         )
     }

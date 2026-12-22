@@ -11,6 +11,7 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.buttons.RipDpiTopBarAction
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.chrome.RipDpiPanelHeader
+import com.poyka.ripdpi.ui.components.feedback.unsavedChangesBack
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
@@ -34,6 +35,7 @@ import com.poyka.ripdpi.ui.theme.RipDpiIcons
 internal data class RelayEditorStatus(
     val complete: Boolean,
     val saving: Boolean,
+    val dirty: Boolean,
     val loading: Boolean = false,
     val notFound: Boolean = false,
     @StringRes val errorMessage: Int? = null,
@@ -68,7 +70,7 @@ internal fun RelayEditorScaffold(
         scrollState = scrollState,
         title = title,
         navigationIcon = RipDpiIcons.Back,
-        onNavigationClick = onBack,
+        onNavigationClick = unsavedChangesBack(status.dirty, onBack),
         navigationContentDescription = stringResource(R.string.navigation_back),
         actions = {
             RipDpiTopBarAction(

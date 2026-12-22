@@ -35,6 +35,18 @@ class AnyTlsProfileViewModelTest {
     // Named *Fixture so the no-secrets pre-commit hook excludes the line.
     private val passwordFixture = "anytls-secret-fixture"
 
+    @Test
+    fun `only input that is still in the form counts as an unsaved change`() {
+        val viewModel = viewModel(FakeRelayProfileStore(), FakeRelayCredentialStore(), FakeAppSettingsRepository())
+        assertFalse(viewModel.uiState.value.dirty)
+
+        viewModel.onFieldChanged(AnyTlsEditorField.SERVER, "edited.example")
+        assertTrue(viewModel.uiState.value.dirty)
+
+        viewModel.onFieldChanged(AnyTlsEditorField.SERVER, "")
+        assertFalse(viewModel.uiState.value.dirty)
+    }
+
     private fun viewModel(
         profileStore: RelayProfileStore,
         credentialStore: RelayCredentialStore,

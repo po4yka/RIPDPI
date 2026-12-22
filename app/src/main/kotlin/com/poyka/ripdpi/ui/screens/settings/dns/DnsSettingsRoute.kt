@@ -15,6 +15,7 @@ import com.poyka.ripdpi.ui.screens.settings.main.SettingsViewModel
 fun DnsSettingsRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    savedChanges: (@Composable () -> Unit)? = null,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -24,6 +25,7 @@ fun DnsSettingsRoute(
         uiState = uiState,
         onBack = onBack,
         noticeBanner = { scroll ->
+            savedChanges?.invoke()
             ScrollToNewNotice(notice) { scroll.animateScrollTo(0) }
             notice?.let { SettingsNoticeBanner(it) { viewModel.acknowledgeDnsNotice(it) } }
         },

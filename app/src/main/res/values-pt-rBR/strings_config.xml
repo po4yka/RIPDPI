@@ -136,6 +136,7 @@
     <string name="config_relay_chain_hop_empty_profiles">Salve servidores de retransmissão primeiro e depois escolha-os como saltos da cadeia.</string>
     <string name="config_relay_chain_hop_add">Adicionar salto</string>
     <string name="config_relay_chain_hop_remove">Remover salto</string>
+    <string name="config_relay_chain_hop_removed">Salto removido</string>
     <string name="config_relay_chain_hop_move_up">Mover salto para cima</string>
     <string name="config_relay_chain_hop_move_down">Mover salto para baixo</string>
     <string name="config_relay_chain_cumulative_caveat_title">Cada salto adiciona latência</string>
@@ -590,6 +591,8 @@
     <string name="config_chain_move_up">Mover bloco para cima</string>
     <string name="config_chain_move_down">Mover bloco para baixo</string>
     <string name="config_chain_remove_block">Remover bloco</string>
+    <string name="config_chain_step_removed">Bloco removido</string>
+    <string name="config_removal_undo">Desfazer</string>
     <string name="config_error_invalid_chain">Informe uma DSL de estratégia de desvio válida.</string>
     <string name="config_error_unsupported">Esta opção não é compatível com a build atual.</string>
     <string name="config_error_conflicts_with">Incompatível com %1$s</string>

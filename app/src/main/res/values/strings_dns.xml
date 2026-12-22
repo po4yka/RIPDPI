@@ -37,7 +37,7 @@
     <string name="dns_custom_bootstrap_label">Bootstrap IPs</string>
     <string name="dns_custom_bootstrap_helper">Enter one or more resolver IPs separated by commas or spaces.</string>
     <string name="dns_custom_bootstrap_error">Enter one or more bootstrap IP addresses. Do not use loopback or unspecified addresses.</string>
-    <string name="dns_custom_save_requirements_hint">Fill in all required fields to save</string>
+    <string name="dns_custom_save_requirements_hint">To save, check: %1$s</string>
     <string name="dns_custom_switch_hint">Save this form to replace the current built-in profile with a custom endpoint.</string>
     <string name="dns_active_detail_endpoint">Endpoint</string>
     <string name="dns_active_detail_bootstrap">Bootstrap</string>
@@ -79,6 +79,7 @@
     <string name="dns_custom_odoh_target_host_label">Target host</string>
     <string name="dns_custom_odoh_target_path_label">Target path</string>
     <string name="dns_custom_odoh_target_operator_label">Target operator ID</string>
+    <string name="dns_custom_odoh_operators_same">Use an operator different from the proxy</string>
     <string name="dns_custom_odoh_source_label">Target configuration source</string>
     <string name="dns_custom_odoh_source_custom">Custom bytes</string>
     <string name="dns_custom_odoh_source_custom_body">Paste target configuration bytes obtained from the target operator.</string>

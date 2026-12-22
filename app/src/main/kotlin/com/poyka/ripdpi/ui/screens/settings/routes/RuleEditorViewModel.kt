@@ -53,7 +53,11 @@ data class RuleEditorUiState(
     val loaded: Boolean = false,
     val saving: Boolean = false,
     val failure: RuleEditorFailure? = null,
+    val loadedRule: RuleEntity? = null,
 ) {
+    val dirty: Boolean
+        get() = loadedRule != null && toRule() != loadedRule
+
     /**
      * True when every matcher field is empty. An empty rule cannot be saved even when it has a name
      * and a chosen outbound, because it would match nothing.
@@ -70,6 +74,22 @@ data class RuleEditorUiState(
     /** Label for the currently selected outbound, resolved against [outboundTargets]. */
     val outboundLabel: String
         get() = outboundTargets.firstOrNull { it.tag == outboundTag }?.label.orEmpty()
+
+    fun toRule(): RuleEntity =
+        RuleEntity(
+            id = ruleId,
+            name = name,
+            userOrder = userOrder,
+            enabled = enabled,
+            domains = domains,
+            ipCidrs = ipCidrs,
+            ports = ports,
+            sourcePorts = sourcePorts,
+            network = network,
+            processName = processName,
+            packages = packages,
+            outboundTag = outboundTag,
+        )
 }
 
 /**
@@ -137,7 +157,7 @@ class RuleEditorViewModel
                                     installedApps = apps.toImmutableList(),
                                     loaded = true,
                                 )
-                            }
+                            }.let { it.copy(loadedRule = it.toRule()) }
                         }
                     } catch (cancellation: CancellationException) {
                         throw cancellation
@@ -185,21 +205,7 @@ class RuleEditorViewModel
                     started = true
                     var persisted = false
                     try {
-                        val rule =
-                            RuleEntity(
-                                id = snapshot.ruleId,
-                                name = snapshot.name,
-                                userOrder = snapshot.userOrder,
-                                enabled = snapshot.enabled,
-                                domains = snapshot.domains,
-                                ipCidrs = snapshot.ipCidrs,
-                                ports = snapshot.ports,
-                                sourcePorts = snapshot.sourcePorts,
-                                network = snapshot.network,
-                                processName = snapshot.processName,
-                                packages = snapshot.packages,
-                                outboundTag = snapshot.outboundTag,
-                            )
+                        val rule = snapshot.toRule()
                         if (snapshot.ruleId == 0L) {
                             ruleRepository.insert(rule)
                         } else {

@@ -35,7 +35,7 @@
     <string name="dns_custom_bootstrap_label">Bootstrap IP</string>
     <string name="dns_custom_bootstrap_helper">Введите один или несколько IP-адресов резолвера, разделённых запятыми или пробелами.</string>
     <string name="dns_custom_bootstrap_error">Введите один или несколько bootstrap IP-адресов. Не используйте петлевые или неопределённые адреса.</string>
-    <string name="dns_custom_save_requirements_hint">Заполните все обязательные поля, чтобы сохранить</string>
+    <string name="dns_custom_save_requirements_hint">Чтобы сохранить, проверьте: %1$s</string>
     <string name="dns_custom_switch_hint">Сохраните форму, чтобы заменить текущий встроенный профиль пользовательским адресом.</string>
     <string name="dns_active_detail_endpoint">Адрес</string>
     <string name="dns_active_detail_bootstrap">Bootstrap</string>
@@ -75,6 +75,7 @@
     <string name="dns_custom_odoh_target_host_label">Хост целевого сервера</string>
     <string name="dns_custom_odoh_target_path_label">Путь целевого сервера</string>
     <string name="dns_custom_odoh_target_operator_label">Идентификатор оператора цели</string>
+    <string name="dns_custom_odoh_operators_same">Укажите оператора, отличного от оператора прокси</string>
     <string name="dns_custom_odoh_source_label">Источник конфигурации цели</string>
     <string name="dns_custom_odoh_source_custom">Свои байты</string>
     <string name="dns_custom_odoh_source_custom_body">Вставьте байты конфигурации, полученные от оператора целевого сервера.</string>

@@ -429,6 +429,8 @@
     <string name="config_chain_move_up">Переместить блок вверх</string>
     <string name="config_chain_move_down">Переместить блок вниз</string>
     <string name="config_chain_remove_block">Удалить блок</string>
+    <string name="config_chain_step_removed">Блок удалён</string>
+    <string name="config_removal_undo">Отменить</string>
     <string name="config_error_invalid_chain">Введите корректный DSL стратегии обхода.</string>
     <string name="config_placeholder_split_marker">host</string>
     <string name="config_placeholder_fake_offset_marker">0</string>
@@ -809,6 +811,7 @@ fakeddisorder endhost</string>
     <string name="config_relay_chain_hop_empty_profiles">Сначала сохраните серверы, затем выберите их как узлы цепочки.</string>
     <string name="config_relay_chain_hop_add">Добавить узел</string>
     <string name="config_relay_chain_hop_remove">Удалить узел</string>
+    <string name="config_relay_chain_hop_removed">Узел удалён</string>
     <string name="config_relay_chain_hop_move_up">Переместить узел вверх</string>
     <string name="config_relay_chain_hop_move_down">Переместить узел вниз</string>
     <string name="config_relay_chain_cumulative_caveat_title">Каждый узел добавляет задержку</string>

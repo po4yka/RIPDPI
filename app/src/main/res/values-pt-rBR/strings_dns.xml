@@ -35,7 +35,7 @@
     <string name="dns_custom_bootstrap_label">IPs de bootstrap</string>
     <string name="dns_custom_bootstrap_helper">Informe um ou mais IPs do resolvedor separados por vírgulas ou espaços.</string>
     <string name="dns_custom_bootstrap_error">Informe um ou mais endereços IP de bootstrap. Não use endereços de loopback ou não especificados.</string>
-    <string name="dns_custom_save_requirements_hint">Preencha todos os campos obrigatórios para salvar</string>
+    <string name="dns_custom_save_requirements_hint">Para salvar, verifique: %1$s</string>
     <string name="dns_custom_switch_hint">Salve este formulário para substituir o perfil integrado atual por um endpoint personalizado.</string>
     <string name="dns_active_detail_endpoint">Endpoint</string>
     <string name="dns_active_detail_bootstrap">Bootstrap</string>
@@ -75,6 +75,7 @@
     <string name="dns_custom_odoh_target_host_label">Host de destino</string>
     <string name="dns_custom_odoh_target_path_label">Caminho de destino</string>
     <string name="dns_custom_odoh_target_operator_label">ID do operador de destino</string>
+    <string name="dns_custom_odoh_operators_same">Use um operador diferente do operador do proxy</string>
     <string name="dns_custom_odoh_source_label">Origem da configuração</string>
     <string name="dns_custom_odoh_source_custom">Bytes personalizados</string>
     <string name="dns_custom_odoh_source_custom_body">Cole os bytes de configuração fornecidos pelo operador de destino.</string>

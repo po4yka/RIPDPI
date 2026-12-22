@@ -4,10 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
@@ -33,16 +31,20 @@ internal fun DnsUiState.showsTlsRoots(isVpn: Boolean): Boolean =
         )
 
 @Composable
+internal fun rememberTlsRootsField(saved: String): DnsInputField =
+    DnsInputField(saved, rememberSaveable(saved) { mutableStateOf(saved) })
+
+@Composable
 internal fun DnsTlsRootsSection(
-    saved: String,
+    field: DnsInputField,
     onSave: (String) -> Unit,
 ) {
-    var pem by rememberSaveable(saved) { mutableStateOf(saved) }
+    val pem = field.value
     val valid = pem.isBlank() || isCertificatePem(pem)
     Column(verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.sm)) {
         RipDpiTextField(
             value = pem,
-            onValueChange = { pem = it },
+            onValueChange = field::update,
             decoration =
                 RipDpiTextFieldDecoration(
                     testTag = RipDpiTestTags.DnsTlsRoots,
@@ -55,7 +57,7 @@ internal fun DnsTlsRootsSection(
         RipDpiButton(
             text = stringResource(R.string.config_save),
             onClick = { onSave(pem.trim()) },
-            enabled = valid && pem.trim() != saved,
+            enabled = valid && field.changed,
             modifier = Modifier.fillMaxWidth().ripDpiTestTag(RipDpiTestTags.DnsTlsRootsSave),
         )
     }

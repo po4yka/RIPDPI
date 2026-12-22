@@ -38,7 +38,7 @@
     <string name="dns_active_detail_bootstrap">引导</string>
     <string name="dns_active_route_plain_vpn">VPN 运行期间，查询直接发送到此解析器 IP。</string>
     <string name="dns_custom_bootstrap_error">请输入一个或多个引导 IP 地址。请勿使用回环地址或未指定地址。</string>
-    <string name="dns_custom_save_requirements_hint">请填写所有必填字段以保存</string>
+    <string name="dns_custom_save_requirements_hint">如需保存，请检查：%1$s</string>
     <string name="dns_custom_dnscrypt_public_key_helper">解析器签名密钥,64 个十六进制字符。</string>
     <string name="dns_custom_doh_title">自定义 DoH</string>
     <string name="dns_custom_host_label">主机</string>
@@ -75,6 +75,7 @@
     <string name="dns_custom_odoh_target_host_label">目标主机</string>
     <string name="dns_custom_odoh_target_path_label">目标路径</string>
     <string name="dns_custom_odoh_target_operator_label">目标运营方 ID</string>
+    <string name="dns_custom_odoh_operators_same">请使用与代理不同的运营方</string>
     <string name="dns_custom_odoh_source_label">目标配置来源</string>
     <string name="dns_custom_odoh_source_custom">自定义字节</string>
     <string name="dns_custom_odoh_source_custom_body">粘贴从目标运营方获取的配置字节。</string>

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,6 +31,8 @@ import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.screens.settings.routes.AppPickerSheet
 import com.poyka.ripdpi.ui.screens.settings.routes.InstalledAppItem
+import com.poyka.ripdpi.ui.screens.status.sections.ShowSavedChangesAtTop
+import com.poyka.ripdpi.ui.screens.status.sections.savedChangesItem
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
@@ -55,6 +58,7 @@ fun SplitTunnelRoute(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SplitTunnelViewModel = hiltViewModel(),
+    savedChanges: (@Composable () -> Unit)? = null,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val installedApps by viewModel.installedApps.collectAsStateWithLifecycle()
@@ -77,6 +81,7 @@ fun SplitTunnelRoute(
         onAddSuggested = viewModel::addSuggestedPackages,
         onOpenSystemSettings = { context.startActivity(SplitTunnelSystemUiGate.createExclusionSettingsIntent()) },
         modifier = modifier,
+        savedChanges = savedChanges,
     )
 }
 
@@ -91,10 +96,13 @@ internal fun SplitTunnelScreen(
     onAddSuggested: () -> Unit,
     onOpenSystemSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    savedChanges: (@Composable () -> Unit)? = null,
 ) {
     var showAppPicker by remember { mutableStateOf(false) }
     var systemSettingsLaunchFailed by remember(state.usesSystemExclusionScreen) { mutableStateOf(false) }
 
+    val listState = rememberLazyListState()
+    ShowSavedChangesAtTop(savedChanges, listState)
     RipDpiSettingsScaffold(
         modifier =
             modifier
@@ -103,7 +111,9 @@ internal fun SplitTunnelScreen(
         title = stringResource(R.string.title_split_tunnel),
         navigationIcon = RipDpiIcons.Back,
         onNavigationClick = onBack,
+        listState = listState,
     ) {
+        savedChangesItem(savedChanges)
         if (state.fullTunnelMode) {
             item(key = "split_tunnel_full_tunnel_notice") {
                 WarningBanner(

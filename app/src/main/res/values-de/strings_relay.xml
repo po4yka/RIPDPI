@@ -204,6 +204,7 @@
     <string name="ssh_field_host_key_fingerprint">Verankerter Hostschlüssel-Fingerabdruck (optional)</string>
     <string name="ssh_field_strict_host_key">Strenge Hostschlüsselprüfung</string>
     <string name="ssh_field_strict_host_key_body">Verbindung ablehnen, wenn der Hostschlüssel des Servers nicht mit dem verankerten Fingerabdruck übereinstimmt.</string>
+    <string name="ssh_field_strict_host_key_off_body">Der verankerte Fingerabdruck wird weiterhin geprüft. Ohne Fingerabdruck wird die Verbindung abgelehnt.</string>
     <string name="ssh_field_invalid">Kein gültiger Wert für dieses Feld.</string>
     <string name="ssh_reveal_secret_action">Anzeigen</string>
     <string name="ssh_save_action">Speichern</string>

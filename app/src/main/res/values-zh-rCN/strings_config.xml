@@ -588,6 +588,7 @@ fakeddisorder endhost</string>
     <string name="config_relay_chain_hop_empty_profiles">请先保存服务器，再将其选为链中的跳。</string>
     <string name="config_relay_chain_hop_add">添加跳</string>
     <string name="config_relay_chain_hop_remove">移除跳</string>
+    <string name="config_relay_chain_hop_removed">已移除跳</string>
     <string name="config_relay_chain_hop_move_up">上移此跳</string>
     <string name="config_relay_chain_hop_move_down">下移此跳</string>
     <string name="config_relay_chain_cumulative_caveat_title">每一跳都会增加延迟</string>
@@ -806,6 +807,8 @@ fakeddisorder endhost</string>
     <string name="config_chain_move_up">上移块</string>
     <string name="config_chain_move_down">下移块</string>
     <string name="config_chain_remove_block">移除块</string>
+    <string name="config_chain_step_removed">已移除块</string>
+    <string name="config_removal_undo">撤销</string>
     <string name="config_error_invalid_chain">请输入有效的绕过策略 DSL。</string>
     <string name="config_error_invalid_proxy_ip">请输入有效的代理监听地址。</string>
     <string name="config_fake_offset_marker_helper">接受数值或语义偏移,如 0、host+1、endhost-2 或 endhost+1。此处不支持自适应 auto(…) 标记。</string>

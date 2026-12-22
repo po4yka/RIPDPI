@@ -340,6 +340,7 @@ private fun PlainDnsEditor(
                 .fillMaxWidth()
                 .ripDpiTestTag(RipDpiTestTags.DnsPlainSave),
     )
+    DnsSaveRequirements(listOfNotNull(R.string.dbs_ip_setting.takeUnless { validation.plainDnsValid }))
 }
 
 @Composable
@@ -366,6 +367,7 @@ private fun EncryptedDnsEditor(
     }
     CustomEncryptedDnsSection(
         uiState = uiState,
+        odohInput = input.odoh,
         protocolChanged = uiState.dns.encryptedDnsProtocol != persistedProtocol,
         dohUrl = input.customDohUrl,
         onDohUrlChange = input.onCustomDohUrlChange,

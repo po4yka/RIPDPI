@@ -113,7 +113,12 @@ data class AmneziaWgProfileUiState(
     val deleting: Boolean = false,
     /** The last delete failed; the next edit clears it. */
     val deleteFailed: Boolean = false,
-)
+    val loadedEditor: AmneziaWgEditorState = editor,
+    val loadedName: String = name,
+) {
+    val dirty: Boolean
+        get() = name != loadedName || editor.differsFrom(loadedEditor)
+}
 
 /**
  * Backing [ViewModel] for the AmneziaWG profile editor screen.
@@ -351,6 +356,8 @@ class AmneziaWgProfileViewModel
             _uiState.update {
                 it.withEditor(editor).copy(
                     name = saved.name,
+                    loadedEditor = editor,
+                    loadedName = saved.name,
                     loadingProfile = false,
                     deletable = !saved.subscriptionOwned,
                     inUse = applied.applications.value.runsAwgProfile(saved.id),
@@ -496,7 +503,9 @@ class AmneziaWgProfileViewModel
                 val stableId =
                     profileRepository.save(profileName(state.name, editor), draft, existingId = savedProfileId)
                 savedProfileId = stableId
-                _uiState.update { it.copy(deletable = !editor.subscriptionOwned) }
+                _uiState.update {
+                    it.copy(deletable = !editor.subscriptionOwned, loadedEditor = editor, loadedName = state.name)
+                }
                 draft.copy(profileId = stableId)
             }
         }

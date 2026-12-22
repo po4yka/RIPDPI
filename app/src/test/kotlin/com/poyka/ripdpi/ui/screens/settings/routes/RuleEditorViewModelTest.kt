@@ -95,7 +95,9 @@ class RuleEditorViewModelTest {
             val dao = FakeRuleDao(emptyList())
             val viewModel = newViewModel(0L, dao)
             viewModel.uiState.first { it.loaded }
+            assertFalse(viewModel.uiState.value.dirty)
             viewModel.setDomains("retained.example")
+            assertTrue(viewModel.uiState.value.dirty)
             var navigations = 0
             dao.nextInsertFailure = IOException("Test insert failure")
             viewModel.save { navigations++ }

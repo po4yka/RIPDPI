@@ -63,6 +63,11 @@ data class AnyTlsProfileEditorState(
         return raw.isNotEmpty() && field.validate(raw) == null
     }
 
+    fun differsFrom(loaded: AnyTlsProfileEditorState): Boolean = comparable() != loaded.comparable()
+
+    private fun comparable(): AnyTlsProfileEditorState =
+        copy(rawTextByField = rawTextByField.filterValues(String::isNotEmpty))
+
     /** Applies a user edit of [field] to [raw], tracking the keystrokes regardless of validity. */
     fun updateField(
         field: AnyTlsEditorField,

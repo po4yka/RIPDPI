@@ -4,7 +4,7 @@
     <string name="dns_active_detail_route">مسیر تونل</string>
     <string name="dns_active_route_saved">نام‌های پردازش‌شده توسط پروکسی محلی را حل می‌کند. DNS دستگاه تغییر نمی‌کند.</string>
     <string name="dns_custom_bootstrap_error">یک یا چند نشانی IP راه‌انداز وارد کنید. از نشانی‌های حلقهٔ محلی یا نامشخص استفاده نکنید.</string>
-    <string name="dns_custom_save_requirements_hint">برای ذخیره، همه فیلدهای لازم را پر کنید</string>
+    <string name="dns_custom_save_requirements_hint">برای ذخیره، این موارد را بررسی کنید: %1$s</string>
     <string name="dns_custom_dnscrypt_provider_label">نام ارائه‌دهنده</string>
     <string name="dns_custom_dnscrypt_public_key_label">کلید عمومی</string>
     <string name="dns_custom_doh_title">DoH سفارشی</string>
@@ -75,6 +75,7 @@
     <string name="dns_custom_odoh_target_host_label">میزبان هدف</string>
     <string name="dns_custom_odoh_target_path_label">مسیر هدف</string>
     <string name="dns_custom_odoh_target_operator_label">شناسه گرداننده هدف</string>
+    <string name="dns_custom_odoh_operators_same">اپراتوری متفاوت از اپراتور پراکسی وارد کنید</string>
     <string name="dns_custom_odoh_source_label">منبع پیکربندی هدف</string>
     <string name="dns_custom_odoh_source_custom">بایت‌های سفارشی</string>
     <string name="dns_custom_odoh_source_custom_body">بایت‌های پیکربندی دریافتی از گرداننده هدف را جای‌گذاری کنید.</string>

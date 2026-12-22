@@ -45,6 +45,7 @@ private fun createBaseActions(
         onMaxConnectionsChanged = { viewModel.updateDraft { copy(maxConnections = it) } },
         onBufferSizeChanged = { viewModel.updateDraft { copy(bufferSize = it) } },
         onChainDslChanged = viewModel::updateChainDsl,
+        onChainStepRemoved = viewModel::updateChainDsl,
         onDefaultTtlChanged = { viewModel.updateDraft { copy(defaultTtl = it) } },
         onCommandLineEnabledChanged = { viewModel.updateDraft { copy(useCommandLineSettings = it) } },
         onCommandLineArgsChanged = { viewModel.updateDraft { copy(commandLineArgs = it) } },

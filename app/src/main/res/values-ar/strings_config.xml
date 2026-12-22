@@ -136,6 +136,7 @@
     <string name="config_relay_chain_hop_empty_profiles">احفظ الخوادم أولاً، ثم اختَرها كنقاط في السلسلة.</string>
     <string name="config_relay_chain_hop_add">إضافة نقطة</string>
     <string name="config_relay_chain_hop_remove">حذف نقطة</string>
+    <string name="config_relay_chain_hop_removed">تم حذف النقطة</string>
     <string name="config_relay_chain_hop_move_up">تحريك النقطة لأعلى</string>
     <string name="config_relay_chain_hop_move_down">تحريك النقطة لأسفل</string>
     <string name="config_relay_chain_cumulative_caveat_title">كل نقطة تضيف تأخيراً</string>
@@ -590,6 +591,8 @@
     <string name="config_chain_move_up">نقل الكتلة إلى الأعلى</string>
     <string name="config_chain_move_down">نقل الكتلة إلى الأسفل</string>
     <string name="config_chain_remove_block">إزالة الكتلة</string>
+    <string name="config_chain_step_removed">تم حذف الكتلة</string>
+    <string name="config_removal_undo">تراجع</string>
     <string name="config_error_invalid_chain">أدخل لغة DSL صالحة لاستراتيجية التجاوز.</string>
     <string name="config_error_unsupported">هذا الخيار غير مدعوم في الإصدار الحالي.</string>
     <string name="config_error_conflicts_with">يتعارض مع %1$s</string>

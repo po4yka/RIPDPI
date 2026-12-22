@@ -204,6 +204,7 @@
     <string name="ssh_field_host_key_fingerprint">固定的主机密钥指纹（可选）</string>
     <string name="ssh_field_strict_host_key">严格主机密钥校验</string>
     <string name="ssh_field_strict_host_key_body">当服务器主机密钥与固定指纹不匹配时拒绝连接。</string>
+    <string name="ssh_field_strict_host_key_off_body">仍会检查固定指纹。没有指纹时，连接会被拒绝。</string>
     <string name="ssh_field_invalid">此字段的值无效。</string>
     <string name="ssh_reveal_secret_action">显示</string>
     <string name="ssh_save_action">保存</string>

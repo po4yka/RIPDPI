@@ -75,6 +75,11 @@ data class MieruProfileEditorState(
         return raw.isNotEmpty() && field.validate(raw) == null
     }
 
+    fun differsFrom(loaded: MieruProfileEditorState): Boolean = comparable() != loaded.comparable()
+
+    private fun comparable(): MieruProfileEditorState =
+        copy(rawTextByField = rawTextByField.filterValues(String::isNotEmpty))
+
     /** Applies a user edit of [field] to [raw], tracking the keystrokes regardless of validity. */
     fun updateField(
         field: MieruEditorField,

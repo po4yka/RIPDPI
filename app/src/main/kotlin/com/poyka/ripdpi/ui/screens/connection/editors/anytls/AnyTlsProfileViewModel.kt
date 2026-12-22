@@ -29,7 +29,11 @@ data class AnyTlsProfileUiState(
     val editor: AnyTlsProfileEditorState,
     val saving: Boolean = false,
     @StringRes val errorMessage: Int? = null,
-)
+    val loadedEditor: AnyTlsProfileEditorState = editor,
+) {
+    val dirty: Boolean
+        get() = editor.differsFrom(loadedEditor)
+}
 
 /**
  * Backing [ViewModel] for the AnyTLS profile editor screen.
