@@ -83,3 +83,26 @@ The DNS settings screen MUST prevent saving an invalid, stale, or incomplete ODo
 
 - **WHEN** DoQ is saved and Proxy mode runs
 - **THEN** RIPDPI can resolve hostnames handled by its local proxy through DoQ, while Android device DNS remains unchanged
+
+### Requirement: REQ-DNS-PRIVATE-ROOTS — Private certificate authority for a custom resolver
+
+The DNS settings screen MUST offer a PEM certificate field for a saved custom DoH, DoT, or ODoH resolver in VPN mode, and MUST show it whenever a value is saved. It MUST accept only complete certificates. A change to a built-in resolver, plain DNS, DNSCrypt, or DoQ MUST remove the value.
+
+#### Scenario: Invalid certificate text
+
+- **WHEN** the text is not one or more parseable PEM certificates, or contains another PEM block such as a private key
+- **THEN** Save is disabled and the saved value remains unchanged
+
+#### Scenario: Value restored from a backup
+
+- **WHEN** a backup restores a private certificate authority for a resolver that does not use it
+- **THEN** the field shows the value so that the user can remove it
+
+### Requirement: REQ-DNS-RELAY-BYPASS — Show DNS that does not use the relay
+
+In VPN mode, when a relay is on and DNS through the relay is off, the DNS settings screen MUST say so and offer to turn it on. It MUST NOT offer a control that turns it off.
+
+#### Scenario: Relay DNS turned off by a restored backup
+
+- **WHEN** the user opens DNS settings with a relay on and DNS through the relay off
+- **THEN** a warning shows, and a tap sends DNS through the relay again

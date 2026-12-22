@@ -367,4 +367,6 @@
     <string name="settings_advanced_group_title">Roteamento, desvio e configurações avançadas</string>
     <string name="settings_system_screen_unavailable">O Android não conseguiu abrir esta tela de configurações.</string>
     <string name="settings_start_on_boot_vendor_settings">Gerenciar início automático do RIPDPI no dispositivo</string>
+    <string name="settings_udp_associate_title">UDP via SOCKS5</string>
+    <string name="settings_udp_associate_body">Quando desativado, o proxy aceita apenas TCP.</string>
 </resources>

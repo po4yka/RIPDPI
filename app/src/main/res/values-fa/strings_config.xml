@@ -1456,4 +1456,11 @@ fakeddisorder endhost</string>
     <string name="config_relay_masque_tcp_protocol">پروتکل TCP</string>
     <string name="config_relay_snell_psk">کلید ازپیش‌مشترک</string>
     <string name="config_relay_snell_user_key">کلید کاربر (اختیاری)</string>
+    <string name="strategy_pack_option_refresh_policy">به‌روزرسانی‌ها</string>
+    <string name="strategy_pack_option_channel">کانال</string>
+    <string name="strategy_pack_option_channel_stable">پایدار</string>
+    <string name="strategy_pack_option_channel_beta">بتا</string>
+    <string name="strategy_pack_option_pack">بسته</string>
+    <string name="strategy_pack_option_pack_latest">جدیدترین</string>
+    <string name="strategy_pack_option_pack_missing">%1$s (در دسترس نیست)</string>
 </resources>

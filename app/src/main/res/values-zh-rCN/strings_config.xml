@@ -1435,4 +1435,11 @@ fakeddisorder endhost</string>
     <string name="config_relay_masque_tcp_protocol">TCP 协议</string>
     <string name="config_relay_snell_psk">预共享密钥</string>
     <string name="config_relay_snell_user_key">用户密钥（可选）</string>
+    <string name="strategy_pack_option_refresh_policy">更新</string>
+    <string name="strategy_pack_option_channel">通道</string>
+    <string name="strategy_pack_option_channel_stable">稳定版</string>
+    <string name="strategy_pack_option_channel_beta">测试版</string>
+    <string name="strategy_pack_option_pack">策略包</string>
+    <string name="strategy_pack_option_pack_latest">最新</string>
+    <string name="strategy_pack_option_pack_missing">%1$s（不可用）</string>
 </resources>

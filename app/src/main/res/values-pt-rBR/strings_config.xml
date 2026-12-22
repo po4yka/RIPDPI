@@ -1459,4 +1459,11 @@ Fonte: %2$s</string>
     <string name="config_relay_masque_tcp_protocol">Protocolo TCP</string>
     <string name="config_relay_snell_psk">Chave pré-compartilhada</string>
     <string name="config_relay_snell_user_key">Chave do usuário (opcional)</string>
+    <string name="strategy_pack_option_refresh_policy">Atualizações</string>
+    <string name="strategy_pack_option_channel">Canal</string>
+    <string name="strategy_pack_option_channel_stable">Estável</string>
+    <string name="strategy_pack_option_channel_beta">Beta</string>
+    <string name="strategy_pack_option_pack">Pacote</string>
+    <string name="strategy_pack_option_pack_latest">Mais recente</string>
+    <string name="strategy_pack_option_pack_missing">%1$s (não disponível)</string>
 </resources>

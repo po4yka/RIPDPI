@@ -3,6 +3,7 @@ package com.poyka.ripdpi.ui.feature.settings
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.dns.activeDnsSettings
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.strategy.toStrategyPackSettingsModel
 import com.poyka.ripdpi.diagnostics.model.network.SystemPrivateDnsStatus
 import com.poyka.ripdpi.platform.launcher.LauncherIconManager
 import com.poyka.ripdpi.platform.rawPacketOperationsEnabled
@@ -67,7 +68,7 @@ internal fun AppSettings.toUiState(
                 .takeIf { it > 0 }
                 ?: AppSettingsSerializer.defaultValue.diagnosticsHistoryRetentionDays,
         diagnosticsExportIncludeHistory = diagnosticsExportIncludeHistory,
-        strategyPackAllowRollbackOverride = strategyPackAllowRollbackOverride,
+        strategyPacks = toStrategyPackSettingsModel(),
         pcapCaptureEnabled = pcapCaptureEnabled,
         rawPacketOperationsEnabled = rawPacketOperationsEnabled(),
         communityApiUrl = communityApiUrl,

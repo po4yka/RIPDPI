@@ -101,6 +101,7 @@ private fun AppSettings.Builder.applyOnboardingDnsProvider(dnsProviderId: String
         clearEncryptedDnsBootstrapIps()
         addAllEncryptedDnsBootstrapIps(DefaultOnboardingDnsSettings.encryptedDnsBootstrapIpsList)
         setEncryptedDnsDohUrl(DefaultOnboardingDnsSettings.encryptedDnsDohUrl)
+        setEncryptedDnsTlsRootsPem("")
     } else {
         setDnsProviderId(dnsProviderId)
         // The same fields as SettingsDnsActions.selectBuiltInDnsProvider: the id alone does not select a resolver.
@@ -116,6 +117,7 @@ private fun AppSettings.Builder.applyOnboardingDnsProvider(dnsProviderId: String
             setEncryptedDnsDohUrl(resolver.dohUrl.orEmpty())
             setEncryptedDnsDnscryptProviderName(resolver.dnscryptProviderName.orEmpty())
             setEncryptedDnsDnscryptPublicKey(resolver.dnscryptPublicKey.orEmpty())
+            setEncryptedDnsTlsRootsPem("")
         }
     }
 }

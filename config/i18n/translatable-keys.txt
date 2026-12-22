@@ -3013,6 +3013,8 @@ app:dns_protocol_odoh_body
 app:dns_protocol_section
 app:dns_proxy_banner_body
 app:dns_proxy_banner_title
+app:dns_relay_bypass_body
+app:dns_relay_bypass_title
 app:dns_resolver_adguard_body
 app:dns_resolver_adguard_title
 app:dns_resolver_cloudflare_body
@@ -3023,6 +3025,8 @@ app:dns_resolver_quad9_body
 app:dns_resolver_quad9_title
 app:dns_resolvers_section
 app:dns_save_in_progress
+app:dns_tls_roots_error
+app:dns_tls_roots_label
 app:domain_bypass_cleared
 app:domain_bypass_clipboard_empty
 app:domain_bypass_copied
@@ -4493,6 +4497,8 @@ app:settings_telemetry_salt_reset_action
 app:settings_telemetry_salt_reset_body
 app:settings_tethering_dns_warning_body
 app:settings_tethering_dns_warning_title
+app:settings_udp_associate_body
+app:settings_udp_associate_title
 app:settings_vpn_flag_warning_body
 app:settings_vpn_flag_warning_title
 app:settings_warning_backup_pin_body
@@ -5173,6 +5179,13 @@ app:strategy_pack_last_fetch_never
 app:strategy_pack_last_refresh_attempt_label
 app:strategy_pack_last_refresh_attempt_never
 app:strategy_pack_last_rejected_sequence_label
+app:strategy_pack_option_channel
+app:strategy_pack_option_channel_beta
+app:strategy_pack_option_channel_stable
+app:strategy_pack_option_pack
+app:strategy_pack_option_pack_latest
+app:strategy_pack_option_pack_missing
+app:strategy_pack_option_refresh_policy
 app:strategy_pack_refresh_action
 app:strategy_pack_refresh_in_progress
 app:strategy_pack_refresh_source_hint

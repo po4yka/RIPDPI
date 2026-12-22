@@ -371,4 +371,6 @@
     <string name="settings_advanced_group_title">Маршрутизация, обход и расширенные настройки</string>
     <string name="settings_system_screen_unavailable">Android не смог открыть этот экран настроек.</string>
     <string name="settings_start_on_boot_vendor_settings">Настроить автозапуск RIPDPI на устройстве</string>
+    <string name="settings_udp_associate_title">UDP через SOCKS5</string>
+    <string name="settings_udp_associate_body">Если выключено, прокси принимает только TCP.</string>
 </resources>

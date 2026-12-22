@@ -92,4 +92,8 @@
     <string name="dns_local_unavailable">Conéctate a una red Wi-Fi y activa la ubicación del dispositivo para identificarla.</string>
     <string name="dns_local_resolver">DNS de la red Wi-Fi · %1$s</string>
     <string name="dns_local_system">Android usa el DNS de esta red Wi-Fi.</string>
+    <string name="dns_tls_roots_label">Certificado de CA privada (PEM)</string>
+    <string name="dns_tls_roots_error">Pega uno o más certificados PEM, sin clave privada.</string>
+    <string name="dns_relay_bypass_title">El DNS no usa el relay</string>
+    <string name="dns_relay_bypass_body">Toca para enviar el DNS por el servidor relay.</string>
 </resources>

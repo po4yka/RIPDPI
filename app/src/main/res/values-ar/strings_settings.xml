@@ -377,4 +377,6 @@
     <string name="settings_advanced_group_title">التوجيه والتجاوز والإعدادات المتقدمة</string>
     <string name="settings_system_screen_unavailable">تعذّر على Android فتح شاشة الإعدادات هذه.</string>
     <string name="settings_start_on_boot_vendor_settings">إدارة التشغيل التلقائي لـ RIPDPI على الجهاز</string>
+    <string name="settings_udp_associate_title">UDP عبر SOCKS5</string>
+    <string name="settings_udp_associate_body">عند الإيقاف، يقبل الوكيل TCP فقط.</string>
 </resources>

@@ -3,6 +3,7 @@ package com.poyka.ripdpi.ui.screens.settings.advanced.handlers
 import com.poyka.ripdpi.ui.screens.settings.options.AdvancedOptionSetting
 import com.poyka.ripdpi.ui.screens.settings.options.AdvancedTextSetting
 import com.poyka.ripdpi.ui.screens.settings.options.AdvancedToggleSetting
+import com.poyka.ripdpi.ui.screens.settings.options.StrategyPackPin
 
 internal val coreToggleHandlers: Map<AdvancedToggleSetting, CoreToggleHandler> =
     mapOf(
@@ -34,12 +35,15 @@ internal val coreToggleHandlers: Map<AdvancedToggleSetting, CoreToggleHandler> =
             { enabled -> updateBoolean("tcpFastOpen", enabled) { setTcpFastOpen(enabled) } },
         AdvancedToggleSetting.MixedInbound to
             { enabled -> updateBoolean("mixedInboundEnabled", enabled) { setMixedInboundEnabled(enabled) } },
+        AdvancedToggleSetting.UdpAssociate to
+            { enabled -> updateBoolean("udpAssociateEnabled", enabled) { setUdpAssociateEnabled(enabled) } },
         AdvancedToggleSetting.PcapCaptureEnabled to
             { enabled -> updateBoolean("pcapCaptureEnabled", enabled) { setPcapCaptureEnabled(enabled) } },
         AdvancedToggleSetting.WsTunnelAllowInsecureSni to
             { enabled ->
                 updateBoolean("wsTunnelAllowInsecureSni", enabled) {
                     setWsTunnelAllowInsecureSni(enabled)
+                    if (!enabled) setWsTunnelFakeSni("")
                 }
             },
         AdvancedToggleSetting.ProxyAllowLan to
@@ -88,4 +92,16 @@ internal val coreOptionHandlers: Map<AdvancedOptionSetting, CoreOptionHandler> =
     mapOf(
         AdvancedOptionSetting.HostsMode to
             { value, _ -> updateValue("hostsMode", value) { setHostsMode(value) } },
+        AdvancedOptionSetting.StrategyPackRefreshPolicy to
+            { value, _ -> updateValue("strategyPackRefreshPolicy", value) { setStrategyPackRefreshPolicy(value) } },
+        AdvancedOptionSetting.StrategyPackChannel to
+            { value, _ -> updateValue("strategyPackChannel", value) { setStrategyPackChannel(value) } },
+        AdvancedOptionSetting.StrategyPackPin to
+            { value, _ ->
+                val pin = StrategyPackPin.decode(value)
+                updateValue("strategyPackPinnedVersion", value) {
+                    setStrategyPackPinnedId(pin.id)
+                    setStrategyPackPinnedVersion(pin.version)
+                }
+            },
     )

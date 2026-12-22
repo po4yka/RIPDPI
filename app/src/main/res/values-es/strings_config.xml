@@ -1463,4 +1463,11 @@ Origen: %2$s</string>
     <string name="config_relay_masque_tcp_protocol">Protocolo TCP</string>
     <string name="config_relay_snell_psk">Clave precompartida</string>
     <string name="config_relay_snell_user_key">Clave de usuario (opcional)</string>
+    <string name="strategy_pack_option_refresh_policy">Actualizaciones</string>
+    <string name="strategy_pack_option_channel">Canal</string>
+    <string name="strategy_pack_option_channel_stable">Estable</string>
+    <string name="strategy_pack_option_channel_beta">Beta</string>
+    <string name="strategy_pack_option_pack">Paquete</string>
+    <string name="strategy_pack_option_pack_latest">Más reciente</string>
+    <string name="strategy_pack_option_pack_missing">%1$s (no disponible)</string>
 </resources>

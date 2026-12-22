@@ -39,6 +39,12 @@ import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 import com.poyka.ripdpi.ui.theme.style.ripDpiScreenBackground
 import kotlinx.collections.immutable.toImmutableList
 
+internal class DnsSettingsExtras(
+    val onSaveTlsRoots: (String) -> Unit = {},
+    val onSendDnsThroughRelay: () -> Unit = {},
+    val localNetworkDns: @Composable () -> Unit = {},
+)
+
 @Composable
 internal fun DnsSettingsScreen(
     uiState: SettingsUiState,
@@ -53,8 +59,8 @@ internal fun DnsSettingsScreen(
     onSavePlainDns: (String) -> Unit,
     onIpv6Changed: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    extras: DnsSettingsExtras = DnsSettingsExtras(),
     noticeBanner: @Composable (ScrollState) -> Unit = {},
-    localNetworkDns: @Composable () -> Unit = {},
 ) {
     var draftProtocol by rememberSaveable(uiState.dns.encryptedDnsProtocol) { mutableStateOf<String?>(null) }
     val editorUiState =
@@ -90,9 +96,9 @@ internal fun DnsSettingsScreen(
         contentWidth = RipDpiScaffoldWidth.Form,
     ) {
         noticeBanner(scrollState)
-        DnsProxyModeWarning(uiState)
+        DnsModeWarnings(uiState = uiState, onSendDnsThroughRelay = extras.onSendDnsThroughRelay)
         DnsActiveConfigurationCard(uiState = uiState, selectedResolver = selectedResolver)
-        if (!uiState.isVpn) localNetworkDns()
+        if (!uiState.isVpn) extras.localNetworkDns()
         DnsModeSection(uiState = uiState, onModeSelected = onModeSelected)
         DnsResolverCatalogSection(uiState = editorUiState, onResolverSelected = onResolverSelected)
         DnsCustomResolverSettingsSection(
@@ -108,7 +114,8 @@ internal fun DnsSettingsScreen(
         )
         // The transport choice and IPv6 rarely change; a saved non-DoH protocol opens the section.
         AdvancedSection(
-            initiallyExpanded = uiState.dns.encryptedDnsProtocol != EncryptedDnsProtocolDoh,
+            initiallyExpanded =
+                uiState.dns.encryptedDnsProtocol != EncryptedDnsProtocolDoh || uiState.dns.tlsRootsPem.isNotBlank(),
             testTag = RipDpiTestTags.DnsAdvanced,
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.lg)) {
@@ -123,6 +130,9 @@ internal fun DnsSettingsScreen(
                         }
                     },
                 )
+                if (uiState.dns.showsTlsRoots(uiState.isVpn)) {
+                    DnsTlsRootsSection(saved = uiState.dns.tlsRootsPem, onSave = extras.onSaveTlsRoots)
+                }
                 DnsIpv6Section(ipv6Enable = uiState.ipv6Enable, onIpv6Changed = onIpv6Changed)
             }
         }
@@ -130,12 +140,22 @@ internal fun DnsSettingsScreen(
 }
 
 @Composable
-private fun DnsProxyModeWarning(uiState: SettingsUiState) {
+private fun DnsModeWarnings(
+    uiState: SettingsUiState,
+    onSendDnsThroughRelay: () -> Unit,
+) {
     if (!uiState.isVpn) {
         WarningBanner(
             title = stringResource(R.string.dns_proxy_banner_title),
             message = stringResource(R.string.dns_proxy_banner_body),
             tone = WarningBannerTone.Restricted,
+        )
+    } else if (uiState.dns.bypassesRelay) {
+        WarningBanner(
+            title = stringResource(R.string.dns_relay_bypass_title),
+            message = stringResource(R.string.dns_relay_bypass_body),
+            testTag = RipDpiTestTags.DnsRelayBypass,
+            onClick = onSendDnsThroughRelay,
         )
     }
 }

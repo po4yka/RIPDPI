@@ -1456,4 +1456,11 @@ fakeddisorder endhost</string>
     <string name="config_relay_masque_tcp_protocol">TCP प्रोटोकॉल</string>
     <string name="config_relay_snell_psk">पूर्व-साझा कुंजी</string>
     <string name="config_relay_snell_user_key">उपयोगकर्ता कुंजी (वैकल्पिक)</string>
+    <string name="strategy_pack_option_refresh_policy">अपडेट</string>
+    <string name="strategy_pack_option_channel">चैनल</string>
+    <string name="strategy_pack_option_channel_stable">स्थिर</string>
+    <string name="strategy_pack_option_channel_beta">बीटा</string>
+    <string name="strategy_pack_option_pack">पैक</string>
+    <string name="strategy_pack_option_pack_latest">नवीनतम</string>
+    <string name="strategy_pack_option_pack_missing">%1$s (उपलब्ध नहीं)</string>
 </resources>

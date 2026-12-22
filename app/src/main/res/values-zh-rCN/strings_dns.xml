@@ -92,4 +92,8 @@
     <string name="dns_local_unavailable">请连接 Wi-Fi 并开启设备定位，以便识别网络。</string>
     <string name="dns_local_resolver">Wi-Fi DNS · %1$s</string>
     <string name="dns_local_system">Android 使用此 Wi-Fi 网络的 DNS。</string>
+    <string name="dns_tls_roots_label">私有 CA 证书（PEM）</string>
+    <string name="dns_tls_roots_error">请粘贴一个或多个 PEM 证书，不要包含私钥。</string>
+    <string name="dns_relay_bypass_title">DNS 未经过中继</string>
+    <string name="dns_relay_bypass_body">点按即可通过中继服务器发送 DNS。</string>
 </resources>

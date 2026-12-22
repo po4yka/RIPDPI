@@ -88,7 +88,9 @@ internal fun LazyListScope.advancedSettingsProtocolSections(
         ProfileAddressLookupButton(uiState = uiState, onLookup = actions.onLookupAddress)
     }
     strategyPackSection(
+        settings = uiState.strategyPacks,
         strategyPackCatalog = strategyPackCatalog,
+        onOptionSelected = actions.onOptionSelected,
         onRefreshStrategyPackCatalog = actions.onRefreshStrategyPackCatalog,
     )
 }

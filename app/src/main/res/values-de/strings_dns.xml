@@ -92,4 +92,8 @@
     <string name="dns_local_unavailable">Verbinde dich mit einem WLAN und aktiviere den Standort, um das Netzwerk zu erkennen.</string>
     <string name="dns_local_resolver">WLAN-DNS · %1$s</string>
     <string name="dns_local_system">Android verwendet den DNS-Dienst dieses WLANs.</string>
+    <string name="dns_tls_roots_label">Privates CA-Zertifikat (PEM)</string>
+    <string name="dns_tls_roots_error">Ein oder mehrere PEM-Zertifikate ohne privaten Schlüssel einfügen.</string>
+    <string name="dns_relay_bypass_title">DNS nutzt das Relay nicht</string>
+    <string name="dns_relay_bypass_body">Tippen, um DNS über den Relay-Server zu senden.</string>
 </resources>

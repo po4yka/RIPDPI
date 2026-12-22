@@ -15,6 +15,7 @@ import com.poyka.ripdpi.ui.feature.settings.AdaptiveFakeTtlModeAdaptive
 import com.poyka.ripdpi.ui.feature.settings.DesyncCoreUiState
 import com.poyka.ripdpi.ui.feature.settings.FakeTransportUiState
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
+import com.poyka.ripdpi.ui.feature.settings.toUiState
 import com.poyka.ripdpi.ui.screens.settings.advanced.handlers.optionHandlers
 import com.poyka.ripdpi.ui.screens.settings.advanced.handlers.textHandlers
 import com.poyka.ripdpi.ui.screens.settings.advanced.handlers.toggleHandlers
@@ -27,6 +28,7 @@ import com.poyka.ripdpi.ui.screens.settings.options.ActivationWindowDimension
 import com.poyka.ripdpi.ui.screens.settings.options.AdvancedOptionSetting
 import com.poyka.ripdpi.ui.screens.settings.options.AdvancedTextSetting
 import com.poyka.ripdpi.ui.screens.settings.options.AdvancedToggleSetting
+import com.poyka.ripdpi.ui.screens.settings.options.StrategyPackPin
 import com.poyka.ripdpi.ui.screens.settings.options.defaultValue
 import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 import kotlinx.collections.immutable.persistentListOf
@@ -77,6 +79,50 @@ class AdvancedSettingsRouteBinderTest {
             assertEquals(preset, expected, stored.warpAmneziaEnabled)
             assertEquals(expected, stored.toWarpSettingsModel().amnezia.enabled)
         }
+    }
+
+    @Test
+    fun `restored WebSocket SNI override shows until it is turned off and leaves no cover name`() {
+        var stored =
+            AppSettingsSerializer.defaultValue
+                .toBuilder()
+                .setWsTunnelAllowInsecureSni(true)
+                .build()
+        assertFalse(stored.toUiState().autolearn.wsTunnelInsecureSniActive)
+        stored = stored.toBuilder().setWsTunnelFakeSni("cover.example").build()
+        assertTrue(stored.toUiState().autolearn.wsTunnelInsecureSniActive)
+
+        AdvancedSettingsBinder { _, _, transform -> stored = stored.toBuilder().apply(transform).build() }
+            .onToggleChanged(AdvancedToggleSetting.WsTunnelAllowInsecureSni, enabled = false)
+
+        assertFalse(stored.toUiState().autolearn.wsTunnelInsecureSniActive)
+        assertEquals("", stored.wsTunnelFakeSni)
+    }
+
+    @Test
+    fun `strategy pack options and UDP reload after an unrelated edit`() {
+        var stored = AppSettingsSerializer.defaultValue
+        assertTrue(stored.toUiState().proxy.udpAssociateEnabled)
+        val binder =
+            AdvancedSettingsBinder { _, _, transform -> stored = stored.toBuilder().apply(transform).build() }
+        val pin = StrategyPackPin("pack-a", "2026.1")
+
+        binder.onOptionSelected(AdvancedOptionSetting.StrategyPackRefreshPolicy, "manual", SettingsUiState())
+        binder.onOptionSelected(AdvancedOptionSetting.StrategyPackChannel, "beta", SettingsUiState())
+        binder.onOptionSelected(AdvancedOptionSetting.StrategyPackPin, pin.encode(), SettingsUiState())
+        binder.onToggleChanged(AdvancedToggleSetting.UdpAssociate, enabled = false)
+        binder.onToggleChanged(AdvancedToggleSetting.DiagnosticsMonitorEnabled, enabled = false)
+
+        val state = stored.toUiState()
+        assertFalse(state.proxy.udpAssociateEnabled)
+        assertEquals("manual", state.strategyPacks.refreshPolicy)
+        assertEquals("beta", state.strategyPacks.channel)
+        assertEquals("pack-a", state.strategyPacks.pinnedPackId)
+        assertEquals("2026.1", state.strategyPacks.pinnedPackVersion)
+
+        binder.onOptionSelected(AdvancedOptionSetting.StrategyPackPin, "", SettingsUiState())
+        assertEquals("", stored.strategyPackPinnedId)
+        assertEquals("", stored.strategyPackPinnedVersion)
     }
 
     @Test

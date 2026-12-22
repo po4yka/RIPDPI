@@ -1536,4 +1536,11 @@ fakeddisorder endhost</string>
     <string name="config_relay_masque_tcp_protocol">بروتوكول TCP</string>
     <string name="config_relay_snell_psk">المفتاح المشترك مسبقًا</string>
     <string name="config_relay_snell_user_key">مفتاح المستخدم (اختياري)</string>
+    <string name="strategy_pack_option_refresh_policy">التحديثات</string>
+    <string name="strategy_pack_option_channel">القناة</string>
+    <string name="strategy_pack_option_channel_stable">مستقرة</string>
+    <string name="strategy_pack_option_channel_beta">تجريبية</string>
+    <string name="strategy_pack_option_pack">الحزمة</string>
+    <string name="strategy_pack_option_pack_latest">الأحدث</string>
+    <string name="strategy_pack_option_pack_missing">%1$s (غير متاحة)</string>
 </resources>

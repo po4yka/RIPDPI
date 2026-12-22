@@ -370,4 +370,6 @@
     <string name="settings_advanced_group_title">Enrutamiento, bypass y ajustes avanzados</string>
     <string name="settings_system_screen_unavailable">Android no pudo abrir esta pantalla de ajustes.</string>
     <string name="settings_start_on_boot_vendor_settings">Configurar el inicio automático de RIPDPI en el dispositivo</string>
+    <string name="settings_udp_associate_title">UDP por SOCKS5</string>
+    <string name="settings_udp_associate_body">Si está desactivado, el proxy solo acepta TCP.</string>
 </resources>
