@@ -3,6 +3,7 @@ package com.poyka.ripdpi.service.policy.requested
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRuleOrigin
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.packetbackend.PacketBackendRuntime
 import com.poyka.ripdpi.service.relay.config.RelayResolutionInputs
@@ -41,8 +42,9 @@ internal class RequestedRuntimeConfigurationCapture
             val policy = policyCapture.capture(settings, awg)
             val preferences = policy.preferences
             val catalog = catalogs.capture(mode, settings, preferences, awg)
-            val savedGroups = groups.list()
-            val tunnelInput = VpnTunnelConfigurationInput(settings, savedGroups.flatMap { it.packageRoutingRules })
+            val userRules =
+                groups.list().flatMap { it.packageRoutingRules }.filter { it.origin == PackageRoutingRuleOrigin.User }
+            val tunnelInput = VpnTunnelConfigurationInput(settings, userRules)
             val groupSelection = catalog.selection
             val transportPolicy =
                 CapturedTransportPolicy(

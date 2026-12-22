@@ -87,6 +87,7 @@
     <string name="split_tunnel_mode_exclude_body">برنامه‌های انتخاب‌شده VPN را دور می‌زنند؛ بقیه از طریق آن مسیریابی می‌شوند.</string>
     <string name="split_tunnel_mode_include_body">فقط برنامه‌های انتخاب‌شده از طریق VPN مسیریابی می‌شوند؛ بقیه آن را دور می‌زنند.</string>
     <string name="split_tunnel_edit_apps">انتخاب برنامه‌ها (%1$d انتخاب‌شده)</string>
+    <string name="split_tunnel_add_suggested">افزودن برنامه‌های پیشنهادی سرور (%1$d)</string>
     <string name="split_tunnel_full_tunnel_title">حالت تونل کامل روشن است</string>
     <string name="split_tunnel_full_tunnel_body">حالت تونل کامل همه برنامه‌ها را از طریق VPN مسیریابی می‌کند و تنظیمات تونل تفکیک‌شده را نادیده می‌گیرد. برای انتخاب برنامه‌ها، آن را در تنظیمات امنیتی خاموش کنید.</string>
     <string name="split_tunnel_system_managed_body">در Android 17 و بالاتر، استثناهای برنامه‌ها برای VPN در تنظیمات سیستم مدیریت می‌شوند و پس از اتصال مجدد حفظ می‌گردند.</string>

@@ -82,6 +82,7 @@
     <string name="split_tunnel_mode_exclude_body">所选应用绕过 VPN；其他所有应用都通过 VPN 路由。</string>
     <string name="split_tunnel_mode_include_body">仅所选应用通过 VPN 路由；其他所有应用都绕过 VPN。</string>
     <string name="split_tunnel_edit_apps">选择应用（已选 %1$d 个）</string>
+    <string name="split_tunnel_add_suggested">添加服务器建议的应用（%1$d 个）</string>
     <string name="split_tunnel_full_tunnel_title">已开启全局隧道模式</string>
     <string name="split_tunnel_full_tunnel_body">全局隧道模式会将所有应用都通过 VPN 路由，并忽略分应用代理设置。请在安全设置中关闭它以选择应用。</string>
     <string name="split_tunnel_system_managed_body">在 Android 17 及更高版本中，VPN 的逐应用例外由系统设置管理，并在重新连接后保留。</string>

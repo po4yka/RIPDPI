@@ -45,6 +45,7 @@ internal data class SplitTunnelScreenState(
     val fullTunnelMode: Boolean,
     /** Android 17+: per-app exclusion is delegated to the system screen instead of the in-app editor. */
     val usesSystemExclusionScreen: Boolean = false,
+    val suggestedCount: Int = 0,
 )
 
 private val SplitTunnelModeOrder = listOf(SplitTunnelMode.Off, SplitTunnelMode.Exclude, SplitTunnelMode.Include)
@@ -66,12 +67,14 @@ fun SplitTunnelRoute(
                 selectedCount = uiState.selectedPackages.size,
                 fullTunnelMode = uiState.fullTunnelMode,
                 usesSystemExclusionScreen = SplitTunnelSystemUiGate.systemScreenAvailable(context),
+                suggestedCount = uiState.suggestedPackages.size,
             ),
         installedApps = installedApps,
         selectedPackages = uiState.selectedPackages,
         onBack = onBack,
         onModeSelected = viewModel::setMode,
         onSelectionConfirmed = viewModel::setSelectedPackages,
+        onAddSuggested = viewModel::addSuggestedPackages,
         onOpenSystemSettings = { context.startActivity(SplitTunnelSystemUiGate.createExclusionSettingsIntent()) },
         modifier = modifier,
     )
@@ -85,6 +88,7 @@ internal fun SplitTunnelScreen(
     onBack: () -> Unit,
     onModeSelected: (String) -> Unit,
     onSelectionConfirmed: (Set<String>) -> Unit,
+    onAddSuggested: () -> Unit,
     onOpenSystemSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -128,6 +132,7 @@ internal fun SplitTunnelScreen(
                     state = state,
                     onModeSelected = onModeSelected,
                     onEditApps = { showAppPicker = true },
+                    onAddSuggested = onAddSuggested,
                 )
             }
         }
@@ -172,6 +177,7 @@ private fun SplitTunnelEditorCard(
     state: SplitTunnelScreenState,
     onModeSelected: (String) -> Unit,
     onEditApps: () -> Unit,
+    onAddSuggested: () -> Unit,
 ) {
     val selectedIndex = SplitTunnelModeOrder.indexOf(state.mode).coerceAtLeast(0)
     RipDpiCard {
@@ -213,6 +219,15 @@ private fun SplitTunnelEditorCard(
                     leadingIcon = RipDpiIcons.Config,
                 )
             }
+            if (state.suggestedCount > 0) {
+                RipDpiButton(
+                    text = stringResource(R.string.split_tunnel_add_suggested, state.suggestedCount),
+                    onClick = onAddSuggested,
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = RipDpiButtonVariant.Outline,
+                    density = RipDpiControlDensity.Compact,
+                )
+            }
         }
     }
 }
@@ -240,6 +255,7 @@ private fun previewSplitTunnelScreen() {
             onBack = {},
             onModeSelected = {},
             onSelectionConfirmed = {},
+            onAddSuggested = {},
             onOpenSystemSettings = {},
         )
     }
@@ -261,6 +277,7 @@ private fun previewSplitTunnelScreenDark() {
             onBack = {},
             onModeSelected = {},
             onSelectionConfirmed = {},
+            onAddSuggested = {},
             onOpenSystemSettings = {},
         )
     }

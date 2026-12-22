@@ -1,9 +1,16 @@
 package com.poyka.ripdpi.service.policy.requested
 
 import com.poyka.ripdpi.data.AppSettingsSerializer
+import com.poyka.ripdpi.data.ProxyGroup
+import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingAction
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRuleOrigin
+import com.poyka.ripdpi.service.testsupport.TestProxyGroupRepository
 import com.poyka.ripdpi.service.testsupport.testRequestedRuntimeConfigurationCapture
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -69,5 +76,32 @@ class RequestedRuntimeConfigurationCaptureTest {
             assertFalse(old.identity.transport.matches(route.identity.transport))
             val dns = capture.capture(Mode.VPN, initial.toBuilder().setDnsIp("9.9.9.9").build(), null)
             assertFalse(old.identity.dns.matches(dns.identity.dns))
+        }
+
+    @Test
+    fun `server app rules do not change which apps use the VPN`() =
+        runTest {
+            val group =
+                ProxyGroup(
+                    id = "subscription",
+                    name = "Subscription",
+                    type = ProxyGroupType.SUBSCRIPTION,
+                    order = 0,
+                    isSelector = false,
+                    packageRoutingRules =
+                        PackageRoutingAction.entries.map { action ->
+                            PackageRoutingRule(
+                                packageName = "example.$action",
+                                action = action,
+                                origin = PackageRoutingRuleOrigin.Subscription("subscription"),
+                            )
+                        },
+                )
+            val capture =
+                testRequestedRuntimeConfigurationCapture(groups = TestProxyGroupRepository(listOf(group)))
+
+            val requested = capture.capture(Mode.VPN, AppSettingsSerializer.defaultValue, null)
+
+            assertEquals(emptyList<PackageRoutingRule>(), requested.tunnelInput.packageRoutingRules)
         }
 }
