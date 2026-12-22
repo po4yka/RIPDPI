@@ -279,7 +279,11 @@ def measure(root: Path) -> dict[str, int]:
 
 
 def parse_baseline(raw: str) -> dict[str, int]:
-    return json.loads(raw)["files"] if raw.strip() else {}
+    files = json.loads(raw)["files"] if raw.strip() else {}
+    for path, count in files.items():
+        if type(count) is not int or count < 1:
+            raise ValueError(f"{BASELINE_PATH}: {path} must have a positive integer count, not {count!r}")
+    return files
 
 
 def write_baseline(path: Path, counts: dict[str, int]) -> None:

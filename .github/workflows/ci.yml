@@ -2398,14 +2398,26 @@ jobs:
 
       - name: Fail if baseline files modified
         if: github.event_name == 'pull_request'
-        env:
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          changed_paths=$(git diff --name-only "$PR_BASE_SHA"...HEAD)
+          # The event's base SHA can be older than the base that GitHub merged into HEAD.
+          if ! git rev-parse --verify --quiet 'HEAD^2' >/dev/null; then
+            echo "error: HEAD must be the pull request merge commit"
+            exit 1
+          fi
+          base=$(git rev-parse --verify 'HEAD^1')
+          changed_paths=$(git diff --name-only --no-renames "$base" HEAD)
           if printf '%s\n' "$changed_paths" | grep -Fxq 'scripts/ci/native-size-baseline.json'; then
             python3 scripts/ci/check_native_size_policy.py
             # Remove only the validated policy file; every other baseline stays banned.
             changed_paths=$(printf '%s\n' "$changed_paths" | grep -Fxv 'scripts/ci/native-size-baseline.json' || true)
+          fi
+          ratchet=config/comments/comment-ratchet-baseline.json
+          if printf '%s\n' "$changed_paths" | grep -Fxq "$ratchet"; then
+            # --against accepts a missing or empty file, so both revisions must have content.
+            [ -n "$(git show "$base:$ratchet")" ]
+            [ -n "$(git show "HEAD:$ratchet")" ]
+            python3 scripts/ci/check_comment_ratchet.py --against "$base"
+            changed_paths=$(printf '%s\n' "$changed_paths" | grep -Fxv "$ratchet" || true)
           fi
           # JNI inventories are checked against built ELF exports in rust-native-packaging.
           # These exact benchmark code paths do not contain expected-result baselines.
