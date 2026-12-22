@@ -23,25 +23,7 @@ internal const val CursorSafePayloadBytes = 512 * 1024
 private const val ProfileRecordHead =
     "SELECT namespace, id, ifnull(substr(payload, 1, $CursorSafePayloadBytes), x'') AS payload FROM profile_records"
 
-@Dao
-interface ProfileRecordDao {
-    @Transaction
-    @Query(AwgProfileQuery)
-    suspend fun listAwgProfiles(namespace: String): List<AwgProfileWithCredential>
-
-    @Transaction
-    @Query(AwgProfileQuery)
-    fun observeAwgProfiles(namespace: String): Flow<List<AwgProfileWithCredential>>
-
-    @Transaction
-    fun list(namespaces: List<String>): List<ProfileRecordEntity> = heads(namespaces).map { withWholePayload(it) }
-
-    @Transaction
-    fun get(
-        namespace: String,
-        id: String,
-    ): ProfileRecordEntity? = head(namespace, id)?.let { withWholePayload(it) }
-
+interface ProfileRecordPayloadQueries {
     @Query("$ProfileRecordHead WHERE namespace IN (:namespaces) ORDER BY namespace, id")
     fun heads(namespaces: List<String>): List<ProfileRecordEntity>
 
@@ -60,6 +42,26 @@ interface ProfileRecordDao {
         id: String,
         start: Int,
     ): ByteArray
+}
+
+@Dao
+interface ProfileRecordDao : ProfileRecordPayloadQueries {
+    @Transaction
+    @Query(AwgProfileQuery)
+    suspend fun listAwgProfiles(namespace: String): List<AwgProfileWithCredential>
+
+    @Transaction
+    @Query(AwgProfileQuery)
+    fun observeAwgProfiles(namespace: String): Flow<List<AwgProfileWithCredential>>
+
+    @Transaction
+    fun list(namespaces: List<String>): List<ProfileRecordEntity> = heads(namespaces).map { withWholePayload(it) }
+
+    @Transaction
+    fun get(
+        namespace: String,
+        id: String,
+    ): ProfileRecordEntity? = head(namespace, id)?.let { withWholePayload(it) }
 
     @Query("SELECT id FROM profile_records WHERE namespace = :namespace ORDER BY id")
     fun keys(namespace: String): List<String>
@@ -83,7 +85,7 @@ interface ProfileRecordDao {
     fun deleteAll()
 }
 
-private fun ProfileRecordDao.withWholePayload(head: ProfileRecordEntity): ProfileRecordEntity {
+private fun ProfileRecordPayloadQueries.withWholePayload(head: ProfileRecordEntity): ProfileRecordEntity {
     if (head.payload.size < CursorSafePayloadBytes) return head
     val whole = ByteArrayOutputStream().apply { write(head.payload) }
     do {
