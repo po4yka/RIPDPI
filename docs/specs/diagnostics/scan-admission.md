@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define admission behavior while an automatic scan starts a DNS-corrected re-probe.
+Define admission behavior for native scans, DNS-corrected re-probes and background probes.
 
 ## Requirements
 
@@ -33,3 +33,28 @@ A native diagnostics session MUST accept at most one concurrent start. A rejecte
 
 - **WHEN** two callers start scans with different identifiers on the same idle handle
 - **THEN** one start succeeds and passive events retain the identifier of the admitted scan.
+
+### Requirement: REQ-DGN-1790433094681403-003 — Keep the active runtime during background probes
+
+A background probe MUST NOT stop, restart or replace a proxy or VPN runtime. The implementation MUST check the runtime state again when the probe enters the raw path. A scan that the user starts keeps its own stop and resume policy.
+
+#### Scenario: A network handover occurs while the VPN runs
+
+- **WHEN** a handover or strategy failure schedules a background probe and the runtime is not halted
+- **THEN** the probe waits and the runtime continues without a stop command
+- **AND** the delivery ends without a probe if the runtime does not halt during the retry window
+
+#### Scenario: The runtime starts after probe admission
+
+- **WHEN** the runtime starts before the admitted probe enters the raw path
+- **THEN** the probe fails without network traffic and the runtime continues
+
+#### Scenario: The runtime starts while the probe scans
+
+- **WHEN** the runtime starts before the probe stores its result
+- **THEN** the probe MUST NOT apply a temporary resolver override to that runtime
+
+#### Scenario: The runtime is halted
+
+- **WHEN** the runtime is halted during the retry window
+- **THEN** the background probe can run on the raw path and does not start the runtime

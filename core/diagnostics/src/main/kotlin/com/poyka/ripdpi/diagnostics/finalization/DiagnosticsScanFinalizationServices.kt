@@ -19,6 +19,7 @@ import com.poyka.ripdpi.data.network.NetworkFingerprintProvider
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicyJson
 import com.poyka.ripdpi.data.network.RememberedNetworkPolicySource
 import com.poyka.ripdpi.data.runtime.evidence.ServerCapabilityStore
+import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RawPathExecutionResult
 import com.poyka.ripdpi.data.strategy.deriveStrategyLaneFamilies
@@ -141,6 +142,7 @@ class ScanFinalizationService
                         settings = prepared.settings,
                         pathMode = prepared.pathMode,
                         networkScopeKey = prepared.networkFingerprint?.scopeKey(),
+                        scanOrigin = prepared.scanOrigin,
                     )
                 val freshPolicy = buildFreshRememberedPolicy(prepared, plannedReport)
                 val winningCombination =
@@ -437,10 +439,14 @@ class ScanFinalizationService
             settings: com.poyka.ripdpi.proto.AppSettings,
             pathMode: ScanPathMode,
             networkScopeKey: String?,
+            scanOrigin: DiagnosticsScanOrigin,
         ): Pair<ScanReport, TemporaryResolverOverride?> {
             val recommendation = report.resolverRecommendationForAutomaticUse()
             if (recommendation == null || networkScopeKey == null) return report to null
             val (status, mode) = serviceStateStore.status.value
+            if (scanOrigin == DiagnosticsScanOrigin.AUTOMATIC_BACKGROUND && status != AppStatus.Halted) {
+                return report to null
+            }
             val shouldApply =
                 DiagnosticsScanWorkflow.shouldApplyTemporaryResolverOverride(
                     report = report,

@@ -7,6 +7,7 @@ import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
 import com.poyka.ripdpi.data.InPathRouteLeaseAcquisition
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.data.diagnostics.BackgroundRawPathScanRunner
 import com.poyka.ripdpi.data.network.VpnRouteEvidenceProvider
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
@@ -67,7 +68,8 @@ internal class DefaultDiagnosticsRuntimeCoordinator
         private val serviceController: ServiceController,
         private val serviceRuntimeRegistry: ServiceRuntimeRegistry,
         vpnRouteEvidenceProvider: VpnRouteEvidenceProvider,
-    ) : DiagnosticsRuntimeCoordinator {
+    ) : DiagnosticsRuntimeCoordinator,
+        BackgroundRawPathScanRunner {
         private val inPathRouteLeaseAccess =
             DiagnosticsInPathRouteLeaseAccess(serviceRuntimeRegistry, serviceStateStore, vpnRouteEvidenceProvider)
         private var waitAttempts: Int = 50
@@ -117,6 +119,14 @@ internal class DefaultDiagnosticsRuntimeCoordinator
                 block = block,
             )
 
+        override suspend fun runBackgroundRawPathScan(block: suspend () -> Unit): RawPathExecutionResult =
+            runInRawPathWindow(
+                label = "Background raw-path scan",
+                resumeIfRuntimeWasRunning = false,
+                requireHaltedRuntime = true,
+                block = block,
+            )
+
         override suspend fun acquireInPathRouteLease(): InPathRouteLeaseAcquisition = inPathRouteLeaseAccess.acquire()
 
         override fun validateInPathRouteLease(
@@ -127,9 +137,10 @@ internal class DefaultDiagnosticsRuntimeCoordinator
         private suspend fun runInRawPathWindow(
             label: String,
             resumeIfRuntimeWasRunning: Boolean,
+            requireHaltedRuntime: Boolean = false,
             block: suspend () -> Unit,
         ): RawPathExecutionResult {
-            enterRawPathWindow(label, resumeIfRuntimeWasRunning)?.let { return it }
+            enterRawPathWindow(label, resumeIfRuntimeWasRunning, requireHaltedRuntime)?.let { return it }
             var executionOutcome = RawPathExecutionOutcome.Completed
             var executionFailure: String? = null
             var cancellation: CancellationException? = null
@@ -163,11 +174,18 @@ internal class DefaultDiagnosticsRuntimeCoordinator
         private suspend fun enterRawPathWindow(
             label: String,
             resumeIfRuntimeWasRunning: Boolean,
+            requireHaltedRuntime: Boolean,
         ): RawPathExecutionResult? =
             rawPathWindowMutex.withLock {
                 val resumeLease = runtimeResumeIntentTracker.captureResumeLease()
                 val (status, mode) = serviceStateStore.status.value
-                rawPathWindow?.takeUnless { status == AppStatus.Blocked }?.let { activeWindow ->
+                val refusal =
+                    when {
+                        status == AppStatus.Blocked -> RetainedVpnRawPathFailure
+                        requireHaltedRuntime && status != AppStatus.Halted -> ActiveRuntimeRawPathFailure
+                        else -> null
+                    }
+                rawPathWindow?.takeIf { refusal == null }?.let { activeWindow ->
                     activeWindow.participantCount += 1
                     activeWindow.shouldResume =
                         activeWindow.shouldResume ||
@@ -176,7 +194,7 @@ internal class DefaultDiagnosticsRuntimeCoordinator
                     return@withLock null
                 }
 
-                val runtimeWasRunning = status == AppStatus.Running
+                val runtimeWasRunning = refusal == null && status == AppStatus.Running
                 nextRawPathWindowGeneration += 1
                 val window =
                     RawPathWindow(
@@ -186,11 +204,11 @@ internal class DefaultDiagnosticsRuntimeCoordinator
                         runtimeWasRunning = runtimeWasRunning,
                         shouldResume = runtimeWasRunning && resumeIfRuntimeWasRunning,
                     )
-                if (status == AppStatus.Blocked) {
+                if (refusal != null) {
                     return@withLock RawPathExecutionResult(
                         settlement = settleRawPathWindow(window),
                         executionOutcome = RawPathExecutionOutcome.EntryFailed,
-                        executionFailure = RetainedVpnRawPathFailure,
+                        executionFailure = refusal,
                     )
                 }
                 rawPathWindow = window
@@ -521,3 +539,4 @@ internal class DefaultDiagnosticsRuntimeCoordinator
     }
 
 private const val RetainedVpnRawPathFailure = "Raw-path diagnostics unavailable while the VPN blocks traffic"
+private const val ActiveRuntimeRawPathFailure = "Background diagnostics cannot stop the active runtime"

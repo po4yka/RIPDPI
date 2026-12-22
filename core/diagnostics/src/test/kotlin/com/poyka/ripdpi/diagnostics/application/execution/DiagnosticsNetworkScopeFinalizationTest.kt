@@ -156,7 +156,7 @@ private suspend fun TestScope.finalizeNetworkScopeScenario(
         executionCoordinatorFixtures(
             stores = stores,
             timelineSource = coordinatorTimelineSource(stores, backgroundScope),
-            serviceStateStore = FakeServiceStateStore(initialStatus = AppStatus.Running to Mode.VPN),
+            serviceStateStore = FakeServiceStateStore(initialStatus = AppStatus.Halted to Mode.VPN),
             resolverOverrideStore = resolverOverrideStore,
             networkFingerprintProvider = fingerprintProvider,
             json = json,

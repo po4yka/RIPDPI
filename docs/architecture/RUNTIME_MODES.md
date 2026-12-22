@@ -206,6 +206,8 @@ serially, `path_comparison` after the middle group, passive
 the rest, and a VPN halt mid-stage marks it FAILED — see
 [AGENTS.md](../../AGENTS.md) § Home Composite Diagnostic Run.
 Automatic probing/audit is unavailable when command-line settings are enabled.
+A background probe never stops the runtime. It waits until the runtime is halted
+and is dropped when the retry window ends.
 
 Diagnostics orchestration on the service side flows through
 `DefaultDiagnosticsRuntimeCoordinator` (`core/service/.../service/runtime/coordinator/`).
