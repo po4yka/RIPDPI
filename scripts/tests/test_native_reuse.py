@@ -47,14 +47,19 @@ class NativeReuseTest(unittest.TestCase):
 
     def test_only_native_inputs_change_the_digest(self) -> None:
         everything = set(native_reuse.JOB_PATHS)
-        rust = everything - {"xray-native"}
+        ios = {"rust-ios-network-check", "rust-ios-check"}
+        android = everything - ios
+        rust = android - {"xray-native"}
         self.assertEqual(set(), self.changed_by("app/Main.kt", "two"))
         self.assertEqual(
             set(), self.changed_by("gradle/libs.versions.toml", f'[versions]\ncoil = "2"\n{PINS}')
         )
         self.assertEqual(rust, self.changed_by("native/rust/lib.rs", "two"))
         self.assertEqual({"xray-native"} | rust, self.changed_by("native/xray/input", "two"))
-        self.assertEqual(everything, self.changed_by("gradle.properties", "two"))
+        self.assertEqual(rust | ios, self.changed_by("native/rust/network/input", "two"))
+        self.assertEqual(rust | {"rust-ios-check"}, self.changed_by("native/rust/crates/apple/input", "two"))
+        self.assertEqual({"rust-ios-check"}, self.changed_by("apple/input", "two"))
+        self.assertEqual(android, self.changed_by("gradle.properties", "two"))
         self.assertEqual(
             everything,
             self.changed_by("gradle/libs.versions.toml", f'[versions]\ncoil = "2"\n{PINS.replace("1", "2")}'),
@@ -121,18 +126,24 @@ class RestoreTest(unittest.TestCase):
         gh.write_text(FAKE_GH.format(python=sys.executable))
         gh.chmod(0o755)
 
-    def reuse(self, *, event: str = "pull_request", found: bool = True, fail: str = "") -> dict[str, str]:
-        run = {"id": 7, "head_branch": "main", "repository_id": 1, "head_repository_id": 1}
+    def reuse(
+        self, *, event: str = "pull_request", found: bool = True, fail: str = "",
+        job: str = "xray-native", ref: str = "refs/heads/main", passed_on: str = "main",
+    ) -> dict[str, str]:
+        run = {"id": 7, "head_branch": passed_on, "repository_id": 1, "head_repository_id": 1}
         artifact = {"created_at": "2026-01-01T00:00:00Z", "expired": False, "workflow_run": run}
         (self.root / "response.json").write_text(json.dumps({"artifacts": [artifact] if found else []}))
         output = self.root / "output"
         subprocess.run(
-            [sys.executable, native_reuse.__file__, "xray-native",
-             "--download", f"first={self.root / 'one'}", "--download", f"second={self.root / 'two'}"],
+            [sys.executable, native_reuse.__file__, job, *(
+                () if job in native_reuse.MAIN_REUSE_JOBS else
+                ("--download", f"first={self.root / 'one'}", "--download", f"second={self.root / 'two'}")
+            )],
             check=True, capture_output=True,
             env={**os.environ, "PATH": f"{self.root}{os.pathsep}{os.environ['PATH']}",
                  "FAKE_GH_ROOT": str(self.root), "FAKE_GH_FAIL": fail, "GITHUB_EVENT_NAME": event,
-                 "GITHUB_HEAD_REF": "topic", "GITHUB_REPOSITORY": "owner/name", "GITHUB_OUTPUT": str(output)},
+                 "GITHUB_HEAD_REF": "topic" if event == "pull_request" else "", "GITHUB_REF": ref,
+                 "GITHUB_REPOSITORY": "owner/name", "GITHUB_OUTPUT": str(output)},
         )
         return dict(line.split("=", 1) for line in output.read_text().splitlines())
 
@@ -144,6 +155,14 @@ class RestoreTest(unittest.TestCase):
     def test_a_push_builds_without_asking_for_artifacts(self) -> None:
         self.assertEqual("false", self.reuse(event="push")["hit"])
         self.assertFalse((self.root / "calls").exists())
+
+    def test_main_skips_an_ios_check_only_after_a_pass_on_main(self) -> None:
+        for job in native_reuse.MAIN_REUSE_JOBS:
+            with self.subTest(job=job):
+                self.assertEqual("true", self.reuse(event="push", job=job)["hit"])
+                self.assertEqual("false", self.reuse(event="push", job=job, passed_on="topic")["hit"])
+                self.assertEqual("false", self.reuse(event="push", job=job, ref="refs/heads/other")["hit"])
+                self.assertEqual("false", self.reuse(event="workflow_dispatch", job=job)["hit"])
 
     def test_unknown_inputs_build(self) -> None:
         self.assertEqual("false", self.reuse(found=False)["hit"])

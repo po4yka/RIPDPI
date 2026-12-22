@@ -3,6 +3,9 @@
 A producer job uploads a small marker artifact named after the digest of its
 inputs. A pull request that has the same digest downloads the artifacts of that
 earlier run and skips the build. Pushes to main always build from source.
+The iOS checks have no artifacts to restore: their marker proves a passed check.
+A push to main also skips an iOS check that passed on main with the same digest.
+A skipped check uploads no marker, so it runs again when the marker expires.
 
 Runs on main and on the same branch are trusted. A person with write access can
 forge a marker on their own branch, but cannot make main or a release use it.
@@ -54,12 +57,35 @@ XRAY_PATHS = (
     "native/xray",
     "scripts/tests/test_libxray_artifacts.py",
 )
+IOS_NETWORK_PATHS = (
+    ".gitmodules",
+    "gradle/library-sources.json",
+    "native/rust/network",
+    "scripts/ci/library_sources.py",
+    "scripts/ci/native_reuse.py",
+)
+IOS_PATHS = (
+    "apple",
+    "native/rust/.cargo",
+    "native/rust/Cargo.lock",
+    "native/rust/Cargo.toml",
+    "native/rust/crates/apple",
+    "native/rust/network",
+    "native/rust/rust-toolchain.toml",
+    "scripts/ci/cargo-guarded.sh",
+    "scripts/ci/check_ios_tunnel.py",
+    "scripts/ci/native_reuse.py",
+    "scripts/native",
+)
 JOB_PATHS = {
     "rust-native-packaging": RUST_PATHS,
     "rust-native-x86_64": RUST_PATHS,
     "pluggable-transport-assets": RUST_PATHS,
     "xray-native": XRAY_PATHS,
+    "rust-ios-network-check": IOS_NETWORK_PATHS,
+    "rust-ios-check": IOS_PATHS,
 }
+MAIN_REUSE_JOBS = ("rust-ios-network-check", "rust-ios-check")
 CATALOG_PINS = (
     "agp",
     "cargo-about",
@@ -102,13 +128,25 @@ def trusted_run(artifacts: list[dict], branch: str) -> int | None:
     return None
 
 
-def restore(marker: str, downloads: list[tuple[str, Path]]) -> bool:
+def trusted_branch(job: str) -> str | None:
+    if os.environ["GITHUB_EVENT_NAME"] == "pull_request":
+        return os.environ["GITHUB_HEAD_REF"]
+    if (
+        os.environ["GITHUB_EVENT_NAME"] == "push"
+        and os.environ["GITHUB_REF"] == "refs/heads/main"
+        and job in MAIN_REUSE_JOBS
+    ):
+        return "main"
+    return None
+
+
+def restore(marker: str, downloads: list[tuple[str, Path]], branch: str) -> bool:
     response = subprocess.check_output(
         ["gh", "api", f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/artifacts?name={marker}&per_page=100"],
         text=True,
         timeout=DOWNLOAD_TIMEOUT_SECONDS,
     )
-    run = trusted_run(json.loads(response)["artifacts"], os.environ["GITHUB_HEAD_REF"])
+    run = trusted_run(json.loads(response)["artifacts"], branch)
     if run is None:
         return False
     for name, directory in downloads:
@@ -128,15 +166,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("job", choices=JOB_PATHS)
     parser.add_argument("--variant", default="all")
-    parser.add_argument("--download", action="append", required=True, metavar="ARTIFACT=DIRECTORY")
+    parser.add_argument("--download", action="append", default=[], metavar="ARTIFACT=DIRECTORY")
     args = parser.parse_args()
     downloads = [(name, Path(path)) for name, path in (item.split("=", 1) for item in args.download)]
     digest = input_digest(args.job, args.variant)
     marker = f"native-inputs-{args.job}-{args.variant}-{digest}"
     hit = False
-    if os.environ["GITHUB_EVENT_NAME"] == "pull_request":
+    branch = trusted_branch(args.job)
+    if branch:
         try:
-            hit = restore(marker, downloads)
+            hit = restore(marker, downloads, branch)
         except (OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
             print(f"::warning::Cannot reuse native artifacts, building from source: {error}")
             for _, directory in downloads:

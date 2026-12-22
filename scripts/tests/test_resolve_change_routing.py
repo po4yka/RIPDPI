@@ -490,6 +490,7 @@ class ResolveChangeRoutingTest(unittest.TestCase):
             "rust-miri",
             "rust-lint",
             "rust-cross-check",
+            "rust-ios-network-check",
             "rust-ios-check",
             "rust-workspace-tests",
             "rust-fuzz-smoke",
@@ -511,7 +512,7 @@ class ResolveChangeRoutingTest(unittest.TestCase):
         ):
             with self.subTest(job=job):
                 source = ci_job_source(job)
-                self.assertIn("needs: [change-routing, ci-preflight]", source)
+                self.assertRegex(source, r"needs: \[change-routing, ci-preflight[],]")
                 self.assertIn("needs.ci-preflight.result == 'success' &&", source)
                 self.assertRegex(
                     source,
