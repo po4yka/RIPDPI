@@ -3,6 +3,7 @@ package com.poyka.ripdpi.service.runtime.proxy
 import com.poyka.ripdpi.core.LocalSocksCredentials
 import com.poyka.ripdpi.core.RipDpiProxyPreferences
 import com.poyka.ripdpi.core.RipDpiRelayConfig
+import com.poyka.ripdpi.core.RipDpiWarpConfig
 import com.poyka.ripdpi.core.awgConfigOrNull
 import com.poyka.ripdpi.core.isUdpAssociateEnabled
 import com.poyka.ripdpi.core.localSocksCredentialsOrNull
@@ -116,11 +117,7 @@ internal class SharedProxyRuntimeStack(
                 )
             }
             effectivePreferences =
-                effectivePreferences.withAwgEgressPort(
-                    AmneziaWgLocalSocksPort,
-                    awgRequest.dnsServers,
-                    awgCredentials,
-                )
+                effectivePreferences.withAwgEgressPort(AmneziaWgLocalSocksPort, awgRequest.dnsServers, awgCredentials)
         } else {
             effectivePreferences.relayConfigOrNull()?.let { relayConfig ->
                 // A fresh relay start clears any stale foreign-relay-failed signal from a
@@ -151,14 +148,8 @@ internal class SharedProxyRuntimeStack(
                 }
             }
             proxyPreferences.warpConfigOrNull()?.let { warpConfig ->
-                val warpCredentials = LocalSocksCredentials.generate()
-                warpRuntimeSupervisor.start(
-                    warpConfig.copy(localSocksAuth = warpCredentials),
-                    requestedWarpReference,
-                    networkScopeKey,
-                    onWarpExit,
-                )
-                effectivePreferences = effectivePreferences.withWarpSocksAuth(warpCredentials)
+                val credentials = startWarp(warpConfig, requestedWarpReference, networkScopeKey, onWarpExit)
+                effectivePreferences = effectivePreferences.withWarpSocksAuth(credentials)
             }
         }
 
@@ -166,14 +157,23 @@ internal class SharedProxyRuntimeStack(
         return proxyRuntimeSupervisor.start(effectivePreferences, onProxyExit).copy(
             consumedUpstreams = consumed,
             requestedWarpPatch =
-                if (awgRequest == null &&
-                    proxyPreferences.warpConfigOrNull() != null
-                ) {
+                if (awgRequest == null && proxyPreferences.warpConfigOrNull() != null) {
                     warpRuntimeSupervisor.requestedProvisioningPatch
                 } else {
                     null
                 },
         )
+    }
+
+    private suspend fun startWarp(
+        config: RipDpiWarpConfig,
+        reference: com.poyka.ripdpi.service.provider.warp.RequestedWarpRuntimeReference?,
+        networkScopeKey: String?,
+        onExit: suspend (SupervisorExitCause) -> Unit,
+    ): LocalSocksCredentials {
+        val credentials = LocalSocksCredentials.generate()
+        warpRuntimeSupervisor.start(config.copy(localSocksAuth = credentials), reference, networkScopeKey, onExit)
+        return credentials
     }
 
     private fun capturedSelectorRelay(requestedSelection: RuntimeConfigurationSelection): RipDpiRelayConfig? =
