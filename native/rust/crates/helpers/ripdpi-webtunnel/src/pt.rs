@@ -75,6 +75,8 @@ pub enum PtRuntimeError {
     Environment(#[from] PtEnvironmentError),
     #[error("upstream proxies are unsupported")]
     UnsupportedProxy,
+    #[error("no valid bridge is configured")]
+    InvalidBridge,
     #[error(transparent)]
     Io(#[from] io::Error),
 }
@@ -161,13 +163,15 @@ pub fn parse_client_pt_args(raw_args: &str) -> Result<WebTunnelBridgeConfig, PtA
 
 pub fn run_managed_client_from_env() -> Result<(), PtRuntimeError> {
     let env = env::vars().collect::<BTreeMap<_, _>>();
-    run_managed_client(io::stdin(), io::stdout(), &env)
+    let bridge_args = env::args().nth(1).unwrap_or_default();
+    run_managed_client(io::stdin(), io::stdout(), &env, &bridge_args)
 }
 
 pub fn run_managed_client<R: Read, W: Write>(
     mut stdin: R,
     mut stdout: W,
     env: &BTreeMap<String, String>,
+    bridge_args: &str,
 ) -> Result<(), PtRuntimeError> {
     if let Err(error) = negotiate_managed_version(env) {
         if matches!(error, PtEnvironmentError::UnsupportedManagedTransportVersion(_)) {
@@ -198,6 +202,12 @@ pub fn run_managed_client<R: Read, W: Write>(
         stdout.flush()?;
         return Ok(());
     }
+    let Ok(bridge) = parse_client_pt_args(bridge_args) else {
+        writeln!(stdout, "CMETHOD-ERROR {TRANSPORT_NAME} {}", PtRuntimeError::InvalidBridge)?;
+        writeln!(stdout, "CMETHODS DONE")?;
+        stdout.flush()?;
+        return Err(PtRuntimeError::InvalidBridge);
+    };
     let (listener, listener_addr) = match initialize_client_listener() {
         Ok(listener) => listener,
         Err(error) => {
@@ -214,7 +224,7 @@ pub fn run_managed_client<R: Read, W: Write>(
 
     let running = Arc::new(AtomicBool::new(true));
     let accept_running = Arc::clone(&running);
-    let accept_thread = thread::spawn(move || accept_loop(listener, accept_running));
+    let accept_thread = thread::spawn(move || accept_loop(listener, accept_running, bridge));
     if config.exit_on_stdin_close {
         let mut discard = [0_u8; 256];
         while stdin.read(&mut discard)? != 0 {}
@@ -311,8 +321,9 @@ fn pt_runtime() -> io::Result<&'static Runtime> {
     Ok(RUNTIME.get_or_init(|| runtime))
 }
 
-fn accept_loop(listener: TcpListener, running: Arc<AtomicBool>) -> io::Result<()> {
+fn accept_loop(listener: TcpListener, running: Arc<AtomicBool>, bridge: WebTunnelBridgeConfig) -> io::Result<()> {
     let runtime = pt_runtime()?;
+    let bridge = Arc::new(bridge);
     let slots = Arc::new(Semaphore::new(MAX_CONCURRENT_CONNECTIONS));
     while running.load(Ordering::Acquire) {
         match listener.accept() {
@@ -325,9 +336,10 @@ fn accept_loop(listener: TcpListener, running: Arc<AtomicBool>) -> io::Result<()
                 if stream.set_nonblocking(false).is_err() {
                     continue;
                 }
+                let bridge = Arc::clone(&bridge);
                 runtime.spawn(async move {
                     let _slot = slot;
-                    let _ = serve_socks_client(stream).await;
+                    let _ = serve_socks_client(stream, bridge).await;
                 });
             }
             // Every accept error on the listener this process owns is
@@ -347,29 +359,30 @@ fn accept_loop(listener: TcpListener, running: Arc<AtomicBool>) -> io::Result<()
 ///
 /// cancel-safe: dropping it closes the app stream; a handshake already on the
 /// blocking pool ends at its deadline.
-async fn serve_socks_client(stream: TcpStream) -> io::Result<()> {
-    let handshake = tokio::task::spawn_blocking(move || read_socks_handshake(stream))
+async fn serve_socks_client(stream: TcpStream, bridge: Arc<WebTunnelBridgeConfig>) -> io::Result<()> {
+    let configured = Arc::clone(&bridge);
+    let handshake = tokio::task::spawn_blocking(move || read_socks_handshake(stream, &configured))
         .await
         .map_err(|error| io::Error::other(format!("SOCKS handshake task failed: {error}")))??;
-    let Some((stream, bridge)) = handshake else {
+    let Some(stream) = handshake else {
         return Ok(());
     };
     connect_and_relay_async(stream, &bridge).await
 }
 
-/// Returns the stream and bridge for a valid CONNECT, or `None` after it
-/// answered a request without bridge arguments with a SOCKS failure.
+/// Returns the stream for a CONNECT that names the configured bridge, or `None`
+/// after it answered any other request with a SOCKS failure.
 /// The whole exchange must finish within [`SOCKS_HANDSHAKE_TIMEOUT`]; on
 /// expiry the stream is dropped, which closes it and frees its slot.
-fn read_socks_handshake(mut stream: TcpStream) -> io::Result<Option<(TcpStream, WebTunnelBridgeConfig)>> {
+fn read_socks_handshake(mut stream: TcpStream, bridge: &WebTunnelBridgeConfig) -> io::Result<Option<TcpStream>> {
     let mut deadline_stream =
         DeadlineStream { stream: &mut stream, deadline: Instant::now() + SOCKS_HANDSHAKE_TIMEOUT };
     let request = read_socks5_request(&mut deadline_stream)?;
-    let Some(bridge) = request.bridge else {
+    if request.bridge.as_ref() != Some(bridge) {
         write_socks_reply(&mut deadline_stream, SOCKS_GENERAL_FAILURE)?;
         return Ok(None);
-    };
-    Ok(Some((stream, bridge)))
+    }
+    Ok(Some(stream))
 }
 
 /// A blocking stream whose every read and write times out at one shared

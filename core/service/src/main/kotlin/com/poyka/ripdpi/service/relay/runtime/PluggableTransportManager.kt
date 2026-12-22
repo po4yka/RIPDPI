@@ -125,6 +125,15 @@ internal fun encodePtArguments(vararg entries: Pair<String, String?>): String =
             "${escapePtArgument(key)}=${escapePtArgument(requireNotNull(value))}"
         }
 
+private fun webTunnelBridgeArguments(bridgeLine: String): String =
+    bridgeLine
+        .trim()
+        .split(Regex("\\s+"))
+        .dropWhile { '=' !in it }
+        .joinToString(separator = ";") {
+            "${escapePtArgument(it.substringBefore('='))}=${escapePtArgument(it.substringAfter('='))}"
+        }
+
 private fun escapePtArgument(value: String): String =
     buildString(value.length) {
         value.forEach { character ->
@@ -182,7 +191,11 @@ open class PluggableTransportManager
                             .resolvePluggableTransportBinary(TorBridgeTransportBinaries.getValue(protocol))
                             .absolutePath,
                     arguments =
-                        if (protocol == RelayKindSnowflake) listOf("-covertdtls-config", "mimic") else emptyList(),
+                        when (protocol) {
+                            RelayKindSnowflake -> listOf("-covertdtls-config", "mimic")
+                            RelayKindWebTunnel -> listOf(webTunnelBridgeArguments(config.ptBridgeLine))
+                            else -> emptyList()
+                        },
                     runOnStartup = false,
                 )
             }
@@ -209,24 +222,21 @@ open class PluggableTransportManager
 
                 RelayKindWebTunnel -> {
                     val (targetHost, targetPort) = splitUrlTarget(config.ptWebTunnelUrl)
+                    val bridge = encodePtArguments("url" to config.ptWebTunnelUrl, "utls" to "hellochrome_auto")
                     SubprocessSocksRelayLaunchSpec(
                         binaryName = WebTunnelBinaryName,
                         binaryPackaging = SubprocessBinaryPackaging.PluggableTransport,
                         runtimeKind = config.kind,
                         protectionCapability = SubprocessSocketProtectionCapability.ProtectSocketPath,
                         upstreamAddress = config.ptWebTunnelUrl,
-                        commandArguments = emptyList(),
+                        commandArguments = listOf(bridge),
                         environment = managedTransportEnvironment(config, methodName = RelayKindWebTunnel),
                         managedClientBridge =
                             ManagedClientSocksBridgeSpec(
                                 methodName = RelayKindWebTunnel,
                                 targetHost = targetHost,
                                 targetPort = targetPort,
-                                ptArguments =
-                                    encodePtArguments(
-                                        "url" to config.ptWebTunnelUrl,
-                                        "utls" to "hellochrome_auto",
-                                    ),
+                                ptArguments = bridge,
                             ),
                     )
                 }

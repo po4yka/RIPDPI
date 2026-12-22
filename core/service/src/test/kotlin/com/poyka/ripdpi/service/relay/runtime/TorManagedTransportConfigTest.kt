@@ -32,7 +32,7 @@ class TorManagedTransportConfigTest {
         originalNativeLibraryDir = context.applicationInfo.nativeLibraryDir
         context.applicationInfo.nativeLibraryDir = nativeDir.absolutePath
         // The fixture exercises configuration and lookup only; no helper process is started.
-        listOf("ripdpi-snowflake", "ripdpi-obfs4").forEach { name ->
+        listOf("ripdpi-snowflake", "ripdpi-obfs4", "ripdpi-webtunnel").forEach { name ->
             File(nativeDir, "lib$name.upstream.so").createNewFile()
         }
         File(root, "assets/$PluggableTransportManifestAsset").apply {
@@ -41,7 +41,8 @@ class TorManagedTransportConfigTest {
                 """
                 {"artifacts":[
                   {"abi":"arm64-v8a","outputName":"ripdpi-snowflake","upstreamBinary":"ripdpi-snowflake.upstream"},
-                  {"abi":"arm64-v8a","outputName":"ripdpi-obfs4","upstreamBinary":"ripdpi-obfs4.upstream"}
+                  {"abi":"arm64-v8a","outputName":"ripdpi-obfs4","upstreamBinary":"ripdpi-obfs4.upstream"},
+                  {"abi":"arm64-v8a","outputName":"ripdpi-webtunnel","upstreamBinary":"ripdpi-webtunnel.upstream"}
                 ]}
                 """.trimIndent(),
             )
@@ -87,6 +88,17 @@ class TorManagedTransportConfigTest {
         assertEquals(listOf("obfs4"), transport.protocols)
         assertEquals(emptyList<String>(), transport.arguments)
         assertEquals("libripdpi-obfs4.upstream.so", File(transport.binaryPath).name)
+    }
+
+    @Test
+    fun `Tor binds the WebTunnel helper to the options of the configured bridge`() {
+        val bridge =
+            "Bridge webtunnel 192.0.2.2:443 0BAC39417268B96B9F514E7F63FA6FBA1A788955 " +
+                "url=https://edge.example/a;b=c  utls=hellofirefox_auto"
+        val transport = manager().torManagedTransports(RipDpiRelayConfig(ptBridgeLine = bridge)).single()
+
+        assertEquals(listOf("webtunnel"), transport.protocols)
+        assertEquals(listOf("url=https://edge.example/a\\;b\\=c;utls=hellofirefox_auto"), transport.arguments)
     }
 
     private fun manager() =

@@ -32,3 +32,17 @@ The implementation MUST retain valid bridge-line parsing, managed PT startup, TL
 
 - **WHEN** valid transport arguments are supplied through the supported Tor path
 - **THEN** the helper receives the same endpoint, TLS identity, pin and secret path as before.
+
+### Requirement: REQ-TUN09-BRIDGE — Serve only the configured bridge
+
+Every app on the device can open the helper listener, and the bridge socket bypasses the VPN. The app MUST pass the options of the configured bridge to the helper as its first argument, in the SOCKS argument grammar. The helper MUST NOT listen without a valid bridge, and MUST NOT connect for a SOCKS client whose options select another bridge.
+
+#### Scenario: Another app opens the helper listener
+
+- **WHEN** a SOCKS client sends no options or options that differ from the configured bridge
+- **THEN** the helper answers the CONNECT with a failure, or closes the connection when the options are malformed, and opens no outbound connection.
+
+#### Scenario: Start without a bridge
+
+- **WHEN** the helper starts without valid bridge options
+- **THEN** it reports CMETHOD-ERROR without the option values and exits unsuccessfully.

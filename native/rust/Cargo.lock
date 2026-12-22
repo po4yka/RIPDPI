@@ -5457,6 +5457,7 @@ dependencies = [
 name = "ripdpi-ios"
 version = "0.1.0"
 dependencies = [
+ "nix 0.32.0",
  "ripdpi-ffi-support",
  "ripdpi-packet-io",
  "ripdpi-tunnel-config",

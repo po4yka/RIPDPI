@@ -4,6 +4,7 @@ use std::net::Ipv4Addr;
 use std::sync::{Arc, LazyLock, Mutex, mpsc};
 use std::thread::{self, JoinHandle};
 
+use nix::sys::resource::{Resource, getrlimit, rlim_t, setrlimit};
 use ripdpi_ffi_support::{HandleRegistry, ffi_boundary};
 use ripdpi_packet_io::{PacketIo, PacketPipe};
 use ripdpi_tunnel_config::{Config, MiscConfig, Socks5Config, TunnelConfig};
@@ -15,6 +16,7 @@ use tokio_util::sync::CancellationToken;
 mod tests;
 
 const MTU: usize = 1500;
+const OPEN_FILES: rlim_t = 2048;
 static TUNNELS: LazyLock<HandleRegistry<Tunnel>> = LazyLock::new(HandleRegistry::new);
 
 struct Tunnel {
@@ -24,10 +26,20 @@ struct Tunnel {
     worker: Mutex<Option<JoinHandle<io::Result<()>>>>,
 }
 
+fn raise_open_file_limit() {
+    if let Ok((soft, hard)) = getrlimit(Resource::RLIMIT_NOFILE) {
+        let target = OPEN_FILES.min(hard);
+        if soft < target {
+            let _ = setrlimit(Resource::RLIMIT_NOFILE, target, hard);
+        }
+    }
+}
+
 fn start(server: Ipv4Addr, port: u16) -> io::Result<Tunnel> {
     if port == 0 || server.is_unspecified() || server.is_multicast() || server.is_broadcast() {
         return Err(ErrorKind::InvalidInput.into());
     }
+    raise_open_file_limit();
     let config = Config {
         tunnel: TunnelConfig {
             mtu: MTU as u32,

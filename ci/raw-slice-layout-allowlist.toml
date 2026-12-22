@@ -175,7 +175,7 @@ review_date = "2027-06-17"
 [[entries]]
 file = "native/rust/crates/apple/ripdpi-ios/src/lib.rs"
 pattern = "from_raw_parts_mut"
-line = 99
+line = 111
 reason = "Write a packet into Swift Data."
 soundness_argument = """
 The caller grants exclusive access to a live initialized allocation for the call.
@@ -188,7 +188,7 @@ review_date = "2027-06-17"
 [[entries]]
 file = "native/rust/crates/apple/ripdpi-ios/src/lib.rs"
 pattern = "from_raw_parts"
-line = 124
+line = 136
 reason = "Accept one packet from Swift Data."
 soundness_argument = """
 The caller keeps a single initialized allocation readable and unchanged during

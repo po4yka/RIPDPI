@@ -12,6 +12,7 @@ crate-type = ["staticlib"]
 workspace = true
 
 [dependencies]
+nix = { workspace = true, features = ["resource"] }
 ripdpi-ffi-support = { workspace = true }
 ripdpi-packet-io = { workspace = true }
 ripdpi-tunnel-config = { workspace = true }
