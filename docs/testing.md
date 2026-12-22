@@ -861,6 +861,8 @@ The live `nfqueue` mode is documented with the emulator harness. Phase-16 now di
 
 The native producers (`rust-native-packaging`, `rust-native-x86_64`, `pluggable-transport-assets`, and `xray-native`) reuse earlier artifacts on pull requests. `scripts/ci/native_reuse.py` computes a digest of the native inputs. If a run on `main` or on the same branch has the same digest, the job downloads those artifacts and does not build. Pushes to `main` always build from source. Artifacts from forks and from other branches are not accepted.
 
+A new push to a pull request cancels its earlier CI run. A push to `main` does not: the active run finishes, and GitHub keeps only the newest waiting run. Each run on `main` thus verifies all commits since the run before it.
+
 PR CI includes:
 
 - `build-android-debug` / `build-android-tests` -- Android compilation and unit-test artifacts
