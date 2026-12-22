@@ -21,6 +21,7 @@ import com.poyka.ripdpi.service.relay.model.EgressRequirements
 import com.poyka.ripdpi.service.relay.supervisor.InitialRelayRacePolicy
 import com.poyka.ripdpi.service.runtime.coordinator.buildLogContext
 import com.poyka.ripdpi.service.runtime.coordinator.withLogContext
+import com.poyka.ripdpi.service.runtime.policy.rejectCommandLineWithServer
 import com.poyka.ripdpi.service.runtime.proxy.SharedProxyRuntimeStack
 import com.poyka.ripdpi.service.runtime.session.VpnRuntimeSession
 import com.poyka.ripdpi.service.runtime.session.clearDestinationPolicy
@@ -268,6 +269,7 @@ internal class VpnRuntimeCompositionCoordinator(
         logContext: RipDpiLogContext,
         verifyRelayEgress: Boolean = false,
     ): ProxyRuntimeStartResult {
+        resolution.rejectCommandLineWithServer()
         val exits = supervisorExitHandlerFor(session)
         val authToken =
             UUID

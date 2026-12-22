@@ -9,6 +9,7 @@ import com.poyka.ripdpi.service.provider.warp.WarpRuntimeSupervisor
 import com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisor
 import com.poyka.ripdpi.service.runtime.coordinator.buildLogContext
 import com.poyka.ripdpi.service.runtime.coordinator.withLogContext
+import com.poyka.ripdpi.service.runtime.policy.rejectCommandLineWithServer
 import com.poyka.ripdpi.service.runtime.session.ProxyRuntimeSession
 import com.poyka.ripdpi.service.runtime.status.ServiceStatusReporter
 import javax.inject.Inject
@@ -37,6 +38,7 @@ internal class ProxyRuntimeSupervisorBundle
             resolution: ConnectionPolicyResolution,
             failAndStop: (FailureReason?) -> Unit,
         ): RuntimeStartEvidence {
+            resolution.rejectCommandLineWithServer()
             val exits =
                 ProxySupervisorExitHandler(
                     upstreamRelaySupervisor = upstreamRelaySupervisor,
