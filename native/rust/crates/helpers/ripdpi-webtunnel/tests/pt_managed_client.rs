@@ -1,11 +1,13 @@
 use std::collections::BTreeMap;
 use std::io::{BufRead, BufReader, Read, Write};
-use std::net::{SocketAddr, TcpStream};
+use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::process::{Child, Command, Output, Stdio};
 use std::time::{Duration, Instant};
 
 use local_network_fixture::WebTunnelFixture;
 use ripdpi_webtunnel::pt::{ManagedClientEnvironment, decode_pt_auth_args, parse_client_pt_args, pt_client_transcript};
+
+const CONFIGURED_BRIDGE: &str = "url=https://bridge.example/secret";
 
 #[test]
 fn managed_client_transcript_advertises_webtunnel_socks5() {
@@ -109,18 +111,37 @@ fn binary_reports_listener_initialization_failure_as_cmethod_error() {
     assert_eq!(lines[2], "CMETHODS DONE");
 }
 
+#[test]
+fn binary_does_not_listen_without_a_configured_bridge() {
+    for bridge in [None, Some(""), Some("cert=abc"), Some("url=http://bridge.example/secret")] {
+        let output = run_managed_binary_for(bridge, &managed_env("webtunnel"), false);
+        assert!(!output.status.success(), "{bridge:?} must fail");
+        assert_eq!(
+            String::from_utf8(output.stdout).expect("PT stdout UTF-8"),
+            "VERSION 1\nCMETHOD-ERROR webtunnel no valid bridge is configured\nCMETHODS DONE\n",
+            "{bridge:?}",
+        );
+        assert!(!String::from_utf8_lossy(&output.stderr).contains("secret"), "the bridge path must stay private");
+    }
+}
+
 fn run_managed_binary(env: &BTreeMap<String, String>, restrict_descriptors: bool) -> Output {
+    run_managed_binary_for(Some(CONFIGURED_BRIDGE), env, restrict_descriptors)
+}
+
+fn run_managed_binary_for(bridge: Option<&str>, env: &BTreeMap<String, String>, restrict_descriptors: bool) -> Output {
     let binary = env!("CARGO_BIN_EXE_ripdpi-webtunnel");
     let mut command = if restrict_descriptors {
         let mut command = Command::new("/bin/sh");
         // Only the child loses file descriptors. Listener initialization fails
         // through the real OS, without an injected production test seam.
-        command.args(["-c", "ulimit -n 4; exec \"$1\"", "pt-bind-test", binary]);
+        command.args(["-c", "ulimit -n 4; exec \"$@\"", "pt-bind-test", binary]);
         command
     } else {
         Command::new(binary)
     };
     let mut child = command
+        .args(bridge)
         .env_clear()
         .envs(env)
         .stdin(Stdio::null())
@@ -233,7 +254,7 @@ fn pt_client_args_reject_reference_malformed_entries() {
 
 #[test]
 fn binary_managed_client_prints_listener_and_exits_on_stdin_close() {
-    let (mut child, listener) = spawn_managed_client();
+    let (mut child, listener) = spawn_managed_client(CONFIGURED_BRIDGE);
 
     retry_connect(listener);
     stop_managed_client(&mut child);
@@ -246,10 +267,9 @@ fn binary_managed_client_prints_listener_and_exits_on_stdin_close() {
 #[test]
 fn binary_rejects_untrusted_bridge_certificate_before_sending_secret_path() {
     let fixture = WebTunnelFixture::start("/secret").expect("start WebTunnel fixture");
-    let (mut child, listener) = spawn_managed_client();
-
     let pt_args = format!("url={};addr={};servername=localhost", fixture.url(), fixture.addr());
     parse_client_pt_args(&pt_args).expect("fixture PT args parse");
+    let (mut child, listener) = spawn_managed_client(&pt_args);
     let reply = socks5_connect_with_pt_args(listener, &pt_args);
     stop_managed_client(&mut child);
 
@@ -261,13 +281,55 @@ fn binary_rejects_untrusted_bridge_certificate_before_sending_secret_path() {
     );
 }
 
+#[test]
+fn binary_refuses_a_bridge_that_is_not_configured() {
+    let foreign = TcpListener::bind("127.0.0.1:0").expect("bind foreign server");
+    foreign.set_nonblocking(true).expect("non-blocking foreign server");
+    let address = foreign.local_addr().expect("foreign address");
+    let (mut child, listener) = spawn_managed_client(CONFIGURED_BRIDGE);
+
+    for pt_args in [
+        format!("url=https://{address}/secret"),
+        format!("{CONFIGURED_BRIDGE};addr={address}"),
+        format!("addr={address};{CONFIGURED_BRIDGE}"),
+    ] {
+        let reply = socks5_connect_with_pt_args(listener, &pt_args);
+        assert_ne!(reply, 0x00, "{pt_args}");
+        let dialed = foreign.accept();
+        assert!(dialed.is_err(), "another app must not reach its own server through the helper: {pt_args}");
+    }
+    stop_managed_client(&mut child);
+}
+
+#[test]
+fn binary_dials_the_configured_bridge_with_reordered_arguments() {
+    let server = TcpListener::bind("127.0.0.1:0").expect("bind bridge");
+    server.set_nonblocking(true).expect("non-blocking bridge");
+    let address = server.local_addr().expect("bridge address");
+    let (mut child, listener) = spawn_managed_client(&format!(r"url=https://localhost/a\;b\=c;addr={address}"));
+
+    let client = std::thread::spawn(move || {
+        socks5_connect_with_pt_args(listener, &format!(r"addr={address};url=https://localhost/a\;b=c"))
+    });
+    let deadline = Instant::now() + Duration::from_secs(5);
+    let dialed = loop {
+        match server.accept() {
+            Err(_) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(10)),
+            outcome => break outcome.is_ok(),
+        }
+    };
+    assert_ne!(client.join().expect("SOCKS client"), 0x00, "the closed bridge connection must fail the CONNECT");
+    stop_managed_client(&mut child);
+    assert!(dialed, "the configured bridge must be dialed");
+}
+
 /// Connections past the concurrency cap are closed at once instead of each
 /// costing a thread or task. 128 idle clients fill the cap while their SOCKS
 /// handshakes wait; the next client must be closed without a reply.
 #[test]
 fn binary_closes_connections_past_the_concurrency_cap() {
     const CAP: usize = 128;
-    let (mut child, listener) = spawn_managed_client();
+    let (mut child, listener) = spawn_managed_client(CONFIGURED_BRIDGE);
 
     let idle: Vec<TcpStream> = (0..CAP).map(|_| retry_connect(listener)).collect();
     // Give the accept loop time to take every idle connection.
@@ -294,7 +356,7 @@ fn binary_closes_connections_past_the_concurrency_cap() {
 #[test]
 fn binary_cuts_trickling_handshakes_and_serves_new_clients() {
     const CAP: usize = 128;
-    let (mut child, listener) = spawn_managed_client();
+    let (mut child, listener) = spawn_managed_client(CONFIGURED_BRIDGE);
 
     // A greeting that offers 255 methods can be trickled for minutes.
     let mut slow: Vec<TcpStream> = (0..CAP).map(|_| retry_connect(listener)).collect();
@@ -327,8 +389,9 @@ fn binary_cuts_trickling_handshakes_and_serves_new_clients() {
     assert_eq!(method, [0x05, 0x00]);
 }
 
-fn spawn_managed_client() -> (Child, SocketAddr) {
+fn spawn_managed_client(bridge: &str) -> (Child, SocketAddr) {
     let mut child = Command::new(env!("CARGO_BIN_EXE_ripdpi-webtunnel"))
+        .arg(bridge)
         .env("TOR_PT_MANAGED_TRANSPORT_VER", "1")
         .env("TOR_PT_STATE_LOCATION", temp_state_dir())
         .env("TOR_PT_CLIENT_TRANSPORTS", "webtunnel")
