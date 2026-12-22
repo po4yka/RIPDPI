@@ -15,10 +15,15 @@ external/android-libraries/core/engine-api
 external/android-libraries/core/engine-model
 native/rust/crates/android
 native/rust/crates/dev
-native/rust/network/crates/diagnostics
-native/rust/network/crates/dpi
 native/rust/crates/helpers
+native/rust/network/crates/dev
+native/rust/network/crates/diagnostics
+native/rust/network/crates/dns
+native/rust/network/crates/dpi
+native/rust/network/crates/foundation
 native/rust/network/crates/platform
+native/rust/network/crates/protocols
+native/rust/network/crates/relay
 native/rust/network/crates/runtime/ripdpi-geo
 native/rust/network/crates/runtime/ripdpi-proxy-runtime
 native/rust/network/crates/runtime/ripdpi-proxy-runtime-adapter
@@ -32,9 +37,4 @@ native/rust/network/crates/runtime/ripdpi-runtime-strategy
 native/rust/network/crates/runtime/ripdpi-telemetry
 native/rust/network/crates/runtime/ripdpi-ws-bootstrap
 native/rust/network/crates/tunnel
-native/rust/network/crates/dev
-native/rust/network/crates/dns
-native/rust/network/crates/foundation
-native/rust/network/crates/protocols
-native/rust/network/crates/relay
 native/rust/network/crates/wireguard
