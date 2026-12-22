@@ -41,7 +41,7 @@ Let an iOS 17 or later consumer use the Rust engine from a packet tunnel extensi
 On macOS with Xcode, install the Rust targets `aarch64-apple-ios` and
 `aarch64-apple-ios-sim`. Run `just ios-package` to create
 `build/ios/RipdpiKit.zip` and its SHA-256 file. The CI artifact is
-`RipdpiKit`; a pull request run that reuses an earlier result does not have it.
+`RipdpiKit`; a run that reuses an earlier result does not have it.
 Verify the checksum with `shasum -a 256 -c RipdpiKit.zip.sha256`
 from the archive directory. Extract the archive and add its `RipdpiKit`
 folder as a local Swift package. The binary target uses the bundled
