@@ -456,4 +456,6 @@
     <string name="warp_registration_failed">Impossible de créer le profil WARP. Vérifiez la connexion et réessayez.</string>
     <string name="warp_import_failed">Impossible d’importer le profil. Sélectionnez un profil Zero Trust complet et valide.</string>
     <string name="warp_profile_saved">Profil enregistré</string>
+    <string name="mieru_field_handshake">Handshake</string>
+    <string name="mieru_field_traffic_pattern">Modèle de trafic</string>
 </resources>

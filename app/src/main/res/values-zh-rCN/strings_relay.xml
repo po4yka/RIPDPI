@@ -447,4 +447,6 @@
     <string name="warp_registration_failed">无法创建 WARP 配置。请检查连接后重试。</string>
     <string name="warp_import_failed">无法导入配置。请选择完整且有效的 Zero Trust 配置。</string>
     <string name="warp_profile_saved">配置已保存</string>
+    <string name="mieru_field_handshake">握手</string>
+    <string name="mieru_field_traffic_pattern">流量模式</string>
 </resources>

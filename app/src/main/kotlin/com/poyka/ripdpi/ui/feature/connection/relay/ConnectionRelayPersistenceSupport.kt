@@ -18,7 +18,6 @@ import com.poyka.ripdpi.data.RelayMieruMtuDefault
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelaySecurityLayerTls
 import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
-import com.poyka.ripdpi.data.RelayVlessTransportXhttp
 import com.poyka.ripdpi.data.mutation.ExpectedRelayProfileState
 import com.poyka.ripdpi.data.mutation.ProfileMutationCoordinator
 import com.poyka.ripdpi.data.normalizeRelayCloudflareTunnelMode
@@ -26,7 +25,6 @@ import com.poyka.ripdpi.data.normalizeRelayFinalmaskType
 import com.poyka.ripdpi.data.normalizeRelayMasqueAuthMode
 import com.poyka.ripdpi.data.normalizeTuicCongestionControl
 import com.poyka.ripdpi.data.relay.NaiveExtraHeadersResult
-import com.poyka.ripdpi.data.relay.RelayXhttpModeStreamUp
 import com.poyka.ripdpi.data.relay.normalizeHysteria2PinSha256
 import com.poyka.ripdpi.data.relay.parseNaiveExtraHeaders
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOutcome
@@ -110,7 +108,7 @@ internal fun ConnectionDraft.withRelayArtifacts(
         relayMasqueAuthToken = credentials?.masqueAuthToken.orEmpty(),
         relayMasqueClientCertificateChainPem = credentials?.masqueClientCertificateChainPem.orEmpty(),
         relayMasqueClientPrivateKeyPem = credentials?.masqueClientPrivateKeyPem.orEmpty(),
-    )
+    ).withServerOptions(profile, credentials)
 
 internal fun ConnectionDraft.withSavedRelayIdentity(
     profile: RelayProfileRecord,
@@ -145,152 +143,154 @@ internal fun ConnectionDraft.withSavedRelayIdentityFrom(savedDraft: ConnectionDr
 
 internal fun ConnectionDraft.toRelayProfileRecord(profileId: String): RelayProfileRecord {
     val source = matchingSourceRelayProfile(profileId)
-    return (source ?: RelayProfileRecord()).copy(
-        id = profileId,
-        kind = relayKind,
-        presetId = relayPresetId,
-        server = relayServer,
-        serverPort = relayServerPort.toIntOrNull() ?: defaultRelayPort,
-        serverName = if (relayKind == RelayKindAnyTls) relayServerName.ifBlank { relayServer } else relayServerName,
-        securityLayer =
-            source?.securityLayer
-                ?: if (relayKind == RelayKindVless) RelaySecurityLayerTls else RelayProfileRecord().securityLayer,
-        vlessFlow = selectedVlessFlow(),
-        realityPublicKey = relayRealityPublicKey.trim(),
-        realityShortId = relayRealityShortId.trim(),
-        vlessTransport = relayVlessTransport,
-        xhttpPath = relayXhttpPath,
-        xhttpHost = relayXhttpHost,
-        xhttpMode = relayXhttpMode,
-        xhttpMaxConnections = preservedXhttpMaxConnections(source),
-        cloudflareTunnelMode = normalizeRelayCloudflareTunnelMode(relayCloudflareTunnelMode),
-        cloudflarePublishLocalOriginUrl = relayCloudflarePublishLocalOriginUrl,
-        cloudflareCredentialsRef =
-            relayCloudflareCredentialsRef.ifBlank { relayProfileId }.ifBlank { DefaultRelayProfileId },
-        chainEntryServer = "",
-        chainEntryPort = defaultRelayPort,
-        chainEntryServerName = "",
-        chainEntryPublicKey = "",
-        chainEntryShortId = "",
-        chainEntryProfileId = if (relayKind == RelayKindChainRelay) relayChainEntryProfileId else "",
-        chainExitServer = "",
-        chainExitPort = defaultRelayPort,
-        chainExitServerName = "",
-        chainExitPublicKey = "",
-        chainExitShortId = "",
-        chainExitProfileId = if (relayKind == RelayKindChainRelay) relayChainExitProfileId else "",
-        chainMiddleProfileIds = if (relayKind == RelayKindChainRelay) relayChainMiddleProfileIds else emptyList(),
-        masqueUrl = relayMasqueUrl,
-        masqueUseHttp2Fallback = relayMasqueUseHttp2Fallback,
-        masqueCloudflareGeohashEnabled = relayMasqueCloudflareGeohashEnabled,
-        // Native TUIC rejects 0-RTT, so a saved profile never enables it.
-        tuicZeroRtt = false,
-        tuicCongestionControl = normalizeTuicCongestionControl(relayTuicCongestionControl),
-        tuicRootCertificatePem = relayTuicRootCertificatePem.trim(),
-        trojanRootCertificatePem = relayTrojanRootCertificatePem.trim(),
-        masqueRootCertificatePem = relayMasqueRootCertificatePem.trim(),
-        tuicAlpn = relayTuicAlpn.trim(),
-        shadowTlsInnerProfileId = relayShadowTlsInnerProfileId,
-        naivePath = relayNaivePath,
-        appsScriptScriptIds = relayAppsScriptScriptIds.preserveRelayLines(source?.appsScriptScriptIds),
-        appsScriptGoogleIp = relayAppsScriptGoogleIp,
-        appsScriptFrontDomain = relayAppsScriptFrontDomain,
-        appsScriptSniHosts = relayAppsScriptSniHosts.preserveRelayLines(source?.appsScriptSniHosts),
-        appsScriptVerifySsl = relayAppsScriptVerifySsl,
-        appsScriptParallelRelay = relayAppsScriptParallelRelay,
-        appsScriptDirectHosts = relayAppsScriptDirectHosts.preserveRelayLines(source?.appsScriptDirectHosts),
-        mieruProtocol = relayMieruProtocol,
-        mieruMultiplexing = relayMieruMultiplexing,
-        mieruMtu = relayMieruMtu.toIntOrNull() ?: RelayMieruMtuDefault,
-        sshAuthType = relaySshAuthType,
-        sshHostKeyFingerprint = relaySshHostKeyFingerprint,
-        sshStrictHostKey = relaySshStrictHostKey,
-        ptBridgeLine = relayPtBridgeLine,
-        ptWebTunnelUrl = relayWebTunnelUrl,
-        ptSnowflakeBrokerUrl = relaySnowflakeBrokerUrl.ifBlank { DefaultSnowflakeBrokerUrl },
-        ptSnowflakeFrontDomain = relaySnowflakeFrontDomain.ifBlank { DefaultSnowflakeFrontDomain },
-        udpEnabled = relayUdpEnabled && (relayKind == RelayKindVless || supportsUdpRelay()),
-        tcpFallbackEnabled = relayMasqueUseHttp2Fallback,
-        localSocksPort = relayLocalSocksPort.toIntOrNull() ?: DefaultRelayLocalSocksPort,
-        finalmaskType = normalizeRelayFinalmaskType(relayFinalmaskType),
-        finalmaskHeaderHex = relayFinalmaskHeaderHex,
-        finalmaskTrailerHex = relayFinalmaskTrailerHex,
-        finalmaskRandRange = relayFinalmaskRandRange,
-        finalmaskSudokuSeed = relayFinalmaskSudokuSeed,
-        finalmaskFragmentPackets = relayFinalmaskFragmentPackets.toIntOrNull() ?: 0,
-        finalmaskFragmentMinBytes = relayFinalmaskFragmentMinBytes.toIntOrNull() ?: 0,
-        finalmaskFragmentMaxBytes = relayFinalmaskFragmentMaxBytes.toIntOrNull() ?: 0,
-    )
+    return (source ?: RelayProfileRecord())
+        .copy(
+            id = profileId,
+            kind = relayKind,
+            presetId = relayPresetId,
+            server = relayServer,
+            serverPort = relayServerPort.toIntOrNull() ?: defaultRelayPort,
+            serverName = if (relayKind == RelayKindAnyTls) relayServerName.ifBlank { relayServer } else relayServerName,
+            securityLayer =
+                source?.securityLayer
+                    ?: if (relayKind == RelayKindVless) RelaySecurityLayerTls else RelayProfileRecord().securityLayer,
+            vlessFlow = selectedVlessFlow(),
+            realityPublicKey = relayRealityPublicKey.trim(),
+            realityShortId = relayRealityShortId.trim(),
+            vlessTransport = relayVlessTransport,
+            xhttpPath = relayXhttpPath,
+            xhttpHost = relayXhttpHost,
+            xhttpMode = relayXhttpMode,
+            xhttpMaxConnections = xhttpMaxConnectionsOrNull(),
+            cloudflareTunnelMode = normalizeRelayCloudflareTunnelMode(relayCloudflareTunnelMode),
+            cloudflarePublishLocalOriginUrl = relayCloudflarePublishLocalOriginUrl,
+            cloudflareCredentialsRef =
+                relayCloudflareCredentialsRef.ifBlank { relayProfileId }.ifBlank { DefaultRelayProfileId },
+            chainEntryServer = "",
+            chainEntryPort = defaultRelayPort,
+            chainEntryServerName = "",
+            chainEntryPublicKey = "",
+            chainEntryShortId = "",
+            chainEntryProfileId = if (relayKind == RelayKindChainRelay) relayChainEntryProfileId else "",
+            chainExitServer = "",
+            chainExitPort = defaultRelayPort,
+            chainExitServerName = "",
+            chainExitPublicKey = "",
+            chainExitShortId = "",
+            chainExitProfileId = if (relayKind == RelayKindChainRelay) relayChainExitProfileId else "",
+            chainMiddleProfileIds = if (relayKind == RelayKindChainRelay) relayChainMiddleProfileIds else emptyList(),
+            masqueUrl = relayMasqueUrl,
+            masqueUseHttp2Fallback = relayMasqueUseHttp2Fallback,
+            masqueCloudflareGeohashEnabled = relayMasqueCloudflareGeohashEnabled,
+            // Native TUIC rejects 0-RTT, so a saved profile never enables it.
+            tuicZeroRtt = false,
+            tuicCongestionControl = normalizeTuicCongestionControl(relayTuicCongestionControl),
+            tuicRootCertificatePem = relayTuicRootCertificatePem.trim(),
+            trojanRootCertificatePem = relayTrojanRootCertificatePem.trim(),
+            masqueRootCertificatePem = relayMasqueRootCertificatePem.trim(),
+            tuicAlpn = relayTuicAlpn.trim(),
+            shadowTlsInnerProfileId = relayShadowTlsInnerProfileId,
+            naivePath = relayNaivePath,
+            appsScriptScriptIds = relayAppsScriptScriptIds.preserveRelayLines(source?.appsScriptScriptIds),
+            appsScriptGoogleIp = relayAppsScriptGoogleIp,
+            appsScriptFrontDomain = relayAppsScriptFrontDomain,
+            appsScriptSniHosts = relayAppsScriptSniHosts.preserveRelayLines(source?.appsScriptSniHosts),
+            appsScriptVerifySsl = relayAppsScriptVerifySsl,
+            appsScriptParallelRelay = relayAppsScriptParallelRelay,
+            appsScriptDirectHosts = relayAppsScriptDirectHosts.preserveRelayLines(source?.appsScriptDirectHosts),
+            mieruProtocol = relayMieruProtocol,
+            mieruMultiplexing = relayMieruMultiplexing,
+            mieruMtu = relayMieruMtu.toIntOrNull() ?: RelayMieruMtuDefault,
+            sshAuthType = relaySshAuthType,
+            sshHostKeyFingerprint = relaySshHostKeyFingerprint,
+            sshStrictHostKey = relaySshStrictHostKey,
+            ptBridgeLine = relayPtBridgeLine,
+            ptWebTunnelUrl = relayWebTunnelUrl,
+            ptSnowflakeBrokerUrl = relaySnowflakeBrokerUrl.ifBlank { DefaultSnowflakeBrokerUrl },
+            ptSnowflakeFrontDomain = relaySnowflakeFrontDomain.ifBlank { DefaultSnowflakeFrontDomain },
+            udpEnabled = relayUdpEnabled && (relayKind == RelayKindVless || supportsUdpRelay()),
+            tcpFallbackEnabled = relayMasqueUseHttp2Fallback,
+            localSocksPort = relayLocalSocksPort.toIntOrNull() ?: DefaultRelayLocalSocksPort,
+            finalmaskType = normalizeRelayFinalmaskType(relayFinalmaskType),
+            finalmaskHeaderHex = relayFinalmaskHeaderHex,
+            finalmaskTrailerHex = relayFinalmaskTrailerHex,
+            finalmaskRandRange = relayFinalmaskRandRange,
+            finalmaskSudokuSeed = relayFinalmaskSudokuSeed,
+            finalmaskFragmentPackets = relayFinalmaskFragmentPackets.toIntOrNull() ?: 0,
+            finalmaskFragmentMinBytes = relayFinalmaskFragmentMinBytes.toIntOrNull() ?: 0,
+            finalmaskFragmentMaxBytes = relayFinalmaskFragmentMaxBytes.toIntOrNull() ?: 0,
+        ).withServerOptions(this)
 }
 
 internal fun ConnectionDraft.toRelayCredentialRecord(profileId: String): RelayCredentialRecord {
     val source = sourceRelayCredentials
-    return (matchingSourceRelayCredentials(profileId) ?: RelayCredentialRecord(profileId)).copy(
-        profileId = profileId,
-        vlessUuid = relayVlessUuid.ifBlank { null },
-        chainEntryUuid = null,
-        chainExitUuid = null,
-        anyTlsPassword = relayAnyTlsPassword.ifBlank { null },
-        hysteriaPassword = relayHysteriaPassword.ifBlank { null },
-        hysteriaSalamanderKey = relayHysteriaSalamanderKey.ifBlank { null },
-        tuicUuid = relayTuicUuid.ifBlank { null },
-        tuicPassword = relayTuicPassword.ifBlank { null },
-        shadowTlsPassword = relayShadowTlsPassword.ifBlank { null },
-        trojanPassword = kindCredential(profileId, RelayKindTrojan, relayTrojanPassword, source?.trojanPassword),
-        shadowsocksMethod =
-            kindCredential(
-                profileId,
-                RelayKindShadowsocks,
-                relayShadowsocksMethod,
-                source?.shadowsocksMethod,
-            ),
-        shadowsocksPassword =
-            kindCredential(
-                profileId,
-                RelayKindShadowsocks,
-                relayShadowsocksPassword,
-                source?.shadowsocksPassword,
-            ),
-        appsScriptAuthKey =
-            kindCredential(
-                profileId,
-                RelayKindGoogleAppsScript,
-                relayAppsScriptAuthKey,
-                source?.appsScriptAuthKey,
-            ),
-        mieruUsername =
-            kindCredential(
-                profileId,
-                RelayKindMieru,
-                relayMieruUsername,
-                source?.mieruUsername,
-            ),
-        mieruPassword = kindCredential(profileId, RelayKindMieru, relayMieruPassword, source?.mieruPassword),
-        sshUsername = kindCredential(profileId, RelayKindSsh, relaySshUsername, source?.sshUsername),
-        sshPassword = kindCredential(profileId, RelayKindSsh, relaySshPassword, source?.sshPassword),
-        sshPrivateKey = kindCredential(profileId, RelayKindSsh, relaySshPrivateKey, source?.sshPrivateKey),
-        sshPrivateKeyPassphrase =
-            kindCredential(
-                profileId,
-                RelayKindSsh,
-                relaySshPrivateKeyPassphrase,
-                source?.sshPrivateKeyPassphrase,
-            ),
-        naiveUsername = relayNaiveUsername.ifBlank { null },
-        // A username with an empty password is an authenticated identity, not "no auth".
-        naivePassword = if (relayNaiveUsername.isBlank()) null else relayNaivePassword,
-        naiveExtraHeaders = naiveExtraHeadersOrNull(relayNaiveExtraHeaders),
-        naiveServerPinSha256 = normalizeHysteria2PinSha256(relayNaiveServerPinSha256),
-        naiveQuic = relayNaiveQuic,
-        // Validation keeps the editor from saving a value outside 1..MaxNaiveConcurrency.
-        naiveConcurrency = relayNaiveConcurrency.trim().toIntOrNull() ?: 1,
-        masqueAuthMode = normalizeRelayMasqueAuthMode(relayMasqueAuthMode),
-        masqueAuthToken = relayMasqueAuthToken.ifBlank { null },
-        masqueClientCertificateChainPem = relayMasqueClientCertificateChainPem.ifBlank { null },
-        masqueClientPrivateKeyPem = relayMasqueClientPrivateKeyPem.ifBlank { null },
-        cloudflareTunnelToken = relayCloudflareTunnelToken.ifBlank { null },
-        cloudflareTunnelCredentialsJson = relayCloudflareTunnelCredentialsJson.ifBlank { null },
-    )
+    return (matchingSourceRelayCredentials(profileId) ?: RelayCredentialRecord(profileId))
+        .copy(
+            profileId = profileId,
+            vlessUuid = relayVlessUuid.ifBlank { null },
+            chainEntryUuid = null,
+            chainExitUuid = null,
+            anyTlsPassword = relayAnyTlsPassword.ifBlank { null },
+            hysteriaPassword = relayHysteriaPassword.ifBlank { null },
+            hysteriaSalamanderKey = relayHysteriaSalamanderKey.ifBlank { null },
+            tuicUuid = relayTuicUuid.ifBlank { null },
+            tuicPassword = relayTuicPassword.ifBlank { null },
+            shadowTlsPassword = relayShadowTlsPassword.ifBlank { null },
+            trojanPassword = kindCredential(profileId, RelayKindTrojan, relayTrojanPassword, source?.trojanPassword),
+            shadowsocksMethod =
+                kindCredential(
+                    profileId,
+                    RelayKindShadowsocks,
+                    relayShadowsocksMethod,
+                    source?.shadowsocksMethod,
+                ),
+            shadowsocksPassword =
+                kindCredential(
+                    profileId,
+                    RelayKindShadowsocks,
+                    relayShadowsocksPassword,
+                    source?.shadowsocksPassword,
+                ),
+            appsScriptAuthKey =
+                kindCredential(
+                    profileId,
+                    RelayKindGoogleAppsScript,
+                    relayAppsScriptAuthKey,
+                    source?.appsScriptAuthKey,
+                ),
+            mieruUsername =
+                kindCredential(
+                    profileId,
+                    RelayKindMieru,
+                    relayMieruUsername,
+                    source?.mieruUsername,
+                ),
+            mieruPassword = kindCredential(profileId, RelayKindMieru, relayMieruPassword, source?.mieruPassword),
+            sshUsername = kindCredential(profileId, RelayKindSsh, relaySshUsername, source?.sshUsername),
+            sshPassword = kindCredential(profileId, RelayKindSsh, relaySshPassword, source?.sshPassword),
+            sshPrivateKey = kindCredential(profileId, RelayKindSsh, relaySshPrivateKey, source?.sshPrivateKey),
+            sshPrivateKeyPassphrase =
+                kindCredential(
+                    profileId,
+                    RelayKindSsh,
+                    relaySshPrivateKeyPassphrase,
+                    source?.sshPrivateKeyPassphrase,
+                ),
+            naiveUsername = relayNaiveUsername.ifBlank { null },
+            // A username with an empty password is an authenticated identity, not "no auth".
+            naivePassword = if (relayNaiveUsername.isBlank()) null else relayNaivePassword,
+            naiveExtraHeaders = naiveExtraHeadersOrNull(relayNaiveExtraHeaders),
+            naiveServerPinSha256 = normalizeHysteria2PinSha256(relayNaiveServerPinSha256),
+            naiveQuic = relayNaiveQuic,
+            // Validation keeps the editor from saving a value outside 1..MaxNaiveConcurrency.
+            naiveConcurrency = relayNaiveConcurrency.trim().toIntOrNull() ?: 1,
+            masqueAuthMode = normalizeRelayMasqueAuthMode(relayMasqueAuthMode),
+            masqueAuthToken = relayMasqueAuthToken.ifBlank { null },
+            masqueClientCertificateChainPem = relayMasqueClientCertificateChainPem.ifBlank { null },
+            masqueClientPrivateKeyPem = relayMasqueClientPrivateKeyPem.ifBlank { null },
+            cloudflareTunnelToken = relayCloudflareTunnelToken.ifBlank { null },
+            cloudflareTunnelCredentialsJson = relayCloudflareTunnelCredentialsJson.ifBlank { null },
+        ).withServerOptions(this)
 }
 
 private fun naiveExtraHeadersOrNull(raw: String): String? =
@@ -310,11 +310,6 @@ private fun ConnectionDraft.kindCredential(
 
 private fun String.preserveRelayLines(previous: List<String>?): List<String> =
     if (previous != null && this == previous.joinToString("\n")) previous else relayLines()
-
-private fun ConnectionDraft.preservedXhttpMaxConnections(source: RelayProfileRecord?): Int? =
-    source?.xhttpMaxConnections?.takeIf {
-        relayVlessTransport == RelayVlessTransportXhttp && relayXhttpMode == RelayXhttpModeStreamUp
-    }
 
 private fun ConnectionDraft.matchingSourceRelayProfile(profileId: String): RelayProfileRecord? =
     sourceRelayProfile?.takeIf { it.id == profileId && it.kind == relayKind }
@@ -362,7 +357,7 @@ private fun ConnectionDraft.discardReboundRelaySource(previous: ConnectionDraft)
                 relayMasqueClientPrivateKeyPem = "",
                 relayCloudflareTunnelToken = "",
                 relayCloudflareTunnelCredentialsJson = "",
-            )
+            ).withServerOptions(profile = null, credentials = null)
         }
     } else {
         this

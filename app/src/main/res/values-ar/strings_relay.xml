@@ -475,4 +475,6 @@
     <string name="warp_registration_failed">تعذر إنشاء ملف WARP. تحقق من الاتصال وحاول مرة أخرى.</string>
     <string name="warp_import_failed">تعذر استيراد الملف. اختر ملف Zero Trust كاملاً وصالحاً.</string>
     <string name="warp_profile_saved">تم حفظ الملف</string>
+    <string name="mieru_field_handshake">المصافحة</string>
+    <string name="mieru_field_traffic_pattern">نمط حركة البيانات</string>
 </resources>

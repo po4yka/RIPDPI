@@ -1453,4 +1453,14 @@ Source : %2$s</string>
     <string name="profile_lookup_invalid_target">Saisissez un nom d’hôte ou une adresse IP valide et un port entre 1 et 65535.</string>
     <string name="profile_lookup_invalid_config">La configuration du profil actuel est incorrecte.</string>
     <string name="profile_lookup_unavailable">La vérification du profil est indisponible.</string>
+    <string name="config_relay_server_pin_helper">SHA-256 du certificat du serveur, en hexadécimal.</string>
+    <string name="config_relay_hysteria_hop_ports">Saut de ports (facultatif)</string>
+    <string name="config_relay_hysteria_hop_interval">Intervalle de saut, secondes</string>
+    <string name="config_relay_hysteria_hop_interval_helper">Au moins 5. Utilisez 30-60 pour un intervalle aléatoire.</string>
+    <string name="config_relay_hysteria_realm">Realm</string>
+    <string name="config_relay_fingerprint_app_default">Comme l’application</string>
+    <string name="config_relay_xhttp_max_connections">Connexions maximales</string>
+    <string name="config_relay_masque_tcp_protocol">Protocole TCP</string>
+    <string name="config_relay_snell_psk">Clé prépartagée</string>
+    <string name="config_relay_snell_user_key">Clé utilisateur (facultatif)</string>
 </resources>

@@ -453,4 +453,6 @@
     <string name="warp_registration_failed">ایجاد نمایه WARP ممکن نشد. اتصال را بررسی کنید و دوباره تلاش کنید.</string>
     <string name="warp_import_failed">وارد کردن نمایه ممکن نشد. یک نمایه کامل و معتبر Zero Trust انتخاب کنید.</string>
     <string name="warp_profile_saved">نمایه ذخیره شد</string>
+    <string name="mieru_field_handshake">دست‌دهی</string>
+    <string name="mieru_field_traffic_pattern">الگوی ترافیک</string>
 </resources>

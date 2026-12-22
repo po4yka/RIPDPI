@@ -15,6 +15,7 @@ import com.poyka.ripdpi.data.RelayKindNaiveProxy
 import com.poyka.ripdpi.data.RelayKindObfs4
 import com.poyka.ripdpi.data.RelayKindShadowTlsV3
 import com.poyka.ripdpi.data.RelayKindShadowsocks
+import com.poyka.ripdpi.data.RelayKindSnell
 import com.poyka.ripdpi.data.RelayKindSnowflake
 import com.poyka.ripdpi.data.RelayKindSsh
 import com.poyka.ripdpi.data.RelayKindTor
@@ -46,6 +47,7 @@ import com.poyka.ripdpi.data.relay.NaiveExtraHeadersError
 import com.poyka.ripdpi.data.relay.NaiveExtraHeadersResult
 import com.poyka.ripdpi.data.relay.NativeVlessCapabilities
 import com.poyka.ripdpi.data.relay.NativeVlessChoice
+import com.poyka.ripdpi.data.relay.SnellUserKeyMaxBytes
 import com.poyka.ripdpi.data.relay.isSupportedShadowsocksMethod
 import com.poyka.ripdpi.data.relay.isValidNaiveCredentials
 import com.poyka.ripdpi.data.relay.isValidRealityPublicKey
@@ -88,6 +90,7 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayServer
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayServerName
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayServerPort
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayShadowsocksMethod
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelaySnellUserKey
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayTuicUuid
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessFlow
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessTransport
@@ -96,7 +99,9 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayXhttpMode
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldStrategyChain
 import com.poyka.ripdpi.ui.feature.connection.bufferSizeDiv
 import com.poyka.ripdpi.ui.feature.connection.defaultTtlMax
+import com.poyka.ripdpi.ui.feature.connection.relay.isSupportedMasqueTcpProtocol
 import com.poyka.ripdpi.ui.feature.connection.relay.relayLines
+import com.poyka.ripdpi.ui.feature.connection.relay.relayServerOptionErrors
 import com.poyka.ripdpi.ui.feature.connection.relay.selectedVlessFlow
 import com.poyka.ripdpi.ui.feature.connection.relay.supportsUdpRelay
 import com.poyka.ripdpi.ui.feature.connection.relay.validateRelayFinalmaskDraft
@@ -154,6 +159,7 @@ private fun validateRelayDraft(
             put(ConnectionFieldRelayLocalSocksPort, "invalid_port")
         }
         putAll(validateRelayKindDraft(draft, supportsMasquePrivacyPass, relayProfiles))
+        putAll(relayServerOptionErrors(draft))
         validateRelayFinalmaskDraft(draft)?.let { put(ConnectionFieldRelayFinalmask, it) }
         // Shadowsocks has no UDP toggle; saving clears UDP for a legacy method instead of blocking it.
         if (draft.relayUdpEnabled && draft.relayKind != RelayKindShadowsocks && !draft.supportsUdpRelay()) {
@@ -172,7 +178,7 @@ private fun validateRelayKindDraft(
         }
 
         RelayKindVless, RelayKindTrojan, RelayKindShadowsocks,
-        RelayKindGoogleAppsScript, RelayKindMieru, RelayKindSsh,
+        RelayKindGoogleAppsScript, RelayKindMieru, RelayKindSnell, RelayKindSsh,
         -> {
             validateImportedKindDraft(draft)
         }
@@ -268,6 +274,17 @@ private fun validateImportedKindDraft(draft: ConnectionDraft): Map<String, Strin
 
         RelayKindShadowsocks -> {
             validateShadowsocksDraft(draft)
+        }
+
+        RelayKindSnell -> {
+            validateEndpointRelayDraft(
+                draft,
+                ConnectionFieldRelayPassword to requiredError(draft.relaySnellPsk),
+                ConnectionFieldRelaySnellUserKey to
+                    "invalid".takeIf {
+                        draft.relaySnellUserKey.toByteArray(Charsets.UTF_8).size > SnellUserKeyMaxBytes
+                    },
+            )
         }
 
         RelayKindGoogleAppsScript -> {
@@ -655,6 +672,9 @@ private fun validateChainRelayProfileSelection(
         }
     }
 
+private fun hasUnsupportedMasqueTcp(hops: List<RelayProfileRecord>): Boolean =
+    hops.any { it.kind == RelayKindMasque && !isSupportedMasqueTcpProtocol(it.masqueTcpProtocol) }
+
 private fun validateResolvedChainProfiles(
     entryId: String,
     exitId: String,
@@ -672,6 +692,7 @@ private fun validateResolvedChainProfiles(
         entry != null && !entry.isSupportedChainEntryHop() -> "unsupported_entry"
         exit != null && !exit.isSupportedChainExitHop() -> "unsupported_exit"
         middle.any { !it.isSupportedChainNonEntryHop() } -> "unsupported"
+        hasUnsupportedMasqueTcp(middle + listOfNotNull(entry, exit)) -> "unsupported"
         else -> null
     }
 }

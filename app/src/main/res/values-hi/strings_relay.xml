@@ -454,4 +454,6 @@
     <string name="warp_registration_failed">WARP प्रोफ़ाइल नहीं बनाई जा सकी। कनेक्शन जाँचें और फिर से प्रयास करें।</string>
     <string name="warp_import_failed">प्रोफ़ाइल आयात नहीं की जा सकी। एक पूर्ण और मान्य Zero Trust प्रोफ़ाइल चुनें।</string>
     <string name="warp_profile_saved">प्रोफ़ाइल सहेजी गई</string>
+    <string name="mieru_field_handshake">हैंडशेक</string>
+    <string name="mieru_field_traffic_pattern">ट्रैफ़िक पैटर्न</string>
 </resources>

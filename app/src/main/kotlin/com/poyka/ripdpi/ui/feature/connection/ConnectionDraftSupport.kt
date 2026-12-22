@@ -21,6 +21,7 @@ import com.poyka.ripdpi.data.RelayKindObfs4
 import com.poyka.ripdpi.data.RelayKindOff
 import com.poyka.ripdpi.data.RelayKindShadowTlsV3
 import com.poyka.ripdpi.data.RelayKindShadowsocks
+import com.poyka.ripdpi.data.RelayKindSnell
 import com.poyka.ripdpi.data.RelayKindSnowflake
 import com.poyka.ripdpi.data.RelayKindSsh
 import com.poyka.ripdpi.data.RelayKindTor
@@ -30,6 +31,7 @@ import com.poyka.ripdpi.data.RelayKindVless
 import com.poyka.ripdpi.data.RelayKindWebTunnel
 import com.poyka.ripdpi.data.RelayMasqueAuthModeBearer
 import com.poyka.ripdpi.data.RelayMasqueAuthModePrivacyPass
+import com.poyka.ripdpi.data.RelayMasqueTcpProtocolHttp2
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayVlessTransportRealityTcp
 import com.poyka.ripdpi.data.dns.activeDnsSettings
@@ -121,6 +123,8 @@ data class ConnectionDraft(
     val relayXhttpPath: String = "",
     val relayXhttpHost: String = "",
     val relayXhttpMode: String = RelayXhttpModeAuto,
+    val relayXhttpMaxConnections: String = "",
+    val relayVlessFingerprint: String = "",
     val relayCloudflareTunnelMode: String = RelayCloudflareTunnelModeConsumeExisting,
     val relayCloudflarePublishLocalOriginUrl: String = "",
     val relayCloudflareCredentialsRef: String = "",
@@ -128,8 +132,12 @@ data class ConnectionDraft(
     val relayCloudflareTunnelCredentialsJson: String = "",
     val relayVlessUuid: String = "",
     val relayAnyTlsPassword: String = "",
+    val relayAnyTlsPinSha256: String = "",
     val relayHysteriaPassword: String = "",
     val relayHysteriaSalamanderKey: String = "",
+    val relayHysteriaPinSha256: String = "",
+    val relayHysteriaHopPorts: String = "",
+    val relayHysteriaHopInterval: String = "",
     val relayChainEntryServer: String = "",
     val relayChainEntryPort: String = "443",
     val relayChainEntryServerName: String = "",
@@ -157,6 +165,7 @@ data class ConnectionDraft(
     val relayMasqueClientCertificateChainPem: String = "",
     val relayMasqueClientPrivateKeyPem: String = "",
     val relayMasqueUseHttp2Fallback: Boolean = true,
+    val relayMasqueTcpProtocol: String = RelayMasqueTcpProtocolHttp2,
     val relayMasqueCloudflareGeohashEnabled: Boolean = false,
     val relayTuicUuid: String = "",
     val relayTuicPassword: String = "",
@@ -168,6 +177,8 @@ data class ConnectionDraft(
     val relayShadowTlsPassword: String = "",
     val relayShadowTlsInnerProfileId: String = "",
     val relayTrojanPassword: String = "",
+    val relaySnellPsk: String = "",
+    val relaySnellUserKey: String = "",
     val relayShadowsocksMethod: String = "",
     val relayShadowsocksPassword: String = "",
     val relayAppsScriptScriptIds: String = "",
@@ -231,6 +242,7 @@ data class ConnectionDraft(
                 relayKind == RelayKindTrojan -> "Trojan"
                 relayKind == RelayKindVless -> "VLESS TLS"
                 relayKind == RelayKindShadowsocks -> "Shadowsocks"
+                relayKind == RelayKindSnell -> "Snell"
                 relayKind == RelayKindGoogleAppsScript -> "Google Apps Script"
                 relayKind == RelayKindMieru -> "Mieru"
                 relayKind == RelayKindSsh -> "SSH"
@@ -496,6 +508,14 @@ internal const val ConnectionFieldRelayTuicUuid = "relayTuicUuid"
 internal const val ConnectionFieldRelayNaivePath = "relayNaivePath"
 internal const val ConnectionFieldRelayNaiveExtraHeaders = "relayNaiveExtraHeaders"
 internal const val ConnectionFieldRelayNaiveServerPin = "relayNaiveServerPinSha256"
+internal const val ConnectionFieldRelayHysteriaPin = "relayHysteriaPinSha256"
+internal const val ConnectionFieldRelayHysteriaHopPorts = "relayHysteriaHopPorts"
+internal const val ConnectionFieldRelayHysteriaHopInterval = "relayHysteriaHopInterval"
+internal const val ConnectionFieldRelayAnyTlsPin = "relayAnyTlsPinSha256"
+internal const val ConnectionFieldRelayVlessFingerprint = "relayVlessFingerprint"
+internal const val ConnectionFieldRelayXhttpMaxConnections = "relayXhttpMaxConnections"
+internal const val ConnectionFieldRelayMasqueTcpProtocol = "relayMasqueTcpProtocol"
+internal const val ConnectionFieldRelaySnellUserKey = "relaySnellUserKey"
 internal const val ConnectionFieldRelayNaiveConcurrency = "relayNaiveConcurrency"
 internal const val ConnectionFieldRelayCloudflarePublishOrigin = "relayCloudflarePublishOrigin"
 internal const val ConnectionFieldRelayFinalmask = "relayFinalmask"

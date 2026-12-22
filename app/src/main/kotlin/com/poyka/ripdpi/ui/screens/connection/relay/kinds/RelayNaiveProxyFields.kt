@@ -78,20 +78,11 @@ internal fun NaiveProxyRelayFields(
                 keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii),
             ),
     )
-    RipDpiTextField(
+    RelayPinField(
         value = draft.relayNaiveServerPinSha256,
         onValueChange = actions.onRelayNaiveServerPinChanged,
-        decoration =
-            RipDpiTextFieldDecoration(
-                label = stringResource(R.string.config_relay_naive_server_pin),
-                helperText = stringResource(R.string.config_relay_naive_server_pin_helper),
-                errorText = validationMessage(uiState.validationErrors[ConnectionFieldRelayNaiveServerPin]),
-            ),
-        behavior =
-            RipDpiTextFieldBehavior(
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Ascii),
-            ),
+        errorText = validationMessage(uiState.validationErrors[ConnectionFieldRelayNaiveServerPin]),
+        helperText = stringResource(R.string.config_relay_naive_server_pin_helper),
     )
     NaiveProxyTransportFields(draft, uiState, actions)
 }

@@ -453,4 +453,6 @@
     <string name="warp_registration_failed">Das WARP-Profil konnte nicht erstellt werden. Prüfe die Verbindung und versuche es erneut.</string>
     <string name="warp_import_failed">Das Profil konnte nicht importiert werden. Wähle ein vollständiges, gültiges Zero-Trust-Profil.</string>
     <string name="warp_profile_saved">Profil gespeichert</string>
+    <string name="mieru_field_handshake">Handshake</string>
+    <string name="mieru_field_traffic_pattern">Traffic-Muster</string>
 </resources>

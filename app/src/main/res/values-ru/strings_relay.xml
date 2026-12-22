@@ -462,4 +462,6 @@
     <string name="warp_registration_failed">Не удалось создать профиль WARP. Проверьте соединение и повторите попытку.</string>
     <string name="warp_import_failed">Не удалось импортировать профиль. Выберите полный и корректный профиль Zero Trust.</string>
     <string name="warp_profile_saved">Профиль сохранён</string>
+    <string name="mieru_field_handshake">Рукопожатие</string>
+    <string name="mieru_field_traffic_pattern">Шаблон трафика</string>
 </resources>
