@@ -63,6 +63,14 @@ loops or captured rollback after-images to simulate atomic persistence.
   profiles in the top-level list. SHARE MUST remove group members and export
   only the permitted profile fields. Restore MUST read both locations.
 
+#### Scenario: The archive contains no usable server
+
+- **WHEN** a SHARE archive lists servers but its groups have no members, or its
+  groups have neither members nor subscription links
+- **THEN** restore MUST keep the saved servers, groups and credentials. It MUST
+  still restore the routes from the archive, and the preview MUST report that no
+  server can be restored.
+
 #### Scenario: Restore fails
 
 - **WHEN** a restore fails before database commit

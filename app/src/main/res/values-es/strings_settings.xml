@@ -324,8 +324,8 @@
     <string name="settings_storage_failed">RIPDPI no pudo escribir los ajustes en el almacenamiento. Libera espacio e inténtalo de nuevo.</string>
     <string name="import_subscription_confirm_empty_body">Este enlace no contiene una URL de suscripción.</string>
     <plurals name="backup_import_shareable_body">
-        <item quantity="one">No se puede restaurar %1$d servidor porque se eliminaron sus credenciales. Los grupos, las rutas y los ajustes sí se pueden restaurar.</item>
-        <item quantity="other">No se pueden restaurar %1$d servidores porque se eliminaron las credenciales. Los grupos, las rutas y los ajustes sí se pueden restaurar.</item>
+        <item quantity="one">No se puede restaurar %1$d servidor porque se eliminaron sus credenciales.</item>
+        <item quantity="other">No se pueden restaurar %1$d servidores porque se eliminaron las credenciales.</item>
     </plurals>
     <string name="export_preview_title">Revisar exportación</string>
     <string name="export_preview_preparing">Preparando una copia local…</string>
