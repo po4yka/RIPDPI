@@ -1693,6 +1693,7 @@ internal fun sampleRequestedConfiguration(
 internal fun testRequestedRuntimeConfigurationCapture(
     secrets: ProxySessionSecretResolver = ProxySessionSecretResolver(EmptyWsTunnelWorkerCredentialStore),
     routing: DestinationRoutingPolicySource = EmptyDestinationRoutingPolicySource,
+    groups: ProxyGroupRepository = TestProxyGroupRepository(),
 ): RequestedRuntimeConfigurationCapture {
     val context = org.robolectric.RuntimeEnvironment.getApplication()
     val credentials = FakeWarpCredentialStore()
@@ -1722,7 +1723,7 @@ internal fun testRequestedRuntimeConfigurationCapture(
         ),
         routing,
         secrets,
-        TestProxyGroupRepository(),
+        groups,
         authority,
         object : RuntimeExperimentSelectionProvider {
             override fun current() = RuntimeExperimentSelection()

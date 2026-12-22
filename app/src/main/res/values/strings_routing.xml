@@ -92,6 +92,7 @@
     <string name="split_tunnel_mode_exclude_body">Selected apps bypass the VPN; every other app is routed through it.</string>
     <string name="split_tunnel_mode_include_body">Only the selected apps are routed through the VPN; every other app bypasses it.</string>
     <string name="split_tunnel_edit_apps">Choose apps (%1$d selected)</string>
+    <string name="split_tunnel_add_suggested">Add apps suggested by the server (%1$d)</string>
     <string name="split_tunnel_full_tunnel_title">Full-tunnel mode is on</string>
     <string name="split_tunnel_full_tunnel_body">Full-tunnel mode routes every app through the VPN and ignores split-tunnel settings. Turn it off in Security settings to choose apps.</string>
     <string name="split_tunnel_system_managed_body">On Android 17 and later, per-app VPN exclusions are managed in system settings and persist across reconnects.</string>

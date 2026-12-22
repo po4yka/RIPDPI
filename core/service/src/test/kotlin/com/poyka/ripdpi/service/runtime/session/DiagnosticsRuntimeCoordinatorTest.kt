@@ -450,6 +450,41 @@ class DiagnosticsRuntimeCoordinatorTest {
         }
 
     @Test
+    fun `background raw scan never stops or restarts an active runtime`() =
+        runTest {
+            for (status in AppStatus.entries - AppStatus.Halted) {
+                for (mode in Mode.entries) {
+                    val state = FakeCoordinatorStateStore(status to mode)
+                    val controller = FakeServiceController(state)
+
+                    val result =
+                        buildCoordinator(controller, state)
+                            .runBackgroundRawPathScan { error("Background probe ran beside an active runtime") }
+
+                    assertEquals(RawPathExecutionOutcome.EntryFailed, result.executionOutcome)
+                    assertEquals(RawPathExecutionSettlementOutcome.RestoreNotRequired, result.settlement.outcome)
+                    assertEquals(status to mode, state.status.value)
+                    assertEquals(0, controller.stopCount)
+                    assertEquals(0, controller.startCount)
+                }
+            }
+        }
+
+    @Test
+    fun `background raw scan runs while the runtime is halted`() =
+        runTest {
+            val state = FakeCoordinatorStateStore(AppStatus.Halted to Mode.VPN)
+            val controller = FakeServiceController(state)
+            var ran = false
+
+            val result = buildCoordinator(controller, state).runBackgroundRawPathScan { ran = true }
+
+            assertTrue(ran)
+            assertEquals(RawPathExecutionOutcome.Completed, result.executionOutcome)
+            assertEquals(0, controller.startCount)
+        }
+
+    @Test
     fun `entry stop failure settles raw path window before block runs`() =
         runTest {
             val stateStore = FakeCoordinatorStateStore(AppStatus.Running to Mode.Proxy)

@@ -104,6 +104,7 @@ class SplitTunnelScreenTest {
                     onBack = {},
                     onModeSelected = {},
                     onSelectionConfirmed = {},
+                    onAddSuggested = {},
                     onOpenSystemSettings = {
                         onOpenSystemSettings(activityContext)
                     },

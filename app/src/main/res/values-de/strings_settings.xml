@@ -322,8 +322,8 @@
     <string name="settings_storage_failed">RIPDPI konnte die Einstellungen nicht speichern. Gib Speicherplatz frei und versuche es erneut.</string>
     <string name="import_subscription_confirm_empty_body">Dieser Link enthält keine Abonnement-URL.</string>
     <plurals name="backup_import_shareable_body">
-        <item quantity="one">%1$d Server kann nicht wiederhergestellt werden, da die Anmeldedaten entfernt wurden. Gruppen, Routen und Einstellungen können wiederhergestellt werden.</item>
-        <item quantity="other">%1$d Server können nicht wiederhergestellt werden, da die Anmeldedaten entfernt wurden. Gruppen, Routen und Einstellungen können wiederhergestellt werden.</item>
+        <item quantity="one">%1$d Server kann nicht wiederhergestellt werden, da die Anmeldedaten entfernt wurden.</item>
+        <item quantity="other">%1$d Server können nicht wiederhergestellt werden, da die Anmeldedaten entfernt wurden.</item>
     </plurals>
     <string name="export_preview_title">Export prüfen</string>
     <string name="export_preview_preparing">Lokale Kopie wird vorbereitet…</string>

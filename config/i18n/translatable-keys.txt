@@ -4515,6 +4515,7 @@ app:shortcut_quick_connect_short
 app:sni_of_fake_packet
 app:source_code_link
 app:splash_subtitle
+app:split_tunnel_add_suggested
 app:split_tunnel_edit_apps
 app:split_tunnel_full_tunnel_body
 app:split_tunnel_full_tunnel_title

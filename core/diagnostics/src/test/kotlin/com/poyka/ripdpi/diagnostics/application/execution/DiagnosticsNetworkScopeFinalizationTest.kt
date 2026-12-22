@@ -85,6 +85,19 @@ class DiagnosticsNetworkScopeFinalizationTest {
         }
 
     @Test
+    fun `background probe does not change DNS of a runtime that started meanwhile`() =
+        runTest {
+            val outcome =
+                finalizeNetworkScopeScenario(
+                    NetworkScopeChange.Stable,
+                    resolverOnly = true,
+                    serviceStatus = AppStatus.Running,
+                )
+
+            assertNull(outcome.resolverOverrideStore.override.value)
+        }
+
+    @Test
     fun `stable network keeps unverified DNS recommendation without applying or remembering it`() =
         runTest {
             val outcome =
@@ -135,6 +148,7 @@ private suspend fun TestScope.finalizeNetworkScopeScenario(
     resolverOnly: Boolean = false,
     recovery: Boolean = false,
     trustedDns: Boolean = true,
+    serviceStatus: AppStatus = AppStatus.Halted,
 ): NetworkScopeOutcome {
     val json = diagnosticsTestJson()
     val stores = FakeDiagnosticsHistoryStores()
@@ -156,7 +170,7 @@ private suspend fun TestScope.finalizeNetworkScopeScenario(
         executionCoordinatorFixtures(
             stores = stores,
             timelineSource = coordinatorTimelineSource(stores, backgroundScope),
-            serviceStateStore = FakeServiceStateStore(initialStatus = AppStatus.Running to Mode.VPN),
+            serviceStateStore = FakeServiceStateStore(initialStatus = serviceStatus to Mode.VPN),
             resolverOverrideStore = resolverOverrideStore,
             networkFingerprintProvider = fingerprintProvider,
             json = json,

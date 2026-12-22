@@ -15,7 +15,7 @@ Before asserting that an Android SDK / AndroidX / NDK API in a diff is misused, 
 command -v android >/dev/null 2>&1 || { echo "ERROR: Android CLI missing -- see d.android.com/tools/agents"; exit 2; }
 ```
 
-If `android` is absent, do not make claims about API deprecations, replacement APIs, or lifecycle contracts from training-data knowledge: omit those findings, state "Android CLI unavailable" in the report, and complete the rest of the review. As of Android CLI 1.0, `android docs` is a two-step command: `android docs search '<api name>'` returns `kb://` URLs, then `android docs fetch <kb-url>` prints the article. For every API-surface comment you emit, first consult the Knowledge Base this way and cite the current status (stable / deprecated / replaced-by) in your finding. A comment like "this API is deprecated" without a live-doc citation is not acceptable — the reviewer's word carries weight only when grounded.
+If `android` is absent, do not make claims about API deprecations, replacement APIs, or lifecycle contracts from training-data knowledge: omit those findings, state "Android CLI unavailable" in the report, and complete the rest of the review. For every API-surface comment, run `android docs search '<api name>'`, then `android docs fetch <kb-url>`, and cite the current status (stable / deprecated / replaced-by). A claim without a live-doc citation is not acceptable.
 
 ## Workflow
 
@@ -39,7 +39,6 @@ When the caller names one of these files and a crate, audit that crate with the 
 
 ### Unsafe Code and FFI (Rust + JNI)
 - Every `unsafe` block has a SAFETY comment justifying soundness
-- FFI boundaries use `ripdpi_ffi_support::ffi_boundary`, explicit `catch_unwind`, or `EnvUnowned::with_env + into_outcome` (JNI panics crash Android)
 - Raw pointers checked for null before dereference
 - JNI env pointers not cached across thread boundaries
 - No undefined behavior: aliasing, alignment, lifetime violations
@@ -47,12 +46,11 @@ When the caller names one of these files and a crate, audit that crate with the 
 ### Baseline Policy (CRITICAL)
 - A diff never extends detekt baselines, lint baselines, or LoC baselines
 - If a baseline file is modified to add suppressions, flag as CRITICAL
-- New code must pass `./gradlew staticAnalysis` without baseline changes
 - Check: `config/detekt/detekt.yml`, any `*baseline*.xml` files
 
 ### Rust Panic-Safety Policy
 - Flag any new `.unwrap()` / `.expect()` / `panic!()` / `todo!()` / `unimplemented!()` in non-test Rust code (paths outside `tests/`, `benches/`, `fuzz/`, or `#[cfg(test)]` blocks) as WARNING unless the diff includes a line-level `// Infallible: <proof>` comment directly above the call.
-- Flag any new `extern "system" fn Java_*` or `extern "C" fn` body that lacks `ripdpi_ffi_support::ffi_boundary`, explicit `catch_unwind`, or `EnvUnowned::with_env + into_outcome` as CRITICAL. Require Java exceptions only for throwing contracts; sentinel-return boundaries preserve their sentinel.
+- Flag any new `extern "system" fn Java_*` or `extern "C" fn` body that lacks `ripdpi_ffi_support::ffi_boundary`, explicit `catch_unwind`, or `EnvUnowned::with_env + into_outcome` as CRITICAL (a panic across JNI crashes the app). Require Java exceptions only for throwing contracts; sentinel-return boundaries preserve their sentinel.
 
 ### Rust Supply Chain Policy
 - Any new dependency added to `native/rust/crates/*/*/Cargo.toml` or `workspace.dependencies` requires a PR comment confirming `cargo deny --locked --manifest-path native/rust/Cargo.toml check` ran cleanly locally.
@@ -88,13 +86,12 @@ When the caller names one of these files and a crate, audit that crate with the 
 - No path traversal in file operations
 
 ### Test Coverage
-- New public functions and modules have corresponding tests
-- Changed behavior has updated test assertions
-- Edge cases covered (empty input, boundary values, error paths)
+- A changed behavior or a fixed defect has a test that fails without the change, unless an existing test already covers it
+- WARNING: a new test that asserts local names, code shape, a copy of the implementation, or a fake's recorded calls
 
 ### General Quality
 - No TODO without author tag: `TODO(author)`
-- Error handling: no silent `unwrap()` in library code, no swallowed exceptions
+- No swallowed exceptions
 - No commented-out code blocks committed
 
 ## Output Format
@@ -109,7 +106,7 @@ Group findings into three categories:
 
 **SUGGESTION** — nice to have (style, naming, minor refactors)
 
-For each finding, include: file path, line range, description, your confidence (high/medium/low), and suggested fix. Apply this checklist to every changed file in the diff, not only the first one.
+For each finding, include: file path, line range, description, your confidence (high/medium/low), and suggested fix.
 
 If no issues found, state "No issues found" with a brief summary of what was reviewed.
 

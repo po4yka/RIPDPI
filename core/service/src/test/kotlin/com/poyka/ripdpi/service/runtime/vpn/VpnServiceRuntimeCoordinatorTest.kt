@@ -5,6 +5,7 @@ import com.poyka.ripdpi.core.ProxyRuntimeConfig
 import com.poyka.ripdpi.core.ResolvedRipDpiRelayConfig
 import com.poyka.ripdpi.core.RipDpiHostAutolearnConfig
 import com.poyka.ripdpi.core.RipDpiProtocolConfig
+import com.poyka.ripdpi.core.RipDpiProxyCmdPreferences
 import com.poyka.ripdpi.core.RipDpiProxyFactory
 import com.poyka.ripdpi.core.RipDpiProxyUIPreferences
 import com.poyka.ripdpi.core.RipDpiRelayConfig
@@ -560,6 +561,34 @@ class VpnServiceRuntimeCoordinatorTest {
                 .setBlocksTrafficOnEngineFailure(false)
                 .build(),
         )
+
+    @Test
+    fun commandLineStartIsRefusedWhileWarpIsEnabled() =
+        runTest {
+            val settings =
+                AppSettingsSerializer.defaultValue
+                    .toBuilder()
+                    .setWarpEnabled(true)
+                    .build()
+            val preferences = RipDpiProxyCmdPreferences("--port 1081")
+            val env =
+                newEnv(
+                    resolutions =
+                        listOf(
+                            sampleResolution(mode = Mode.VPN, settings = settings, proxyPreferences = preferences),
+                        ),
+                )
+
+            env.startCaptured()
+            runCurrent()
+
+            assertEquals(AppStatus.Halted to Mode.VPN, env.store.status.value)
+            assertTrue(
+                (env.store.eventHistory.single() as ServiceEvent.Failed).reason is FailureReason.RelayConfigRejected,
+            )
+            assertFalse(env.events.contains("vpn:establish"))
+            assertTrue(env.factory.runtimes.isEmpty())
+        }
 
     @Test
     fun unreachableRelayFailsStartWithoutPublishingRunning() =

@@ -17,6 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import kotlin.random.Random
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -50,7 +51,7 @@ class ProfileRecordDaoTest {
                     assertPayload("secret", dao.get("credentials", "one"))
                     assertNull(dao.get("selection", "active"))
                     assertEquals(awg, awgDao.getProfile("awg"))
-                    assertPayload("original", dao.observeNamespace("profiles").first().single())
+                    assertPayload("original", dao.list(listOf("profiles")).single())
                 } finally {
                     database.close()
                 }
@@ -76,7 +77,7 @@ class ProfileRecordDaoTest {
                         assertPayload("profile", dao.list(listOf("profiles")).single())
                         assertPayload("secret", dao.get("credentials", "one"))
                         assertPayload("one", dao.get("selection", "active"))
-                        assertEquals(listOf("one"), dao.observeNamespace("profiles").first().map { it.id })
+                        assertEquals(listOf("one"), dao.observeKeys("profiles").first())
                     }
                 } finally {
                     context.deleteDatabase(name)
@@ -102,6 +103,28 @@ class ProfileRecordDaoTest {
                     dao.deleteNamespace("profiles")
                     assertEquals(emptyList<ProfileRecordEntity>(), dao.list(listOf("profiles")))
                     assertPayload("secret", dao.get("credentials", "one"))
+                }
+            }
+        }
+
+    @Test
+    fun `empty payloads and payloads above the cursor window are returned whole`() =
+        runTest {
+            withContext(Dispatchers.IO) {
+                Room.inMemoryDatabaseBuilder(context, RipDpiDatabase::class.java).build().useDatabase { database ->
+                    val dao = database.profileRecordDao()
+                    val part = CursorSafePayloadBytes
+                    val payloads =
+                        listOf(0, part - 1, part, part + 1, 2 * part, 5 * 1024 * 1024)
+                            .associate { size -> "size-$size" to Random(size).nextBytes(size) }
+                    payloads.forEach { (id, payload) -> dao.upsert(ProfileRecordEntity("groups", id, payload)) }
+
+                    val listed = dao.list(listOf("groups")).associate { it.id to it.payload }
+                    assertEquals(payloads.keys, listed.keys)
+                    payloads.forEach { (id, payload) ->
+                        assertArrayEquals(payload, listed.getValue(id))
+                        assertArrayEquals(payload, dao.get("groups", id)?.payload)
+                    }
                 }
             }
         }

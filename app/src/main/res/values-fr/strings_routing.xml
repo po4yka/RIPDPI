@@ -87,6 +87,7 @@
     <string name="split_tunnel_mode_exclude_body">Les applis sélectionnées contournent le VPN ; toutes les autres y sont acheminées.</string>
     <string name="split_tunnel_mode_include_body">Seules les applis sélectionnées sont acheminées via le VPN ; toutes les autres le contournent.</string>
     <string name="split_tunnel_edit_apps">Choisir des applis (%1$d sélectionnées)</string>
+    <string name="split_tunnel_add_suggested">Ajouter les applis suggérées par le serveur (%1$d)</string>
     <string name="split_tunnel_full_tunnel_title">Le mode tunnel complet est activé</string>
     <string name="split_tunnel_full_tunnel_body">Le mode tunnel complet achemine toutes les applis via le VPN et ignore les réglages du tunnel partagé. Désactivez-le dans les réglages de sécurité pour choisir des applis.</string>
     <string name="split_tunnel_system_managed_body">Sur Android 17 et versions ultérieures, les exclusions d\'applis du VPN sont gérées dans les réglages système et conservées entre les reconnexions.</string>

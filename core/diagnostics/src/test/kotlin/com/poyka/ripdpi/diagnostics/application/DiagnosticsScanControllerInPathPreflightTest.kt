@@ -2,9 +2,9 @@ package com.poyka.ripdpi.diagnostics.application
 
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
 import com.poyka.ripdpi.data.DiagnosticsProxyCredentials
-import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
 import com.poyka.ripdpi.data.InPathRouteLeaseAcquisition
 import com.poyka.ripdpi.data.InPathRouteUnavailableReason
+import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRuntimeCoordinator
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.diagnostics.contract.engine.EngineScanRequestWire
@@ -134,7 +134,9 @@ class DiagnosticsScanControllerInPathPreflightTest {
                     credentials = DiagnosticsProxyCredentials("diagnostics", "bounded-secret"),
                 )
             val runtimeCoordinator =
-                object : DiagnosticsRuntimeCoordinator {
+                object : DiagnosticsScanRuntimeCoordinator {
+                    override suspend fun runBackgroundRawPathScan(block: suspend () -> Unit) = runRawPathScan(block)
+
                     var rawScanCount = 0
                     var leaseValidationCount = 0
 

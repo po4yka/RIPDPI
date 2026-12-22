@@ -3,8 +3,8 @@ package com.poyka.ripdpi.diagnostics.export
 import android.content.Context
 import com.poyka.ripdpi.core.NetworkDiagnosticsBridgeFactory
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
 import com.poyka.ripdpi.data.OrderedServiceStateStore
+import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRuntimeCoordinator
 import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicy
 import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicyStore
 import com.poyka.ripdpi.data.diagnostics.store.DefaultNetworkDnsPathPreferenceStore
@@ -176,7 +176,7 @@ internal fun createDiagnosticsServices(
     networkMetadataProvider: NetworkMetadataProvider,
     diagnosticsContextProvider: DiagnosticsContextProvider,
     networkDiagnosticsBridgeFactory: NetworkDiagnosticsBridgeFactory,
-    runtimeCoordinator: DiagnosticsRuntimeCoordinator,
+    runtimeCoordinator: DiagnosticsScanRuntimeCoordinator,
     serviceStateStore: OrderedServiceStateStore,
     activeConnectionPolicyStore: ActiveConnectionPolicyStore = EmptyActiveConnectionPolicyStore(),
     deviceRuntimeEvidenceStore: DeviceRuntimeEvidenceStore = DefaultDeviceRuntimeEvidenceStore(),

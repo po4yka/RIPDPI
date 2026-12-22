@@ -320,8 +320,8 @@
     <string name="settings_storage_failed">RIPDPI सेटिंग्स को स्टोरेज में नहीं लिख सका। कुछ जगह खाली करें और फिर से कोशिश करें।</string>
     <string name="import_subscription_confirm_empty_body">इस लिंक में सदस्यता URL नहीं है।</string>
     <plurals name="backup_import_shareable_body">
-        <item quantity="one">%1$d सर्वर पुनर्स्थापित नहीं किया जा सकता क्योंकि क्रेडेंशियल हटा दिए गए थे। समूह, रूट और सेटिंग्स फिर भी पुनर्स्थापित की जा सकती हैं।</item>
-        <item quantity="other">%1$d सर्वर पुनर्स्थापित नहीं किए जा सकते क्योंकि क्रेडेंशियल हटा दिए गए थे। समूह, रूट और सेटिंग्स फिर भी पुनर्स्थापित की जा सकती हैं।</item>
+        <item quantity="one">%1$d सर्वर पुनर्स्थापित नहीं किया जा सकता क्योंकि क्रेडेंशियल हटा दिए गए थे।</item>
+        <item quantity="other">%1$d सर्वर पुनर्स्थापित नहीं किए जा सकते क्योंकि क्रेडेंशियल हटा दिए गए थे।</item>
     </plurals>
     <string name="export_preview_title">निर्यात की समीक्षा करें</string>
     <string name="export_preview_preparing">स्थानीय प्रति तैयार हो रही है…</string>

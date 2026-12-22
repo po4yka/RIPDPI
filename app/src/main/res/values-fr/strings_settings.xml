@@ -324,8 +324,8 @@
     <string name="settings_storage_failed">RIPDPI n’a pas pu enregistrer les paramètres dans le stockage. Libérez de l’espace et réessayez.</string>
     <string name="import_subscription_confirm_empty_body">Ce lien ne contient pas d\'URL d\'abonnement.</string>
     <plurals name="backup_import_shareable_body">
-        <item quantity="one">%1$d serveur ne peut pas être restauré car ses identifiants ont été supprimés. Les groupes, les routes et les paramètres peuvent toujours être restaurés.</item>
-        <item quantity="other">%1$d serveurs ne peuvent pas être restaurés car les identifiants ont été supprimés. Les groupes, les routes et les paramètres peuvent toujours être restaurés.</item>
+        <item quantity="one">%1$d serveur ne peut pas être restauré car ses identifiants ont été supprimés.</item>
+        <item quantity="other">%1$d serveurs ne peuvent pas être restaurés car les identifiants ont été supprimés.</item>
     </plurals>
     <string name="export_preview_title">Vérifier l’export</string>
     <string name="export_preview_preparing">Préparation d’une copie locale…</string>

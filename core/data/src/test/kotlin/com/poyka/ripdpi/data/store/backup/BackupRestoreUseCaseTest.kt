@@ -7,7 +7,9 @@ import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupType
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.RelayProfileRecord
+import com.poyka.ripdpi.data.Subscription
 import com.poyka.ripdpi.data.backup.BackupExporter
+import com.poyka.ripdpi.data.backup.BackupImporter
 import com.poyka.ripdpi.data.backup.BackupPrivateDataV1
 import com.poyka.ripdpi.data.backup.BackupSchemaVersion
 import com.poyka.ripdpi.data.backup.BackupSerializer
@@ -524,6 +526,7 @@ class BackupRestoreUseCaseTest {
             assertEquals(listOf("SS"), sharePreview.undecodableProfiles)
             assertFalse(sharePreview.containsCredentials)
             assertEquals(1, sharePreview.groupCount)
+            assertFalse(sharePreview.canRestoreProfilesAndGroups)
             val full = fixture.backupRestoreUseCase().preview(BackupSerializer.encodeToString(snapshot()))
             val fullPreview = (full as BackupPreviewResult.Ready).preview
             assertEquals(BackupSchemaVersion, fullPreview.schemaVersion)
@@ -533,6 +536,43 @@ class BackupRestoreUseCaseTest {
             assertTrue(fullPreview.settingCount > 0)
             assertFalse(fullPreview.hasUndecodableProfiles)
             assertTrue(fullPreview.containsCredentials)
+            assertTrue(fullPreview.canRestoreProfilesAndGroups)
+        }
+
+    @Test
+    fun `SHARE restore keeps the saved servers and still restores routes`() =
+        runTest {
+            val saved = sampleGroup.copy(members = listOf(sampleProfile))
+            seed(groups = listOf(saved))
+            val current = document(listOf(saved), listOf(sampleProfile), variant = BackupVariant.SHARE)
+            val withScrubbedLink =
+                BackupSerializer.encodeToString(
+                    BackupImporter.import(current).let { share ->
+                        share.copy(
+                            groups =
+                                share.groups.map {
+                                    it.copy(subscription = Subscription(link = "https://example.test/sub"))
+                                },
+                        )
+                    },
+                )
+
+            for (share in listOf(current, withScrubbedLink)) {
+                val preview = (fixture.backupRestoreUseCase().preview(share) as BackupPreviewResult.Ready).preview
+                val result = fixture.backupRestoreUseCase().restore(share, RestoreSelection(true, true, true))
+
+                assertFalse(preview.canRestoreProfilesAndGroups)
+                assertTrue(result is RestoreResult.Success)
+                assertEquals(listOf(saved), fixture.groups.list().map { it.copy(ownershipGeneration = "") })
+            }
+            assertEquals(
+                listOf("target-rule"),
+                fixture.database
+                    .ruleDao()
+                    .allRules()
+                    .first()
+                    .map { it.name },
+            )
         }
 
     @Test

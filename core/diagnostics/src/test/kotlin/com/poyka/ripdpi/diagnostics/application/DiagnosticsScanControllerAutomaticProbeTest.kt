@@ -186,6 +186,7 @@ class DiagnosticsScanControllerAutomaticProbeTest {
         settings: com.poyka.ripdpi.proto.AppSettings,
         stores: FakeDiagnosticsHistoryStores,
         bridgeFactory: com.poyka.ripdpi.core.NetworkDiagnosticsBridgeFactory,
+        serviceStateStore: FakeServiceStateStore = FakeServiceStateStore(),
     ): DiagnosticsServicesBundle =
         createDiagnosticsServices(
             context = TestContext(),
@@ -195,12 +196,42 @@ class DiagnosticsScanControllerAutomaticProbeTest {
             diagnosticsContextProvider = FakeDiagnosticsContextProvider(),
             networkDiagnosticsBridgeFactory = bridgeFactory,
             runtimeCoordinator = FakeDiagnosticsRuntimeCoordinator(),
-            serviceStateStore = FakeServiceStateStore(),
+            serviceStateStore = serviceStateStore,
             networkFingerprintProvider = automaticProbeFingerprintProvider,
             scope = backgroundScope,
             controllerScope = backgroundScope,
             json = json,
         )
+
+    @Test
+    fun `automatic probe waits until the runtime is halted`() =
+        runTest {
+            val settings = defaultDiagnosticsAppSettings().toBuilder().setNetworkStrategyMemoryEnabled(true).build()
+            val event = automaticProbeFingerprintProvider.transportSwitchHandoverEvent()
+            val state = FakeServiceStateStore()
+            val stores = FakeDiagnosticsHistoryStores().apply { seedStrategyProbeProfile(json) }
+            val bridgeFactory =
+                FakeNetworkDiagnosticsBridgeFactory(json).apply {
+                    bridge.autoCompleteOnStart = false
+                }
+            val services = automaticProbeServices(settings, stores, bridgeFactory, state)
+
+            for (status in AppStatus.entries - AppStatus.Halted) {
+                state.setStatus(status, Mode.VPN)
+                assertEquals(
+                    status.name,
+                    AutomaticProbeLaunchOutcome.RETRY,
+                    services.scanController.launchAutomaticProbe(settings, event),
+                )
+                assertTrue(stores.sessionsState.value.isEmpty())
+            }
+
+            state.setStatus(AppStatus.Halted, Mode.VPN)
+            assertEquals(
+                AutomaticProbeLaunchOutcome.LAUNCHED,
+                services.scanController.launchAutomaticProbe(settings, event),
+            )
+        }
 
     @Test
     fun `scheduled automatic probing persists launch metadata`() =
@@ -270,7 +301,8 @@ class DiagnosticsScanControllerAutomaticProbeTest {
             advanceUntilIdle()
 
             assertTrue(stores.rememberedPoliciesState.value.isEmpty())
-            assertEquals(1, runtimeCoordinator.automaticRawScanCount.get())
+            assertEquals(1, runtimeCoordinator.backgroundRawScanCount.get())
+            assertEquals(0, runtimeCoordinator.automaticRawScanCount.get())
             assertEquals(0, runtimeCoordinator.rawScanCount.get())
             assertEquals(DiagnosticsScanLaunchOrigin.AUTOMATIC_BACKGROUND.storageValue, launchedSession.launchOrigin)
             assertEquals(DiagnosticsScanTriggerType.POLICY_HANDOVER.storageValue, launchedSession.triggerType)

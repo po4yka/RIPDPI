@@ -1,0 +1,41 @@
+name: Reuse native artifacts
+description: On a pull request, download the artifacts of an earlier run with the same native inputs
+
+inputs:
+  job:
+    description: Producer job name in ci.yml
+    required: true
+  variant:
+    description: Matrix variant of the producer
+    required: false
+    default: all
+  downloads:
+    description: Space-separated ARTIFACT=DIRECTORY pairs to restore
+    required: true
+
+outputs:
+  hit:
+    description: "'true' when the artifacts were restored and the build can be skipped"
+    value: ${{ steps.reuse.outputs.hit }}
+  marker:
+    description: Name of the marker artifact to upload after the producer succeeds
+    value: ${{ steps.reuse.outputs.marker }}
+
+runs:
+  using: composite
+  steps:
+    - name: Find artifacts with the same native inputs
+      id: reuse
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        JOB: ${{ inputs.job }}
+        VARIANT: ${{ inputs.variant }}
+        DOWNLOADS: ${{ inputs.downloads }}
+      run: |
+        set -euo pipefail
+        arguments=()
+        for download in $DOWNLOADS; do arguments+=(--download "$download"); done
+        python3 scripts/ci/native_reuse.py "$JOB" --variant "$VARIANT" "${arguments[@]}"
+        printf '%s\n' "$JOB $VARIANT" > "$RUNNER_TEMP/native-inputs.txt"

@@ -3,6 +3,9 @@ package com.poyka.ripdpi.ui.screens.settings.routes.split
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.poyka.ripdpi.data.AppSettingsRepository
+import com.poyka.ripdpi.data.ProxyGroup
+import com.poyka.ripdpi.data.ProxyGroupRepository
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingAction
 import com.poyka.ripdpi.service.routing.app.SplitTunnelMode
 import com.poyka.ripdpi.ui.screens.settings.main.launchSettingsWrite
 import com.poyka.ripdpi.ui.screens.settings.routes.InstalledAppCatalog
@@ -14,7 +17,8 @@ import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
@@ -27,6 +31,7 @@ data class SplitTunnelUiState(
     val mode: String = SplitTunnelMode.Off,
     val selectedPackages: ImmutableSet<String> = persistentSetOf(),
     val fullTunnelMode: Boolean = false,
+    val suggestedPackages: ImmutableSet<String> = persistentSetOf(),
 )
 
 /**
@@ -41,23 +46,37 @@ class SplitTunnelViewModel
     constructor(
         private val appSettingsRepository: AppSettingsRepository,
         private val installedAppCatalog: InstalledAppCatalog,
+        proxyGroups: ProxyGroupRepository,
     ) : ViewModel() {
-        val uiState: StateFlow<SplitTunnelUiState> =
-            appSettingsRepository.settings
-                .map { settings ->
-                    SplitTunnelUiState(
-                        mode = settings.splitTunnelMode.ifBlank { SplitTunnelMode.Off },
-                        selectedPackages = settings.splitTunnelPackagesList.toImmutableSet(),
-                        fullTunnelMode = settings.fullTunnelMode,
-                    )
-                }.stateIn(
-                    scope = viewModelScope,
-                    started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-                    initialValue = SplitTunnelUiState(),
-                )
-
         private val installedAppsState = MutableStateFlow<List<InstalledAppItem>>(emptyList())
         val installedApps: StateFlow<List<InstalledAppItem>> = installedAppsState
+
+        val uiState: StateFlow<SplitTunnelUiState> =
+            combine(
+                appSettingsRepository.settings,
+                proxyGroups.groups().onStart { emit(emptyList()) },
+                installedAppsState,
+            ) { settings, groups, apps ->
+                val mode = settings.splitTunnelMode.ifBlank { SplitTunnelMode.Off }
+                val selected = settings.splitTunnelPackagesList.toImmutableSet()
+                SplitTunnelUiState(
+                    mode = mode,
+                    selectedPackages = selected,
+                    fullTunnelMode = settings.fullTunnelMode,
+                    suggestedPackages =
+                        if (mode == SplitTunnelMode.Exclude) {
+                            (groups.bypassedPackages() intersect apps.mapTo(mutableSetOf()) { it.packageName })
+                                .minus(selected)
+                                .toImmutableSet()
+                        } else {
+                            persistentSetOf()
+                        },
+                )
+            }.stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+                initialValue = SplitTunnelUiState(),
+            )
 
         init {
             launchSettingsWrite {
@@ -82,7 +101,16 @@ class SplitTunnelViewModel
             }
         }
 
+        fun addSuggestedPackages() {
+            setSelectedPackages(uiState.value.run { selectedPackages + suggestedPackages })
+        }
+
         private companion object {
             const val STOP_TIMEOUT_MILLIS = 5_000L
         }
     }
+
+private fun List<ProxyGroup>.bypassedPackages(): Set<String> =
+    flatMap { it.packageRoutingRules }
+        .filter { it.action == PackageRoutingAction.BYPASS }
+        .mapTo(mutableSetOf()) { it.packageName }
