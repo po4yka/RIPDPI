@@ -2,12 +2,11 @@ package com.poyka.ripdpi.diagnostics.application
 
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
 import com.poyka.ripdpi.data.InPathRouteLeaseAcquisition
 import com.poyka.ripdpi.data.InPathRouteUnavailableReason
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.diagnostics.BackgroundRawPathScanRunner
+import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRuntimeCoordinator
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsArtifactWriteStore
 import com.poyka.ripdpi.data.diagnostics.store.DiagnosticsScanRecordStore
 import com.poyka.ripdpi.data.runtime.ApplicationIoScope
@@ -79,8 +78,7 @@ internal class DefaultDiagnosticsScanController
         private val rawPathSettlementBarrier: RawPathSettlementBarrier,
         private val scanRecordStore: DiagnosticsScanRecordStore,
         private val artifactWriteStore: DiagnosticsArtifactWriteStore,
-        private val runtimeCoordinator: DiagnosticsRuntimeCoordinator,
-        private val backgroundRawPathScanRunner: BackgroundRawPathScanRunner,
+        private val runtimeCoordinator: DiagnosticsScanRuntimeCoordinator,
         private val serviceStateStore: ServiceStateStore,
         private val scanRequestFactory: DiagnosticsScanRequestFactory,
         private val scanAdmissionService: ScanAdmissionService,
@@ -380,7 +378,7 @@ internal class DefaultDiagnosticsScanController
                     }
                     startPreparedScan(
                         prepared = prepared,
-                        rawPathRunner = backgroundRawPathScanRunner::runBackgroundRawPathScan,
+                        rawPathRunner = runtimeCoordinator::runBackgroundRawPathScan,
                     )
                     AutomaticProbeLaunchOutcome.LAUNCHED
                 }

@@ -9,14 +9,13 @@ import com.poyka.ripdpi.core.testing.FaultSpec
 import com.poyka.ripdpi.core.testing.faultThrowable
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
-import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
 import com.poyka.ripdpi.data.InPathRouteLeaseAcquisition
 import com.poyka.ripdpi.data.InPathRouteUnavailableReason
 import com.poyka.ripdpi.data.OrderedServiceStateStore
 import com.poyka.ripdpi.data.ServiceEvent
 import com.poyka.ripdpi.data.ServiceHistoryEvent
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
-import com.poyka.ripdpi.data.diagnostics.BackgroundRawPathScanRunner
+import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRuntimeCoordinator
 import com.poyka.ripdpi.data.diagnostics.schema.DiagnosticsDurableStateEntity
 import com.poyka.ripdpi.data.diagnostics.schema.ExportRecordEntity
 import com.poyka.ripdpi.data.diagnostics.schema.policy.BypassUsageSessionEntity
@@ -1315,8 +1314,7 @@ internal class FakeNetworkDiagnosticsBridge(
 
 internal class FakeDiagnosticsRuntimeCoordinator(
     private var inPathRouteLease: DiagnosticsInPathRouteLease? = null,
-) : DiagnosticsRuntimeCoordinator,
-    BackgroundRawPathScanRunner {
+) : DiagnosticsScanRuntimeCoordinator {
     val rawScanCount = AtomicInteger(0)
     val automaticRawScanCount = AtomicInteger(0)
     val backgroundRawScanCount = AtomicInteger(0)

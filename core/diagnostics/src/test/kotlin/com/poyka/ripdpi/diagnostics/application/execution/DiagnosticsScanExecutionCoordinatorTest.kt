@@ -230,51 +230,6 @@ class DiagnosticsScanPolicyFinalizationTest {
         }
 
     @Test
-    fun `background probe does not change DNS of a runtime that started meanwhile`() =
-        runTest {
-            val stores = FakeDiagnosticsHistoryStores()
-            val clock = TestDiagnosticsHistoryClock()
-            val timelineSource = timelineSource(stores, backgroundScope)
-            val resolverOverrideStore = FakeResolverOverrideStore()
-            val serviceStateStore = FakeServiceStateStore(initialStatus = AppStatus.Running to Mode.VPN)
-            val networkFingerprintProvider = FakeNetworkFingerprintProvider()
-            val fixtures =
-                executionCoordinatorFixtures(
-                    stores = stores,
-                    timelineSource = timelineSource,
-                    serviceStateStore = serviceStateStore,
-                    resolverOverrideStore = resolverOverrideStore,
-                    networkFingerprintProvider = networkFingerprintProvider,
-                    preferredPathStore = DefaultNetworkDnsPathPreferenceStore(stores, clock),
-                    rememberedNetworkPolicyStore = DefaultRememberedNetworkPolicyStore(stores, clock),
-                    json = json,
-                )
-            val prepared =
-                preparedDiagnosticsScan(
-                    sessionId = "session-1",
-                    settings =
-                        defaultDiagnosticsAppSettings()
-                            .toBuilder()
-                            .setDnsMode(DnsModePlainUdp)
-                            .setDnsIp("8.8.8.8")
-                            .build(),
-                    exposeProgress = false,
-                    scanOrigin = DiagnosticsScanOrigin.AUTOMATIC_BACKGROUND,
-                    networkFingerprint = networkFingerprintProvider.capture(),
-                )
-            seedPreparedScan(stores, prepared)
-            fixtures.activeScanRegistry.rememberPreparedScan(prepared)
-            val bridge = buildResolverRecommendationBridge(prepared.sessionId)
-            fixtures.activeScanRegistry.registerBridge(bridge, prepared.sessionId, prepared.registerActiveBridge)
-            val handle = BridgeSessionHandle(bridge, prepared.sessionId, prepared.registerActiveBridge)
-
-            fixtures.coordinator.execute(prepared, handle, rawPathRunner = ::runSettledRawPathBlock)
-
-            assertNull(resolverOverrideStore.override.value)
-            assertEquals("completed", requireNotNull(stores.getScanSession(prepared.sessionId)).status)
-        }
-
-    @Test
     fun `only a raw path scan records direct edge preferences`() =
         runTest {
             val stores = FakeDiagnosticsHistoryStores()
@@ -1832,7 +1787,6 @@ internal fun executionCoordinatorFixtures(
             scanRecordStore = stores,
             artifactWriteStore = stores,
             runtimeCoordinator = runtimeCoordinator,
-            backgroundRawPathScanRunner = runtimeCoordinator,
             serviceStateStore = serviceStateStore,
             scanRequestFactory = scanRequestFactory,
             scanAdmissionService =

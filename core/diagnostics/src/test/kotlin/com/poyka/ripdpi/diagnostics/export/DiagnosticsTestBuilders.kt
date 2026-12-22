@@ -3,9 +3,8 @@ package com.poyka.ripdpi.diagnostics.export
 import android.content.Context
 import com.poyka.ripdpi.core.NetworkDiagnosticsBridgeFactory
 import com.poyka.ripdpi.data.AppSettingsRepository
-import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
 import com.poyka.ripdpi.data.OrderedServiceStateStore
-import com.poyka.ripdpi.data.diagnostics.BackgroundRawPathScanRunner
+import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRuntimeCoordinator
 import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicy
 import com.poyka.ripdpi.data.diagnostics.store.ActiveConnectionPolicyStore
 import com.poyka.ripdpi.data.diagnostics.store.DefaultNetworkDnsPathPreferenceStore
@@ -177,7 +176,7 @@ internal fun createDiagnosticsServices(
     networkMetadataProvider: NetworkMetadataProvider,
     diagnosticsContextProvider: DiagnosticsContextProvider,
     networkDiagnosticsBridgeFactory: NetworkDiagnosticsBridgeFactory,
-    runtimeCoordinator: DiagnosticsRuntimeCoordinator,
+    runtimeCoordinator: DiagnosticsScanRuntimeCoordinator,
     serviceStateStore: OrderedServiceStateStore,
     activeConnectionPolicyStore: ActiveConnectionPolicyStore = EmptyActiveConnectionPolicyStore(),
     deviceRuntimeEvidenceStore: DeviceRuntimeEvidenceStore = DefaultDeviceRuntimeEvidenceStore(),
@@ -415,9 +414,6 @@ internal fun createDiagnosticsServices(
             scanRecordStore = stores,
             artifactWriteStore = stores,
             runtimeCoordinator = runtimeCoordinator,
-            backgroundRawPathScanRunner =
-                runtimeCoordinator as? BackgroundRawPathScanRunner
-                    ?: BackgroundRawPathScanRunner(runtimeCoordinator::runRawPathScan),
             serviceStateStore = serviceStateStore,
             scanRequestFactory = requestFactory,
             scanAdmissionService = scanAdmissionService,

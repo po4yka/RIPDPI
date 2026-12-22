@@ -444,17 +444,17 @@ class ScanFinalizationService
             val recommendation = report.resolverRecommendationForAutomaticUse()
             if (recommendation == null || networkScopeKey == null) return report to null
             val (status, mode) = serviceStateStore.status.value
-            if (scanOrigin == DiagnosticsScanOrigin.AUTOMATIC_BACKGROUND && status != AppStatus.Halted) {
-                return report to null
-            }
+            val runtimeStartedMeanwhile =
+                scanOrigin == DiagnosticsScanOrigin.AUTOMATIC_BACKGROUND && status != AppStatus.Halted
             val shouldApply =
-                DiagnosticsScanWorkflow.shouldApplyTemporaryResolverOverride(
-                    report = report,
-                    settings = settings,
-                    serviceStatus = status,
-                    serviceMode = mode,
-                    pathMode = pathMode,
-                )
+                !runtimeStartedMeanwhile &&
+                    DiagnosticsScanWorkflow.shouldApplyTemporaryResolverOverride(
+                        report = report,
+                        settings = settings,
+                        serviceStatus = status,
+                        serviceMode = mode,
+                        pathMode = pathMode,
+                    )
             return if (shouldApply) {
                 val override = DiagnosticsScanWorkflow.buildTemporaryResolverOverride(recommendation, networkScopeKey)
                 report.copy(

@@ -5,7 +5,7 @@ import android.content.Intent
 import android.net.VpnService
 import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.diagnostics.BackgroundRawPathScanRunner
+import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRuntimeCoordinator
 import com.poyka.ripdpi.data.runtime.BootSessionStateStore
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
@@ -310,7 +310,7 @@ internal abstract class DiagnosticsRuntimeCoordinatorModule {
 
     @Binds
     @Singleton
-    abstract fun bindBackgroundRawPathScanRunner(
+    abstract fun bindDiagnosticsScanRuntimeCoordinator(
         coordinator: DefaultDiagnosticsRuntimeCoordinator,
-    ): BackgroundRawPathScanRunner
+    ): DiagnosticsScanRuntimeCoordinator
 }

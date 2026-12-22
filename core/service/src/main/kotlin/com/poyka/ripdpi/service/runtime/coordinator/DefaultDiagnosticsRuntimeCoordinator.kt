@@ -3,11 +3,10 @@ package com.poyka.ripdpi.service.runtime.coordinator
 import co.touchlab.kermit.Logger
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
-import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
 import com.poyka.ripdpi.data.InPathRouteLeaseAcquisition
 import com.poyka.ripdpi.data.LogTags
 import com.poyka.ripdpi.data.ServiceStateStore
-import com.poyka.ripdpi.data.diagnostics.BackgroundRawPathScanRunner
+import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRuntimeCoordinator
 import com.poyka.ripdpi.data.network.VpnRouteEvidenceProvider
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
@@ -68,8 +67,7 @@ internal class DefaultDiagnosticsRuntimeCoordinator
         private val serviceController: ServiceController,
         private val serviceRuntimeRegistry: ServiceRuntimeRegistry,
         vpnRouteEvidenceProvider: VpnRouteEvidenceProvider,
-    ) : DiagnosticsRuntimeCoordinator,
-        BackgroundRawPathScanRunner {
+    ) : DiagnosticsScanRuntimeCoordinator {
         private val inPathRouteLeaseAccess =
             DiagnosticsInPathRouteLeaseAccess(serviceRuntimeRegistry, serviceStateStore, vpnRouteEvidenceProvider)
         private var waitAttempts: Int = 50

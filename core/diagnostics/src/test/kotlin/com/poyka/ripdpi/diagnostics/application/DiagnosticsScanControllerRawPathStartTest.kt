@@ -1,9 +1,9 @@
 package com.poyka.ripdpi.diagnostics.application
 
 import com.poyka.ripdpi.data.DiagnosticsInPathRouteLease
-import com.poyka.ripdpi.data.DiagnosticsRuntimeCoordinator
 import com.poyka.ripdpi.data.InPathRouteLeaseAcquisition
 import com.poyka.ripdpi.data.InPathRouteUnavailableReason
+import com.poyka.ripdpi.data.diagnostics.DiagnosticsScanRuntimeCoordinator
 import com.poyka.ripdpi.data.status.RawPathExecutionResult
 import com.poyka.ripdpi.diagnostics.contract.profile.seedDefaultProfile
 import com.poyka.ripdpi.diagnostics.evidence.context.FakeAppSettingsRepository
@@ -37,7 +37,9 @@ class DiagnosticsScanControllerRawPathStartTest {
             val bridgeFactory = FakeNetworkDiagnosticsBridgeFactory(json)
             var rawPathRunnerEntered = false
             val runtimeCoordinator =
-                object : DiagnosticsRuntimeCoordinator {
+                object : DiagnosticsScanRuntimeCoordinator {
+                    override suspend fun runBackgroundRawPathScan(block: suspend () -> Unit) = runRawPathScan(block)
+
                     override suspend fun acquireInPathRouteLease(): InPathRouteLeaseAcquisition =
                         InPathRouteLeaseAcquisition.Unavailable(InPathRouteUnavailableReason.RuntimeAbsent)
 
