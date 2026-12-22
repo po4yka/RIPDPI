@@ -84,6 +84,7 @@ data class BackupPreview(
     val commandLineForReachability: SecretString? = null,
     val commandLineMode: String? = null,
     val commandLineConflictsWithStrategy: Boolean = false,
+    /** `true` when the profiles+groups category has anything worth restoring. */
     val canRestoreProfilesAndGroups: Boolean = restorableProfileCount > 0 || groupCount > 0,
 ) {
     /** `true` when no profile could be decoded but the backup claims to carry some. */

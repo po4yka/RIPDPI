@@ -879,7 +879,7 @@
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/store/awg/AwgProfileRepository.kt": 76,
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/store/backup/BackupExportUseCase.kt": 34,
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/store/backup/BackupPrivateDataStore.kt": 2,
-  "core/data/src/main/kotlin/com/poyka/ripdpi/data/store/backup/BackupRestoreUseCase.kt": 60,
+  "core/data/src/main/kotlin/com/poyka/ripdpi/data/store/backup/BackupRestoreUseCase.kt": 61,
   "core/data/src/test/kotlin/com/poyka/ripdpi/data/FleetCompatGoldenFileTest.kt": 16,
   "core/data/src/test/kotlin/com/poyka/ripdpi/data/awg/AwgCohortCatalogLoadTest.kt": 18,
   "core/data/src/test/kotlin/com/poyka/ripdpi/data/awg/AwgCohortMatchOnImportTest.kt": 8,
