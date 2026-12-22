@@ -251,7 +251,7 @@ class RunAndroidE2eEmulatorTest(unittest.TestCase):
         self.assertIn("Validate GitHub instrumentation evidence", job)
         self.assertIn("Run JNI strategy instrumentation", job)
         self.assertIn("Validate JNI strategy instrumentation evidence", job)
-        self.assertIn("if: matrix.api == 35", job)
+        self.assertIn("if: matrix.lane == 'provider'", job)
         self.assertIn("StrategyEngineJniInstrumentedTest", job)
         self.assertIn("--expected-total-count 6", job)
         self.assertIn("--minimum-total-count 54", job)

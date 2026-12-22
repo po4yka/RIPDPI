@@ -57,6 +57,7 @@ declare -A JOB_MODE=(
   [gradle-static-analysis]="native"
   [native-bloat]="native"
   [kotlin-coverage]="native"
+  [kotlin-edition-tests]="native"
   [rust-coverage]="native"
   [cli-packet-smoke]="act"
   [local-network-lab]="act"
@@ -113,6 +114,7 @@ ALL_NATIVE_JOBS=(
   native-bloat
   release-verification
   kotlin-coverage
+  kotlin-edition-tests
   rust-coverage
 )
 

@@ -236,6 +236,7 @@ class NativeDependencyGraphTest(unittest.TestCase):
                 routing,
                 rf'"api": {api}, "system-image": "[\w]+", "pull_request": {pull_request}\}}',
             )
+        self.assertRegex(routing, r'"lane": "provider", "api": 35, "system-image": "google_apis", "pull_request": true\}')
         producer = job_source("android-instrumentation-apks")
         self.assertNotIn("matrix:", producer)
         self.assertEqual(1, producer.count(":app:stageCiInstrumentationApks"))

@@ -482,9 +482,6 @@ class ResolveChangeRoutingTest(unittest.TestCase):
         self.assertIn("python3 scripts/ci/check_ci_preflight.py", preflight)
 
         for job in (
-            "rust-native-packaging",
-            "rust-native-x86_64",
-            "pluggable-transport-assets",
             "build-android-tests",
             "verify-roborazzi",
             "owned-stack-tls-fingerprint",
@@ -500,6 +497,7 @@ class ResolveChangeRoutingTest(unittest.TestCase):
             "relay-interoperability",
             "cli-packet-smoke",
             "kotlin-coverage",
+            "kotlin-edition-tests",
             "rust-coverage",
             "rust-criterion-bench",
             "rust-loom",
@@ -520,10 +518,26 @@ class ResolveChangeRoutingTest(unittest.TestCase):
                     r"(?ms)^    if: >-\n      !cancelled\(\) &&",
                 )
 
+        for job in (
+            "rust-native-packaging",
+            "rust-native-x86_64",
+            "pluggable-transport-assets",
+            "xray-native",
+        ):
+            with self.subTest(job=job):
+                source = ci_job_source(job)
+                self.assertIn("    needs: change-routing\n", source)
+                self.assertIn("needs.change-routing.result == 'success' &&", source)
+                self.assertIn(f"          job: {job}\n", source)
+                for step in re.split(r"(?m)^      - ", source)[1:]:
+                    if "./gradlew" in step or "setup-android-rust" in step or "build-xray" in step:
+                        self.assertIn("steps.reuse.outputs.hit != 'true'", step)
+
         aggregate = ci_job_source("ci-required")
         self.assertIn("      - ci-preflight\n", aggregate)
         self.assertIn('"ci-preflight",', aggregate)
         self.assertIn('required_success.add("kotlin-coverage")', aggregate)
+        self.assertIn('required_success.add("kotlin-edition-tests")', aggregate)
         self.assertIn('required_success.add("rust-coverage")', aggregate)
         self.assertIn('"nightly-kotlin-coverage", "nightly-rust-coverage"', aggregate)
 
