@@ -312,4 +312,18 @@
     <string name="ui_app_picker_clear_search">Limpar pesquisa</string>
     <string name="ui_profile_catalog_retry">Recarregar servidores</string>
     <string name="scanner_camera_unavailable">A câmera está indisponível. Você ainda pode importar uma imagem com código QR.</string>
+    <string name="unit_bits_per_second_format">%1$d bps</string>
+    <string name="unit_kilobits_per_second_format">%1$.1f Kbps</string>
+    <string name="unit_megabits_per_second_format">%1$.1f Mbps</string>
+    <string name="unit_milliseconds_decimal_format">%1$.1f ms</string>
+    <string name="failure_unexpected">A conexão parou por causa de um erro inesperado. Abra Logs para ver os detalhes.</string>
+    <string name="failure_tunnel_not_established">O Android não abriu o túnel VPN. Desative outros aplicativos de VPN e conecte novamente.</string>
+    <string name="failure_warp_provisioning">O registro no WARP não foi concluído. Verifique a conexão com a internet e conecte novamente.</string>
+    <string name="failure_warp_endpoint">Nenhum servidor WARP está disponível. Tente novamente mais tarde.</string>
+    <string name="failure_warp_stopped">O WARP parou. Conecte novamente.</string>
+    <string name="failure_fingerprint_rejected">Este servidor não funciona com a impressão digital TLS selecionada. Escolha outra e conecte novamente.</string>
+    <string name="failure_server_settings_rejected">As configurações deste servidor não podem ser usadas. Verifique o servidor ou abra Logs para ver os detalhes.</string>
+    <string name="failure_no_working_server">Não foi possível acessar o servidor. Verifique o servidor e a rede e conecte novamente.</string>
+    <string name="failure_vpn_permission_lost">O Android retirou a permissão de VPN. Outro aplicativo de VPN pode estar ativo. Conecte novamente para restaurá-la.</string>
+    <string name="failure_start_blocked">O Android bloqueou o início. Abra o RIPDPI e conecte novamente.</string>
 </resources>

@@ -585,7 +585,6 @@
     <string name="config_error_invalid_marker">أدخل تعبير علامة صالحاً.</string>
     <string name="config_error_required">هذا الحقل مطلوب.</string>
     <string name="config_chain_block_valid">السلسلة صالحة وفق نموذج سجل الاستراتيجيات.</string>
-    <string name="config_chain_block_invalid">سلسلة غير صالحة: %1$s</string>
     <string name="config_chain_block_invalid_body">افتح عرض DSL الخام لتصحيح الصياغة أو الترتيب قبل استئناف تحرير الكتل.</string>
     <string name="config_chain_raw_show">إظهار DSL الخام</string>
     <string name="config_chain_raw_hide">إخفاء DSL الخام</string>
@@ -1336,11 +1335,11 @@ fakeddisorder endhost</string>
     <string name="config_vpn_add_subscription">اشتراك</string>
     <string name="config_vpn_import_awg_conf">WireGuard / AmneziaWG من ملف</string>
     <string name="profile_quality_title">جودة النقل</string>
-    <string name="profile_quality_goodput">معدل النقل المؤكد: %1$s KiB/s</string>
-    <string name="profile_quality_transfer">المحتوى المؤكد: %1$s بايت خلال %2$s ث</string>
+    <string name="profile_quality_goodput">معدل النقل المؤكد: %1$s</string>
+    <string name="profile_quality_transfer">المحتوى المؤكد: %1$s خلال %2$s</string>
     <string name="profile_quality_baseline">الطلب الأساسي: %1$d مللي ثانية</string>
     <string name="profile_quality_loaded">الطلب أثناء النقل: %1$d مللي ثانية</string>
-    <string name="profile_quality_budget">ميزانية المحتوى: %1$d بايت محجوزة لهذه الجولة؛ %2$d / %3$d بايت في الفترة</string>
+    <string name="profile_quality_budget">ميزانية المحتوى: %1$s محجوزة لهذه الجولة؛ %2$s / %3$s في الفترة</string>
     <string name="profile_quality_limits">زمن الطلب ليس RTT. الميزانية تستثني حمل البروتوكول الإضافي. القياسات تخص هذا المسار والمصدر.</string>
     <string name="profile_quality_verified">قياس كامل</string>
     <string name="profile_quality_no_overlap">جزئي: لم يقع طلب الحمل بالكامل ضمن نقل المحتوى.</string>

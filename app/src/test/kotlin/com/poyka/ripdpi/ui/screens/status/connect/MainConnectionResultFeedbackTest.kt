@@ -312,7 +312,7 @@ class MainConnectionResultFeedbackTest {
             fixture.store.emitFailed(Sender.Proxy, FailureReason.NativeError("Failed"))
             runCurrent()
             assertEquals(1, fixture.effects.replayCache.size)
-            fixture.store.emitFailed(Sender.Proxy, FailureReason.NativeError("Changed"))
+            fixture.store.emitFailed(Sender.Proxy, FailureReason.TunnelEstablishmentFailed)
             runCurrent()
             assertEquals(2, fixture.effects.replayCache.size)
             assertTrue(fixture.effects.replayCache.all { it is MainEffect.ShowError })
@@ -371,7 +371,7 @@ class MainConnectionResultFeedbackTest {
             fixture.store.emitFailed(Sender.VPN, FailureReason.AmneziaWgUnreachable)
             runCurrent()
             val message = checkNotNull(fixture.state.value.errorMessage)
-            assertTrue(message.endsWith(": ${com.poyka.ripdpi.R.string.failure_awg_unreachable}"))
+            assertEquals("${com.poyka.ripdpi.R.string.failure_awg_unreachable}", message)
         }
 
     @Test
@@ -379,8 +379,12 @@ class MainConnectionResultFeedbackTest {
         runTest {
             val fixture = ConnectionFeedbackFixture(backgroundScope)
             runCurrent()
-            listOf("First", "First", "Changed").forEach { message ->
-                fixture.store.emitFailed(Sender.Proxy, FailureReason.NativeError(message))
+            listOf(
+                FailureReason.NativeError("First"),
+                FailureReason.NativeError("First"),
+                FailureReason.TunnelEstablishmentFailed,
+            ).forEach { reason ->
+                fixture.store.emitFailed(Sender.Proxy, reason)
                 runCurrent()
             }
             assertEquals(2, fixture.effects.replayCache.size)
@@ -421,7 +425,7 @@ class MainConnectionResultFeedbackTest {
             fixture.store.emitFailed(Sender.Proxy, FailureReason.NativeError("Failed"))
             runCurrent()
             val error = fixture.effects.replayCache.single() as MainEffect.ShowError
-            assertTrue(error.message.contains("Failed"))
+            assertEquals("${com.poyka.ripdpi.R.string.failure_unexpected}", error.message)
             assertEquals(false, error.hapticFeedbackEnabled)
         }
 }

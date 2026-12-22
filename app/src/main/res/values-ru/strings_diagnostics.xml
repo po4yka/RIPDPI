@@ -1266,7 +1266,7 @@
     <string name="diagnostics_ip_network_changed">Сеть изменилась; результат больше не описывает текущее подключение.</string>
     <!-- Display known RTT bands; raw telemetry retains its wire tokens. -->
     <string name="diagnostics_rtt_band_lt50_format">&lt; %1$d ms</string>
-    <string name="diagnostics_rtt_band_range_format">%1$d–%2$d ms</string>
+    <string name="diagnostics_rtt_band_range_format">%1$d–%2$d мс</string>
     <string name="diagnostics_rtt_band_500_plus_format">≥ %1$d ms</string>
     <string name="diagnostics_performance_header_format">Отладка #%1$d · %2$s · %3$s</string>
     <string name="diagnostics_performance_slowest_format">Самый медленный этап: %1$s %2$s</string>
@@ -1630,8 +1630,8 @@
     <string name="diagnostics_transfer_bytes_known">Получено %1$d из %2$d байт</string>
     <string name="diagnostics_transfer_bytes_unknown">Получено %1$d байт · ожидаемый размер неизвестен</string>
     <string name="diagnostics_transfer_window_coverage">Завершено окон: %1$d из %2$d. Попыток: %3$d.</string>
-    <string name="diagnostics_transfer_request_rate">Скорость за весь запрос: %1$d бит/с</string>
-    <string name="diagnostics_transfer_body_rate">Скорость передачи тела ответа: %1$d бит/с</string>
+    <string name="diagnostics_transfer_request_rate">Скорость за весь запрос: %1$s</string>
+    <string name="diagnostics_transfer_body_rate">Скорость передачи тела ответа: %1$s</string>
     <string name="diagnostics_transfer_elapsed">Прошло: %1$d мс</string>
     <string name="diagnostics_transfer_first">Первый байт тела: %1$s</string>
     <string name="diagnostics_transfer_last">Последнее поступление данных: %1$s</string>
@@ -2262,4 +2262,10 @@
     <string name="blockcheck_restored">Предыдущая стратегия восстановлена</string>
     <string name="diagnostics_compare_unknown_versions">Версии наборов неизвестны. Показаны только измеренные значения.</string>
     <string name="node_check_export_sni">Экспортировать подписанный результат с SNI</string>
+    <string name="diagnostics_latency_median">Медиана %1$s</string>
+    <string name="diagnostics_latency_p95">95-й процентиль %1$s</string>
+    <string name="vpn_pcap_viewer_note_split">Шаг %1$d · Точка разделения: %2$s</string>
+    <string name="vpn_pcap_viewer_note_fake">Шаг %1$d · TTL поддельного пакета: %2$s</string>
+    <string name="vpn_pcap_viewer_note_overlap">Шаг %1$d · Перекрытие последовательности: %2$s–%3$s</string>
+    <string name="vpn_pcap_viewer_note_disorder">Шаг %1$d · Переставленный сегмент: %2$s–%3$s</string>
 </resources>

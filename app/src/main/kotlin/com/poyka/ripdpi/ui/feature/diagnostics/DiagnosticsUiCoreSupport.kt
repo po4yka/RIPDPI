@@ -24,6 +24,7 @@ import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsMatrixEvidenceKey
 import com.poyka.ripdpi.diagnostics.model.probe.tls.TlsMatrixLocalKey
 import com.poyka.ripdpi.diagnostics.model.scan.BackgroundAutomaticProbeCanceledToStartManualDiagnosticsSummary
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.locale.durationLabel
 import com.poyka.ripdpi.platform.locale.formatLocalizedTimestamp
 import com.poyka.ripdpi.service.check.ownedstack.ownedStackBrowserLaunchUrl
 import com.poyka.ripdpi.ui.feature.connection.runtime.message
@@ -72,45 +73,7 @@ internal open class DiagnosticsUiFormatter
         // The platform formatter localizes both the number and the unit, matching Home's byte labels.
         open fun formatBytes(bytes: Long): String =
             Formatter.formatShortFileSize(ContextCompat.getContextForLanguage(context), bytes)
-
-        open fun formatBps(bps: Long): String =
-            when {
-                bps >= BitsPerMegabit -> String.format(locale, "%.1f Mbps", bps / BitsPerMegabit.toDouble())
-                bps >= BitsPerKilobit -> String.format(locale, "%.1f Kbps", bps / BitsPerKilobit.toDouble())
-                else -> "$bps Bps"
-            }
-
-        open fun formatDurationMs(durationMs: Long): String = formatScanDurationMs(durationMs, locale)
     }
-
-private const val BitsPerKilobit = 1_000L
-private const val BitsPerMegabit = 1_000_000L
-
-/**
- * Shared duration formatter for scan-facing UI.
- *
- * Lives at the top level because two callers need it: this package's formatter class, and
- * `ScanProgressCard`, which re-derives its elapsed label every second from its own clock rather
- * than from the last engine event.
- */
-internal fun formatScanDurationMs(
-    durationMs: Long,
-    locale: Locale,
-): String {
-    val totalSeconds = (durationMs / MillisecondsPerSecond).coerceAtLeast(0L)
-    val hours = totalSeconds / SecondsPerHour
-    val minutes = (totalSeconds % SecondsPerHour) / SecondsPerMinute
-    val seconds = totalSeconds % SecondsPerMinute
-    return when {
-        hours > 0L -> String.format(locale, "%dh %02dm", hours, minutes)
-        minutes > 0L -> String.format(locale, "%dm %02ds", minutes, seconds)
-        else -> "${seconds}s"
-    }
-}
-
-private const val MillisecondsPerSecond = 1_000L
-private const val SecondsPerMinute = 60L
-private const val SecondsPerHour = 3_600L
 
 internal class DiagnosticsUiCoreSupport
     @Inject
@@ -458,10 +421,7 @@ internal fun DiagnosticsUiCoreSupport.formatTimestamp(timestamp: Long): String =
 
 internal fun DiagnosticsUiCoreSupport.formatBytes(bytes: Long): String = formatter.formatBytes(bytes)
 
-internal fun DiagnosticsUiCoreSupport.formatBps(bps: Long): String = formatter.formatBps(bps)
-
-internal fun DiagnosticsUiCoreSupport.formatDurationMs(durationMs: Long): String =
-    formatter.formatDurationMs(durationMs)
+internal fun DiagnosticsUiCoreSupport.formatDurationMs(durationMs: Long): String = strings.durationLabel(durationMs)
 
 internal fun DiagnosticsUiCoreSupport.redactValue(value: String?): String =
     value?.let { strings.getString(R.string.diagnostics_field_hidden) }

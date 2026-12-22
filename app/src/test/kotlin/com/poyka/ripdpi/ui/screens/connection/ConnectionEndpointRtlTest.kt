@@ -122,7 +122,8 @@ class ConnectionEndpointRtlTest {
     }
 
     private fun assertEndpoint(address: String) {
-        val raw = RuntimeEnvironment.getApplication().getString(R.string.proxy_address, address, "443")
+        val host = expectedHosts.getValue(address)
+        val raw = RuntimeEnvironment.getApplication().getString(R.string.proxy_address, host, "443")
         composeRule.onNodeWithText(raw, useUnmergedTree = true).assertTextEquals(raw)
         val result = layout(raw)
         assertEquals(raw, result.layoutInput.text.text)
@@ -182,5 +183,13 @@ class ConnectionEndpointRtlTest {
 
     private fun resource(id: Int): String = RuntimeEnvironment.getApplication().getString(id)
 
-    private val addresses = listOf("2001:4860:4860::8888", "2001:db8::1", "::1", "192.0.2.1", "[2001:4860:4860::8888]")
+    private val expectedHosts =
+        mapOf(
+            "2001:4860:4860::8888" to "[2001:4860:4860::8888]",
+            "2001:db8::1" to "[2001:db8::1]",
+            "::1" to "[::1]",
+            "192.0.2.1" to "192.0.2.1",
+            "[2001:4860:4860::8888]" to "[2001:4860:4860::8888]",
+        )
+    private val addresses = expectedHosts.keys.toList()
 }

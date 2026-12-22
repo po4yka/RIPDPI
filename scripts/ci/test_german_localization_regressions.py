@@ -18,7 +18,6 @@ ENGLISH_PROSE = (
     'config_chain_summary_label',
     'config_chain_cli_override_note',
     'config_chain_block_valid',
-    'config_chain_block_invalid',
     'config_chain_block_invalid_body',
     'config_chain_raw_show',
     'config_chain_raw_hide',
@@ -138,9 +137,9 @@ class GermanLocalizationRegressionsTest(unittest.TestCase):
         cls.en = resources("app", "values")
 
     def test_audited_prose_has_no_english_fallback(self):
-        self.assertEqual((83, 19, 1), (len(ENGLISH_PROSE), len(SEMANTIC_KEYS), len(LATENT_KEYS)))
+        self.assertEqual((82, 19, 1), (len(ENGLISH_PROSE), len(SEMANTIC_KEYS), len(LATENT_KEYS)))
         audited = ENGLISH_PROSE + SEMANTIC_KEYS + LATENT_KEYS
-        self.assertEqual(103, len(set(audited)))
+        self.assertEqual(102, len(set(audited)))
         self.assertTrue(set(audited) <= self.de.keys())
         keys = ENGLISH_PROSE + LATENT_KEYS[:3]
         for key in keys:

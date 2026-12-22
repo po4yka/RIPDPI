@@ -3,6 +3,7 @@ package com.poyka.ripdpi.widget
 import android.content.Context
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -51,7 +52,7 @@ class ConnectToggleWidget : GlanceAppWidget() {
         val snap = loadSnapshot(context)
         provideContent {
             RipDpiGlanceTheme {
-                ConnectToggleContent(context, snap)
+                ConnectToggleContent(ContextCompat.getContextForLanguage(context), snap)
             }
         }
     }

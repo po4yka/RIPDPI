@@ -8,6 +8,7 @@ import com.poyka.ripdpi.data.status.FailureClass
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.RuntimeTelemetryState
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.locale.endpointLabel
 import com.poyka.ripdpi.platform.permissions.PermissionSummaryUiState
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.telemetry.snapshot.measurementSource
@@ -45,6 +46,8 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import com.poyka.ripdpi.core.service.R as ServiceR
+
+private const val DefaultProxyPort = 1080
 
 internal enum class MainPrimaryConnectionAction {
     NONE,
@@ -455,8 +458,8 @@ private fun routeLabelForMode(
 
         Mode.Proxy -> {
             val ip = settings.proxyIp.ifEmpty { "127.0.0.1" }
-            val port = if (settings.proxyPort > 0) settings.proxyPort.toString() else "1080"
-            "${stringResolver.getString(R.string.status_mode_proxy)} · $ip:$port"
+            val port = settings.proxyPort.takeIf { it > 0 } ?: DefaultProxyPort
+            "${stringResolver.getString(R.string.status_mode_proxy)} · ${endpointLabel(ip, port)}"
         }
     }
 

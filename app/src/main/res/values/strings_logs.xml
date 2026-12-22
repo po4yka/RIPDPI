@@ -47,4 +47,7 @@
         <item quantity="other">%1$d / %2$d entries</item>
     </plurals>
     <string name="logs_actions_title">Log actions</string>
+    <string name="logs_chip_runtime">Runtime %1$s</string>
+    <string name="logs_chip_scan">Scan %1$s</string>
+    <string name="logs_chip_active">Active</string>
 </resources>

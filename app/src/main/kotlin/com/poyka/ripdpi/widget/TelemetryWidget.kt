@@ -4,6 +4,7 @@ import android.content.Context
 import android.text.format.Formatter
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -30,6 +31,7 @@ import com.poyka.ripdpi.data.runtime.WidgetSnapshot
 import com.poyka.ripdpi.widget.state.loadSnapshot
 import com.poyka.ripdpi.widget.theme.GlanceMutedForeground
 import com.poyka.ripdpi.widget.theme.RipDpiGlanceTheme
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 private const val WidgetCompactWidthDp = 180
@@ -56,7 +58,7 @@ class TelemetryWidget : GlanceAppWidget() {
         val snap = loadSnapshot(context)
         provideContent {
             RipDpiGlanceTheme {
-                TelemetryContent(context, snap)
+                TelemetryContent(ContextCompat.getContextForLanguage(context), snap)
             }
         }
     }
@@ -88,7 +90,7 @@ private fun TelemetryContent(
             Spacer(modifier = GlanceModifier.height(8.dp))
             TelemetryRow(
                 label = context.getString(R.string.widget_telemetry_uptime),
-                value = formatUptime(snap.uptimeMs),
+                value = formatUptime(snap.uptimeMs, context.resources.configuration.locales[0]),
             )
             TelemetryRow(
                 label = context.getString(R.string.widget_telemetry_bytes_up),
@@ -128,12 +130,15 @@ private fun TelemetryRow(
     }
 }
 
-private fun formatUptime(ms: Long): String {
+private fun formatUptime(
+    ms: Long,
+    locale: Locale,
+): String {
     if (ms <= 0L) return "--"
     val hours = TimeUnit.MILLISECONDS.toHours(ms)
     val minutes = TimeUnit.MILLISECONDS.toMinutes(ms) % SecondsPerMinute
     val seconds = TimeUnit.MILLISECONDS.toSeconds(ms) % SecondsPerMinute
-    return "%02d:%02d:%02d".format(hours, minutes, seconds)
+    return "%02d:%02d:%02d".format(locale, hours, minutes, seconds)
 }
 
 class TelemetryWidgetReceiver : GlanceAppWidgetReceiver() {

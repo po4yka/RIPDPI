@@ -706,16 +706,17 @@ private fun LogsStreamEntry(
 
 private const val ShortIdLength = 8
 
+@Composable
 internal fun metadataChips(entry: LogEntry): ImmutableList<String> =
     buildList {
         // The badge already names the subsystem, so a source with the same name is not a chip.
         if (!entry.source.equals(entry.subsystem.name, ignoreCase = true)) add(entry.source.lowercase())
         add(severityLabelValue(entry.severity))
         // A short id prefix is enough to tell sessions apart on screen.
-        entry.runtimeId?.let { add("runtime:${it.take(ShortIdLength)}") }
-        entry.diagnosticsSessionId?.let { add("scan:${it.take(ShortIdLength)}") }
+        entry.runtimeId?.let { add(stringResource(R.string.logs_chip_runtime, it.take(ShortIdLength))) }
+        entry.diagnosticsSessionId?.let { add(stringResource(R.string.logs_chip_scan, it.take(ShortIdLength))) }
         if (entry.isActiveSession) {
-            add("active")
+            add(stringResource(R.string.logs_chip_active))
         }
     }.toPersistentList()
 
@@ -774,12 +775,13 @@ private fun severityLabel(severity: LogSeverity): String =
         },
     )
 
+@Composable
 private fun severityLabelValue(severity: LogSeverity): String =
     when (severity) {
-        LogSeverity.Debug -> "debug"
-        LogSeverity.Info -> "info"
-        LogSeverity.Warn -> "warn"
-        LogSeverity.Error -> "error"
+        LogSeverity.Debug -> stringResource(R.string.logs_severity_debug)
+        LogSeverity.Info -> stringResource(R.string.logs_severity_info)
+        LogSeverity.Warn -> stringResource(R.string.logs_severity_warn)
+        LogSeverity.Error -> stringResource(R.string.logs_severity_error)
     }
 
 internal fun logRowTone(entry: LogEntry): LogRowTone =

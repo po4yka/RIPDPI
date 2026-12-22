@@ -8,6 +8,7 @@ import com.poyka.ripdpi.ui.feature.diagnostics.label
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsCapabilityEvidenceUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsFieldUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
+import com.poyka.ripdpi.ui.feature.home.failureClassLabelRes
 import kotlinx.collections.immutable.toImmutableList
 import java.util.Locale
 
@@ -67,6 +68,10 @@ private fun DiagnosticsAppliedSetting.homeCapabilityField(strings: StringResolve
                 strings.getString(
                     R.string.status_diagnostics_capability_not_required,
                 )
+            }
+
+            label == "Last failure" -> {
+                strings.getString(failureClassLabelRes(value))
             }
 
             else -> {
@@ -170,9 +175,15 @@ private class StatusCapabilitySummaryPresentation(
                 add("Fallback required" to strings.getString(R.string.status_diagnostics_capability_fallback_required))
             }
             fields["Last failure"]?.let { raw ->
-                add("Failure $raw" to strings.getString(R.string.status_diagnostics_capability_failure_format, raw))
+                add("Failure $raw" to failureSummary(raw))
             }
         }
+
+    private fun failureSummary(raw: String): String =
+        strings.getString(
+            R.string.status_diagnostics_capability_failure_format,
+            strings.getString(failureClassLabelRes(raw)),
+        )
 
     private fun flag(label: String): Boolean? =
         when (fields[label]) {

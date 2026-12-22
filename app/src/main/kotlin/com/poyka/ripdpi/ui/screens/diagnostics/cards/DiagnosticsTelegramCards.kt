@@ -9,20 +9,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.locale.BitsPerByte
+import com.poyka.ripdpi.platform.locale.speedLabel
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.cards.SettingsRow
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsProbeResultUiModel
-import com.poyka.ripdpi.ui.screens.diagnostics.state.session.formatTelegramThroughput
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.knownTelegramErrorLabel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.session.parseTelegramDcResult
 import com.poyka.ripdpi.ui.screens.diagnostics.state.session.telegramDcPathDetails
+import com.poyka.ripdpi.ui.screens.diagnostics.state.session.telegramErrorLabel
 import com.poyka.ripdpi.ui.screens.diagnostics.state.session.telegramStatusLabelRes
 import com.poyka.ripdpi.ui.screens.diagnostics.state.session.telegramWebSocketDetails
 import com.poyka.ripdpi.ui.screens.diagnostics.widgets.statusTone
@@ -67,6 +69,7 @@ internal fun TelegramResultCard(
             peakBps = details["downloadPeakBps"],
             bytes = details["downloadBytes"],
             error = details["downloadError"],
+            strings = strings,
         )
 
         TelegramTransferSection(
@@ -76,6 +79,7 @@ internal fun TelegramResultCard(
             peakBps = details["uploadPeakBps"],
             bytes = details["uploadBytes"],
             error = details["uploadError"],
+            strings = strings,
         )
 
         TelegramConnectivitySection(details, strings)
@@ -84,7 +88,7 @@ internal fun TelegramResultCard(
             status = details["wsTunnelStatus"] ?: "not_run",
             detail = strings.telegramWebSocketDetails(details).joinToString(" · "),
         )
-        details["wsTunnelError"]?.takeUnless { it.isEmpty() || it == "none" }?.let { error ->
+        details["wsTunnelError"]?.let(strings::knownTelegramErrorLabel)?.let { error ->
             SettingsRow(title = stringResource(R.string.diagnostics_telegram_error), value = error)
         }
     }
@@ -149,19 +153,19 @@ private fun TelegramTransferSection(
     peakBps: String?,
     bytes: String?,
     error: String?,
+    strings: StringResolver,
 ) {
-    val locale = LocalConfiguration.current.locales[0]
     TelegramStatusRow(label, status)
     avgBps?.toLongOrNull()?.let {
         SettingsRow(
             title = stringResource(R.string.diagnostics_telegram_avg_speed),
-            value = formatTelegramThroughput(it, locale),
+            value = strings.speedLabel(it * BitsPerByte),
         )
     }
     peakBps?.toLongOrNull()?.let {
         SettingsRow(
             title = stringResource(R.string.diagnostics_telegram_peak_speed),
-            value = formatTelegramThroughput(it, locale),
+            value = strings.speedLabel(it * BitsPerByte),
         )
     }
     bytes?.toLongOrNull()?.let {
@@ -171,7 +175,10 @@ private fun TelegramTransferSection(
         )
     }
     if (error != null && error != "none") {
-        SettingsRow(title = stringResource(R.string.diagnostics_telegram_error), value = error)
+        SettingsRow(
+            title = stringResource(R.string.diagnostics_telegram_error),
+            value = strings.telegramErrorLabel(error),
+        )
     }
 }
 

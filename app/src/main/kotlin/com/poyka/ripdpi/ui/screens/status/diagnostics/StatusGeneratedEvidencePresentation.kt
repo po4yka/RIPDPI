@@ -8,6 +8,7 @@ import com.poyka.ripdpi.diagnostics.model.home.HomeDnsCharacterization
 import com.poyka.ripdpi.diagnostics.model.home.HomeNetworkCharacterSummary
 import com.poyka.ripdpi.diagnostics.model.home.HomeRoutingSanityFinding
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.locale.millisecondsLabel
 import com.poyka.ripdpi.ui.feature.diagnostics.home.StatusAnalysisLabeledRow
 import com.poyka.ripdpi.ui.feature.diagnostics.home.homeGeneratedText
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
@@ -124,6 +125,6 @@ internal fun HomeBufferbloatResult.homeSummary(strings: StringResolver): String 
         } else {
             grade.name
         },
-        idleRttMs?.let { "${it}ms" } ?: "—",
-        loadedRttMs?.let { "${it}ms" } ?: "—",
+        idleRttMs?.let { strings.millisecondsLabel(it.toLong()) } ?: "—",
+        loadedRttMs?.let { strings.millisecondsLabel(it.toLong()) } ?: "—",
     )

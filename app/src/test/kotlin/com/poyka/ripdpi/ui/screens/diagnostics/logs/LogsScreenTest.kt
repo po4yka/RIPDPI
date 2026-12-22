@@ -120,8 +120,8 @@ class LogsScreenTest {
 
     @Test
     fun `long session metadata wraps as bounded single line chips`() {
-        val runtimeChip = "runtime:5d8e4a11"
-        val scanChip = "scan:f87bba7f"
+        val runtimeChip = "Runtime 5d8e4a11"
+        val scanChip = "Scan f87bba7f"
         val entry =
             LogEntry(
                 id = "long-metadata",

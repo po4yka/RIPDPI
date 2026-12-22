@@ -4,9 +4,10 @@ import androidx.annotation.StringRes
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.locale.BitsPerByte
+import com.poyka.ripdpi.platform.locale.speedLabel
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
 import com.poyka.ripdpi.ui.feature.diagnostics.formatBytes
-import java.util.Locale
 
 /** Known Telegram captions. Unknown evidence values keep their original text. */
 @StringRes
@@ -42,6 +43,56 @@ internal fun telegramStatusLabelRes(status: String): Int? =
 
         else -> null
     }
+
+internal fun StringResolver.knownTelegramErrorLabel(error: String): String? {
+    val code = error.removePrefix("probe_aborted:")
+    val httpStatus = code.removePrefix("http_status_").takeIf { it != code }?.toIntOrNull()
+    return if (httpStatus != null) {
+        getString(R.string.diagnostics_stages_http_status, httpStatus)
+    } else {
+        telegramErrorLabelRes(code)?.let(::getString)
+    }
+}
+
+@StringRes
+private fun telegramErrorLabelRes(code: String): Int? =
+    when (code) {
+        "stalled" -> R.string.diagnostics_telegram_status_stalled
+
+        "cancelled" -> R.string.diagnostics_telegram_status_cancelled
+
+        "deadline_exceeded", "scan_deadline_exceeded" -> R.string.diagnostics_telegram_status_deadline_exceeded
+
+        "transfer_timeout" -> R.string.diagnostics_ip_timeout
+
+        "http_read",
+        "http_write",
+        "socket_timeout_setup",
+        "socket_watchdog_setup",
+        -> R.string.diagnostics_dns_transport_error
+
+        "certificate_verification_failed" -> R.string.diagnostics_replay_error_tls_handshake_failed
+
+        "invalid_framing",
+        "unexpected_content_type",
+        "response_too_large",
+        "invalid_png_header",
+        "incomplete_png",
+        "empty_response_body",
+        -> R.string.diagnostics_pt_status_invalid_response
+
+        "invalid_media_url",
+        "empty_upload",
+        "invalid_upload_limits",
+        "invalid_upload_host",
+        "invalid_transfer_limits",
+        -> R.string.routing_protection_failure_unexpected
+
+        else -> null
+    }
+
+internal fun StringResolver.telegramErrorLabel(error: String): String =
+    knownTelegramErrorLabel(error) ?: getString(R.string.diagnostics_field_unknown)
 
 internal data class TelegramDcPresentation(
     val label: String,
@@ -151,22 +202,6 @@ private fun StringResolver.telegramFailureStageCaption(stage: String?): String? 
 }
 
 private const val DcDetailsIndex = 3
-private const val BitsPerByte = 8.0
-private const val DecimalKilo = 1_000.0
-private const val DecimalMega = 1_000_000.0
-
-/** Native Telegram avgBps and peakBps contain bytes per second, despite their wire names. */
-internal fun formatTelegramThroughput(
-    bytesPerSecond: Long,
-    locale: Locale,
-): String {
-    val bitsPerSecond = bytesPerSecond.toDouble() * BitsPerByte
-    return when {
-        bitsPerSecond >= DecimalMega -> String.format(locale, "%.1f Mbps", bitsPerSecond / DecimalMega)
-        bitsPerSecond >= DecimalKilo -> String.format(locale, "%.1f Kbps", bitsPerSecond / DecimalKilo)
-        else -> String.format(locale, "%.0f bps", bitsPerSecond)
-    }
-}
 
 internal fun DiagnosticsUiFactorySupport.telegramShareLines(result: ProbeResult): List<String> =
     buildList {
@@ -185,7 +220,7 @@ internal fun DiagnosticsUiFactorySupport.telegramShareLines(result: ProbeResult)
             add(
                 context.getString(
                     R.string.diagnostics_share_download_format,
-                    formatTelegramThroughput(bps, core.formatter.locale),
+                    context.speedLabel(bps * BitsPerByte),
                     formatBytes(details["downloadBytes"]?.toLongOrNull() ?: 0),
                 ),
             )
@@ -199,7 +234,7 @@ internal fun DiagnosticsUiFactorySupport.telegramShareLines(result: ProbeResult)
             add(
                 context.getString(
                     R.string.diagnostics_share_upload_format,
-                    formatTelegramThroughput(bps, core.formatter.locale),
+                    context.speedLabel(bps * BitsPerByte),
                     formatBytes(details["uploadBytes"]?.toLongOrNull() ?: 0),
                 ),
             )

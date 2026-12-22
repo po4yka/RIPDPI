@@ -46,7 +46,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
-import java.util.Locale
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -98,16 +97,7 @@ class ProfileQualityComposeTest {
                     ) {
                         Column(Modifier.verticalScroll(rememberScrollState())) {
                             RipDpiCard {
-                                ProfileQualityDetails(
-                                    state,
-                                    if (direction ==
-                                        LayoutDirection.Rtl
-                                    ) {
-                                        Locale.forLanguageTag("ar")
-                                    } else {
-                                        Locale.US
-                                    },
-                                )
+                                ProfileQualityDetails(state)
                             }
                         }
                     }

@@ -316,4 +316,18 @@
     <string name="ui_app_picker_clear_search">Suche löschen</string>
     <string name="ui_profile_catalog_retry">Server erneut laden</string>
     <string name="scanner_camera_unavailable">Die Kamera ist nicht verfügbar. Sie können weiterhin ein QR-Bild importieren.</string>
+    <string name="unit_bits_per_second_format">%1$d bps</string>
+    <string name="unit_kilobits_per_second_format">%1$.1f Kbps</string>
+    <string name="unit_megabits_per_second_format">%1$.1f Mbps</string>
+    <string name="unit_milliseconds_decimal_format">%1$.1f ms</string>
+    <string name="failure_unexpected">Die Verbindung wurde wegen eines unerwarteten Fehlers beendet. Öffnen Sie „Logs“ für Details.</string>
+    <string name="failure_tunnel_not_established">Android hat den VPN-Tunnel nicht geöffnet. Schalten Sie andere VPN-Apps aus und verbinden Sie sich erneut.</string>
+    <string name="failure_warp_provisioning">Die WARP-Registrierung wurde nicht abgeschlossen. Prüfen Sie die Internetverbindung und verbinden Sie sich erneut.</string>
+    <string name="failure_warp_endpoint">Kein WARP-Server ist verfügbar. Versuchen Sie es später erneut.</string>
+    <string name="failure_warp_stopped">WARP wurde beendet. Verbinden Sie sich erneut.</string>
+    <string name="failure_fingerprint_rejected">Dieser Server funktioniert nicht mit dem ausgewählten TLS-Fingerabdruck. Wählen Sie einen anderen und verbinden Sie sich erneut.</string>
+    <string name="failure_server_settings_rejected">Die Einstellungen dieses Servers können nicht verwendet werden. Prüfen Sie den Server oder öffnen Sie „Logs“ für Details.</string>
+    <string name="failure_no_working_server">Der Server ist nicht erreichbar. Prüfen Sie den Server und das Netzwerk und verbinden Sie sich erneut.</string>
+    <string name="failure_vpn_permission_lost">Android hat die VPN-Berechtigung entzogen. Möglicherweise ist eine andere VPN-App aktiv. Verbinden Sie sich erneut, um sie wiederherzustellen.</string>
+    <string name="failure_start_blocked">Android hat den Start blockiert. Öffnen Sie RIPDPI und verbinden Sie sich erneut.</string>
 </resources>

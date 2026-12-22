@@ -101,6 +101,25 @@ class StatusActionablePresentationTest {
     }
 
     @Test
+    fun `result without a bypass and DNS findings read in the selected language`() {
+        listOf(
+            HomeDnsResolverClass.POSSIBLE_POISONING to "DNS poisoning suspected — switch to encrypted DNS",
+            HomeDnsResolverClass.POSSIBLE_TRANSPARENT_PROXY to
+                "Possible DNS proxy behavior — verify with additional controls",
+        ).forEach { (resolverClass, step) ->
+            val outcome =
+                homeOutcome().copy(
+                    actionableHeadline = "Analysis complete — no actionable bypass identified.",
+                    actionableNextSteps = listOf(step),
+                    dnsCharacterization = HomeDnsCharacterization(resolverClass),
+                )
+            val arabic = projectHome(outcome, "ar").analysisSheet!!
+            assertArabic(arabic.actionableHeadline)
+            assertArabic(arabic.actionableNextSteps.single())
+        }
+    }
+
+    @Test
     fun `custom and legacy text that resembles a generated prefix stays exact`() {
         val outcome =
             homeOutcome().copy(

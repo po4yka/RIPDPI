@@ -329,4 +329,18 @@
     <string name="ui_app_picker_clear_search">Очистить поиск</string>
     <string name="ui_profile_catalog_retry">Загрузить серверы снова</string>
     <string name="scanner_camera_unavailable">Камера недоступна. Вы можете импортировать QR-код из изображения.</string>
+    <string name="unit_bits_per_second_format">%1$d бит/с</string>
+    <string name="unit_kilobits_per_second_format">%1$.1f кбит/с</string>
+    <string name="unit_megabits_per_second_format">%1$.1f Мбит/с</string>
+    <string name="unit_milliseconds_decimal_format">%1$.1f мс</string>
+    <string name="failure_unexpected">Соединение остановлено из-за непредвиденной ошибки. Подробности смотрите в журнале.</string>
+    <string name="failure_tunnel_not_established">Android не открыл VPN-туннель. Отключите другие VPN-приложения и подключитесь снова.</string>
+    <string name="failure_warp_provisioning">Регистрация WARP не завершена. Проверьте подключение к интернету и подключитесь снова.</string>
+    <string name="failure_warp_endpoint">Нет доступных серверов WARP. Повторите попытку позже.</string>
+    <string name="failure_warp_stopped">WARP остановлен. Подключитесь снова.</string>
+    <string name="failure_fingerprint_rejected">Этот сервер не работает с выбранным отпечатком TLS. Выберите другой отпечаток и подключитесь снова.</string>
+    <string name="failure_server_settings_rejected">Настройки этого сервера нельзя использовать. Проверьте сервер или смотрите подробности в журнале.</string>
+    <string name="failure_no_working_server">Сервер недоступен. Проверьте сервер и сеть, затем подключитесь снова.</string>
+    <string name="failure_vpn_permission_lost">Android отозвал разрешение VPN. Возможно, активно другое VPN-приложение. Подключитесь снова, чтобы восстановить его.</string>
+    <string name="failure_start_blocked">Android заблокировал запуск. Откройте RIPDPI и подключитесь снова.</string>
 </resources>

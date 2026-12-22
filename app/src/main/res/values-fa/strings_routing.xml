@@ -139,6 +139,14 @@
     <string name="routing_protection_failure_tls">دخالت در TLS</string>
     <string name="routing_protection_failure_reset">بازنشانی یا قطع اتصال</string>
     <string name="routing_protection_failure_warp">خطای مقصد WARP</string>
+    <string name="routing_protection_failure_dns">اختلال DNS</string>
+    <string name="routing_protection_failure_network_change">تغییر شبکه</string>
+    <string name="routing_protection_failure_compatibility">سرور ناسازگار</string>
+    <string name="routing_protection_failure_tunnel">خطای رابط VPN</string>
+    <string name="routing_protection_failure_warp_setup">خطای ثبت WARP</string>
+    <string name="routing_protection_failure_io">خطای خواندن یا نوشتن شبکه</string>
+    <string name="routing_protection_failure_helper">توقف فرایند کمکی</string>
+    <string name="routing_protection_failure_unexpected">خطای غیرمنتظره</string>
     <string name="routing_protection_failure_fingerprint">خطای سیاست اثر انگشت</string>
     <string name="routing_protection_known_trigger_cidr">CIDR محرک شناخته‌شده</string>
     <string name="routing_protection_correlation_format">پس از ترافیک UDP اخیر به %1$s، این رخداد مشاهده شد: %2$s در مسیر رله، WARP یا کنترل TLS.</string>

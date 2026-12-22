@@ -15,11 +15,13 @@ import androidx.core.app.LocaleManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.data.network.LocalNetworkPermission
+import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.platform.withoutBidiIsolates
 import com.poyka.ripdpi.services.createConnectionNotification
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFormatter
-import com.poyka.ripdpi.ui.screens.diagnostics.state.session.formatTelegramThroughput
+import com.poyka.ripdpi.ui.feature.home.userMessageRes
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -138,25 +140,89 @@ class AndroidStringResolverLocaleTest {
         assertEquals("1,5 kB", formatter.formatBytes(1_500L))
         assertEquals("1,5 MB", formatter.formatBytes(1_500_000L))
         assertEquals("1,5 GB", formatter.formatBytes(1_500_000_000L))
-        assertEquals("1,5 Kbps", formatter.formatBps(1_500L))
-        assertEquals("1,5 Mbps", formatter.formatBps(1_500_000L))
 
         selectLanguage("en")
 
         assertEquals("1.5 kB", formatter.formatBytes(1_500L))
-        assertEquals("1.5 Mbps", formatter.formatBps(1_500_000L))
     }
 
     @Test
-    fun `Telegram numbers use selected German on an English system and return to English`() {
+    fun `speed and duration labels follow the selected language`() {
         createActivity()
-        val formatter = DiagnosticsUiFormatter(englishContext(RuntimeEnvironment.getApplication()))
+        val strings = AndroidStringResolver(englishContext(RuntimeEnvironment.getApplication()))
+
         selectLanguage("en")
-        assertEquals("1.5 Mbps", formatTelegramThroughput(187_500L, formatter.locale))
+        assertEquals("1.5 Mbps", strings.speedLabel(1_500_000.0))
+        assertEquals("12.5 ms", strings.millisecondsLabel(12.5))
+        assertEquals("2h 5m", strings.durationLabel(7_500_000L))
+
         selectLanguage("de")
-        assertEquals("1,5 Mbps", formatTelegramThroughput(187_500L, formatter.locale))
+        assertEquals("1,5 Mbps", strings.speedLabel(1_500_000.0))
+        assertEquals("12,5 ms", strings.millisecondsLabel(12.5))
+        assertEquals("2 Std. 5 Min.", strings.durationLabel(7_500_000L))
+
+        selectLanguage("ru")
+        assertEquals("1,5 Мбит/с", strings.speedLabel(1_500_000.0))
+
+        selectLanguage("fa")
+        assertEquals("۱٫۵ Mbps", strings.speedLabel(1_500_000.0))
+        assertEquals("۲ ساعت ۵ دقیقه", strings.durationLabel(7_500_000L))
+    }
+
+    @Test
+    fun `speed and duration labels change unit without rounding up to a thousand`() {
+        createActivity()
         selectLanguage("en")
-        assertEquals("1.5 Mbps", formatTelegramThroughput(187_500L, formatter.locale))
+        val strings = AndroidStringResolver(englishContext(RuntimeEnvironment.getApplication()))
+
+        assertEquals("0 bps", strings.speedLabel(0.0))
+        assertEquals("999 bps", strings.speedLabel(999.0))
+        assertEquals("1.0 Kbps", strings.speedLabel(999.5))
+        assertEquals("999.9 Kbps", strings.speedLabel(999_949.0))
+        assertEquals("1.0 Mbps", strings.speedLabel(999_950.0))
+        assertEquals("8.4 Mbps", strings.speedLabel(1_048_576L * BitsPerByte))
+        assertEquals("73786976294838.2 Mbps", strings.speedLabel(Long.MAX_VALUE * BitsPerByte))
+
+        assertEquals("0s", strings.durationLabel(-1L))
+        assertEquals("59s", strings.durationLabel(59_999L))
+        assertEquals("1m 0s", strings.durationLabel(60_000L))
+        assertEquals("59m 59s", strings.durationLabel(3_599_999L))
+        assertEquals("1h 0m", strings.durationLabel(3_600_000L))
+
+        assertEquals("12 ms", strings.millisecondsLabel(12.0))
+    }
+
+    @Test
+    fun `every connection failure reads as a translated sentence without technical text`() {
+        createActivity()
+        val technical = "java.io.IOException: raw"
+        val reasons =
+            listOf(
+                FailureReason.NativeError(technical),
+                FailureReason.TunnelEstablishmentFailed,
+                FailureReason.WarpProvisioningFailed(technical),
+                FailureReason.WarpEndpointUnavailable(technical),
+                FailureReason.WarpRuntimeFailed(technical),
+                FailureReason.RelayFingerprintPolicyRejected(technical),
+                FailureReason.RelayConfigRejected(technical),
+                FailureReason.InitialTransportSelectionFailed(technical),
+                FailureReason.AmneziaWgUnreachable,
+                FailureReason.PermissionLost("VPN"),
+                FailureReason.PermissionLost(LocalNetworkPermission),
+            )
+        val strings = AndroidStringResolver(englishContext(RuntimeEnvironment.getApplication()))
+        selectLanguage("en")
+        val english = reasons.map { strings.getString(it.userMessageRes()) }
+        selectLanguage("ru")
+        val russian = reasons.map { strings.getString(it.userMessageRes()) }
+
+        assertEquals(reasons.size, english.toSet().size)
+        assertEquals(
+            FailureReason.NativeError(technical).userMessageRes(),
+            FailureReason.Unexpected(IllegalStateException(technical)).userMessageRes(),
+        )
+        (english + russian).forEach { assertTrue(it, it.endsWith(".") && technical !in it) }
+        russian.forEach { message -> assertTrue(message, message.any { it in 'А'..'я' }) }
     }
 
     @Test
@@ -169,13 +235,6 @@ class AndroidStringResolverLocaleTest {
         assertEquals("1,0 kB", formatter.formatBytes(1_000L))
         assertEquals("1,0 MB", formatter.formatBytes(1_000_000L))
         assertEquals("1,0 GB", formatter.formatBytes(1_000_000_000L))
-        assertEquals("0 Bps", formatter.formatBps(0L))
-        assertEquals("999 Bps", formatter.formatBps(999L))
-        assertEquals("1,0 Kbps", formatter.formatBps(1_000L))
-        assertEquals("1,0 Mbps", formatter.formatBps(1_000_000L))
-        assertEquals("0s", formatter.formatDurationMs(-1L))
-        assertEquals("1m 00s", formatter.formatDurationMs(60_000L))
-        assertEquals("1h 00m", formatter.formatDurationMs(3_600_000L))
     }
 
     @Test

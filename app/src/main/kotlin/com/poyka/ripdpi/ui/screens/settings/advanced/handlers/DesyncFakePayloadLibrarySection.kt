@@ -4,18 +4,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
+import com.poyka.ripdpi.ui.screens.diagnostics.state.strategy.signatureHttpFakeProfileLabel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.strategy.signatureTlsFakeProfileLabel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.strategy.signatureUdpFakeProfileLabel
 import com.poyka.ripdpi.ui.screens.settings.advanced.desync.FakePayloadLibraryCard
 import com.poyka.ripdpi.ui.screens.settings.advanced.desync.FakePayloadProfileCard
 import com.poyka.ripdpi.ui.screens.settings.advanced.sections.AdvancedDropdownSetting
 import com.poyka.ripdpi.ui.screens.settings.advanced.sections.SummaryCapsuleTone
-import com.poyka.ripdpi.ui.screens.settings.advanced.sections.formatHttpFakeProfileLabel
-import com.poyka.ripdpi.ui.screens.settings.advanced.sections.formatTlsFakeProfileLabel
-import com.poyka.ripdpi.ui.screens.settings.advanced.sections.formatUdpFakeProfileLabel
 import com.poyka.ripdpi.ui.screens.settings.options.AdvancedOptionSetting
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 
@@ -64,7 +66,9 @@ private fun HttpFakePayloadProfile(model: DesyncSectionModel) {
     FakePayloadProfileCard(
         title = stringResource(R.string.http_fake_profile_title),
         description = stringResource(R.string.http_fake_profile_body),
-        profileLabel = formatHttpFakeProfileLabel(uiState.fake.httpFakeProfile),
+        profileLabel =
+            AndroidStringResolver(LocalContext.current)
+                .signatureHttpFakeProfileLabel(uiState.fake.httpFakeProfile),
         statusLabel = httpFakeProfileStatusLabel(uiState),
         statusTone = httpFakeProfileStatusTone(uiState),
         badges = httpFakeProfileBadges(uiState),
@@ -85,7 +89,9 @@ private fun TlsFakePayloadProfile(model: DesyncSectionModel) {
     FakePayloadProfileCard(
         title = stringResource(R.string.tls_fake_profile_title),
         description = stringResource(R.string.tls_fake_profile_body),
-        profileLabel = formatTlsFakeProfileLabel(uiState.fake.tlsFakeProfile),
+        profileLabel =
+            AndroidStringResolver(LocalContext.current)
+                .signatureTlsFakeProfileLabel(uiState.fake.tlsFakeProfile),
         statusLabel = tlsFakeProfileStatusLabel(uiState),
         statusTone = tlsFakeProfileStatusTone(uiState),
         badges = tlsFakeProfileBadges(uiState),
@@ -106,7 +112,9 @@ private fun UdpFakePayloadProfile(model: DesyncSectionModel) {
     FakePayloadProfileCard(
         title = stringResource(R.string.udp_fake_profile_title),
         description = stringResource(R.string.udp_fake_profile_body),
-        profileLabel = formatUdpFakeProfileLabel(uiState.fake.udpFakeProfile),
+        profileLabel =
+            AndroidStringResolver(LocalContext.current)
+                .signatureUdpFakeProfileLabel(uiState.fake.udpFakeProfile),
         statusLabel = udpFakeProfileStatusLabel(uiState),
         statusTone = udpFakeProfileStatusTone(uiState),
         badges = udpFakeProfileBadges(uiState),

@@ -132,6 +132,14 @@
     <string name="routing_protection_failure_tls">TLS 干扰</string>
     <string name="routing_protection_failure_reset">连接重置或中断</string>
     <string name="routing_protection_failure_warp">WARP 端点故障</string>
+    <string name="routing_protection_failure_dns">DNS 干扰</string>
+    <string name="routing_protection_failure_network_change">网络变更</string>
+    <string name="routing_protection_failure_compatibility">服务器不兼容</string>
+    <string name="routing_protection_failure_tunnel">VPN 接口故障</string>
+    <string name="routing_protection_failure_warp_setup">WARP 注册失败</string>
+    <string name="routing_protection_failure_io">网络读写错误</string>
+    <string name="routing_protection_failure_helper">辅助进程已停止</string>
+    <string name="routing_protection_failure_unexpected">意外错误</string>
     <string name="routing_protection_failure_fingerprint">指纹策略故障</string>
     <string name="routing_protection_known_trigger_cidr">已知触发 CIDR</string>
     <string name="routing_protection_correlation_format">近期向 %1$s 发送 UDP 流量后，中继、WARP 或 TLS 控制路径出现：%2$s。</string>

@@ -48,4 +48,7 @@
         <item quantity="other">%1$d / %2$d записей</item>
     </plurals>
     <string name="logs_actions_title">Действия с журналом</string>
+    <string name="logs_chip_runtime">Запуск %1$s</string>
+    <string name="logs_chip_scan">Проверка %1$s</string>
+    <string name="logs_chip_active">Активна</string>
 </resources>

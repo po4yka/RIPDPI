@@ -45,4 +45,7 @@
         <item quantity="other">%1$d / %2$d 条</item>
     </plurals>
     <string name="logs_actions_title">日志操作</string>
+    <string name="logs_chip_runtime">运行 %1$s</string>
+    <string name="logs_chip_scan">扫描 %1$s</string>
+    <string name="logs_chip_active">活动</string>
 </resources>

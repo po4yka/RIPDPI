@@ -18,6 +18,7 @@ import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.platform.locale.LocalizedTimestampFormatter
 import com.poyka.ripdpi.platform.locale.TimestampTime
+import com.poyka.ripdpi.platform.locale.endpointLabel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -214,7 +215,7 @@ internal object SubscriptionFailoverMapper {
         SubscriptionServerUiState(
             id = id,
             name = name,
-            endpoint = "$server:$serverPort",
+            endpoint = endpointLabel(server, serverPort),
             status = status,
             positionLabel =
                 strings.getString(R.string.subscription_failover_position_label, index + 1, total),

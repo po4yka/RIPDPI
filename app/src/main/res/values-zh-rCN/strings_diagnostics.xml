@@ -1556,8 +1556,8 @@
     <string name="diagnostics_transfer_bytes_known">已接收 %1$d 字节，共 %2$d 字节</string>
     <string name="diagnostics_transfer_bytes_unknown">已接收 %1$d 字节 · 预期大小未知</string>
     <string name="diagnostics_transfer_window_coverage">已完成 %1$d 个测量窗口，共 %2$d 个。尝试次数：%3$d。</string>
-    <string name="diagnostics_transfer_request_rate">整个请求的速率：%1$d 比特/秒</string>
-    <string name="diagnostics_transfer_body_rate">响应体传输速率：%1$d 比特/秒</string>
+    <string name="diagnostics_transfer_request_rate">整个请求的速率：%1$s</string>
+    <string name="diagnostics_transfer_body_rate">响应体传输速率：%1$s</string>
     <string name="diagnostics_transfer_elapsed">已用时：%1$d 毫秒</string>
     <string name="diagnostics_transfer_first">首个正文数据字节：%1$s</string>
     <string name="diagnostics_transfer_last">最后一次收到数据：%1$s</string>
@@ -2149,4 +2149,10 @@
     <string name="blockcheck_restored">已恢复之前的策略</string>
     <string name="diagnostics_compare_unknown_versions">数据包版本未知，仅显示实测计数。</string>
     <string name="node_check_export_sni">导出含 SNI 的签名结果</string>
+    <string name="diagnostics_latency_median">中位数 %1$s</string>
+    <string name="diagnostics_latency_p95">第 95 百分位 %1$s</string>
+    <string name="vpn_pcap_viewer_note_split">步骤 %1$d · 拆分点：%2$s</string>
+    <string name="vpn_pcap_viewer_note_fake">步骤 %1$d · 伪造数据包 TTL：%2$s</string>
+    <string name="vpn_pcap_viewer_note_overlap">步骤 %1$d · 序列重叠：%2$s–%3$s</string>
+    <string name="vpn_pcap_viewer_note_disorder">步骤 %1$d · 乱序分段：%2$s–%3$s</string>
 </resources>

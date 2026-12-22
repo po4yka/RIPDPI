@@ -322,4 +322,18 @@
     <string name="ui_app_picker_clear_search">Clear search</string>
     <string name="ui_profile_catalog_retry">Reload servers</string>
     <string name="scanner_camera_unavailable">The camera is unavailable. You can still import a QR image.</string>
+    <string name="unit_bits_per_second_format">%1$d bps</string>
+    <string name="unit_kilobits_per_second_format">%1$.1f Kbps</string>
+    <string name="unit_megabits_per_second_format">%1$.1f Mbps</string>
+    <string name="unit_milliseconds_decimal_format">%1$.1f ms</string>
+    <string name="failure_unexpected">The connection stopped because of an unexpected error. Open Logs for the details.</string>
+    <string name="failure_tunnel_not_established">Android did not open the VPN tunnel. Turn off other VPN apps, then connect again.</string>
+    <string name="failure_warp_provisioning">WARP registration did not finish. Check the internet connection, then connect again.</string>
+    <string name="failure_warp_endpoint">No WARP server is available. Try again later.</string>
+    <string name="failure_warp_stopped">WARP stopped. Connect again.</string>
+    <string name="failure_fingerprint_rejected">This server does not work with the selected TLS fingerprint. Choose another fingerprint, then connect again.</string>
+    <string name="failure_server_settings_rejected">The settings of this server cannot be used. Check the server, or open Logs for the details.</string>
+    <string name="failure_no_working_server">The server could not be reached. Check the server and the network, then connect again.</string>
+    <string name="failure_vpn_permission_lost">Android withdrew the VPN permission. Another VPN app may be active. Connect again to restore it.</string>
+    <string name="failure_start_blocked">Android blocked the start. Open RIPDPI and connect again.</string>
 </resources>

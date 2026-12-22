@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.ui.screens.connection.profiles
 
+import android.text.format.Formatter
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -11,17 +12,15 @@ import com.poyka.ripdpi.data.profile.quality.ProfileQualityReason
 import com.poyka.ripdpi.data.profile.quality.ProfileQualityStatus
 import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.locale.BitsPerByte
+import com.poyka.ripdpi.platform.locale.millisecondsLabel
+import com.poyka.ripdpi.platform.locale.speedLabel
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
-import java.text.NumberFormat
-import java.util.Locale
 
 @Composable
-internal fun ProfileQualityDetails(
-    state: ProfileQualityUiState,
-    locale: Locale,
-) {
-    val strings = AndroidStringResolver(LocalContext.current)
-    profileQualityLines(state, strings, locale).forEach {
+internal fun ProfileQualityDetails(state: ProfileQualityUiState) {
+    val context = LocalContext.current
+    profileQualityLines(state, AndroidStringResolver(context)) { Formatter.formatShortFileSize(context, it) }.forEach {
         Text(
             it,
             modifier = Modifier.fillMaxWidth(),
@@ -34,7 +33,7 @@ internal fun ProfileQualityDetails(
 internal fun profileQualityLines(
     state: ProfileQualityUiState,
     strings: StringResolver,
-    locale: Locale,
+    formatSize: (Long) -> String,
 ): List<String> =
     buildList {
         add(strings.getString(R.string.profile_quality_title))
@@ -47,7 +46,7 @@ internal fun profileQualityLines(
                     add(
                         strings.getString(
                             R.string.profile_quality_goodput,
-                            qualityNumber(it / BytesPerKibibyte, locale),
+                            strings.speedLabel(it * BitsPerByte),
                         ),
                     )
                 }
@@ -57,8 +56,8 @@ internal fun profileQualityLines(
                     add(
                         strings.getString(
                             R.string.profile_quality_transfer,
-                            qualityNumber(bytes.toDouble(), locale),
-                            qualityNumber(duration / NanosPerSecond, locale),
+                            formatSize(bytes),
+                            strings.millisecondsLabel(duration / NanosPerMillisecond),
                         ),
                     )
                 }
@@ -76,9 +75,9 @@ internal fun profileQualityLines(
             add(
                 strings.getString(
                     R.string.profile_quality_budget,
-                    it.reservedPassBytes,
-                    it.consumedWindowBytes,
-                    it.maxWindowBytes,
+                    formatSize(it.reservedPassBytes),
+                    formatSize(it.consumedWindowBytes),
+                    formatSize(it.maxWindowBytes),
                 ),
             )
             if (it.reason in setOf(ProfileQualityReason.BudgetExhausted, ProfileQualityReason.BudgetUnavailable)) {
@@ -91,11 +90,6 @@ internal fun profileQualityLines(
             ?.let { add(strings.getString(it)) }
         add(strings.getString(R.string.profile_quality_limits))
     }
-
-private fun qualityNumber(
-    value: Double,
-    locale: Locale,
-): String = NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = QualityFractionDigits }.format(value)
 
 private fun ProfileQualityReason.qualityLabel(): Int =
     when (this) {
@@ -120,6 +114,4 @@ private fun ProfileQualityDecisionReason.qualityLabel(): Int? =
         ProfileQualityDecisionReason.DeferredBudget -> null
     }
 
-private const val BytesPerKibibyte = 1024.0
-private const val NanosPerSecond = 1_000_000_000.0
-private const val QualityFractionDigits = 3
+private const val NanosPerMillisecond = 1_000_000L

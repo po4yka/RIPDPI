@@ -11,7 +11,6 @@ import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.FailureReason
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.status.Sender
-import com.poyka.ripdpi.data.status.displayMessage
 import com.poyka.ripdpi.diagnostics.model.strategy.deriveBypassStrategySignature
 import com.poyka.ripdpi.diagnostics.model.strategy.stableId
 import com.poyka.ripdpi.diagnostics.strategy.BypassApproachKind
@@ -34,6 +33,7 @@ import com.poyka.ripdpi.ui.feature.home.calculateTransferredBytes
 import com.poyka.ripdpi.ui.feature.home.displayMessage
 import com.poyka.ripdpi.ui.feature.home.hasUnsupportedVpnDoq
 import com.poyka.ripdpi.ui.feature.home.shouldPollConnectionMetrics
+import com.poyka.ripdpi.ui.feature.home.userMessageRes
 import com.poyka.ripdpi.ui.screens.status.MainMutationRunner
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -356,19 +356,7 @@ internal class MainConnectionActions(
             }
             return
         }
-        val detail =
-            if (reason == FailureReason.AmneziaWgUnreachable) {
-                stringResolver.getString(R.string.failure_awg_unreachable)
-            } else {
-                reason.displayMessage
-            }
-        val message =
-            if (sender == Sender.VPN && serviceStateStore.status.value.first == AppStatus.Blocked) {
-                detail
-            } else {
-                stringResolver.getString(R.string.failed_to_start, sender.senderName) + ": $detail"
-            }
-        showError(message)
+        showError(stringResolver.getString(reason.userMessageRes()))
     }
 
     private suspend fun showError(message: String): Boolean {

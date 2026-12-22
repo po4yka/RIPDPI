@@ -10,8 +10,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.platform.AndroidStringResolver
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
@@ -23,12 +25,12 @@ import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdown
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownOption
 import com.poyka.ripdpi.ui.feature.settings.SettingsUiState
+import com.poyka.ripdpi.ui.screens.diagnostics.state.strategy.signatureHttpFakeProfileLabel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.strategy.signatureTlsFakeProfileLabel
+import com.poyka.ripdpi.ui.screens.diagnostics.state.strategy.signatureUdpFakeProfileLabel
 import com.poyka.ripdpi.ui.screens.settings.advanced.sections.ProfileSummaryLine
 import com.poyka.ripdpi.ui.screens.settings.advanced.sections.SummaryCapsuleFlow
 import com.poyka.ripdpi.ui.screens.settings.advanced.sections.SummaryCapsuleTone
-import com.poyka.ripdpi.ui.screens.settings.advanced.sections.formatHttpFakeProfileLabel
-import com.poyka.ripdpi.ui.screens.settings.advanced.sections.formatTlsFakeProfileLabel
-import com.poyka.ripdpi.ui.screens.settings.advanced.sections.formatUdpFakeProfileLabel
 import com.poyka.ripdpi.ui.screens.settings.options.AdvancedOptionSetting
 import com.poyka.ripdpi.ui.screens.settings.options.advancedOption
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
@@ -105,13 +107,15 @@ internal fun FakePayloadLibraryCard(
 }
 
 @Composable
-private fun fakePayloadLibrarySummary(uiState: SettingsUiState): FakePayloadLibrarySummary =
-    FakePayloadLibrarySummary(
-        http = formatHttpFakeProfileLabel(uiState.fake.httpFakeProfile),
-        tls = formatTlsFakeProfileLabel(uiState.fake.tlsFakeProfile),
-        udp = formatUdpFakeProfileLabel(uiState.fake.udpFakeProfile),
+private fun fakePayloadLibrarySummary(uiState: SettingsUiState): FakePayloadLibrarySummary {
+    val strings = AndroidStringResolver(LocalContext.current)
+    return FakePayloadLibrarySummary(
+        http = strings.signatureHttpFakeProfileLabel(uiState.fake.httpFakeProfile),
+        tls = strings.signatureTlsFakeProfileLabel(uiState.fake.tlsFakeProfile),
+        udp = strings.signatureUdpFakeProfileLabel(uiState.fake.udpFakeProfile),
         scope = fakePayloadLibraryScopeSummary(uiState),
     )
+}
 
 @Composable
 private fun fakePayloadLibraryScopeSummary(uiState: SettingsUiState): String =

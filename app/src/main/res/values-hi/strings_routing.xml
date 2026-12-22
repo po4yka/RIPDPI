@@ -139,6 +139,14 @@
     <string name="routing_protection_failure_tls">TLS हस्तक्षेप</string>
     <string name="routing_protection_failure_reset">कनेक्शन रीसेट या बंद</string>
     <string name="routing_protection_failure_warp">WARP एंडपॉइंट विफलता</string>
+    <string name="routing_protection_failure_dns">DNS हस्तक्षेप</string>
+    <string name="routing_protection_failure_network_change">नेटवर्क बदला</string>
+    <string name="routing_protection_failure_compatibility">असंगत सर्वर</string>
+    <string name="routing_protection_failure_tunnel">VPN इंटरफ़ेस विफलता</string>
+    <string name="routing_protection_failure_warp_setup">WARP पंजीकरण विफल</string>
+    <string name="routing_protection_failure_io">नेटवर्क पढ़ने या लिखने की त्रुटि</string>
+    <string name="routing_protection_failure_helper">सहायक प्रक्रिया रुक गई</string>
+    <string name="routing_protection_failure_unexpected">अप्रत्याशित त्रुटि</string>
     <string name="routing_protection_failure_fingerprint">फ़िंगरप्रिंट नीति विफलता</string>
     <string name="routing_protection_known_trigger_cidr">ज्ञात ट्रिगर CIDR</string>
     <string name="routing_protection_correlation_format">हाल में %1$s की ओर UDP ट्रैफ़िक के बाद रिले, WARP या TLS नियंत्रण पथ पर यह देखा गया: %2$s।</string>

@@ -62,18 +62,14 @@ internal fun ModeEditorChainBlockEditor(
 ) {
     val chainOverridden = draft.useCommandLineSettings
     var showRaw by rememberSaveable { mutableStateOf(false) }
-    val unsupportedStrategy =
-        androidx.compose.ui.res
-            .stringResource(R.string.config_error_unsupported)
     val chainState =
         remember(
             draft.chainDsl,
             draft.mode,
             draft.useCommandLineSettings,
             uiState.rawPacketOperationsEnabled,
-            unsupportedStrategy,
         ) {
-            draft.chainValidationState(uiState.rawPacketOperationsEnabled, unsupportedStrategy)
+            draft.chainValidationState(uiState.rawPacketOperationsEnabled)
         }
     val showRawEditor = showRaw || chainState.chain == null
 
@@ -116,7 +112,7 @@ internal fun ModeEditorChainBlockEditor(
                                 .stringResource(R.string.config_chain_editor_helper_brief),
                         errorText =
                             validationMessage(
-                                uiState.validationErrors[ConnectionFieldStrategyChain] ?: chainState.error,
+                                uiState.validationErrors[ConnectionFieldStrategyChain] ?: chainState.errorKey,
                             ),
                         testTag = RipDpiTestTags.ModeEditorChainDsl,
                     ),
@@ -276,19 +272,18 @@ private fun ModeEditorAddBlockButtons(
 private fun ModeEditorChainValidationLine(chainState: ChainValidationState) {
     val colors = RipDpiThemeTokens.colors
     val text =
-        if (chainState.error == null) {
-            androidx.compose.ui.res
+        validationMessage(chainState.errorKey)
+            ?: androidx.compose.ui.res
                 .stringResource(R.string.config_chain_block_valid)
-        } else {
-            androidx.compose.ui.res
-                .stringResource(R.string.config_chain_block_invalid, chainState.error)
-        }
     Text(
         text = text,
         style = RipDpiThemeTokens.type.bodyEmphasis,
-        color = if (chainState.error == null) colors.success else colors.destructive,
+        color = if (chainState.errorKey == null) colors.success else colors.destructive,
         modifier = Modifier.ripDpiTestTag(RipDpiTestTags.ModeEditorChainValidation),
     )
+    chainState.detail?.let { detail ->
+        Text(text = detail, style = RipDpiThemeTokens.type.monoSmall, color = colors.mutedForeground)
+    }
 }
 
 @Composable
@@ -498,20 +493,18 @@ private fun modeEditorChainRemoveTag(
 
 private data class ChainValidationState(
     val chain: StrategyChainSet?,
-    val error: String?,
+    val errorKey: String?,
+    val detail: String? = null,
 )
 
-private fun ConnectionDraft.chainValidationState(
-    rawPacketsEnabled: Boolean,
-    unsupportedStrategy: String,
-): ChainValidationState {
+private fun ConnectionDraft.chainValidationState(rawPacketsEnabled: Boolean): ChainValidationState {
     val parsed =
         parseStrategyChainDsl(chainDsl).fold(
             onSuccess = { it },
-            onFailure = { return ChainValidationState(chain = null, error = it.message ?: "invalid_chain") },
+            onFailure = { return ChainValidationState(chain = null, errorKey = "invalid_chain", detail = it.message) },
         )
     return if (!parsed.supportedInDistribution()) {
-        ChainValidationState(chain = null, error = unsupportedStrategy)
+        ChainValidationState(chain = null, errorKey = "unsupported")
     } else {
         runCatching {
             validateStrategyChainUsage(
@@ -522,8 +515,8 @@ private fun ConnectionDraft.chainValidationState(
                 externalPacketOperationsEnabled = rawPacketsEnabled,
             )
         }.fold(
-            onSuccess = { ChainValidationState(chain = parsed, error = null) },
-            onFailure = { ChainValidationState(chain = parsed, error = it.message ?: "invalid_chain") },
+            onSuccess = { ChainValidationState(chain = parsed, errorKey = null) },
+            onFailure = { ChainValidationState(chain = parsed, errorKey = "invalid_chain", detail = it.message) },
         )
     }
 }

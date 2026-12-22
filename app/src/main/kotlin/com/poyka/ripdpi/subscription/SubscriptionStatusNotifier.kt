@@ -60,6 +60,8 @@ internal class SubscriptionStatusNotifier
             }
         }
 
+        private fun localized(): Context = ContextCompat.getContextForLanguage(context)
+
         private fun canNotify(): Boolean =
             Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
@@ -69,7 +71,7 @@ internal class SubscriptionStatusNotifier
             notificationManager.createNotificationChannel(
                 NotificationChannel(
                     ChannelId,
-                    context.getString(R.string.subscription_signal_notification_channel),
+                    localized().getString(R.string.subscription_signal_notification_channel),
                     NotificationManager.IMPORTANCE_DEFAULT,
                 ),
             )
@@ -79,7 +81,7 @@ internal class SubscriptionStatusNotifier
             NotificationCompat
                 .Builder(context, ChannelId)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(context.getString(R.string.subscription_signal_notification_title))
+                .setContentTitle(localized().getString(R.string.subscription_signal_notification_title))
                 .setContentText(notificationText(signals))
                 .setAutoCancel(true)
                 .setContentIntent(contentIntent())
@@ -87,7 +89,7 @@ internal class SubscriptionStatusNotifier
 
         private fun notificationText(signals: List<Pair<ProxyGroup, SubscriptionClientSignal>>): String {
             if (signals.size > 1) {
-                return context.resources.getQuantityString(
+                return localized().resources.getQuantityString(
                     R.plurals.subscription_signal_notification_multiple,
                     signals.size,
                     signals.size,
@@ -101,7 +103,7 @@ internal class SubscriptionStatusNotifier
                     SubscriptionClientSignal.UNAVAILABLE -> R.string.subscription_signal_notification_unavailable
                     SubscriptionClientSignal.STALE -> R.string.subscription_signal_notification_stale
                 }
-            return context.getString(message, group.name)
+            return localized().getString(message, group.name)
         }
 
         private fun contentIntent(): PendingIntent =
