@@ -84,7 +84,7 @@ concurrency:
       || github.event_name == 'schedule' && github.event.schedule == '41 2 * * *'
       && format('ci-ui-journeys-{0}', github.ref)
       || format('ci-{0}-{1}', github.event_name, github.ref) }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   change-routing:
