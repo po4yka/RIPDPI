@@ -84,12 +84,10 @@ data class BackupPreview(
     val commandLineForReachability: SecretString? = null,
     val commandLineMode: String? = null,
     val commandLineConflictsWithStrategy: Boolean = false,
+    val canRestoreProfilesAndGroups: Boolean = restorableProfileCount > 0 || groupCount > 0,
 ) {
     /** `true` when no profile could be decoded but the backup claims to carry some. */
     val hasUndecodableProfiles: Boolean get() = undecodableProfiles.isNotEmpty()
-
-    /** `true` when the profiles+groups category has anything worth restoring. */
-    val canRestoreProfilesAndGroups: Boolean get() = restorableProfileCount > 0 || groupCount > 0
 }
 
 /** Result of parsing a backup string into a [BackupPreview]. */
@@ -159,8 +157,8 @@ private data class StagedRestore(
  * - **Atomic commit** — all selected categories commit in one database transaction.
  *   A failure or cancellation before commit rolls the transaction back. Cancellation
  *   after commit does not undo saved data. Restore requires a process restart.
- * - **SHARE backups** — profiles whose redacted credentials were stripped cannot be
- *   decoded; they are reported in the preview and excluded from the staged write.
+ * - **SHARE backups** — servers and subscription links are stripped, so the
+ *   profiles+groups category is never staged and the live servers stay in place.
  */
 class BackupRestoreUseCase
     @Inject
@@ -197,8 +195,10 @@ class BackupRestoreUseCase
             val decoded = BackupRestoreDecoder.decodeProfiles(this)
             val restorable = decoded.filterIsInstance<ProfileDecodeResult.Decoded>()
             val failed = decoded.filterIsInstance<ProfileDecodeResult.Failed>()
+            val redacted = hasOnlyRedactedServers()
             val restorableProfileIds =
                 buildSet {
+                    if (redacted) return@buildSet
                     groups.forEach { group -> group.members.forEach { add(it.id) } }
                     restorable.forEach { add(it.profile.id) }
                 }
@@ -207,6 +207,7 @@ class BackupRestoreUseCase
                     it.relayProfiles.size + it.warpProfiles.size + it.awgProfiles.size + it.xrayMetadata.size
                 } ?: 0
 
+            val restorableCount = restorableProfileIds.size + separateProfileCount
             val commandSettings = previewCommandSettings(settings)
             return BackupPreviewResult.Ready(
                 BackupPreview(
@@ -214,14 +215,25 @@ class BackupRestoreUseCase
                     appVersion = appVersion,
                     createdAtEpochMillis = createdAtEpochMillis,
                     containsCredentials = containsCredentials,
-                    restorableProfileCount = restorableProfileIds.size + separateProfileCount,
+                    restorableProfileCount = restorableCount,
                     groupCount = groups.size,
                     ruleCount = rules.size,
                     settingCount = settings.size,
-                    undecodableProfiles = failed.map { it.displayName },
+                    undecodableProfiles =
+                        if (redacted) {
+                            decoded.map { result ->
+                                when (result) {
+                                    is ProfileDecodeResult.Decoded -> result.profile.displayName
+                                    is ProfileDecodeResult.Failed -> result.displayName
+                                }
+                            }
+                        } else {
+                            failed.map { it.displayName }
+                        },
                     commandLineForReachability = commandSettings?.let { SecretString(it.cmdArgs) },
                     commandLineMode = commandSettings?.ripdpiMode,
                     commandLineConflictsWithStrategy = !commandSettings?.strategyChainYaml.isNullOrBlank(),
+                    canRestoreProfilesAndGroups = !redacted && (restorableCount > 0 || groups.isNotEmpty()),
                 ),
             )
         }
@@ -344,8 +356,9 @@ class BackupRestoreUseCase
             document: BackupV1,
             selection: RestoreSelection,
         ): StagedRestore {
+            val restoreServers = selection.profilesAndGroups && !document.hasOnlyRedactedServers()
             val groups =
-                if (selection.profilesAndGroups) {
+                if (restoreServers) {
                     // Only profiles that decode cleanly are staged; SHARE-stripped
                     // profiles are excluded (already surfaced in the preview).
                     val profiles =
@@ -358,7 +371,7 @@ class BackupRestoreUseCase
                     null
                 }
             val privateData =
-                document.privateData.takeIf { selection.profilesAndGroups }?.also {
+                document.privateData.takeIf { restoreServers }?.also {
                     it
                         .validateBackupPrivateData()
                 }
@@ -376,6 +389,11 @@ class BackupRestoreUseCase
                 }
             return StagedRestore(groups = groups, privateData = privateData, rules = rules, settings = settings)
         }
+
+        private fun BackupV1.hasOnlyRedactedServers(): Boolean =
+            !containsCredentials &&
+                groups.all { it.members.isEmpty() } &&
+                (profiles.isNotEmpty() || groups.all { it.subscription?.link.isNullOrBlank() })
 
         private fun reconcileProfilesWithGroups(
             groups: List<ProxyGroup>,

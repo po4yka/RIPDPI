@@ -323,8 +323,8 @@
     <string name="settings_storage_failed">RIPDPI نتوانست تنظیمات را در حافظه ذخیره کند. فضا آزاد کنید و دوباره امتحان کنید.</string>
     <string name="import_subscription_confirm_empty_body">این پیوند شامل URL اشتراک نیست.</string>
     <plurals name="backup_import_shareable_body">
-        <item quantity="one">%1$d سرور را نمی‌توان بازیابی کرد زیرا اطلاعات ورود حذف شده است. گروه‌ها، مسیرها و تنظیمات همچنان قابل بازیابی هستند.</item>
-        <item quantity="other">%1$d سرور را نمی‌توان بازیابی کرد زیرا اطلاعات ورود حذف شده است. گروه‌ها، مسیرها و تنظیمات همچنان قابل بازیابی هستند.</item>
+        <item quantity="one">%1$d سرور را نمی‌توان بازیابی کرد زیرا اطلاعات ورود حذف شده است.</item>
+        <item quantity="other">%1$d سرور را نمی‌توان بازیابی کرد زیرا اطلاعات ورود حذف شده است.</item>
     </plurals>
     <string name="export_preview_title">بازبینی خروجی</string>
     <string name="export_preview_preparing">در حال آماده‌سازی نسخهٔ محلی…</string>

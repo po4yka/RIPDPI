@@ -321,8 +321,8 @@
     <string name="settings_storage_failed">O RIPDPI não conseguiu gravar as configurações no armazenamento. Libere espaço e tente novamente.</string>
     <string name="import_subscription_confirm_empty_body">Este link não contém uma URL de assinatura.</string>
     <plurals name="backup_import_shareable_body">
-        <item quantity="one">%1$d servidor não pode ser restaurado porque as credenciais foram removidas. Grupos, rotas e configurações ainda podem ser restaurados.</item>
-        <item quantity="other">%1$d servidores não podem ser restaurados porque as credenciais foram removidas. Grupos, rotas e configurações ainda podem ser restaurados.</item>
+        <item quantity="one">%1$d servidor não pode ser restaurado porque as credenciais foram removidas.</item>
+        <item quantity="other">%1$d servidores não podem ser restaurados porque as credenciais foram removidas.</item>
     </plurals>
     <string name="export_preview_title">Revisar exportação</string>
     <string name="export_preview_preparing">Preparando uma cópia local…</string>
