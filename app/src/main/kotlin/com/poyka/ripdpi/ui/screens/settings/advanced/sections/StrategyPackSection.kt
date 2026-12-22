@@ -12,19 +12,31 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.StrategyPackCatalogSourceDownloaded
+import com.poyka.ripdpi.data.StrategyPackChannelBeta
+import com.poyka.ripdpi.data.StrategyPackChannelStable
+import com.poyka.ripdpi.data.StrategyPackRefreshPolicyAutomatic
+import com.poyka.ripdpi.data.StrategyPackRefreshPolicyManual
+import com.poyka.ripdpi.data.strategy.StrategyPackSettingsModel
 import com.poyka.ripdpi.platform.locale.deviceIs24HourFormat
 import com.poyka.ripdpi.platform.locale.formatLocalizedTimestamp
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
+import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownOption
 import com.poyka.ripdpi.ui.feature.settings.hosts.StrategyPackCatalogUiState
+import com.poyka.ripdpi.ui.screens.settings.options.AdvancedOptionSetting
+import com.poyka.ripdpi.ui.screens.settings.options.StrategyPackPin
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 
 internal fun LazyListScope.strategyPackSection(
+    settings: StrategyPackSettingsModel,
     strategyPackCatalog: StrategyPackCatalogUiState,
+    onOptionSelected: (AdvancedOptionSetting, String) -> Unit,
     onRefreshStrategyPackCatalog: () -> Unit,
 ) {
     item(key = "advanced_strategy_packs") {
@@ -36,7 +48,68 @@ internal fun LazyListScope.strategyPackSection(
                 strategyPackCatalog = strategyPackCatalog,
                 onRefreshCatalog = onRefreshStrategyPackCatalog,
             )
+            StrategyPackOptionsCard(
+                settings = settings,
+                strategyPackCatalog = strategyPackCatalog,
+                onOptionSelected = onOptionSelected,
+            )
         }
+    }
+}
+
+@Composable
+internal fun StrategyPackOptionsCard(
+    settings: StrategyPackSettingsModel,
+    strategyPackCatalog: StrategyPackCatalogUiState,
+    onOptionSelected: (AdvancedOptionSetting, String) -> Unit,
+) {
+    val pin = StrategyPackPin(settings.pinnedPackId, settings.pinnedPackVersion)
+    val packs = strategyPackCatalog.packs.map { StrategyPackPin(it.id, it.version) }
+    val pinMissing = pin.id.isNotBlank() && packs.none { it.id == pin.id && pin.version in setOf("", it.version) }
+    val pinLabel =
+        if (pinMissing) stringResource(R.string.strategy_pack_option_pack_missing, pin.label) else pin.label
+    RipDpiCard {
+        AdvancedDropdownSetting(
+            title = stringResource(R.string.strategy_pack_option_refresh_policy),
+            value = settings.refreshPolicy,
+            options =
+                listOf(StrategyPackRefreshPolicyAutomatic, StrategyPackRefreshPolicyManual)
+                    .map { RipDpiDropdownOption(it, stringResource(strategyPackRefreshPolicyLabelResId(it))) }
+                    .toImmutableList(),
+            setting = AdvancedOptionSetting.StrategyPackRefreshPolicy,
+            onSelected = onOptionSelected,
+            showDivider = true,
+        )
+        AdvancedDropdownSetting(
+            title = stringResource(R.string.strategy_pack_option_channel),
+            value = settings.channel,
+            options =
+                persistentListOf(
+                    RipDpiDropdownOption(
+                        StrategyPackChannelStable,
+                        stringResource(R.string.strategy_pack_option_channel_stable),
+                    ),
+                    RipDpiDropdownOption(
+                        StrategyPackChannelBeta,
+                        stringResource(R.string.strategy_pack_option_channel_beta),
+                    ),
+                ),
+            setting = AdvancedOptionSetting.StrategyPackChannel,
+            onSelected = onOptionSelected,
+            showDivider = true,
+        )
+        AdvancedDropdownSetting(
+            title = stringResource(R.string.strategy_pack_option_pack),
+            value = pin.encode(),
+            options =
+                buildList {
+                    add(RipDpiDropdownOption("", stringResource(R.string.strategy_pack_option_pack_latest)))
+                    if (pin.id.isNotBlank() && pin !in packs) add(RipDpiDropdownOption(pin.encode(), pinLabel))
+                    packs.distinct().mapTo(this) { RipDpiDropdownOption(it.encode(), it.label) }
+                }.toImmutableList(),
+            setting = AdvancedOptionSetting.StrategyPackPin,
+            onSelected = onOptionSelected,
+        )
     }
 }
 

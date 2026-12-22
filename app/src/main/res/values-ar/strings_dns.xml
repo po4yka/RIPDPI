@@ -92,4 +92,8 @@
     <string name="dns_local_unavailable">اتصل بشبكة Wi-Fi وفعّل الموقع الجغرافي للجهاز للتعرّف على الشبكة.</string>
     <string name="dns_local_resolver">DNS لشبكة Wi-Fi · %1$s</string>
     <string name="dns_local_system">يستخدم Android نظام DNS الخاص بشبكة Wi-Fi هذه.</string>
+    <string name="dns_tls_roots_label">شهادة CA خاصة (PEM)</string>
+    <string name="dns_tls_roots_error">الصق شهادة PEM واحدة أو أكثر من دون مفتاح خاص.</string>
+    <string name="dns_relay_bypass_title">لا يمر DNS عبر المرحّل</string>
+    <string name="dns_relay_bypass_body">اضغط لإرسال DNS عبر خادم الترحيل.</string>
 </resources>

@@ -366,4 +366,6 @@
     <string name="settings_advanced_group_title">路由、绕过和高级设置</string>
     <string name="settings_system_screen_unavailable">Android 无法打开此设置页面。</string>
     <string name="settings_start_on_boot_vendor_settings">管理 RIPDPI 的设备自启动</string>
+    <string name="settings_udp_associate_title">通过 SOCKS5 传输 UDP</string>
+    <string name="settings_udp_associate_body">关闭后，代理仅接受 TCP。</string>
 </resources>

@@ -1446,4 +1446,21 @@ Quelle: %2$s</string>
     <string name="profile_lookup_invalid_target">Gib einen gültigen Hostnamen oder eine gültige IP-Adresse und einen Port von 1 bis 65535 ein.</string>
     <string name="profile_lookup_invalid_config">Die aktuelle Profilkonfiguration ist ungültig.</string>
     <string name="profile_lookup_unavailable">Die Profilprüfung ist nicht verfügbar.</string>
+    <string name="config_relay_server_pin_helper">SHA-256 des Serverzertifikats als Hex.</string>
+    <string name="config_relay_hysteria_hop_ports">Port-Hopping (optional)</string>
+    <string name="config_relay_hysteria_hop_interval">Wechselintervall, Sekunden</string>
+    <string name="config_relay_hysteria_hop_interval_helper">Mindestens 5. 30-60 ergibt ein zufälliges Intervall.</string>
+    <string name="config_relay_hysteria_realm">Realm</string>
+    <string name="config_relay_fingerprint_app_default">Wie in der App</string>
+    <string name="config_relay_xhttp_max_connections">Maximale Verbindungen</string>
+    <string name="config_relay_masque_tcp_protocol">TCP-Protokoll</string>
+    <string name="config_relay_snell_psk">Vorab geteilter Schlüssel</string>
+    <string name="config_relay_snell_user_key">Benutzerschlüssel (optional)</string>
+    <string name="strategy_pack_option_refresh_policy">Aktualisierungen</string>
+    <string name="strategy_pack_option_channel">Kanal</string>
+    <string name="strategy_pack_option_channel_stable">Stabil</string>
+    <string name="strategy_pack_option_channel_beta">Beta</string>
+    <string name="strategy_pack_option_pack">Paket</string>
+    <string name="strategy_pack_option_pack_latest">Neuestes</string>
+    <string name="strategy_pack_option_pack_missing">%1$s (nicht verfügbar)</string>
 </resources>

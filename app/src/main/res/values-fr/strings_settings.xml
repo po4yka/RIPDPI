@@ -370,4 +370,6 @@
     <string name="settings_advanced_group_title">Routage, contournement et paramètres avancés</string>
     <string name="settings_system_screen_unavailable">Android n’a pas pu ouvrir cet écran de paramètres.</string>
     <string name="settings_start_on_boot_vendor_settings">Gérer le démarrage automatique de RIPDPI sur l’appareil</string>
+    <string name="settings_udp_associate_title">UDP via SOCKS5</string>
+    <string name="settings_udp_associate_body">Si désactivé, le proxy n’accepte que TCP.</string>
 </resources>

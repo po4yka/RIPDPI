@@ -20,6 +20,7 @@ import com.poyka.ripdpi.data.RelayKindMasque
 import com.poyka.ripdpi.data.RelayKindNaiveProxy
 import com.poyka.ripdpi.data.RelayKindShadowTlsV3
 import com.poyka.ripdpi.data.RelayKindShadowsocks
+import com.poyka.ripdpi.data.RelayKindSnell
 import com.poyka.ripdpi.data.RelayKindTor
 import com.poyka.ripdpi.data.RelayKindTrojan
 import com.poyka.ripdpi.data.RelayKindTuicV5
@@ -83,6 +84,7 @@ class RelayFieldsTest {
                 ConnectionDraft(relayKind = RelayKindTrojan, relayTrojanPassword = marker) to 1,
                 ConnectionDraft(relayKind = RelayKindShadowsocks, relayShadowsocksPassword = marker) to 1,
                 ConnectionDraft(relayKind = RelayKindGoogleAppsScript, relayAppsScriptAuthKey = marker) to 1,
+                ConnectionDraft(relayKind = RelayKindSnell, relaySnellPsk = marker, relaySnellUserKey = marker) to 2,
                 ConnectionDraft(relayKind = RelayKindAnyTls, relayAnyTlsPassword = marker) to 1,
                 ConnectionDraft(relayKind = RelayKindNaiveProxy, relayNaivePassword = marker) to 1,
             )

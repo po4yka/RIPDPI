@@ -1446,4 +1446,21 @@ fakeddisorder endhost</string>
     <string name="profile_lookup_invalid_target">یک نام میزبان یا نشانی IP معتبر و یک درگاه بین ۱ تا ۶۵۵۳۵ وارد کنید.</string>
     <string name="profile_lookup_invalid_config">پیکربندی نمایهٔ فعلی نامعتبر است.</string>
     <string name="profile_lookup_unavailable">بررسی نمایه در دسترس نیست.</string>
+    <string name="config_relay_server_pin_helper">SHA-256 گواهی سرور به‌صورت هگز.</string>
+    <string name="config_relay_hysteria_hop_ports">پرش پورت (اختیاری)</string>
+    <string name="config_relay_hysteria_hop_interval">فاصله پرش، ثانیه</string>
+    <string name="config_relay_hysteria_hop_interval_helper">حداقل 5. برای فاصله تصادفی 30-60 بنویسید.</string>
+    <string name="config_relay_hysteria_realm">Realm</string>
+    <string name="config_relay_fingerprint_app_default">مانند برنامه</string>
+    <string name="config_relay_xhttp_max_connections">حداکثر اتصال‌ها</string>
+    <string name="config_relay_masque_tcp_protocol">پروتکل TCP</string>
+    <string name="config_relay_snell_psk">کلید ازپیش‌مشترک</string>
+    <string name="config_relay_snell_user_key">کلید کاربر (اختیاری)</string>
+    <string name="strategy_pack_option_refresh_policy">به‌روزرسانی‌ها</string>
+    <string name="strategy_pack_option_channel">کانال</string>
+    <string name="strategy_pack_option_channel_stable">پایدار</string>
+    <string name="strategy_pack_option_channel_beta">بتا</string>
+    <string name="strategy_pack_option_pack">بسته</string>
+    <string name="strategy_pack_option_pack_latest">جدیدترین</string>
+    <string name="strategy_pack_option_pack_missing">%1$s (در دسترس نیست)</string>
 </resources>

@@ -18,6 +18,7 @@ import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
 import com.poyka.ripdpi.ui.feature.settings.dns.MillisecondsPerSecond
 import com.poyka.ripdpi.ui.feature.settings.dns.OdohResolverFields
 import com.poyka.ripdpi.ui.feature.settings.dns.isValid
+import com.poyka.ripdpi.ui.feature.settings.dns.usesTlsRoots
 
 private const val defaultDnsPort = 443
 
@@ -51,6 +52,7 @@ internal class SettingsDnsActions(
             setEncryptedDnsDohUrl(resolver.dohUrl.orEmpty())
             setEncryptedDnsDnscryptProviderName(resolver.dnscryptProviderName.orEmpty())
             setEncryptedDnsDnscryptPublicKey(resolver.dnscryptPublicKey.orEmpty())
+            setEncryptedDnsTlsRootsPem("")
         }
     }
 
@@ -63,6 +65,7 @@ internal class SettingsDnsActions(
             setDnsProviderId(DnsProviderCustom)
             setDnsIp(dnsIp)
             setEncryptedDnsProtocol("")
+            setEncryptedDnsTlsRootsPem("")
             setEncryptedDnsHost("")
             setEncryptedDnsPort(0)
             setEncryptedDnsTlsServerName("")
@@ -134,6 +137,7 @@ internal class SettingsDnsActions(
             setDnsProviderId(DnsProviderCustom)
             setDnsIp(normalizedBootstrapIps.firstOrNull().orEmpty())
             setEncryptedDnsProtocol(protocol)
+            if (!usesTlsRoots(protocol)) setEncryptedDnsTlsRootsPem("")
             setEncryptedDnsHost(host.trim())
             setEncryptedDnsPort(port)
             setEncryptedDnsTlsServerName(tlsServerName.trim())
@@ -161,6 +165,7 @@ internal class SettingsDnsActions(
             setDnsProviderId(DnsProviderCustom)
             setDnsIp(normalizedBootstrapIps.firstOrNull().orEmpty())
             setEncryptedDnsProtocol(EncryptedDnsProtocolDnsCrypt)
+            setEncryptedDnsTlsRootsPem("")
             setEncryptedDnsHost(host.trim())
             setEncryptedDnsPort(port)
             setEncryptedDnsTlsServerName("")
@@ -204,6 +209,24 @@ internal class SettingsDnsActions(
             setEncryptedDnsOdohConfigsHex(fields.configsHex.trim())
             setEncryptedDnsOdohConfigsRetrievedAtSecs(fields.configsRetrievedAtSecs)
             setEncryptedDnsOdohConfigsTtlSecs(fields.configsTtlSecs)
+        }
+    }
+
+    fun setTlsRoots(pem: String) {
+        updateDnsSetting(
+            key = "encryptedDnsTlsRootsPem",
+            value = if (pem.isBlank()) "" else "set",
+        ) {
+            setEncryptedDnsTlsRootsPem(pem.trim())
+        }
+    }
+
+    fun sendDnsThroughRelay() {
+        updateDnsSetting(
+            key = "relayDnsOverTunnelEnabled",
+            value = "true",
+        ) {
+            setRelayDnsOverTunnelEnabled(true)
         }
     }
 

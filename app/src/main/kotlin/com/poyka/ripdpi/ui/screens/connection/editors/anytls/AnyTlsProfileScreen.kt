@@ -17,6 +17,7 @@ import com.poyka.ripdpi.ui.screens.connection.editors.RelayAdvancedSection
 import com.poyka.ripdpi.ui.screens.connection.editors.RelayEditorScaffold
 import com.poyka.ripdpi.ui.screens.connection.editors.RelayEditorStatus
 import com.poyka.ripdpi.ui.screens.connection.editors.RelayFieldBinding
+import com.poyka.ripdpi.ui.screens.connection.relay.kinds.RelayPinField
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 
 /**
@@ -91,10 +92,18 @@ internal fun AnyTlsProfileScreen(
             RipDpiPanelHeader(title = stringResource(R.string.relay_editor_section_credentials))
             fields.Password(AnyTlsEditorField.PASSWORD, R.string.anytls_field_password)
         }
-        RelayAdvancedSection(hasError = uiState.editor.hasFieldError(AnyTlsEditorField.SNI)) {
+        RelayAdvancedSection(hasError = editor.hasFieldError(AnyTlsEditorField.PIN)) {
             RipDpiCard {
                 RipDpiPanelHeader(title = stringResource(R.string.anytls_section_tls))
                 fields.Host(AnyTlsEditorField.SNI, R.string.anytls_field_sni)
+                RelayPinField(
+                    value = editor.rawText(AnyTlsEditorField.PIN),
+                    onValueChange = { onFieldChanged(AnyTlsEditorField.PIN, it) },
+                    errorText =
+                        stringResource(R.string.config_relay_naive_server_pin_error_invalid)
+                            .takeIf { editor.hasFieldError(AnyTlsEditorField.PIN) },
+                    testTag = RipDpiTestTags.relayEditorField(RelayKindAnyTls, AnyTlsEditorField.PIN.name),
+                )
             }
         }
     }

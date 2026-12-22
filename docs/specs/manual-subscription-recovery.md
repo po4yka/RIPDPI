@@ -46,3 +46,27 @@ The periodic worker MUST stay scheduled at the shortest eligible interval, with 
 
 - **WHEN** the clock moves backwards and the first automatic attempt returns HTTP 404
 - **THEN** the worker waits one group interval from that attempt even if the last success has a later timestamp.
+
+### Requirement: REQ-SUB-OPTIONS — User-set options survive a refresh
+
+The subscription screen MUST let the user set automatic update, the update interval, the User-Agent, and the URL, interval, and tolerance of the server check. A refresh MUST keep each value that the user set. The user MUST be able to return to the check that the subscription supplies.
+
+#### Scenario: Refresh supplies another check
+
+- **WHEN** the user set the server check and a refresh supplies a different URL, interval, or tolerance
+- **THEN** the values of the user stay in effect
+
+#### Scenario: Return to the supplied check
+
+- **WHEN** the user selects the check of the subscription
+- **THEN** the last supplied URL, interval, and tolerance are in effect without a network request
+
+#### Scenario: Subscription without a server check
+
+- **WHEN** a refresh supplies a manual selector without a server check
+- **THEN** the selector stays manual
+
+#### Scenario: Update interval below the minimum
+
+- **WHEN** the user enters an update interval below 15 minutes
+- **THEN** the screen does not save it

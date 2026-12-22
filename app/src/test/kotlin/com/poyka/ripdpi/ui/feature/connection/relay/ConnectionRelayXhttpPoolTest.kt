@@ -31,6 +31,7 @@ class ConnectionRelayXhttpPoolTest {
                     sourceRelayProfile = source,
                     relayVlessTransport = RelayVlessTransportXhttp,
                     relayXhttpMode = RelayXhttpModeStreamUp,
+                    relayXhttpMaxConnections = "2",
                 )
             assertEquals(2, draft.toRelayProfileRecord(source.id).xhttpMaxConnections)
             assertNull(
@@ -46,7 +47,12 @@ class ConnectionRelayXhttpPoolTest {
                     .toRelayProfileRecord(source.id)
                     .xhttpMaxConnections,
             )
-            assertNull(draft.toRelayProfileRecord("new-profile").xhttpMaxConnections)
+            assertNull(
+                draft
+                    .applyRelayDraftEdit { copy(relayProfileId = "new-profile") }
+                    .toRelayProfileRecord("new-profile")
+                    .xhttpMaxConnections,
+            )
             assertEquals(2, source.xhttpMaxConnections)
         }
     }

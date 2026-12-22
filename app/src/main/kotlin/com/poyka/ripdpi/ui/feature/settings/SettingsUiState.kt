@@ -5,6 +5,7 @@ import androidx.compose.runtime.Stable
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.data.strategy.StrategyPackSettingsModel
 import com.poyka.ripdpi.platform.launcher.LauncherIconManager
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.ui.feature.settings.dns.DnsUiState
@@ -49,7 +50,7 @@ data class SettingsUiState(
     val diagnosticsSampleIntervalSeconds: Int = 15,
     val diagnosticsHistoryRetentionDays: Int = 14,
     val diagnosticsExportIncludeHistory: Boolean = true,
-    val strategyPackAllowRollbackOverride: Boolean = false,
+    val strategyPacks: StrategyPackSettingsModel = StrategyPackSettingsModel(),
     val pcapCaptureEnabled: Boolean = false,
     val rawPacketOperationsEnabled: Boolean = false,
     val communityApiUrl: String = "",

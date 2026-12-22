@@ -20,12 +20,16 @@ import com.poyka.ripdpi.data.RelayMieruMultiplexingLow
 import com.poyka.ripdpi.data.RelayMieruMultiplexingMiddle
 import com.poyka.ripdpi.data.RelayMieruMultiplexingOff
 import com.poyka.ripdpi.data.RelayMieruProtocolTcp
+import com.poyka.ripdpi.serialization.RipDpiJson
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.chrome.RipDpiPanelHeader
 import com.poyka.ripdpi.ui.components.feedback.WarningBanner
 import com.poyka.ripdpi.ui.components.foundation.LifecycleEventEffect
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdown
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownOption
+import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
+import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
+import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.screens.connection.editors.RelayAdvancedSection
 import com.poyka.ripdpi.ui.screens.connection.editors.RelayEditorScaffold
@@ -197,5 +201,25 @@ private fun TransportSection(
             range = RelayMieruMtuMin..RelayMieruMtuMax,
             placeholder = RelayMieruMtuDefault.toString(),
         )
+        editor.handshakeMode?.let { ReadOnlyValue(R.string.mieru_field_handshake, it) }
+        editor.trafficPattern?.let { pattern ->
+            ReadOnlyValue(
+                R.string.mieru_field_traffic_pattern,
+                remember(pattern) { RipDpiJson.encodeToString(pattern) },
+            )
+        }
     }
+}
+
+@Composable
+private fun ReadOnlyValue(
+    labelRes: Int,
+    value: String,
+) {
+    RipDpiTextField(
+        value = value,
+        onValueChange = {},
+        decoration = RipDpiTextFieldDecoration(label = stringResource(labelRes)),
+        behavior = RipDpiTextFieldBehavior(readOnly = true, singleLine = false),
+    )
 }

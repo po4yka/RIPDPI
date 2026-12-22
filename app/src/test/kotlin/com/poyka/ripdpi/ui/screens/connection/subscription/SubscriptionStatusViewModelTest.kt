@@ -14,6 +14,7 @@ import com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
 import com.poyka.ripdpi.subscription.SubscriptionExpiryClock
+import com.poyka.ripdpi.subscription.SubscriptionOptions
 import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshResult
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import com.poyka.ripdpi.testsupport.NoOpProfileMutationCoordinator
@@ -165,6 +166,19 @@ class SubscriptionStatusViewModelTest {
         }
 
     @Test
+    fun `failed options save reports the group`() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            val viewModel = newViewModel(saveOptions = { _, _ -> throw IOException("controlled save failure") })
+            backgroundScope.launch { viewModel.uiState.collect {} }
+
+            viewModel.saveOptions("first", SubscriptionOptions())
+            runCurrent()
+
+            assertEquals("first", viewModel.uiState.value.optionsFailedGroupId)
+        }
+
+    @Test
     fun `failed delete reports the group and a retry clears it`() =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
@@ -252,6 +266,7 @@ class SubscriptionStatusViewModelTest {
 
     private fun newViewModel(
         groups: ProxyGroupRepository = EmptyGroups(),
+        saveOptions: suspend (String, SubscriptionOptions) -> Unit = { _, _ -> },
         refresh: suspend (String) -> SubscriptionRefreshResult = { SubscriptionRefreshResult.Updated(0) },
     ) = SubscriptionStatusViewModel(
         groups,
@@ -263,6 +278,7 @@ class SubscriptionStatusViewModelTest {
         NoOpProfileMutationCoordinator,
         awgRepository,
         applied,
+        SubscriptionOptionsActions(save = saveOptions),
         refresh,
     )
 

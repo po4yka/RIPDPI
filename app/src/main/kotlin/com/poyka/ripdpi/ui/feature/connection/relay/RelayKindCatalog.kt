@@ -14,6 +14,7 @@ import com.poyka.ripdpi.data.RelayKindNaiveProxy
 import com.poyka.ripdpi.data.RelayKindObfs4
 import com.poyka.ripdpi.data.RelayKindShadowTlsV3
 import com.poyka.ripdpi.data.RelayKindShadowsocks
+import com.poyka.ripdpi.data.RelayKindSnell
 import com.poyka.ripdpi.data.RelayKindSnowflake
 import com.poyka.ripdpi.data.RelayKindSsh
 import com.poyka.ripdpi.data.RelayKindTor
@@ -57,7 +58,11 @@ internal fun relayProtocolSections(): List<RelayChipSectionModel> =
         RelayChipSectionModel(
             key = "proxy-transports",
             titleRes = R.string.config_relay_protocol_section_proxy,
-            chips = listOf(RelayChipOption(RelayKindShadowsocks, label = "Shadowsocks")),
+            chips =
+                listOf(
+                    RelayChipOption(RelayKindShadowsocks, label = "Shadowsocks"),
+                    RelayChipOption(RelayKindSnell, label = "Snell"),
+                ),
         ),
         RelayChipSectionModel(
             key = "quic-transports",

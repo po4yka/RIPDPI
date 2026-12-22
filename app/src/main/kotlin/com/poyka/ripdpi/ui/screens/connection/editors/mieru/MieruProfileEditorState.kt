@@ -9,6 +9,7 @@ import com.poyka.ripdpi.data.RelayMieruMtuMin
 import com.poyka.ripdpi.data.RelayMieruMultiplexingMiddle
 import com.poyka.ripdpi.data.RelayMieruProtocolTcp
 import com.poyka.ripdpi.data.isValidRelayMieruUsername
+import com.poyka.ripdpi.data.relay.MieruTrafficPattern
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import java.util.UUID
 
@@ -62,6 +63,8 @@ data class MieruProfileEditorState(
     val rawTextByField: Map<MieruEditorField, String> = emptyMap(),
     val protocol: String = RelayMieruProtocolTcp,
     val multiplexing: String = RelayMieruMultiplexingMiddle,
+    val handshakeMode: String? = null,
+    val trafficPattern: MieruTrafficPattern? = null,
 ) {
     /** Raw user-typed text for [field] (empty when never edited). */
     fun rawText(field: MieruEditorField): String = rawTextByField[field].orEmpty()
@@ -145,6 +148,8 @@ data class MieruProfileEditorState(
                     ),
                 protocol = draft.relayMieruProtocol,
                 multiplexing = draft.relayMieruMultiplexing,
+                handshakeMode = draft.sourceRelayProfile?.mieruHandshakeMode,
+                trafficPattern = draft.sourceRelayProfile?.mieruTrafficPattern,
             )
     }
 }

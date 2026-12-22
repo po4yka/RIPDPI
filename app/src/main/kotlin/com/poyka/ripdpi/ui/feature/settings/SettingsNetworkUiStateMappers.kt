@@ -1,6 +1,8 @@
 package com.poyka.ripdpi.ui.feature.settings
 
 import com.poyka.ripdpi.data.dns.ActiveDnsSettings
+import com.poyka.ripdpi.data.dns.effectiveRelayDnsOverTunnelEnabled
+import com.poyka.ripdpi.data.toRelaySettingsModel
 import com.poyka.ripdpi.diagnostics.model.network.SystemPrivateDnsStatus
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.ui.feature.settings.dns.DnsUiState
@@ -36,6 +38,8 @@ internal fun AppSettings.buildDnsUiState(
                 configsTtlSecs = activeDns.encryptedDnsOdohConfigsTtlSecs,
             ),
         systemPrivateDnsStatus = systemPrivateDnsStatus.wireValue,
+        tlsRootsPem = encryptedDnsTlsRootsPem,
+        bypassesRelay = toRelaySettingsModel().enabled && !effectiveRelayDnsOverTunnelEnabled(),
     )
 
 internal fun AppSettings.buildProxyUiState(): ProxyNetworkUiState =
@@ -47,7 +51,11 @@ internal fun AppSettings.buildProxyUiState(): ProxyNetworkUiState =
         noDomain = noDomain,
         tcpFastOpen = tcpFastOpen,
         mixedInboundEnabled = mixedInboundEnabled,
+        udpAssociateEnabled = !hasUdpAssociateEnabled() || udpAssociateEnabled,
         allowLan = proxyAllowLan,
         lanAuthToken = proxyLanAuthToken,
         appendHttpProxy = appendHttpProxy,
     )
+
+internal fun AppSettings.hasActiveInsecureWsTunnelSni(): Boolean =
+    wsTunnelAllowInsecureSni && wsTunnelFakeSni.isNotBlank()

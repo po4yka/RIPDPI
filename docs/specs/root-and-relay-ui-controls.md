@@ -43,3 +43,17 @@ The app MUST present Finalmask controls only when the selected relay kind and tr
 
 - **WHEN** an existing choice is incompatible with the selected relay transport
 - **THEN** the editor offers Off so the user can clear the choice before saving
+
+### Requirement: REQ-ADVANCED-CONNECTION-OPTIONS — Reach the app-wide connection options
+
+Advanced settings MUST let the user set the strategy pack update policy, channel, and pinned pack, and turn UDP over SOCKS5 off. They MUST show the insecure WebSocket SNI option only while a restored cover name makes it effective.
+
+#### Scenario: Pinned pack is not in the catalog
+
+- **WHEN** the saved pack or version is not in the current catalog
+- **THEN** the pack list keeps it, selected and marked as not available
+
+#### Scenario: Insecure WebSocket SNI from a backup
+
+- **WHEN** a backup restores the option together with a cover name
+- **THEN** the switch shows, and turning it off removes the cover name and hides the switch

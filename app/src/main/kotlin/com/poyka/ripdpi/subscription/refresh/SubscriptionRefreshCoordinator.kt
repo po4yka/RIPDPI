@@ -42,6 +42,7 @@ import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.service.telemetry.fieldreport.FieldReportNetworkContext
 import com.poyka.ripdpi.subscription.SubscriptionExpiryClock
 import com.poyka.ripdpi.subscription.SubscriptionMemberPersistence
+import com.poyka.ripdpi.subscription.SubscriptionOptionsStore
 import com.poyka.ripdpi.subscription.SubscriptionStatusNotifier
 import com.poyka.ripdpi.subscription.subscriptionsDueForAutoUpdate
 import dagger.Module
@@ -126,6 +127,7 @@ class SubscriptionRefreshCoordinator private constructor(
     private val clockMillis: () -> Long,
     private val refreshNetworkHint: suspend (List<RipdpiFieldReport>) -> Unit,
     private val dnsMorphFetcher: DnsMorphFetcher,
+    private val withUserCheck: (ProxyGroup, ProxyGroup) -> ProxyGroup,
 ) {
     @Inject
     internal constructor(
@@ -136,6 +138,7 @@ class SubscriptionRefreshCoordinator private constructor(
         networkContext: FieldReportNetworkContext,
         @ApplicationScope applicationScope: CoroutineScope,
         dnsMorphFetcher: DnsMorphFetcher,
+        optionsStore: SubscriptionOptionsStore,
     ) : this(
         repository = repository,
         awgProfileRepository = awgProfileRepository,
@@ -155,6 +158,7 @@ class SubscriptionRefreshCoordinator private constructor(
             }
         },
         dnsMorphFetcher = dnsMorphFetcher,
+        withUserCheck = optionsStore::withUserCheck,
     )
 
     @Suppress("LongParameterList")
@@ -166,7 +170,17 @@ class SubscriptionRefreshCoordinator private constructor(
         clockMillis: () -> Long,
         @Suppress("UNUSED_PARAMETER") testOnly: Unit,
         dnsMorphFetcher: DnsMorphFetcher = DnsMorphFetcher { throw IOException("DNS-Morph is not available") },
-    ) : this(repository, awgProfileRepository, signalPublisher, httpClient, clockMillis, {}, dnsMorphFetcher)
+        withUserCheck: (ProxyGroup, ProxyGroup) -> ProxyGroup = { _, refreshed -> refreshed },
+    ) : this(
+        repository,
+        awgProfileRepository,
+        signalPublisher,
+        httpClient,
+        clockMillis,
+        {},
+        dnsMorphFetcher,
+        withUserCheck,
+    )
 
     private val log = Logger.withTag("subscription-auto-update")
     private val deliveryHttpClient =
@@ -376,7 +390,7 @@ class SubscriptionRefreshCoordinator private constructor(
         // A server-given title replaces only the host fallback name, never a name the user chose.
         val serverTitle =
             outcome.profileTitle.takeIf { it.isNotEmpty() && expected.name == subscriptionHost(subscription.link) }
-        return withMembers.copy(
+        return withUserCheck(expected, withMembers).copy(
             name = serverTitle ?: withMembers.name,
             packageRoutingRules = outcome.packageRoutingRules,
             subscription =

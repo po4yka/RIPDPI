@@ -369,4 +369,6 @@
     <string name="settings_advanced_group_title">مسیریابی، عبور و تنظیمات پیشرفته</string>
     <string name="settings_system_screen_unavailable">اندروید نتوانست این صفحهٔ تنظیمات را باز کند.</string>
     <string name="settings_start_on_boot_vendor_settings">مدیریت راه‌اندازی خودکار RIPDPI در دستگاه</string>
+    <string name="settings_udp_associate_title">UDP از طریق SOCKS5</string>
+    <string name="settings_udp_associate_body">در حالت خاموش، پراکسی فقط TCP را می‌پذیرد.</string>
 </resources>

@@ -14,6 +14,7 @@ import com.poyka.ripdpi.data.RelayKindNaiveProxy
 import com.poyka.ripdpi.data.RelayKindObfs4
 import com.poyka.ripdpi.data.RelayKindShadowTlsV3
 import com.poyka.ripdpi.data.RelayKindShadowsocks
+import com.poyka.ripdpi.data.RelayKindSnell
 import com.poyka.ripdpi.data.RelayKindSnowflake
 import com.poyka.ripdpi.data.RelayKindTor
 import com.poyka.ripdpi.data.RelayKindTrojan
@@ -23,10 +24,17 @@ import com.poyka.ripdpi.data.RelayKindVlessReality
 import com.poyka.ripdpi.data.RelayKindWebTunnel
 import com.poyka.ripdpi.ui.components.inputs.RipDpiChip
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayAnyTlsPin
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayFinalmask
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayHysteriaHopInterval
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayHysteriaHopPorts
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayHysteriaPin
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayLocalSocksPort
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayMasqueTcpProtocol
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessFingerprint
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessFlow
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessTransport
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayXhttpMaxConnections
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayXhttpMode
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
 import com.poyka.ripdpi.ui.feature.connection.relay.supportsFinalmask
@@ -35,16 +43,21 @@ import com.poyka.ripdpi.ui.screens.connection.relay.finalmask.RelayFinalmaskFiel
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.AnyTlsRelayFields
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.CloudflareTunnelRelayFields
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.HysteriaAdvancedFields
+import com.poyka.ripdpi.ui.screens.connection.relay.kinds.HysteriaOptionFields
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.HysteriaRelayFields
+import com.poyka.ripdpi.ui.screens.connection.relay.kinds.MasqueTcpProtocolField
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.NaiveProxyRelayFields
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.Obfs4RelayFields
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.RelayChoiceError
+import com.poyka.ripdpi.ui.screens.connection.relay.kinds.RelayPinField
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.ShadowTlsRelayFields
+import com.poyka.ripdpi.ui.screens.connection.relay.kinds.SnellRelayFields
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.SnowflakeRelayFields
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.TorRelayFields
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.TuicAdvancedFields
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.TuicRelayFields
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.VlessFlowFields
+import com.poyka.ripdpi.ui.screens.connection.relay.kinds.VlessOptionFields
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.VlessRealityRelayFields
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.VlessTransportFields
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.WebTunnelRelayFields
@@ -95,6 +108,10 @@ internal fun RelayFieldsContent(
 
         RelayKindShadowsocks -> {
             ShadowsocksRelayFields(draft = draft, actions = actions.additional, errors = uiState.validationErrors)
+        }
+
+        RelayKindSnell -> {
+            SnellRelayFields(draft = draft, actions = actions.additional, errors = uiState.validationErrors)
         }
 
         RelayKindGoogleAppsScript -> {
@@ -170,6 +187,13 @@ internal val RelayAdvancedErrorKeys =
         ConnectionFieldRelayXhttpMode,
         ConnectionFieldRelayFinalmask,
         ConnectionFieldRelayLocalSocksPort,
+        ConnectionFieldRelayHysteriaPin,
+        ConnectionFieldRelayHysteriaHopPorts,
+        ConnectionFieldRelayHysteriaHopInterval,
+        ConnectionFieldRelayAnyTlsPin,
+        ConnectionFieldRelayVlessFingerprint,
+        ConnectionFieldRelayXhttpMaxConnections,
+        ConnectionFieldRelayMasqueTcpProtocol,
     )
 
 /** The kind's fields most profiles leave at their default; the editor shows them under Advanced. */
@@ -181,7 +205,12 @@ internal fun RelayKindAdvancedFields(
 ) {
     val errors = uiState.validationErrors
     when (draft.relayKind) {
-        RelayKindVlessReality, RelayKindCloudflareTunnel -> {
+        RelayKindVlessReality -> {
+            VlessTransportFields(draft = draft, actions = actions.vless, errors = errors)
+            VlessOptionFields(draft = draft, actions = actions.additional, errors = errors)
+        }
+
+        RelayKindCloudflareTunnel -> {
             VlessTransportFields(draft = draft, actions = actions.vless, errors = errors)
         }
 
@@ -190,6 +219,7 @@ internal fun RelayKindAdvancedFields(
             RelayChoiceError(errors[ConnectionFieldRelayVlessTransport])
             VlessFlowFields(draft, actions.vless, errors)
             XhttpFields(draft, actions.vless, errors)
+            VlessOptionFields(draft = draft, actions = actions.additional, errors = errors)
         }
 
         RelayKindTrojan -> {
@@ -198,6 +228,19 @@ internal fun RelayKindAdvancedFields(
 
         RelayKindHysteria2 -> {
             HysteriaAdvancedFields(draft = draft, actions = actions.hysteria)
+            HysteriaOptionFields(draft = draft, actions = actions.additional, errors = errors)
+        }
+
+        RelayKindAnyTls -> {
+            RelayPinField(
+                value = draft.relayAnyTlsPinSha256,
+                onValueChange = actions.additional.onAnyTlsPinChanged,
+                errorText = validationMessage(errors[ConnectionFieldRelayAnyTlsPin]),
+            )
+        }
+
+        RelayKindMasque -> {
+            MasqueTcpProtocolField(draft = draft, actions = actions.additional, errors = errors)
         }
 
         RelayKindTuicV5 -> {
@@ -241,7 +284,8 @@ private fun String.supportsStandardRelayEndpointFields(): Boolean =
         this == RelayKindHysteria2 ||
         this == RelayKindTuicV5 ||
         this == RelayKindNaiveProxy ||
-        this == RelayKindVless || this == RelayKindTrojan || this == RelayKindShadowsocks
+        this == RelayKindVless || this == RelayKindTrojan || this == RelayKindShadowsocks ||
+        this == RelayKindSnell
 
 @Composable
 internal fun RelayKindChip(

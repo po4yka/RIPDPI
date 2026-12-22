@@ -447,4 +447,14 @@
     <string name="warp_registration_failed">无法创建 WARP 配置。请检查连接后重试。</string>
     <string name="warp_import_failed">无法导入配置。请选择完整且有效的 Zero Trust 配置。</string>
     <string name="warp_profile_saved">配置已保存</string>
+    <string name="subscription_options_auto_update">自动更新</string>
+    <string name="subscription_options_update_interval">更新间隔（分钟）</string>
+    <string name="subscription_options_user_agent">User-Agent</string>
+    <string name="subscription_options_check_url">服务器检查 URL</string>
+    <string name="subscription_options_check_interval">检查间隔（秒）</string>
+    <string name="subscription_options_check_tolerance">切换容差（毫秒）</string>
+    <string name="subscription_options_use_declared_check">使用订阅提供的检查设置</string>
+    <string name="mieru_field_handshake">握手</string>
+    <string name="mieru_field_traffic_pattern">流量模式</string>
+    <string name="subscription_options_save_failed">无法保存，请重试。</string>
 </resources>
