@@ -124,26 +124,12 @@ internal fun RoutesScreen(
     }
 
     pendingDelete?.let { rule ->
-        RipDpiDialog(
-            onDismissRequest = { pendingDelete = null },
-            title = stringResource(R.string.routes_delete_confirm_title),
-            dismissAction =
-                RipDpiDialogAction(label = stringResource(android.R.string.cancel), onClick = { pendingDelete = null }),
-            confirmAction =
-                RipDpiDialogAction(
-                    label = stringResource(R.string.rule_editor_delete),
-                    testTag = RipDpiTestTags.RoutesDeleteConfirm,
-                    destructive = true,
-                    onClick = {
-                        pendingDelete = null
-                        onDelete(rule)
-                    },
-                ),
-            visuals =
-                RipDpiDialogVisuals(
-                    message = stringResource(R.string.routes_delete_confirm_body),
-                    tone = RipDpiDialogTone.Destructive,
-                ),
+        DeleteRuleDialog(
+            onDismiss = { pendingDelete = null },
+            onConfirm = {
+                pendingDelete = null
+                onDelete(rule)
+            },
         )
     }
 
@@ -197,6 +183,31 @@ internal fun RoutesScreen(
             }
         }
     }
+}
+
+@Composable
+private fun DeleteRuleDialog(
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    RipDpiDialog(
+        onDismissRequest = onDismiss,
+        title = stringResource(R.string.routes_delete_confirm_title),
+        dismissAction =
+            RipDpiDialogAction(label = stringResource(android.R.string.cancel), onClick = onDismiss),
+        confirmAction =
+            RipDpiDialogAction(
+                label = stringResource(R.string.rule_editor_delete),
+                testTag = RipDpiTestTags.RoutesDeleteConfirm,
+                destructive = true,
+                onClick = onConfirm,
+            ),
+        visuals =
+            RipDpiDialogVisuals(
+                message = stringResource(R.string.routes_delete_confirm_body),
+                tone = RipDpiDialogTone.Destructive,
+            ),
+    )
 }
 
 @Composable
