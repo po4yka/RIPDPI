@@ -255,7 +255,7 @@ class DiagnosticsQualityRegressionTest {
 
         capture("scan-progress-rtl-font2")
         assertReadable(text(R.string.diagnostics_probe_progress_title))
-        assertReadable("1h 00m", singleLine = true)
+        assertReadable("1 ч 0 мин", singleLine = true)
     }
 
     @Test

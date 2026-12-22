@@ -23,6 +23,8 @@ import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.subscription.ImportRejection
+import com.poyka.ripdpi.platform.locale.TimestampDate
+import com.poyka.ripdpi.platform.locale.localizedTimestamp
 import com.poyka.ripdpi.subscription.SubscriptionExpiryItemUiState
 import com.poyka.ripdpi.subscription.SubscriptionExpiryStatus
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
@@ -44,9 +46,6 @@ import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 @Composable
 fun SubscriptionStatusRoute(
@@ -183,21 +182,21 @@ private fun SubscriptionStatusCard(
         Text(
             stringResource(
                 R.string.subscription_status_last_refresh_format,
-                formatInstant(item.details.lastUpdatedMillis),
+                formatDate(item.details.lastUpdatedMillis),
             ),
             style = RipDpiThemeTokens.type.caption,
         )
         Text(
             stringResource(
                 R.string.subscription_status_token_expiry_format,
-                formatInstant(item.details.tokenExpiryMillis),
+                formatDate(item.details.tokenExpiryMillis),
             ),
             style = RipDpiThemeTokens.type.caption,
         )
         Text(
             stringResource(
                 R.string.subscription_status_credential_expiry_format,
-                formatInstant(item.details.credentialExpiryMillis),
+                formatDate(item.details.credentialExpiryMillis),
             ),
             style = RipDpiThemeTokens.type.caption,
         )
@@ -350,12 +349,6 @@ private fun statusText(item: SubscriptionExpiryItemUiState): String =
         }
     }
 
-private fun formatInstant(epochMillis: Long?): String =
-    epochMillis
-        ?.takeIf { it > 0L }
-        ?.let { value ->
-            DateTimeFormatter.ISO_LOCAL_DATE.format(
-                Instant.ofEpochMilli(value).atZone(ZoneId.systemDefault()),
-            )
-        }
-        ?: "—"
+@Composable
+private fun formatDate(epochMillis: Long?): String =
+    epochMillis?.takeIf { it > 0L }?.let { localizedTimestamp(it, TimestampDate) } ?: "—"

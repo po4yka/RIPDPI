@@ -1,9 +1,12 @@
 package com.poyka.ripdpi.ui.screens.diagnostics.state.session
 
+import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.evidence.DiagnosticsOutcomeTaxonomy
 import com.poyka.ripdpi.diagnostics.model.ProbeResult
 import com.poyka.ripdpi.diagnostics.model.ScanPathMode
 import com.poyka.ripdpi.diagnostics.queries.DiagnosticSessionDetail
+import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.locale.millisecondsLabel
 
 private const val MinPercentileSamples = 20
 
@@ -15,7 +18,7 @@ internal fun DiagnosticSessionDetail.checkScore(): String? {
     return "$healthy / ${results.size}"
 }
 
-internal fun List<ProbeResult>.latencyDistribution(): String? {
+internal fun List<ProbeResult>.latencyDistribution(strings: StringResolver): String? {
     val samples =
         mapNotNull { result ->
             result.details
@@ -32,11 +35,12 @@ internal fun List<ProbeResult>.latencyDistribution(): String? {
         } else {
             samples[middle].toDouble()
         }
-    return buildString {
-        append("p50 $median ms")
+    return buildList {
+        add(strings.getString(R.string.diagnostics_latency_median, strings.millisecondsLabel(median)))
         if (samples.size >= MinPercentileSamples) {
-            append(" · p95 ${samples[samples.lastIndex - samples.size / MinPercentileSamples]} ms")
+            val p95 = samples[samples.lastIndex - samples.size / MinPercentileSamples]
+            add(strings.getString(R.string.diagnostics_latency_p95, strings.millisecondsLabel(p95)))
         }
-        append(" · ${samples.first()}–${samples.last()} ms")
-    }
+        add(strings.getString(R.string.diagnostics_rtt_band_range_format, samples.first(), samples.last()))
+    }.joinToString(" · ")
 }

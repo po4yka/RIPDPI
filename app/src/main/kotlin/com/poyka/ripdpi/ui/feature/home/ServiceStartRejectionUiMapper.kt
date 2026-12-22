@@ -4,7 +4,6 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
-import com.poyka.ripdpi.ui.feature.connection.runtime.message
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationRecoveryKind
 
 internal fun ServiceStartRejectionReason.validationRecoveryKind(): OnboardingValidationRecoveryKind =
@@ -55,7 +54,6 @@ internal fun ServiceStartRejectionReason.displayMessage(stringResolver: StringRe
         }
 
         is ServiceStartRejectionReason.ForegroundServiceBlocked -> {
-            message?.takeIf { it.isNotBlank() }
-                ?: stringResolver.getString(R.string.onboarding_validation_failed_generic)
+            stringResolver.getString(R.string.failure_start_blocked)
         }
     }

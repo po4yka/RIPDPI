@@ -21,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.platform.locale.bracketedHost
 import com.poyka.ripdpi.ui.components.cards.EndpointSettingsRow
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.cards.SettingsRow
@@ -124,7 +125,7 @@ private fun LocalBypassListenAddressRow(uiState: ConnectionUiState) {
         value =
             stringResource(
                 R.string.proxy_address,
-                uiState.draft.proxyIp,
+                bracketedHost(uiState.draft.proxyIp),
                 uiState.draft.proxyPort,
             ),
         monospaceValue = true,

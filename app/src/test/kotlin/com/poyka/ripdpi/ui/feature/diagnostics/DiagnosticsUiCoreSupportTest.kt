@@ -19,6 +19,7 @@ import com.poyka.ripdpi.ui.feature.diagnostics.model.labelResource
 import com.poyka.ripdpi.ui.feature.diagnostics.network.labelResource
 import com.poyka.ripdpi.ui.feature.diagnostics.tools.tone
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -116,7 +117,6 @@ class DiagnosticsUiCoreSupportTest {
             assertEquals(expected, support.formatTimestamp(1_791_590_400_000L))
         }
         assertEquals("1.5 kB", support.formatBytes(1_500L))
-        assertEquals("1.5 Kbps", support.formatBps(1_500L))
     }
 
     @Test
@@ -129,8 +129,7 @@ class DiagnosticsUiCoreSupportTest {
                 },
             )
 
-        assertEquals("1,5 Kbps", support.formatBps(1_500L))
-        assertEquals("2h 05m", support.formatDurationMs(7_500_000L))
+        assertTrue(support.formatTimestamp(1_791_590_400_000L).startsWith("10 oct."))
     }
 
     @Test

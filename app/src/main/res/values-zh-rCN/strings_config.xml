@@ -800,7 +800,6 @@ fakeddisorder endhost</string>
     <string name="config_chain_cli_override_note">CLI 设置优先于绕过策略</string>
     <string name="config_dns_disabled_helper">DNS 覆盖仅在本地 VPN 模式下应用。</string>
     <string name="config_chain_block_valid">链已通过策略注册模型校验。</string>
-    <string name="config_chain_block_invalid">链无效：%1$s</string>
     <string name="config_chain_block_invalid_body">打开原始 DSL 视图，修正语法或顺序后即可继续编辑块。</string>
     <string name="config_chain_raw_show">显示原始 DSL</string>
     <string name="config_chain_raw_hide">隐藏原始 DSL</string>
@@ -1267,11 +1266,11 @@ fakeddisorder endhost</string>
     <string name="config_vpn_add_subscription">订阅</string>
     <string name="config_vpn_import_awg_conf">从文件导入 WireGuard / AmneziaWG</string>
     <string name="profile_quality_title">传输质量</string>
-    <string name="profile_quality_goodput">已验证有效速率：%1$s KiB/s</string>
-    <string name="profile_quality_transfer">已验证正文：%1$s 字节，用时 %2$s 秒</string>
+    <string name="profile_quality_goodput">已验证有效速率：%1$s</string>
+    <string name="profile_quality_transfer">已验证正文：%1$s，用时 %2$s</string>
     <string name="profile_quality_baseline">基准请求：%1$d 毫秒</string>
     <string name="profile_quality_loaded">正文传输期间的请求：%1$d 毫秒</string>
-    <string name="profile_quality_budget">正文预算：本轮预留 %1$d 字节；窗口内 %2$d / %3$d 字节</string>
+    <string name="profile_quality_budget">正文预算：本轮预留 %1$s；窗口内 %2$s / %3$s</string>
     <string name="profile_quality_limits">请求延迟不是 RTT。正文预算不含协议开销。测量仅描述此路径和来源。</string>
     <string name="profile_quality_verified">测量完整</string>
     <string name="profile_quality_no_overlap">部分结果：负载请求未完全处于正文传输期间。</string>

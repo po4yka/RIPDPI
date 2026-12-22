@@ -26,6 +26,10 @@ internal class StatusActionableSummaryPresentation(
                 strings.getString(R.string.status_diagnostics_actionable_applied)
             }
 
+            outcome.actionableHeadline == "Analysis complete — no actionable bypass identified." -> {
+                strings.getString(R.string.status_diagnostics_actionable_none)
+            }
+
             else -> {
                 outcome.actionableHeadline
             }
@@ -113,6 +117,34 @@ internal class StatusActionableSummaryPresentation(
             }
         }
 
+    private fun dnsSteps(): List<Pair<String, String>> =
+        when (outcome.dnsCharacterization?.resolverClass) {
+            HomeDnsResolverClass.POSSIBLE_POISONING -> {
+                listOf(
+                    "DNS poisoning suspected — switch to encrypted DNS" to
+                        strings.getString(R.string.status_diagnostics_actionable_dns_poisoning),
+                )
+            }
+
+            HomeDnsResolverClass.POSSIBLE_TRANSPARENT_PROXY -> {
+                listOf(
+                    "Possible DNS proxy behavior — verify with additional controls" to
+                        strings.getString(R.string.status_diagnostics_actionable_dns_proxy),
+                )
+            }
+
+            HomeDnsResolverClass.DOH_UNREACHABLE -> {
+                listOf(
+                    "Encrypted DNS endpoint unreachable — check connectivity and retry" to
+                        strings.getString(R.string.status_diagnostics_actionable_dns_unreachable),
+                )
+            }
+
+            else -> {
+                emptyList()
+            }
+        }
+
     private fun outcomeSteps(): List<Pair<String, String>> =
         buildList {
             val stages =
@@ -135,12 +167,7 @@ internal class StatusActionableSummaryPresentation(
                         strings.getString(R.string.status_diagnostics_actionable_bufferbloat),
                 )
             }
-            if (outcome.dnsCharacterization?.resolverClass == HomeDnsResolverClass.DOH_UNREACHABLE) {
-                add(
-                    "Encrypted DNS endpoint unreachable — check connectivity and retry" to
-                        strings.getString(R.string.status_diagnostics_actionable_dns_unreachable),
-                )
-            }
+            addAll(dnsSteps())
             outcome.regressionDelta?.newlyFailedStageKeys?.takeIf { it.isNotEmpty() }?.let { keys ->
                 val labels = keys.joinToString(", ")
                 add(

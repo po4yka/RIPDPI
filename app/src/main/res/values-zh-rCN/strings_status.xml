@@ -645,4 +645,7 @@
     <string name="status_path_resolver_interference">可能存在 DNS 干扰</string>
     <string name="status_path_service_failure">连接服务故障</string>
     <string name="status_path_inconclusive">结果不确定</string>
+    <string name="status_diagnostics_actionable_none">分析已完成 — 未找到可用的绕过方法。</string>
+    <string name="status_diagnostics_actionable_dns_poisoning">疑似 DNS 污染 — 请切换到加密 DNS</string>
+    <string name="status_diagnostics_actionable_dns_proxy">可能存在 DNS 代理 — 请用其他对照测试验证</string>
 </resources>

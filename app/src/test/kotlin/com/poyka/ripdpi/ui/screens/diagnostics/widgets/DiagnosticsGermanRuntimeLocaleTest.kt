@@ -37,7 +37,7 @@ class DiagnosticsGermanRuntimeLocaleTest {
     @get:Rule val composeRule = createComposeRule()
 
     @Test
-    fun `retained Telegram card follows app locale and preserves custom errors`() {
+    fun `retained Telegram card follows app locale and hides unknown error codes`() {
         val context = mutableStateOf(languageContext("en"))
         val probe = probe("slow")
         composeRule.setContent {
@@ -54,7 +54,8 @@ class DiagnosticsGermanRuntimeLocaleTest {
         composeRule.runOnIdle { context.value = languageContext("de") }
         composeRule.onNodeWithText("Langsam").assertExists()
         composeRule.onAllNodesWithText("1,5 Mbps")[0].assertExists()
-        composeRule.onNodeWithText("Raw_ERROR: Host.test").assertExists()
+        composeRule.onNodeWithText("Raw_ERROR", substring = true).assertDoesNotExist()
+        assertEquals("Raw_ERROR: Host.test", probe.details.first { it.value.startsWith("Raw_ERROR") }.value)
         composeRule.runOnIdle { context.value = languageContext("en") }
         composeRule.onNodeWithText("Slow").assertExists()
         composeRule.onAllNodesWithText("1.5 Mbps")[0].assertExists()

@@ -1,8 +1,8 @@
 package com.poyka.ripdpi.ui.screens.settings.advanced.routing
 
 import com.poyka.ripdpi.R
-import com.poyka.ripdpi.data.status.FailureClass
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.ui.feature.home.failureClassLabelRes
 import com.poyka.ripdpi.ui.feature.settings.RoutingProtectionPresetUiState
 import com.poyka.ripdpi.ui.feature.settings.RoutingProtectionSuggestionUiState
 
@@ -91,16 +91,7 @@ internal class RoutingProtectionPresenter(
     private fun correlationDetail(suggestion: RoutingProtectionSuggestionUiState): String? {
         val failureClass =
             suggestion.correlationFailureClass ?: return suggestion.evidenceDetail?.takeIf(String::isNotBlank)
-        val failureResource =
-            when (failureClass) {
-                FailureClass.TlsInterference -> R.string.routing_protection_failure_tls
-                FailureClass.Timeout -> R.string.diagnostics_value_timeout
-                FailureClass.ResetAbort -> R.string.routing_protection_failure_reset
-                FailureClass.WarpEndpoint -> R.string.routing_protection_failure_warp
-                FailureClass.FingerprintPolicy -> R.string.routing_protection_failure_fingerprint
-                else -> null
-            }
-        val failure = failureResource?.let(stringResolver::getString) ?: failureClass.wireValue
+        val failure = stringResolver.getString(failureClassLabelRes(failureClass.wireValue))
         val destination =
             suggestion.correlationDestination
                 ?: stringResolver.getString(R.string.routing_protection_known_trigger_cidr)

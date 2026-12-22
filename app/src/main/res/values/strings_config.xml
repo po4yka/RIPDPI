@@ -599,7 +599,6 @@
     <string name="config_error_invalid_marker">Enter a valid marker expression.</string>
     <string name="config_error_required">This field is required.</string>
     <string name="config_chain_block_valid">Chain validates against the strategy registry model.</string>
-    <string name="config_chain_block_invalid">Invalid chain: %1$s</string>
     <string name="config_chain_block_invalid_body">Open the raw DSL view to repair syntax or ordering before block editing resumes.</string>
     <string name="config_chain_raw_show">Show raw DSL</string>
     <string name="config_chain_raw_hide">Hide raw DSL</string>
@@ -1306,11 +1305,11 @@ Source: %2$s</string>
     <string name="config_vpn_add_subscription">Subscription</string>
     <string name="config_vpn_import_awg_conf">WireGuard / AmneziaWG from file</string>
     <string name="profile_quality_title">Transfer quality</string>
-    <string name="profile_quality_goodput">Verified goodput: %1$s KiB/s</string>
-    <string name="profile_quality_transfer">Verified body: %1$s bytes in %2$s s</string>
+    <string name="profile_quality_goodput">Verified goodput: %1$s</string>
+    <string name="profile_quality_transfer">Verified body: %1$s in %2$s</string>
     <string name="profile_quality_baseline">Baseline request: %1$d ms</string>
     <string name="profile_quality_loaded">Request during body transfer: %1$d ms</string>
-    <string name="profile_quality_budget">Body allowance: %1$d bytes reserved this pass; %2$d / %3$d bytes in the window</string>
+    <string name="profile_quality_budget">Body allowance: %1$s reserved this pass; %2$s / %3$s in the window</string>
     <string name="profile_quality_limits">Request latency is not RTT. Body allowance excludes protocol overhead. Measurements describe this path and origin.</string>
     <string name="profile_quality_verified">Complete measurement</string>
     <string name="profile_quality_no_overlap">Partial: the loaded request did not fit inside the body transfer.</string>

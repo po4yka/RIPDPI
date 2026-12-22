@@ -625,7 +625,6 @@ Origen: %2$s</string>
     <string name="config_reconnect_in_progress">Reconexión en curso. Inténtalo de nuevo cuando termine.</string>
     <string name="config_default_ttl_summary">Anulación del tiempo de vida para los paquetes salientes</string>
     <string name="config_chain_block_valid">La cadena es válida según el modelo del registro de estrategias.</string>
-    <string name="config_chain_block_invalid">Cadena no válida: %1$s</string>
     <string name="config_chain_block_invalid_body">Abre la vista de DSL sin procesar para corregir la sintaxis o el orden antes de continuar con la edición de bloques.</string>
     <string name="config_chain_raw_show">Mostrar DSL sin procesar</string>
     <string name="config_chain_raw_hide">Ocultar DSL sin procesar</string>
@@ -1281,11 +1280,11 @@ Origen: %2$s</string>
     <string name="config_vpn_add_subscription">Suscripción</string>
     <string name="config_vpn_import_awg_conf">WireGuard / AmneziaWG desde archivo</string>
     <string name="profile_quality_title">Calidad de transferencia</string>
-    <string name="profile_quality_goodput">Velocidad verificada: %1$s KiB/s</string>
-    <string name="profile_quality_transfer">Cuerpo verificado: %1$s bytes en %2$s s</string>
+    <string name="profile_quality_goodput">Velocidad verificada: %1$s</string>
+    <string name="profile_quality_transfer">Cuerpo verificado: %1$s en %2$s</string>
     <string name="profile_quality_baseline">Solicitud base: %1$d ms</string>
     <string name="profile_quality_loaded">Solicitud durante la transferencia: %1$d ms</string>
-    <string name="profile_quality_budget">Presupuesto del cuerpo: %1$d bytes reservados por pasada; %2$d / %3$d bytes en el período</string>
+    <string name="profile_quality_budget">Presupuesto del cuerpo: %1$s reservados por pasada; %2$s / %3$s en el período</string>
     <string name="profile_quality_limits">La latencia de solicitud no es RTT. El presupuesto excluye la sobrecarga del protocolo. Las medidas describen esta ruta y origen.</string>
     <string name="profile_quality_verified">Medición completa</string>
     <string name="profile_quality_no_overlap">Parcial: la solicitud con carga no quedó dentro de la transferencia.</string>

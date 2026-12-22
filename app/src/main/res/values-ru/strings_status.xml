@@ -683,4 +683,7 @@
     <string name="status_path_resolver_interference">Возможные помехи DNS</string>
     <string name="status_path_service_failure">Сбой службы подключения</string>
     <string name="status_path_inconclusive">Недостаточно данных</string>
+    <string name="status_diagnostics_actionable_none">Анализ завершён — подходящий обход не найден.</string>
+    <string name="status_diagnostics_actionable_dns_poisoning">Возможна подмена DNS — перейдите на зашифрованный DNS</string>
+    <string name="status_diagnostics_actionable_dns_proxy">Возможен DNS-прокси — проверьте дополнительными контролями</string>
 </resources>

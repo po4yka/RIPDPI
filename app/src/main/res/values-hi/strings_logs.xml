@@ -47,4 +47,7 @@
         <item quantity="other">%1$d / %2$d प्रविष्टियाँ</item>
     </plurals>
     <string name="logs_actions_title">लॉग की कार्रवाइयाँ</string>
+    <string name="logs_chip_runtime">रनटाइम %1$s</string>
+    <string name="logs_chip_scan">स्कैन %1$s</string>
+    <string name="logs_chip_active">सक्रिय</string>
 </resources>

@@ -46,4 +46,7 @@
         <item quantity="other">%1$d / %2$d entrées</item>
     </plurals>
     <string name="logs_actions_title">Actions du journal</string>
+    <string name="logs_chip_runtime">Exécution %1$s</string>
+    <string name="logs_chip_scan">Analyse %1$s</string>
+    <string name="logs_chip_active">Active</string>
 </resources>

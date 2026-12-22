@@ -139,6 +139,14 @@
     <string name="routing_protection_failure_tls">interferência TLS</string>
     <string name="routing_protection_failure_reset">conexão redefinida ou interrompida</string>
     <string name="routing_protection_failure_warp">falha do destino WARP</string>
+    <string name="routing_protection_failure_dns">interferência de DNS</string>
+    <string name="routing_protection_failure_network_change">mudança de rede</string>
+    <string name="routing_protection_failure_compatibility">servidor incompatível</string>
+    <string name="routing_protection_failure_tunnel">falha da interface VPN</string>
+    <string name="routing_protection_failure_warp_setup">falha no registro do WARP</string>
+    <string name="routing_protection_failure_io">erro de leitura ou gravação de rede</string>
+    <string name="routing_protection_failure_helper">processo auxiliar interrompido</string>
+    <string name="routing_protection_failure_unexpected">erro inesperado</string>
     <string name="routing_protection_failure_fingerprint">falha da política de impressões</string>
     <string name="routing_protection_known_trigger_cidr">CIDR de gatilho conhecido</string>
     <string name="routing_protection_correlation_format">Após tráfego UDP recente para %1$s, observou-se: %2$s em caminhos de relay, WARP ou controle TLS.</string>

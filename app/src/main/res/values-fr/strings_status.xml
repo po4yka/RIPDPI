@@ -667,4 +667,7 @@
     <string name="status_path_resolver_interference">Interférence DNS possible</string>
     <string name="status_path_service_failure">Défaillance du service de connexion</string>
     <string name="status_path_inconclusive">Résultat non concluant</string>
+    <string name="status_diagnostics_actionable_none">Analyse terminée — aucun contournement applicable trouvé.</string>
+    <string name="status_diagnostics_actionable_dns_poisoning">Empoisonnement DNS suspecté — passez au DNS chiffré</string>
+    <string name="status_diagnostics_actionable_dns_proxy">Proxy DNS possible — vérifiez avec des contrôles supplémentaires</string>
 </resources>

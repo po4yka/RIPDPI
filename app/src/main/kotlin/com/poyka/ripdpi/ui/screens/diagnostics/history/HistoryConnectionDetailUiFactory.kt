@@ -13,11 +13,11 @@ import com.poyka.ripdpi.diagnostics.model.DiagnosticContextModel
 import com.poyka.ripdpi.diagnostics.model.hasObservedNetworkCapabilities
 import com.poyka.ripdpi.diagnostics.model.observedPrivateDnsMode
 import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.locale.durationLabel
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiCoreSupport
 import com.poyka.ripdpi.ui.feature.diagnostics.DiagnosticsUiFactorySupport
 import com.poyka.ripdpi.ui.feature.diagnostics.displaySourceLabel
 import com.poyka.ripdpi.ui.feature.diagnostics.formatBytes
-import com.poyka.ripdpi.ui.feature.diagnostics.formatDurationMs
 import com.poyka.ripdpi.ui.feature.diagnostics.formatTimestamp
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsContextGroupUiModel
 import com.poyka.ripdpi.ui.feature.diagnostics.model.DiagnosticsFieldGroupUiModel
@@ -59,7 +59,7 @@ internal class HistoryConnectionDetailUiFactory
             // duration from it reads as a finished "0s".
             val duration =
                 session.finishedAt?.let { finishedAt ->
-                    formatDurationMs(finishedAt.coerceAtLeast(session.startedAt) - session.startedAt)
+                    stringResolver.durationLabel(finishedAt.coerceAtLeast(session.startedAt) - session.startedAt)
                 } ?: stringResolver.getString(R.string.history_connection_duration_running)
             return HistoryConnectionRowUiModel(
                 id = session.id,
@@ -480,23 +480,8 @@ internal class HistoryConnectionDetailUiFactory
                 session.finishedAt == null -> DiagnosticsTone.Positive
                 else -> DiagnosticsTone.Neutral
             }
-
-        private fun formatDurationMs(durationMs: Long): String {
-            val totalSeconds = (durationMs / MillisecondsPerSecond).coerceAtLeast(0L)
-            val hours = totalSeconds / SecondsPerHour
-            val minutes = (totalSeconds % SecondsPerHour) / SecondsPerMinute
-            val seconds = totalSeconds % SecondsPerMinute
-            return when {
-                hours > 0L -> stringResolver.getString(R.string.diagnostics_duration_hours_format, hours, minutes)
-                minutes > 0L -> stringResolver.getString(R.string.diagnostics_duration_minutes_format, minutes, seconds)
-                else -> stringResolver.getString(R.string.diagnostics_duration_seconds_format, seconds)
-            }
-        }
     }
 
-private const val MillisecondsPerSecond = 1_000L
-private const val SecondsPerMinute = 60L
-private const val SecondsPerHour = 3_600L
 private const val MaxTelemetryHashLength = 24
 private const val TelemetryHashPrefixLength = 12
 private const val TelemetryHashSuffixLength = 8

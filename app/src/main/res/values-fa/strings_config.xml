@@ -584,7 +584,6 @@
     <string name="config_error_invalid_marker">یک عبارت نشانگر معتبر وارد کنید.</string>
     <string name="config_error_required">این فیلد الزامی است.</string>
     <string name="config_chain_block_valid">زنجیره با مدل فهرست راهبردها مطابقت دارد.</string>
-    <string name="config_chain_block_invalid">زنجیره نامعتبر است: %1$s</string>
     <string name="config_chain_block_invalid_body">نمای DSL خام را باز کنید و نحو یا ترتیب را اصلاح کنید تا ویرایش بلوکی دوباره فعال شود.</string>
     <string name="config_chain_raw_show">نمایش DSL خام</string>
     <string name="config_chain_raw_hide">پنهان کردن DSL خام</string>
@@ -1281,11 +1280,11 @@ fakeddisorder endhost</string>
     <string name="config_vpn_add_subscription">اشتراک</string>
     <string name="config_vpn_import_awg_conf">WireGuard / AmneziaWG از فایل</string>
     <string name="profile_quality_title">کیفیت انتقال</string>
-    <string name="profile_quality_goodput">نرخ مفید تأییدشده: %1$s KiB/s</string>
-    <string name="profile_quality_transfer">بدنهٔ تأییدشده: %1$s بایت در %2$s ثانیه</string>
+    <string name="profile_quality_goodput">نرخ مفید تأییدشده: %1$s</string>
+    <string name="profile_quality_transfer">بدنهٔ تأییدشده: %1$s در %2$s</string>
     <string name="profile_quality_baseline">درخواست پایه: %1$d میلی‌ثانیه</string>
     <string name="profile_quality_loaded">درخواست هنگام انتقال بدنه: %1$d میلی‌ثانیه</string>
-    <string name="profile_quality_budget">بودجهٔ بدنه: %1$d بایت رزرو در این دور؛ %2$d / %3$d بایت در بازه</string>
+    <string name="profile_quality_budget">بودجهٔ بدنه: %1$s رزرو در این دور؛ %2$s / %3$s در بازه</string>
     <string name="profile_quality_limits">تأخیر درخواست RTT نیست. بودجه شامل سربار پروتکل نمی‌شود. اندازه‌گیری‌ها مربوط به این مسیر و مبدأ هستند.</string>
     <string name="profile_quality_verified">اندازه‌گیری کامل</string>
     <string name="profile_quality_no_overlap">ناقص: درخواست زیر بار در بازهٔ انتقال بدنه جای نگرفت.</string>

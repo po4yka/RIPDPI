@@ -317,4 +317,18 @@
     <string name="ui_app_picker_clear_search">खोज साफ़ करें</string>
     <string name="ui_profile_catalog_retry">सर्वर फिर लोड करें</string>
     <string name="scanner_camera_unavailable">कैमरा उपलब्ध नहीं है। आप अब भी QR कोड की तस्वीर इंपोर्ट कर सकते हैं।</string>
+    <string name="unit_bits_per_second_format">%1$d bps</string>
+    <string name="unit_kilobits_per_second_format">%1$.1f Kbps</string>
+    <string name="unit_megabits_per_second_format">%1$.1f Mbps</string>
+    <string name="unit_milliseconds_decimal_format">%1$.1f ms</string>
+    <string name="failure_unexpected">अप्रत्याशित त्रुटि के कारण कनेक्शन रुक गया। विवरण के लिए लॉग खोलें।</string>
+    <string name="failure_tunnel_not_established">Android ने VPN टनल नहीं खोली। दूसरे VPN ऐप बंद करें, फिर दोबारा कनेक्ट करें।</string>
+    <string name="failure_warp_provisioning">WARP पंजीकरण पूरा नहीं हुआ। इंटरनेट कनेक्शन जाँचें, फिर दोबारा कनेक्ट करें।</string>
+    <string name="failure_warp_endpoint">कोई WARP सर्वर उपलब्ध नहीं है। बाद में फिर कोशिश करें।</string>
+    <string name="failure_warp_stopped">WARP रुक गया। दोबारा कनेक्ट करें।</string>
+    <string name="failure_fingerprint_rejected">यह सर्वर चुने गए TLS फ़िंगरप्रिंट के साथ काम नहीं करता। दूसरा फ़िंगरप्रिंट चुनें, फिर दोबारा कनेक्ट करें।</string>
+    <string name="failure_server_settings_rejected">इस सर्वर की सेटिंग इस्तेमाल नहीं की जा सकतीं। सर्वर जाँचें या विवरण के लिए लॉग खोलें।</string>
+    <string name="failure_no_working_server">सर्वर तक पहुँचा नहीं जा सका। सर्वर और नेटवर्क जाँचें, फिर दोबारा कनेक्ट करें।</string>
+    <string name="failure_vpn_permission_lost">Android ने VPN अनुमति वापस ले ली। हो सकता है कि कोई दूसरा VPN ऐप चालू हो। इसे वापस पाने के लिए दोबारा कनेक्ट करें।</string>
+    <string name="failure_start_blocked">Android ने शुरू होने से रोक दिया। RIPDPI खोलें और दोबारा कनेक्ट करें।</string>
 </resources>

@@ -352,4 +352,18 @@
     <string name="ui_app_picker_clear_search">مسح البحث</string>
     <string name="ui_profile_catalog_retry">إعادة تحميل الخوادم</string>
     <string name="scanner_camera_unavailable">الكاميرا غير متاحة. لا يزال بإمكانك استيراد صورة رمز QR.</string>
+    <string name="unit_bits_per_second_format">%1$d bps</string>
+    <string name="unit_kilobits_per_second_format">%1$.1f Kbps</string>
+    <string name="unit_megabits_per_second_format">%1$.1f Mbps</string>
+    <string name="unit_milliseconds_decimal_format">%1$.1f ms</string>
+    <string name="failure_unexpected">توقف الاتصال بسبب خطأ غير متوقع. افتح السجلات لعرض التفاصيل.</string>
+    <string name="failure_tunnel_not_established">لم يفتح Android نفق VPN. أوقف تطبيقات VPN الأخرى، ثم أعد الاتصال.</string>
+    <string name="failure_warp_provisioning">لم يكتمل التسجيل في WARP. تحقّق من اتصال الإنترنت، ثم أعد الاتصال.</string>
+    <string name="failure_warp_endpoint">لا يتوفر أي خادم WARP. حاول مرة أخرى لاحقًا.</string>
+    <string name="failure_warp_stopped">توقف WARP. أعد الاتصال.</string>
+    <string name="failure_fingerprint_rejected">لا يعمل هذا الخادم مع بصمة TLS المحددة. اختر بصمة أخرى، ثم أعد الاتصال.</string>
+    <string name="failure_server_settings_rejected">لا يمكن استخدام إعدادات هذا الخادم. تحقّق من الخادم، أو افتح السجلات لعرض التفاصيل.</string>
+    <string name="failure_no_working_server">تعذّر الوصول إلى الخادم. تحقّق من الخادم والشبكة، ثم أعد الاتصال.</string>
+    <string name="failure_vpn_permission_lost">سحب Android إذن VPN. قد يكون تطبيق VPN آخر نشطًا. أعد الاتصال لاستعادته.</string>
+    <string name="failure_start_blocked">منع Android بدء التشغيل. افتح RIPDPI وأعد الاتصال.</string>
 </resources>

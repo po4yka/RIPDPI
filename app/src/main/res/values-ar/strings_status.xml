@@ -709,4 +709,7 @@
     <string name="status_path_resolver_interference">احتمال تداخل DNS</string>
     <string name="status_path_service_failure">إخفاق خدمة الاتصال</string>
     <string name="status_path_inconclusive">النتيجة غير حاسمة</string>
+    <string name="status_diagnostics_actionable_none">اكتمل التحليل — لم يُعثر على تجاوز قابل للتطبيق.</string>
+    <string name="status_diagnostics_actionable_dns_poisoning">يُشتبه في تسميم DNS — انتقل إلى DNS المشفّر</string>
+    <string name="status_diagnostics_actionable_dns_proxy">سلوك محتمل لوكيل DNS — تحقّق باختبارات إضافية</string>
 </resources>

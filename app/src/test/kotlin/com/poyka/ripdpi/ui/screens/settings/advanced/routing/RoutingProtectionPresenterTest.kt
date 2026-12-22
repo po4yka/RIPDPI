@@ -1,11 +1,13 @@
 package com.poyka.ripdpi.ui.screens.settings.advanced.routing
 
+import com.poyka.ripdpi.R
 import com.poyka.ripdpi.activities.ResourceStringResolver
 import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.NativeRuntimeSnapshot
 import com.poyka.ripdpi.data.ServiceTelemetrySnapshot
 import com.poyka.ripdpi.data.status.FailureClass
 import com.poyka.ripdpi.data.status.RuntimeFieldTelemetry
+import com.poyka.ripdpi.ui.feature.home.failureClassLabelRes
 import com.poyka.ripdpi.ui.feature.settings.RoutingProtectionPresetUiState
 import com.poyka.ripdpi.ui.feature.settings.RoutingProtectionSuggestionUiState
 import com.poyka.ripdpi.ui.feature.settings.SettingsRuntimeInputs
@@ -71,6 +73,18 @@ class RoutingProtectionPresenterTest {
         assertEquals(
             "Исключение приложения не скрывает проверки TRANSPORT_VPN, которые выполняет само приложение.",
             presenter.disclosure(),
+        )
+    }
+
+    @Test
+    fun `every service failure class has its own label`() {
+        assertEquals(
+            FailureClass.entries.size,
+            FailureClass.entries
+                .map { failureClassLabelRes(it.wireValue) }
+                .filter { it != R.string.diagnostics_field_unknown }
+                .distinct()
+                .size,
         )
     }
 

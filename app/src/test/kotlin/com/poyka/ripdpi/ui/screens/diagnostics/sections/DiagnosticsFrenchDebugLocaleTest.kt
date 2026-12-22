@@ -58,25 +58,25 @@ class DiagnosticsFrenchDebugLocaleTest {
                 RipDpiTheme { DiagnosticsPerformanceCard(performance, DiagnosticsSection.Tools) }
             }
         }
-        composeRule.onNodeWithText("Debug #7 · tools · 12.5 ms").assertIsDisplayed().performClick()
+        composeRule.onNodeWithText("Debug #7 · Tools · 12.5 ms").assertIsDisplayed().performClick()
         composeRule.onNodeWithText("Slowest stage: resolve 8.5 ms", useUnmergedTree = true).assertIsDisplayed()
         composeRule.runOnIdle { context.value = languageContext("fr") }
-        composeRule.onNodeWithText("Débogage #7 · tools · 12,5 ms", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Débogage #7 · Outils · 12,5 ms", useUnmergedTree = true).assertIsDisplayed()
         composeRule.onNodeWithText("Étape la plus lente : resolve 8,5 ms", useUnmergedTree = true).assertIsDisplayed()
         composeRule
             .onNodeWithText("Entrée : télémétrie 2 · événements 3 · sessions 4", useUnmergedTree = true)
             .assertIsDisplayed()
         composeRule
             .onNodeWithText(
-                "resolve 8,5 ms  overview 1,5 ms  scan 1,0 ms  live 0,5 ms",
+                "resolve 8,5 ms  overview 1,5 ms  scan 1 ms  live 0,5 ms",
                 useUnmergedTree = true,
             ).assertIsDisplayed()
         composeRule.runOnIdle { context.value = languageContext("en") }
-        composeRule.onNodeWithText("Debug #7 · tools · 12.5 ms", useUnmergedTree = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Debug #7 · Tools · 12.5 ms", useUnmergedTree = true).assertIsDisplayed()
         composeRule.onNodeWithText("Slowest stage: resolve 8.5 ms", useUnmergedTree = true).assertIsDisplayed()
         composeRule
             .onNodeWithText(
-                "resolve 8.5 ms  overview 1.5 ms  scan 1.0 ms  live 0.5 ms",
+                "resolve 8.5 ms  overview 1.5 ms  scan 1 ms  live 0.5 ms",
                 useUnmergedTree = true,
             ).assertIsDisplayed()
     }

@@ -5,6 +5,7 @@ import com.poyka.ripdpi.diagnostics.model.home.DiagnosticsCapabilityEvidence
 import com.poyka.ripdpi.ui.feature.diagnostics.label
 import com.poyka.ripdpi.ui.feature.diagnostics.summary
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,7 +47,8 @@ class StatusCapabilityPresentationTest {
         assertArabic(arabic.fields[4].label)
         assertArabic(arabic.fields[4].value)
         assertArabic(arabic.fields[5].value)
-        assertEquals("Failure · raw token", arabic.fields[6].value)
+        assertArabic(arabic.fields[6].value)
+        assertFalse(arabic.fields[6].value.contains("raw token"))
         assertEquals("Custom caption", arabic.fields[7].label)
         assertEquals("Available", arabic.fields[7].value)
         assertEquals("custom · Source", arabic.fields.last().value)
@@ -150,7 +152,7 @@ class StatusCapabilityPresentationTest {
                     .single()
                     .summary
             assertArabic(value)
-            if (summary.startsWith("Failure")) assertTrue(value.contains("custom · raw"))
+            assertFalse(value.contains("custom · raw"))
         }
     }
 }

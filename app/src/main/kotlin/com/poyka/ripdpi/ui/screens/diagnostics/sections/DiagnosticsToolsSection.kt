@@ -17,10 +17,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.dpi.suite.DpiProbeKind
+import com.poyka.ripdpi.platform.AndroidStringResolver
+import com.poyka.ripdpi.platform.StringResolver
+import com.poyka.ripdpi.platform.locale.millisecondsLabel
 import com.poyka.ripdpi.service.check.acceptance.RemoteDeviceAcceptanceReport
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
@@ -74,7 +77,6 @@ import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
-import java.util.Locale
 
 private const val timingBreakdownDisplayCount = 4
 
@@ -718,16 +720,15 @@ internal fun DiagnosticsPerformanceCard(
     TrackRecomposition("DiagnosticsPerformanceCard")
     val colors = RipDpiThemeTokens.colors
     val motion = RipDpiThemeTokens.motion
-    val locale = LocalConfiguration.current.locales[0]
+    val context = LocalContext.current
+    val strings = remember(context) { AndroidStringResolver(context) }
     var expanded by remember { mutableStateOf(false) }
     val timingBreakdown =
         remember(performance) { performanceTimings(performance) }
     val slowestStage = timingBreakdown.firstOrNull()
     val timingSummary =
-        remember(timingBreakdown, locale) {
-            timingBreakdown.take(timingBreakdownDisplayCount).joinToString("  ") { (label, duration) ->
-                "$label ${formatDuration(duration, locale)}"
-            }
+        timingBreakdown.take(timingBreakdownDisplayCount).joinToString("  ") { (label, duration) ->
+            "$label ${strings.millisecondsLabel(duration)}"
         }
 
     RipDpiCard(
@@ -740,8 +741,8 @@ internal fun DiagnosticsPerformanceCard(
                 stringResource(
                     R.string.diagnostics_performance_header_format,
                     performance.buildSequence,
-                    selectedSection.name.lowercase(Locale.US),
-                    formatDuration(performance.totalDurationMillis, locale),
+                    selectedSection.label(),
+                    strings.millisecondsLabel(performance.totalDurationMillis),
                 ),
             style = RipDpiThemeTokens.type.monoSmall,
             color = colors.mutedForeground,
@@ -751,7 +752,7 @@ internal fun DiagnosticsPerformanceCard(
             enter = motion.sectionEnterTransition(),
             exit = motion.sectionExitTransition(),
         ) {
-            DiagnosticsPerformanceDetails(performance, slowestStage, timingSummary, locale)
+            DiagnosticsPerformanceDetails(performance, slowestStage, timingSummary, strings)
         }
     }
 }
@@ -774,7 +775,7 @@ private fun DiagnosticsPerformanceDetails(
     performance: DiagnosticsPerformanceUiModel,
     slowestStage: Pair<String, Double>?,
     timingSummary: String,
-    locale: Locale,
+    strings: StringResolver,
 ) {
     val colors = RipDpiThemeTokens.colors
     Column(verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.xs)) {
@@ -785,7 +786,7 @@ private fun DiagnosticsPerformanceDetails(
                     stringResource(
                         R.string.diagnostics_performance_slowest_format,
                         label,
-                        formatDuration(duration, locale),
+                        strings.millisecondsLabel(duration),
                     ),
                 style = RipDpiThemeTokens.type.secondaryBody,
                 color = colors.mutedForeground,
@@ -809,8 +810,3 @@ private fun DiagnosticsPerformanceDetails(
         )
     }
 }
-
-private fun formatDuration(
-    durationMillis: Double,
-    locale: Locale,
-): String = String.format(locale, "%.1f ms", durationMillis)

@@ -237,7 +237,7 @@ internal class DiagnosticsSessionDetailUiFactory
                 )
             }
             finalizedResults.groupBy { it.probeType to it.target }.forEach { (key, attempts) ->
-                attempts.latencyDistribution()?.let { distribution ->
+                attempts.latencyDistribution(support.context)?.let { distribution ->
                     val label = if (showSensitiveDetails) "${key.first} · ${key.second}" else key.first
                     add(DiagnosticsFieldUiModel(label, distribution))
                 }

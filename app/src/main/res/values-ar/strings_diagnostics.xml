@@ -1700,8 +1700,8 @@
     <string name="diagnostics_transfer_bytes_known">تم استلام %1$d من %2$d بايت</string>
     <string name="diagnostics_transfer_bytes_unknown">تم استلام %1$d بايت · الحجم المتوقع غير معروف</string>
     <string name="diagnostics_transfer_window_coverage">نوافذ القياس المكتملة: %1$d من %2$d. المحاولات: %3$d.</string>
-    <string name="diagnostics_transfer_request_rate">معدل الطلب الكامل: %1$d بت/ث</string>
-    <string name="diagnostics_transfer_body_rate">معدل نقل الجسم: %1$d بت/ث</string>
+    <string name="diagnostics_transfer_request_rate">معدل الطلب الكامل: %1$s</string>
+    <string name="diagnostics_transfer_body_rate">معدل نقل الجسم: %1$s</string>
     <string name="diagnostics_transfer_elapsed">الوقت المنقضي: %1$d مللي ثانية</string>
     <string name="diagnostics_transfer_first">أول بايت من المحتوى: %1$s</string>
     <string name="diagnostics_transfer_last">آخر تقدم في الاستلام: %1$s</string>
@@ -2358,4 +2358,10 @@
     <string name="blockcheck_restored">تمت استعادة الاستراتيجية السابقة</string>
     <string name="diagnostics_compare_unknown_versions">إصدارات الحزم غير معروفة. تظهر الأعداد المقاسة فقط.</string>
     <string name="node_check_export_sni">تصدير النتيجة الموقعة مع SNI</string>
+    <string name="diagnostics_latency_median">الوسيط %1$s</string>
+    <string name="diagnostics_latency_p95">المئين 95: %1$s</string>
+    <string name="vpn_pcap_viewer_note_split">الخطوة %1$d · نقطة التقسيم: %2$s</string>
+    <string name="vpn_pcap_viewer_note_fake">الخطوة %1$d · قيمة TTL للحزمة الوهمية: %2$s</string>
+    <string name="vpn_pcap_viewer_note_overlap">الخطوة %1$d · تداخل التسلسل: %2$s–%3$s</string>
+    <string name="vpn_pcap_viewer_note_disorder">الخطوة %1$d · مقطع أُعيد ترتيبه: %2$s–%3$s</string>
 </resources>

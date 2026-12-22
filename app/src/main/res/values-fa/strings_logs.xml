@@ -46,4 +46,7 @@
         <item quantity="other">%1$d / %2$d ورودی</item>
     </plurals>
     <string name="logs_actions_title">عملیات گزارش</string>
+    <string name="logs_chip_runtime">اجرا %1$s</string>
+    <string name="logs_chip_scan">اسکن %1$s</string>
+    <string name="logs_chip_active">فعال</string>
 </resources>
