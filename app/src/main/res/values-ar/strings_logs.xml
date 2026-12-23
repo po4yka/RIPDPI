@@ -7,8 +7,8 @@
     <string name="logs_status_live">مخزن مؤقت مباشر</string>
     <string name="logs_status_empty">في انتظار النشاط</string>
     <string name="logs_buffer_title">المخزن المؤقت</string>
-    <string name="logs_filters_section">المرشِّحات</string>
-    <string name="logs_filters_helper">صفِّح حسب النظام الفرعي أو مستوى الخطورة للتركيز على وقت التشغيل الذي تُشخِّصه.</string>
+    <string name="logs_filters_section">الفلاتر</string>
+    <string name="logs_filters_helper">صفِّ السجلات حسب النظام الفرعي أو مستوى الخطورة للتركيز على المكوّن الذي تشخّصه.</string>
     <string name="logs_filters_summary_compact">الأنظمة الفرعية: %1$d • مستويات الخطورة: %2$d</string>
     <string name="logs_subsystems_title">الأنظمة الفرعية</string>
     <string name="logs_subsystem_service">SERVICE</string>
@@ -29,8 +29,8 @@
     <string name="logs_copy_entry">نسخ سجل %1$s عند %2$s</string>
     <string name="logs_empty_title">لا توجد سجلات بعد</string>
     <string name="logs_empty_body">شغِّل RIPDPI أو أطلق حدثاً تشخيصياً لملء تدفق البيانات على الجهاز.</string>
-    <string name="logs_filtered_empty_title">لا توجد إدخالات تطابق المرشِّحات الحالية</string>
-    <string name="logs_filtered_empty_body">افتح عوامل التصفية لعرض أحداث أخرى في المخزن المؤقت المحلي.</string>
+    <string name="logs_filtered_empty_title">لا توجد إدخالات تطابق الفلاتر الحالية</string>
+    <string name="logs_filtered_empty_body">افتح «الفلاتر» لعرض أحداث أخرى في المخزن المؤقت المحلي.</string>
     <string name="logs_search_placeholder">ابحث في رسائل السجل</string>
     <string name="logs_search_clear">مسح البحث</string>
     <string name="logs_search_empty_title">لا توجد إدخالات تطابق البحث</string>
@@ -44,9 +44,9 @@
     <plurals name="logs_buffer_value">
         <item quantity="zero">%1$d / %2$d إدخال</item>
         <item quantity="one">%1$d / %2$d إدخال</item>
-        <item quantity="two">%1$d / %2$d إدخالين</item>
+        <item quantity="two">%1$d / %2$d إدخالان</item>
         <item quantity="few">%1$d / %2$d إدخالات</item>
-        <item quantity="many">%1$d / %2$d إدخال</item>
+        <item quantity="many">%1$d / %2$d إدخالًا</item>
         <item quantity="other">%1$d / %2$d إدخال</item>
     </plurals>
     <string name="logs_actions_title">إجراءات السجل</string>

@@ -5,10 +5,10 @@
     <string name="dns_mode_doh">DNS مشفّر</string>
     <string name="dns_mode_plain">DNS عادي</string>
     <string name="dns_mode_encrypted_body">اعتراض DNS داخل VPN وتحليله عبر البروتوكول المشفر المحدد.</string>
-    <string name="dns_mode_plain_body">إرسال DNS مباشرةً إلى IP المحلل دون اعتراض مشفّر أو إعداد bootstrap.</string>
+    <string name="dns_mode_plain_body">إرسال DNS مباشرةً إلى عنوان IP للمحلل دون اعتراض مشفّر أو إعداد تمهيدي.</string>
     <string name="dns_protocol_section">البروتوكول المشفّر</string>
     <string name="dns_protocol_dnscrypt">DNSCrypt</string>
-    <string name="dns_protocol_doh_body">أفضل سير عمل افتراضي. ملفات Cloudflare وGoogle وQuad9 وAdGuard المدمجة جاهزة للاستخدام.</string>
+    <string name="dns_protocol_doh_body">أفضل خيار افتراضي. ملفات تعريف Cloudflare وGoogle وQuad9 وAdGuard المدمجة جاهزة للاستخدام.</string>
     <string name="dns_protocol_dot_body">DNS-over-TLS على المنفذ 853. مناسب عندما تتحكم في اسم المضيف واسم خادم TLS.</string>
     <string name="dns_protocol_dnscrypt_body">DNSCrypt مع التحقق من اسم المزوّد والمفتاح العام. استخدمه للمحللات المخصصة فقط.</string>
     <string name="dns_protocol_builtin_and_custom">مدمج + مخصص</string>
@@ -17,7 +17,7 @@
     <string name="dns_custom_section">خادم مخصص</string>
     <string name="dns_custom_title">DNS مخصص</string>
     <string name="dns_custom_doh_title">DoH مخصص</string>
-    <string name="dns_custom_doh_body">استخدام نقطة نهاية DNS-over-HTTPS مخصصة مع IPs bootstrap صريحة حتى لا يعتمد تحليل النفق على DNS العادي.</string>
+    <string name="dns_custom_doh_body">استخدام نقطة نهاية DNS-over-HTTPS مخصصة مع عناوين IP تمهيدية محددة صراحةً حتى لا يعتمد تحليل النفق على DNS العادي.</string>
     <string name="dns_custom_doh_url_label">عنوان URL لـ DoH</string>
     <string name="dns_custom_doh_url_helper">استخدم نقطة نهاية HTTPS تقبل رسائل DNS وفق RFC 8484.</string>
     <string name="dns_custom_doh_url_error">أدخل نقطة نهاية DoH صالحة عبر HTTPS.</string>
@@ -36,7 +36,7 @@
     <string name="dns_custom_bootstrap_helper">أدخل عنوان IP واحداً أو أكثر للمحلِّل مفصولةً بفواصل أو مسافات.</string>
     <string name="dns_custom_bootstrap_error">أدخل عنوان IP واحدًا أو أكثر للتمهيد. لا تستخدم عنوان الاسترجاع أو العنوان غير المحدد.</string>
     <string name="dns_custom_save_requirements_hint">للحفظ، تحقق من: %1$s</string>
-    <string name="dns_custom_switch_hint">احفظ هذا النموذج لاستبدال الملف الشخصي المدمج الحالي بنقطة نهاية مخصَّصة.</string>
+    <string name="dns_custom_switch_hint">احفظ هذا النموذج لاستبدال ملف التعريف المدمج الحالي بنقطة نهاية مخصَّصة.</string>
     <string name="dns_active_detail_endpoint">نقطة النهاية</string>
     <string name="dns_active_detail_bootstrap">التمهيد</string>
     <string name="dns_active_detail_route">مسار النفق</string>
@@ -65,7 +65,7 @@
     <string name="dns_placeholder_public_key">0123abcd\u2026</string>
     <string name="dns_placeholder_bootstrap_ips">1.1.1.1, 1.0.0.1</string>
     <string name="dns_protocol_doq" translatable="false">DoQ</string>
-    <string name="dns_protocol_doq_body">DNS عبر QUIC. أدخل المضيف واسم TLS والمنفذ وعناوين IP للتهيئة.</string>
+    <string name="dns_protocol_doq_body">DNS عبر QUIC. أدخل المضيف واسم TLS والمنفذ وعناوين IP التمهيدية.</string>
     <string name="dns_protocol_odoh" translatable="false">ODoH</string>
     <string name="dns_protocol_odoh_body">DNS مخفي عبر HTTPS. اضبط الوكيل والهدف ومفتاح الهدف.</string>
     <string name="dns_custom_doq_title">DoQ مخصص</string>
@@ -80,7 +80,7 @@
     <string name="dns_custom_odoh_source_custom">بايتات مخصصة</string>
     <string name="dns_custom_odoh_source_custom_body">الصق بايتات الإعداد التي حصلت عليها من مشغل الهدف.</string>
     <string name="dns_custom_odoh_source_bundled">بايتات مضمّنة</string>
-    <string name="dns_custom_odoh_source_bundled_body">استخدم بايتات الإعداد من ملف المحلل.</string>
+    <string name="dns_custom_odoh_source_bundled_body">استخدم بايتات الإعداد المرفقة بملف تعريف المحلل.</string>
     <string name="dns_custom_odoh_configs_hex_label">إعداد الهدف بصيغة hex</string>
     <string name="dns_custom_odoh_retrieved_at_label">وقت الجلب (ثواني Unix)</string>
     <string name="dns_custom_odoh_ttl_label">مدة الصلاحية (ثواني)</string>

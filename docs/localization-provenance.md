@@ -287,6 +287,25 @@ regressions check meanings, action references and literal tokens. The owning
 verification artifact records build, render, lint and hosted CI evidence
 separately. This entry records no new maintainer or native-speaker sign-off.
 
+### Full Arabic review — 2026-12-23
+
+The audit source is `ff7035adee512c09cd16231ffcaf1d7551566544`.
+This pass compares all 5,900 Arabic resource entries with the English source. It
+covers the app, the extended and Play variants, and the detection and service
+modules. It corrects 973 resource keys (1,049 values, with each plural form
+counted separately). No key is added or removed.
+
+The pass corrects statements that had a different meaning from the English
+source. These include the TLS certificate check in the server import, the
+Android setting that blocks connections without VPN, and the resolver override.
+It uses one Arabic term for each concept, for example fake packets,
+configuration profiles, checksum, anti-correlation and the RIPDPI owned stack.
+It also corrects agreement, plural forms and punctuation.
+
+Corrections were authored with an AI assistant. This entry records no new
+maintainer or native-speaker sign-off. Baseline screenshots that show corrected
+text stay unchanged until the maintainer approves new ones.
+
 ## Persian and shared presentation corrections — 2026-10-15
 
 The audit source is `a6b286e21ebf52d4d8901c63481b304122a7556d`.
