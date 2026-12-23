@@ -72,6 +72,21 @@ record a new maintainer or native-speaker sign-off. Verification for
 `openspec/changes/fix-audited-hindi-localization/verification.md` at repository
 revision `7d9364421d`.
 
+### Full Hindi review — 2026-12-23
+
+The review baseline is `ff7035adee`. The review compared every Hindi string
+in `app`, `core/detection`, and `core/service` with its English source. It also
+compared `README-hi.md` with `README.md`. The change corrects 2,448 resource
+values and does not add or remove a key.
+
+The corrections include wrong meanings, privacy and security statements that
+said more than the English source, literal translations, grammar, spelling, and
+different translations of the same term. The three disputed DNS terms stay
+unchanged. Thirteen diagnostic texts also stay unchanged because Kotlin tests
+pin their exact value.
+
+An AI assistant wrote these corrections. Native-speaker review is pending.
+
 ### MT-origin disclosure (Brazilian Portuguese)
 
 The Brazilian Portuguese (`pt-BR`) locale was produced by machine translation

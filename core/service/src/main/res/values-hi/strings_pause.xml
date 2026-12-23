@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pause_notification_title">रोका गया</string>
+    <string name="pause_notification_title">विराम पर</string>
     <string name="pause_notification_until">%1$s तक</string>
     <string name="pause_notification_cleanup">कनेक्शन अभी रुक रहा है…</string>
     <string name="pause_notification_resuming">कनेक्शन फिर शुरू हो रहा है…</string>
