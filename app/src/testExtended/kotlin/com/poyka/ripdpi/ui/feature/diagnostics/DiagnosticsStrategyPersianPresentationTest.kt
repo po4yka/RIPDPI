@@ -81,12 +81,12 @@ class DiagnosticsStrategyPersianPresentationTest {
         val recommendation = requireNotNull(localized.recommendation)
         assertEquals(
             listOf(
-                "پیشنهاد TCP",
+                "توصیهٔ TCP",
                 resolver.getString(R.string.diagnostics_signature_tcp_tls_lane),
-                "پیشنهاد QUIC",
+                "توصیهٔ QUIC",
                 resolver.getString(R.string.diagnostics_signature_quic_lane),
                 resolver.getString(R.string.diagnostics_audit_winning_dns_lane),
-                "بازداری",
+                "علت کنارگذاری",
                 "علت برنده شدن",
             ),
             recommendation.fields.map { it.label },
@@ -148,9 +148,9 @@ class DiagnosticsStrategyPersianPresentationTest {
         assertEquals(resolver.getString(R.string.diagnostics_probe_status_fallback), detail.metrics.last().value)
         assertEquals("روش جایگزین تقریبی", detail.metrics[4].value)
         assertTrue(
-            detail.notes.contains("ارسال دقیق در دسترس نبود؛ بنابراین این گزینه از مسیر جایگزین تقریبی اجرا شد."),
+            detail.notes.contains("ارسال دقیق در دسترس نبود؛ بنابراین این نامزد از مسیر جایگزین تقریبی اجرا شد."),
         )
-        assertFalse(detail.notes.contains("ارسال دقیق در این مسیر به قابلیت‌های زمان اجرای روت‌شده نیاز داشت."))
+        assertFalse(detail.notes.contains("ارسال دقیق در این مسیر به قابلیت‌های اجرای دارای روت نیاز داشت."))
         assertFalse(detail.metrics.any { it.label == resolver.getString(R.string.profile_variants_metric_latency) })
         assertNull(ui.winningPath)
         assertEquals("علت توقف آزمایش‌ها", requireNotNull(ui.recommendation).fields.last().label)
@@ -175,7 +175,7 @@ class DiagnosticsStrategyPersianPresentationTest {
         assertTrue(absent.candidateDetails.isEmpty())
         assertTrue(absent.families.all { it.candidates.isEmpty() })
         assertEquals(resolver.getString(R.string.diagnostics_scan_automatic_probing), absent.suiteLabel)
-        assertEquals("گزینه‌های TCP", absent.families[0].title)
+        assertEquals("نامزدهای TCP", absent.families[0].title)
     }
 
     @Test
@@ -231,12 +231,12 @@ class DiagnosticsStrategyPersianPresentationTest {
                 emptyList(),
                 null,
             )
-        assertEquals("فقط عیب‌یابی آزمایشگاهی", requireNotNull(emitters.candidateDetails[lab.id]).metrics[4].value)
+        assertEquals("فقط برای تشخیص آزمایشگاهی", requireNotNull(emitters.candidateDetails[lab.id]).metrics[4].value)
         assertEquals("مسیر آزمایشگاهی", requireNotNull(emitters.candidateDetails[lab.id]).metrics[5].value)
         assertTrue(
             requireNotNull(
                 emitters.candidateDetails[lab.id],
-            ).notes.contains("این گزینه فقط در محدودهٔ عیب‌یابی است و جزو پیش‌فرض‌های عملیاتی نیست."),
+            ).notes.contains("این نامزد فقط در محدودهٔ تشخیص است و جزو پیش‌فرض‌های نسخهٔ عملیاتی نیست."),
         )
         assertEquals("عملیاتی بدون روت", requireNotNull(emitters.candidateDetails[direct.id]).metrics[4].value)
         assertEquals(
@@ -273,7 +273,7 @@ class DiagnosticsStrategyPersianPresentationTest {
         assertEquals("0012 custom label", winner.label)
         assertEquals("Raw rationale 0012", winner.rationale)
         assertEquals("User note 0012", winner.notes.first())
-        assertTrue(winner.notes.contains("ارسال دقیق در این مسیر به قابلیت‌های زمان اجرای روت‌شده نیاز داشت."))
+        assertTrue(winner.notes.contains("ارسال دقیق در این مسیر به قابلیت‌های اجرای دارای روت نیاز داشت."))
         assertEquals(
             listOf(
                 "هدف‌ها",
