@@ -45,14 +45,14 @@ class DiagnosticsRuntimeHindiPresentationTest {
     fun `every DPI failure class has Hindi and English presentation`() {
         val expected =
             listOf(
-                "TCP कनेक्शन रीसेट",
-                "बिना उत्तर पैकेट गिरना",
-                "TLS चेतावनी",
-                "HTTP अवरोध पृष्ठ",
-                "QUIC बाधा",
+                "TCP रीसेट",
+                "बिना सूचना के ड्रॉप",
+                "TLS अलर्ट",
+                "HTTP ब्लॉक पेज",
+                "QUIC में रुकावट",
                 "TLS हैंडशेक विफल",
-                "कनेक्शन अटका",
-                "दूसरे पते पर भेजना",
+                "कनेक्शन अटक गया",
+                "रीडायरेक्ट",
                 "अज्ञात DPI",
             )
         val english =
@@ -129,7 +129,7 @@ class DiagnosticsRuntimeHindiPresentationTest {
                 assertEquals(DiagnosticsPluggableTransportState.Running, controller.tool.value.state)
                 assertEquals(
                     if (language == "hi") {
-                        "PT एंडपॉइंट पहुँच जाँची जा रही है..."
+                        "PT एंडपॉइंट तक पहुँच जाँची जा रही है..."
                     } else {
                         "Checking PT endpoint reachability..."
                     },
@@ -145,7 +145,7 @@ class DiagnosticsRuntimeHindiPresentationTest {
                 assertEquals(DiagnosticsPluggableTransportState.Complete, controller.tool.value.state)
                 assertEquals(
                     if (language == "hi") {
-                        "obfs4, Snowflake, और meek एंडपॉइंट पहुँच जाँची गई."
+                        "obfs4, Snowflake और meek एंडपॉइंट तक पहुँच जाँची गई।"
                     } else {
                         "Checked obfs4, Snowflake, and meek endpoint reachability."
                     },
@@ -165,7 +165,7 @@ class DiagnosticsRuntimeHindiPresentationTest {
                 assertEquals(R.string.diagnostics_pt_failed, controller.tool.value.summaryResId)
                 assertEquals(DiagnosticsPluggableTransportState.Failed, controller.tool.value.state)
                 assertEquals(
-                    if (language == "hi") "PT पहुँच जाँच विफल रही." else "PT reachability check failed.",
+                    if (language == "hi") "PT तक पहुँच की जाँच विफल रही।" else "PT reachability check failed.",
                     controller.tool.value.summary,
                 )
                 assertEquals(

@@ -82,8 +82,13 @@ values and does not add or remove a key.
 The corrections include wrong meanings, privacy and security statements that
 said more than the English source, literal translations, grammar, spelling, and
 different translations of the same term. The three disputed DNS terms stay
-unchanged. Thirteen diagnostic texts also stay unchanged because Kotlin tests
-pin their exact value.
+unchanged.
+
+Kotlin tests pin the exact value of thirteen diagnostic texts. A follow-up
+change compared these texts with the English source. It corrects ten texts and
+the related test values. Three texts stay unchanged because they are correct:
+`diagnostics_dpi_failure_tls_handshake_failure`, `diagnostics_pt_no_detail`, and
+`diagnostics_tcp16_row_detected`.
 
 An AI assistant wrote these corrections. Native-speaker review is pending.
 
