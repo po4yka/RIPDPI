@@ -324,14 +324,7 @@ internal class BarrierScene(
         untested: Boolean,
         dt: Float,
     ) {
-        val target =
-            when {
-                bad >= 0 -> GateX[bad] - 33f
-                done >= Gates || untested -> 238f
-                running -> GateX[done] - 24f
-                else -> 30f
-            }
-        walker.step(target, 24f, 8.5f, dt)
+        walker.step(travelTarget(done, bad, running, untested), 24f, 8.5f, dt)
         var through = 0f
         repeat(done.coerceAtMost(Gates)) { i ->
             val near = exp(-((walker.x - GateX[i]) / 15f) * ((walker.x - GateX[i]) / 15f))
@@ -372,6 +365,19 @@ internal class BarrierScene(
         )
         if (waits) scanLine(x, y, (time * 30f) % 44f / 44f)
     }
+
+    private fun travelTarget(
+        done: Int,
+        bad: Int,
+        running: Boolean,
+        untested: Boolean,
+    ): Float =
+        when {
+            bad >= 0 -> GateX[bad] - 33f
+            done >= Gates || untested -> 238f
+            running -> GateX[done] - 24f
+            else -> 30f
+        }
 
     private fun Pen.followers(dt: Float) {
         if (ended > 1.6f) {

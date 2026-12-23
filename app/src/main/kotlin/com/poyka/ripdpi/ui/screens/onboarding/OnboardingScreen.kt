@@ -302,11 +302,9 @@ private fun OnboardingScreenContent(
     val isTestPage = settledPage == OnboardingTestPageIndex
     val isCompletionPage = settledPage == OnboardingCompletionPageIndex
     val validationState = uiState.validationState
-    val validationBusy = validationState.isBusy
     val validationSucceeded = validationState is OnboardingValidationState.Success
     // The intro offers Skip; inner steps provide an explicit path to the previous selection.
     val skipVisible = settledPage == 0
-    val skipTestVisible = isTestPage && validationState is OnboardingValidationState.Idle
     val signal = onboardingSignalAt(settledPage, uiState)
     OnboardingResultHaptic(validationState)
 
@@ -341,7 +339,7 @@ private fun OnboardingScreenContent(
             // 1) TOP BAR — status inset; inner-step Back and the step's optional text action.
             OnboardingTopBar(
                 skipVisible = skipVisible,
-                skipTestVisible = skipTestVisible,
+                skipTestVisible = isTestPage && validationState is OnboardingValidationState.Idle,
                 finishDisconnectedVisible = validationSucceeded,
                 // Skip setup and Skip test show the completion step, which completes onboarding.
                 onFinish = actions.onShowCompletion,
@@ -359,7 +357,7 @@ private fun OnboardingScreenContent(
             // 3) CONTENT — weighted; each page renders its own title at the top
             OnboardingPagerContent(
                 pagerState = pagerState,
-                validationBusy = validationBusy,
+                validationBusy = validationState.isBusy,
                 uiState = uiState,
                 actions = actions,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
