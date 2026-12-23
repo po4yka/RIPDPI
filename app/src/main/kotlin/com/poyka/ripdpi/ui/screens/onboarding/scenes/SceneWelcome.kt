@@ -313,7 +313,7 @@ internal class UnseenScene(
         puzzled: Boolean,
     ) {
         val aim = atan2(Ground - CameraY, beamX - CameraX)
-        at(CameraX, CameraY, aim - 0.25f + if (puzzled) sin(time * 3f) * 0.05f else 0f) {
+        at(CameraX, CameraY, aim + Pi + if (puzzled) sin(time * 3f) * 0.05f else 0f) {
             rr(-10f, -7f, 24f, 14f, 4f)
             fill(colors.ink, 0.95f)
             rr(-16f, -4.5f, 8f, 9f, 2f)
