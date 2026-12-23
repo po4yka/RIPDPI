@@ -35,8 +35,8 @@ private fun road(x: Float): Float = Ground - 7f * sin(cl((x - 10f) / 280f) * Pi)
  * the ghost at each barrier. On a pass the ghost does not open the barrier: it goes through it, and the barrier
  * cracks. On a failure the barrier takes the failure color, bars come down, and the ghost is pushed back.
  *
- * The last step continues the same scene: after a passed test the barriers fall into rubble one after the other,
- * small ghosts drift through the arches, and the seal is the app icon with a new crack in its stone.
+ * The last step continues the scene: after a passed test the barriers fall to rubble, small ghosts drift through
+ * the arches, and the stone of the seal cracks. With no passed test the barriers fade, so nothing looks failed.
  */
 internal class BarrierScene(
     parts: Parts,
@@ -59,12 +59,14 @@ internal class BarrierScene(
     private var due = 0f
     private var sealed = false
     private var ended = 0f
+    private var cleared = 0f
 
     override val stillAt = 6f
 
     override fun enter(frame: Frame) {
         super.enter(frame)
         clearEnding()
+        cleared = 0f
         ringed = -1
         marks.fill(0)
         (doors + walker).forEach { it.v = 0f }
@@ -83,6 +85,8 @@ internal class BarrierScene(
     override fun Pen.draw(frame: Frame) {
         val dt = frame.dt
         if (frame.ending) ended += dt else clearEnding()
+        val untested = frame.ending && !frame.passed
+        cleared = cl(cleared + if (untested) dt * 1.6f else -dt * 3f)
         val bad = frame.failedAt
         val done =
             when {
@@ -99,9 +103,11 @@ internal class BarrierScene(
         shake *= exp(-dt * 5f)
         sky(0.8f)
         roadAndGlobe(done)
-        repeat(Gates) { i -> rise(1f + i) { gate(i, done, bad, frame.running, dt) } }
+        faded(1f - ease(cleared)) {
+            repeat(Gates) { i -> rise(1f + i) { gate(i, done, bad, frame.running, dt) } }
+        }
         if (frame.passed) followers(dt)
-        traveller(done, bad, frame.running, dt)
+        traveller(done, bad, frame.running, untested, dt)
         seal(frame.passed, dt)
     }
 
@@ -315,12 +321,13 @@ internal class BarrierScene(
         done: Int,
         bad: Int,
         running: Boolean,
+        untested: Boolean,
         dt: Float,
     ) {
         val target =
             when {
                 bad >= 0 -> GateX[bad] - 33f
-                done >= Gates -> 238f
+                done >= Gates || untested -> 238f
                 running -> GateX[done] - 24f
                 else -> 30f
             }
