@@ -5,9 +5,9 @@
     <string name="diagnostics_domain_reachability_idle_summary">Проверьте доступность TLS 1.3, TLS 1.2 и HTTP для встроенных DPI-доменов.</string>
     <string name="diagnostics_rkn_idle_headline">Диагностика блокировок РКН</string>
     <string name="diagnostics_rkn_idle_confidence_note">Сравните контрольные и тестовые группы целей, прежде чем делать вывод о блокировке.</string>
-    <string name="diagnostics_rkn_idle_summary">Запустите встроенные проверки контрольных и заблокированных целей с защитой агрегированного вердикта.</string>
+    <string name="diagnostics_rkn_idle_summary">Запустите встроенные проверки контрольных целей и целей из чёрного списка. Общий вывод защищён от поспешных суждений.</string>
     <string name="diagnostics_compression_idle_summary">Проверьте поддержку HTTP gzip, deflate, Brotli и необязательного Zstd для встроенной цели.</string>
-    <string name="diagnostics_tcp16_idle_summary">Проверьте поведение TCP16 fat-header для встроенных сетевых целей.</string>
+    <string name="diagnostics_tcp16_idle_summary">Проверьте, как встроенные сетевые цели принимают увеличенные заголовки TCP16.</string>
     <string name="diagnostics_allowlist_sni_idle_summary">Проверьте совместимость SNI для ASN, отмеченных TCP16.</string>
     <string name="diagnostics_byoh_idle_summary">Расширенный режим — требуется управляемый вами HTTPS-сервер.</string>
     <string name="diagnostics_byoh_requirements_summary">Настройте управляемый вами узел для ответа по HTTPS на IP-адресе назначения и передачи не менее 128 КиБ.</string>

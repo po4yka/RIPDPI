@@ -6,14 +6,14 @@
     <string name="root_mode_strategies_intro_body">Эти стратегии десинхронизации вставляют или фрагментируют пакеты ниже VPN-сокета и работают только на устройствах с root и включённым root-режимом.</string>
     <string name="root_mode_strategies_configure_action">Открыть редактор стратегий</string>
     <string name="root_mode_access_checking">Проверка root-доступа…</string>
-    <string name="root_mode_access_granted">Доступ подтверждён ранее. Helper запустится, когда он понадобится стратегии.</string>
+    <string name="root_mode_access_granted">Доступ подтверждён ранее. Root-помощник запустится, когда понадобится стратегии.</string>
     <string name="root_mode_access_denied">В root-доступе отказано. Разрешите RIPDPI в менеджере root и снова включите root-режим.</string>
     <string name="root_mode_access_unavailable">На этом устройстве нет root-доступа, поэтому эти стратегии не будут работать.</string>
     <string name="root_mode_access_timed_out">Менеджер root не ответил. Повторите проверку.</string>
     <string name="root_mode_access_retry">Проверить снова</string>
-    <string name="root_mode_helper_active">Root-helper активен.</string>
-    <string name="root_mode_helper_starting">Запуск root-helper…</string>
-    <string name="root_mode_helper_failed">Не удалось запустить root-helper.</string>
+    <string name="root_mode_helper_active">Root-помощник активен.</string>
+    <string name="root_mode_helper_starting">Запуск root-помощника…</string>
+    <string name="root_mode_helper_failed">Не удалось запустить root-помощник.</string>
     <string name="root_mode_strategy_requires_access">Требуется root</string>
     <string name="root_mode_helper_ordinary_connection">Подключение работает без root.</string>
 </resources>

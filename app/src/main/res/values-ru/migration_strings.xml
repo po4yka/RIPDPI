@@ -5,11 +5,11 @@
     <string name="migration_received">Замена получена; путь не проверен</string>
     <string name="migration_privacy">Квитанция останется на устройстве, пока вы не поделитесь ею. Проверяется один путь, а не все приложения.</string>
     <string name="migration_url">HTTP(S)-адрес для проверки</string>
-    <string name="migration_awg_help">Для AmneziaWG сначала подключите импортированный заменяющий сервер.</string>
+    <string name="migration_awg_help">Для AmneziaWG перед проверкой подключите импортированный заменяющий сервер.</string>
     <string name="migration_check_awg">Проверить путь AmneziaWG %1$d</string>
     <string name="migration_check_relay">Проверить путь реле %1$d</string>
     <string name="migration_connect_awg">Подключите именно заменяющий сервер AmneziaWG и повторите проверку.</string>
-    <string name="migration_changed">Поставка, конфигурация или сеть изменились. Повторите проверку.</string>
+    <string name="migration_changed">Замена, конфигурация или сеть изменились. Повторите проверку.</string>
     <string name="migration_invalid">Введите корректный HTTP(S)-адрес и выберите актуальный профиль переноса.</string>
     <string name="migration_failed">Проверка пути не удалась. Успешный результат не сохранён.</string>
     <string name="migration_export">Поделиться квитанцией переноса</string>

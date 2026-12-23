@@ -2,7 +2,7 @@
 <resources>
     <string name="diagnostics_strategy_emitter_standard">Рабочий режим</string>
     <string name="detection_exposure_native_signs_reason">Нативные проверки выявили следы в среде выполнения.</string>
-    <string name="config_chain_editor_helper_full">Настройте шаги для записей TLS в разделе HTTPS. Добавьте шаги имитации разбиения или смены порядка в редакторе цепочки.</string>
+    <string name="config_chain_editor_helper_full">Настройте шаги для записей TLS в разделе HTTPS. Добавьте шаги фейкового разделения или фейкового разупорядочивания в редакторе цепочки.</string>
     <string name="config_placeholder_chain_dsl">[tcp]
 tlsrec extlen
 split midsld
