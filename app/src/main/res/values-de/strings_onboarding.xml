@@ -10,11 +10,11 @@
     <string name="onboarding_preset_ready_body">Diese App enthält bereits Server, Regeln und Einstellungen. Sie können sie später in den Tabs „Verbindung“ und „Einstellungen“ ändern.</string>
     <string name="onboarding_preset_connect_title">So verbinden Sie sich</string>
     <string name="onboarding_preset_connect_body">Tippen Sie im Tab „Status“ auf „Verbinden“. Android fragt eventuell nach der Berechtigung für ein lokales VPN. Zum Trennen tippen Sie erneut und bestätigen.</string>
-    <string name="onboarding_preset_connect_body_proxy">Tippen Sie im Tab „Status“ auf „Verbinden“. RIPDPI startet einen lokalen Proxy und zeigt dort seine Adresse an. Nur Apps, die Sie darauf verweisen, nutzen ihn. Zum Trennen tippen Sie erneut und bestätigen.</string>
+    <string name="onboarding_preset_connect_body_proxy">Tippen Sie im Tab „Status“ auf „Verbinden“. RIPDPI startet einen lokalen Proxy und zeigt dort seine Adresse an. Nur Apps, in denen Sie diesen Proxy einstellen, nutzen ihn. Zum Trennen tippen Sie erneut und bestätigen.</string>
     <string name="onboarding_preset_trouble_title">Bei Problemen</string>
     <string name="onboarding_preset_trouble_body">Öffnen Sie den Tab „Diagnose“ und tippen Sie auf „Netz prüfen“. Die Prüfung zeigt, wo die Verbindung scheitert. Die Zusammenfassung können Sie mit der Person teilen, von der Sie die App haben.</string>
     <string name="onboarding_setup_finish">Fertigstellen</string>
-    <string name="permissions_background_activity_body_huawei">Huawei-Geräte können RIPDPI im Hintergrund stoppen. Gehen Sie zu Einstellungen &gt; Akku &gt; App-Start, suchen Sie RIPDPI, deaktivieren Sie die automatische Verwaltung und aktivieren Sie Automatischer Start, Sekundärer Start und Im Hintergrund ausführen.</string>
+    <string name="permissions_background_activity_body_huawei">Huawei-Geräte können RIPDPI im Hintergrund stoppen. Gehen Sie zu Einstellungen > Akku > App-Start, suchen Sie RIPDPI, deaktivieren Sie die automatische Verwaltung und aktivieren Sie „Automatischer Start“, „Sekundärer Start“ und „Im Hintergrund ausführen“.</string>
     <string name="permissions_battery_body">Erlauben Sie RIPDPI, die Android-Akkuoptimierung zu ignorieren, damit Doze das lokale VPN oder den Proxy im Hintergrund seltener unterbricht.</string>
     <string name="permissions_vpn_body">Android fragt nach der VPN-Berechtigung, damit RIPDPI den Datenverkehr durch seinen lokalen Tunnel leiten kann. RIPDPI verwendet die Server der aktiven Konfiguration.</string>
     <string name="permissions_vpn_title">VPN-Berechtigung</string>
@@ -24,8 +24,8 @@
     <string name="onboarding_continue">Weiter</string>
     <string name="onboarding_local_first_title">Von Grund auf privat</string>
     <string name="onboarding_setup_mode_proxy_body">Führt einen lokalen Proxy für Apps oder Clients aus, die eine manuelle Proxy-Konfiguration unterstützen.</string>
-    <string name="permissions_background_activity_body_oneplus">OnePlus-Geräte können Hintergrund-Apps aggressiv stoppen. Gehen Sie zu Einstellungen &gt; Akku &gt; Akku-Optimierung, suchen Sie RIPDPI und wählen Sie Nicht optimieren. Deaktivieren Sie auch Tiefenoptimierung und Schlafstandby-Optimierung, falls verfügbar.</string>
-    <string name="permissions_battery_title">Akku-Optimierung</string>
+    <string name="permissions_background_activity_body_oneplus">OnePlus-Geräte können Hintergrund-Apps aggressiv stoppen. Gehen Sie zu Einstellungen > Akku > Akkuoptimierung, suchen Sie RIPDPI und wählen Sie „Nicht optimieren“. Deaktivieren Sie auch Tiefenoptimierung und Schlafstandby-Optimierung, falls verfügbar.</string>
+    <string name="permissions_battery_title">Akkuoptimierung</string>
     <string name="permissions_vpn_continue">Weiter</string>
     <string name="biometric_dialog_title">RIPDPI entsperren</string>
     <string name="biometric_prompt_pin_body">Verwenden Sie die auf diesem Gerät gespeicherte Fallback-PIN, wenn biometrische Authentifizierung nicht verfügbar ist.</string>
@@ -38,7 +38,7 @@
     <string name="biometric_prompt_pin_error">Die Backup-PIN stimmt nicht überein.</string>
     <string name="biometric_prompt_pin_placeholder">0000</string>
     <string name="onboarding_persona_title">Oberfläche wählen</string>
-    <string name="onboarding_persona_guided_body">Alltagssteuerung bleibt sichtbar, Expertendetails bleiben eingeklappt.</string>
+    <string name="onboarding_persona_guided_body">Alltägliche Bedienelemente bleiben sichtbar, Expertendetails bleiben eingeklappt.</string>
     <string name="onboarding_persona_advanced_body">Zeigt alle Diagnosen, Voreinstellungen und Low-Level-Einstellungen an.</string>
     <string name="onboarding_setup_validate_title">Verbindung testen</string>
     <string name="onboarding_step_progress">Schritt %1$d von %2$d</string>
@@ -56,9 +56,9 @@
     <string name="biometric_prompt_pin_helper">Nur Ziffern. Die PIN wird lokal geprüft und verlässt dieses Gerät nie.</string>
     <string name="biometric_prompt_pin_title">Backup-PIN eingeben</string>
     <string name="onboarding_setup_mode_vpn_body">Leitet alle Apps über ein VPN auf dem Gerät. Android fragt zuerst nach der Berechtigung.</string>
-    <string name="permissions_background_activity_body">Einige Geräte fügen zusätzliche Hintergrundbeschränkungen jenseits der Android-Akkuoptimierung hinzu. Wenn RIPDPI im Hintergrund stoppt, prüfen Sie die App-Akku- oder Hintergrundverwendungseinstellungen.</string>
+    <string name="permissions_background_activity_body">Einige Geräte beschränken Hintergrundaktivität über die Android-Akkuoptimierung hinaus. Wenn RIPDPI im Hintergrund stoppt, prüfen Sie die Einstellungen der App zu Akku und Hintergrundnutzung.</string>
     <string name="permissions_background_activity_title">Hintergrundaktivität</string>
-    <string name="permissions_notifications_title">Status-Benachrichtigungen zulassen</string>
+    <string name="permissions_notifications_title">Statusbenachrichtigungen zulassen</string>
     <string name="permissions_vpn_not_now">Nicht jetzt</string>
     <!-- onboarding refactor additions -->
     <!-- intro chips -->
@@ -84,7 +84,7 @@
     <string name="onboarding_test_step_dns">DNS-Auflösung prüfen</string>
     <string name="onboarding_test_step_connectivity">Internetverbindung überprüfen</string>
     <string name="onboarding_test_start">Test starten</string>
-    <string name="onboarding_test_running_cta">Wird getestet…</string>
+    <string name="onboarding_test_running_cta">Wird getestet …</string>
     <string name="onboarding_test_retry">Erneut versuchen</string>
     <string name="onboarding_test_grant_permission">VPN-Berechtigung erteilen</string>
     <string name="onboarding_test_use_proxy">Stattdessen Proxy-Modus verwenden</string>
@@ -104,36 +104,36 @@
     <!-- Clipboard labels -->
     <string name="clipboard_label_ripdpi_domains">RIPDPI-Domains</string>
     <string name="clipboard_label_error">Fehler</string>
-    <string name="clipboard_label_lan_auth_token">LAN-Authentifizierungstoken</string>
+    <string name="clipboard_label_lan_auth_token">LAN-Zugriffstoken</string>
     <string name="clipboard_label_probe_details">Prüfdetails</string>
     <string name="clipboard_label_byoh_compatibility_csv">BYOH-Kompatibilitäts-CSV</string>
-    <string name="clipboard_label_compatible_sni">Kompatibler SNI</string>
+    <string name="clipboard_label_compatible_sni">Kompatible SNI</string>
     <string name="clipboard_label_detection_diagnostics">Erkennungsdiagnose</string>
     <string name="clipboard_label_detection_report">Erkennungsbericht</string>
-    <string name="clipboard_label_detection_markdown_export">Erkennungs-Markdown-Export</string>
+    <string name="clipboard_label_detection_markdown_export">Markdown-Export der Erkennung</string>
     <string name="clipboard_label_profile_link">RIPDPI-Serverlink</string>
     <string name="clipboard_label_setup_sheet">RIPDPI-Einrichtungsblatt</string>
-    <string name="clipboard_label_log_entry">Protokolleintrag</string>
+    <string name="clipboard_label_log_entry">Log-Eintrag</string>
     <string name="biometric_prompt_device_credential_title">Displaysperre verwenden</string>
     <string name="biometric_prompt_device_credential_body">Auf diesem Gerät ist kein Fingerabdruck und keine Gesichtserkennung eingerichtet. Entsperren Sie mit der PIN, dem Muster oder dem Passwort des Geräts.</string>
     <string name="biometric_prompt_no_lock_title">App-Sperre ist nicht aktiv</string>
     <string name="biometric_prompt_no_lock_body">Dieses Gerät hat keinen Fingerabdruck, keine Gesichtserkennung und keine Displaysperre, daher kann RIPDPI Sie nicht überprüfen. Richten Sie in den Systemeinstellungen eine Displaysperre ein, um die App zu schützen.</string>
     <string name="permissions_local_network_title">Zugriff auf das lokale Netzwerk</string>
     <string name="permissions_local_network_needed">Diese Aktion benötigt Zugriff auf das lokale Netzwerk. Internetverbindungen bleiben ohne diese Berechtigung verfügbar.</string>
-    <string name="permissions_local_network_settings">Erlauben Sie Geräte in der Nähe in den App-Einstellungen und wiederholen Sie diese Aktion.</string>
+    <string name="permissions_local_network_settings">Erlauben Sie „Geräte in der Nähe“ in den App-Einstellungen und wiederholen Sie diese Aktion.</string>
     <plurals name="biometric_prompt_pin_lockout_body">
         <item quantity="one">Erneut versuchen in %1$d Sekunde.</item>
         <item quantity="other">Erneut versuchen in %1$d Sekunden.</item>
     </plurals>
     <!-- TODO(po4yka): placeholder copy for review -->
     <string name="onboarding_welcome_title">Willkommen bei RIPDPI</string>
-    <string name="onboarding_welcome_body">RIPDPI prüft deinen Netzwerkpfad und verbessert, wie dein Datenverkehr gesendet wird – mit einem lokalen VPN oder Proxy auf diesem Gerät.</string>
+    <string name="onboarding_welcome_body">RIPDPI prüft Ihren Netzwerkpfad und verbessert, wie Ihr Datenverkehr gesendet wird – mit einem lokalen VPN oder Proxy auf diesem Gerät.</string>
     <string name="onboarding_dns_title">DNS auswählen</string>
     <string name="onboarding_background_title">RIPDPI aktiv halten</string>
     <string name="onboarding_own_server_title">Eigener Server?</string>
     <string name="onboarding_test_notification_note">Android kann um Erlaubnis für Statusbenachrichtigungen während der VPN- oder Proxy-Sitzung bitten. Der Test funktioniert auch ohne diese Erlaubnis.</string>
     <string name="onboarding_test_proxy_card_title">Lokaler Proxy</string>
-    <string name="onboarding_test_proxy_note">Der Test startet einen Proxy auf diesem Gerät. Nur Apps, die du darauf verweist, nutzen ihn, und Android fragt nicht nach der VPN-Berechtigung.</string>
+    <string name="onboarding_test_proxy_note">Der Test startet einen Proxy auf diesem Gerät. Nur Apps, in denen Sie diesen Proxy einstellen, nutzen ihn, und Android fragt nicht nach der VPN-Berechtigung.</string>
     <string name="onboarding_done_title">Einrichtung abgeschlossen</string>
     <string name="onboarding_done_interface">Oberfläche</string>
     <string name="onboarding_done_mode">Datenverkehrsmodus</string>

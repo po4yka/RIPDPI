@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="title_root_mode_strategies">Root-Modus</string>
-    <string name="settings_root_mode_strategies_body">Zugriff und Verbindungsstatus</string>
+    <string name="settings_root_mode_strategies_body">Zugriff und Sitzungsstatus</string>
     <string name="root_mode_toggle_label">Root für Strategien verwenden</string>
     <string name="root_mode_strategies_intro_body">Diese Desync-Strategien injizieren oder fragmentieren Pakete unterhalb des VPN-Sockets und funktionieren nur auf gerooteten Geräten mit aktiviertem Root-Modus.</string>
     <string name="root_mode_strategies_configure_action">Strategie-Editor öffnen</string>
-    <string name="root_mode_access_checking">Root-Zugriff wird geprüft…</string>
+    <string name="root_mode_access_checking">Root-Zugriff wird geprüft …</string>
     <string name="root_mode_access_granted">Zuvor gewährt. Der Root-Helfer startet bei Bedarf.</string>
-    <string name="root_mode_access_denied">Root-Zugriff wurde verweigert. Erlauben Sie RIPDPI in Ihrer Root-Verwaltung und schalten Sie den Root-Modus erneut ein.</string>
+    <string name="root_mode_access_denied">Root-Zugriff wurde verweigert. Erlauben Sie RIPDPI in Ihrem Root-Manager und schalten Sie den Root-Modus erneut ein.</string>
     <string name="root_mode_access_unavailable">Dieses Gerät hat keinen Root-Zugriff, daher funktionieren diese Strategien nicht.</string>
     <string name="root_mode_access_timed_out">Keine Antwort vom Root-Manager. Erneut versuchen.</string>
     <string name="root_mode_access_retry">Erneut prüfen</string>
     <string name="root_mode_helper_active">Der Root-Helfer ist aktiv.</string>
-    <string name="root_mode_helper_starting">Root-Helfer wird gestartet…</string>
+    <string name="root_mode_helper_starting">Root-Helfer wird gestartet …</string>
     <string name="root_mode_helper_failed">Der Root-Helfer konnte nicht gestartet werden.</string>
     <string name="root_mode_strategy_requires_access">Root erforderlich</string>
     <string name="root_mode_helper_ordinary_connection">Die Verbindung ist ohne Root aktiv.</string>

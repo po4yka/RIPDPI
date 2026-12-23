@@ -19,7 +19,7 @@
 ## Screenshots
 
 <p align="center"><a href="assets/readme/raw/status.png"><img src="assets/readme/cards/01.png" width="164" alt="Verbindungsstatus — Verbindung pausieren oder trennen"></a><a href="assets/readme/raw/latency.png"><img src="assets/readme/cards/02.png" width="164" alt="Netzwerkanalyse — Antwortzeiten für DNS, TCP und QUIC"></a><a href="assets/readme/raw/filtering.png"><img src="assets/readme/cards/03.png" width="164" alt="Mögliche Filter des Internetanbieters — Erreichbarkeit und Downloadgeschwindigkeit"></a><a href="assets/readme/raw/dns.png"><img src="assets/readme/cards/04.png" width="164" alt="Auswahl eines DNS-Servers mit Verschlüsselung"></a><br>
-<a href="assets/readme/raw/adaptive.png"><img src="assets/readme/cards/05.png" width="164" alt="Adaptives Fallback — erneute Versuche und gespeicherte Routen"></a><a href="assets/readme/raw/server.png"><img src="assets/readme/cards/06.png" width="164" alt="Server per Link, QR-Code oder Konfigurationsdatei hinzufügen"></a><a href="assets/readme/raw/protocols.png"><img src="assets/readme/cards/07.png" width="164" alt="Postquanten-Schlüsselaustausch — X25519 + ML-KEM-768 mit kompatiblen REALITY-Servern"></a><a href="assets/readme/raw/source.png"><img src="assets/readme/cards/08.png" width="164" alt="Offener Quellcode auf GitHub (AGPL-3.0-only)"></a></p>
+<a href="assets/readme/raw/adaptive.png"><img src="assets/readme/cards/05.png" width="164" alt="Adaptiver Fallback — erneute Versuche und gespeicherte Routen"></a><a href="assets/readme/raw/server.png"><img src="assets/readme/cards/06.png" width="164" alt="Server per Link, QR-Code oder Konfigurationsdatei hinzufügen"></a><a href="assets/readme/raw/protocols.png"><img src="assets/readme/cards/07.png" width="164" alt="Postquanten-Schlüsselaustausch — X25519 + ML-KEM-768 mit kompatiblen REALITY-Servern"></a><a href="assets/readme/raw/source.png"><img src="assets/readme/cards/08.png" width="164" alt="Offener Quellcode auf GitHub (AGPL-3.0-only)"></a></p>
 
 ## Erste Schritte
 
@@ -35,7 +35,7 @@
 | --- | --- |
 | Warum lädt eine Website langsam? | **Diagnose → Scan** zeigt die Antwortzeiten für DNS, TCP, QUIC und einzelne Websites. |
 | Wann scheitern Verbindungen? | **Diagnose → Werkzeuge** vergleicht die Erreichbarkeit von Websites, Downloadgrößen und HTTPS-Transportverfahren. |
-| Welche Einstellungen funktionieren in diesem Netz? | **Verbindung** zeigt die Ergebnisse der Strategietests. **Adaptives Fallback** kann ein Ziel erneut ansteuern und sich die funktionierende Route merken. |
+| Welche Einstellungen funktionieren in diesem Netz? | **Verbindung** zeigt die Ergebnisse der Strategietests. **Adaptiver Fallback** kann ein Ziel erneut ansteuern und sich die funktionierende Route merken. |
 | Was hat sich seit dem letzten Test geändert? | **Verlauf** listet Verbindungen, Diagnosesitzungen und Ereignisse auf. |
 
 Filter, Serverfehler oder vorübergehende Netzprobleme können einen Test scheitern lassen. Ein einzelnes Ergebnis belegt keine bestimmte Filterregel deines Internetanbieters.
