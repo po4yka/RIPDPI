@@ -9,7 +9,7 @@
     <string name="diagnostics_compression_idle_summary">Probe HTTP gzip, deflate, Brotli, and optional Zstd support for a bundled target.</string>
     <string name="diagnostics_tcp16_idle_summary">Probe TCP16 fat-header behavior across bundled network targets.</string>
     <string name="diagnostics_allowlist_sni_idle_summary">Run SNI compatibility checks for TCP16-flagged ASNs.</string>
-    <string name="diagnostics_byoh_idle_summary">Advanced - requires a user-controlled HTTPS server.</string>
+    <string name="diagnostics_byoh_idle_summary">Advanced: requires a user-controlled HTTPS server.</string>
     <string name="diagnostics_byoh_requirements_summary">Configure a host you control to answer HTTPS on the destination IP and serve at least 128 KiB.</string>
     <string name="diagnostics_ipv4_whitelist_idle_summary">Cache provider subnets, then sample IP addresses for TCP and HTTPS reachability.</string>
     <string name="diagnostics_dpi_suite_idle_summary">Run selected DPI probes as one aggregate suite.</string>

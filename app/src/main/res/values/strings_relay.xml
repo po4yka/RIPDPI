@@ -22,7 +22,7 @@
     <string name="warp_enabled_body">Start a separate local WARP upstream and let RIPDPI chain selected traffic into it.</string>
     <string name="warp_route_mode_title">WARP routing mode</string>
     <string name="warp_route_mode_body">Rules mode routes only the listed hosts through WARP. Off keeps WARP disabled for user traffic.</string>
-    <string name="warp_route_hosts_title">WARP route hostlist</string>
+    <string name="warp_route_hosts_title">WARP route host list</string>
     <string name="warp_route_hosts_body">One hostname per line. Only these destinations will be sent to the local WARP SOCKS upstream.</string>
     <string name="warp_builtin_rules_title">Built-in Cloudflare rules</string>
     <string name="warp_builtin_rules_body">Keep Cloudflare WARP control-plane domains on the bootstrap/direct path instead of looping them back into WARP.</string>
@@ -46,10 +46,10 @@
     <string name="warp_amnezia_preset_body">Choose a PayloadGen-backed WARP obfuscation preset or switch to custom to edit raw AmneziaWG values.</string>
     <string name="warp_amnezia_profile_title">Applied AmneziaWG profile</string>
     <string name="warp_amnezia_preset_off_summary">AmneziaWG shaping is disabled for WARP.</string>
-    <string name="warp_amnezia_preset_profile_summary">Built-in profile. JC %1$d, Jmin %2$d, Jmax %3$d.</string>
-    <string name="warp_amnezia_preset_custom_summary">Custom profile. JC %1$d, Jmin %2$d, Jmax %3$d.</string>
+    <string name="warp_amnezia_preset_profile_summary">Built-in profile. Jc %1$d, Jmin %2$d, Jmax %3$d.</string>
+    <string name="warp_amnezia_preset_custom_summary">Custom profile. Jc %1$d, Jmin %2$d, Jmax %3$d.</string>
     <string name="warp_amnezia_suggested_preset">%1$s is recommended for the current operator hint. The suggestion is informational only.</string>
-    <string name="warp_amnezia_jc_title">Amnezia JC</string>
+    <string name="warp_amnezia_jc_title">Amnezia Jc</string>
     <string name="warp_amnezia_jmin_title">Amnezia Jmin</string>
     <string name="warp_amnezia_jmax_title">Amnezia Jmax</string>
     <string name="warp_amnezia_h1_title">Amnezia H1</string>
@@ -66,18 +66,18 @@
     <string name="owned_stack_browser_banner_fallback">Android platform HttpEngine is unavailable here. RIPDPI uses its native owned TLS fetcher so the browser shell still works.</string>
     <string name="owned_stack_browser_url_label">HTTPS URL</string>
     <string name="owned_stack_browser_url_placeholder">example.org</string>
-    <string name="owned_stack_browser_open_action">Open in RIPDPI browser</string>
+    <string name="owned_stack_browser_open_action">Open in RIPDPI Browser</string>
     <string name="owned_stack_browser_error_title">Owned-stack request failed</string>
     <string name="owned_stack_browser_backend_http_engine">Android HttpEngine</string>
     <string name="owned_stack_browser_backend_native_fallback">RIPDPI native fallback</string>
     <string name="owned_stack_browser_status_value">HTTP %1$d · %2$s</string>
     <string name="owned_stack_browser_tls_profile_value">TLS profile: %1$s</string>
-    <string name="owned_stack_browser_trace_confirmed_ech">Using Android platform path with confirmed ECH-capable authority policy.</string>
-    <string name="owned_stack_browser_trace_opportunistic_platform">Using Android platform path opportunistically; no confirmed ECH-capable authority is cached for this host.</string>
-    <string name="owned_stack_browser_trace_h2_retry">Retried with H2-only platform stack after the QUIC-capable attempt failed.</string>
+    <string name="owned_stack_browser_trace_confirmed_ech">Using the Android platform path with a confirmed ECH-capable authority policy.</string>
+    <string name="owned_stack_browser_trace_opportunistic_platform">Using the Android platform path opportunistically; no confirmed ECH-capable authority is cached for this host.</string>
+    <string name="owned_stack_browser_trace_h2_retry">Retried with the H2-only platform stack after the QUIC-capable attempt failed.</string>
     <string name="owned_stack_browser_trace_native_ech_missing">Confirmed Android 17 ECH is unavailable for this authority, so RIPDPI used native owned TLS.</string>
-    <string name="owned_stack_browser_trace_native_platform_failure">Android platform stack failed, so RIPDPI used native owned TLS.</string>
-    <string name="owned_stack_browser_trace_native_platform_unavailable">Android platform stack is unavailable on this device, so RIPDPI used native owned TLS.</string>
+    <string name="owned_stack_browser_trace_native_platform_failure">The Android platform stack failed, so RIPDPI used native owned TLS.</string>
+    <string name="owned_stack_browser_trace_native_platform_unavailable">The Android platform stack is unavailable on this device, so RIPDPI used native owned TLS.</string>
     <string name="owned_stack_browser_empty_body">No response body.</string>
     <string name="relay_editor_activation_failed">Couldn\'t activate this server. Check the details and try again.</string>
     <!-- AmneziaWG profile editor -->
@@ -99,7 +99,7 @@
     <string name="awg_field_peer_public_key">Peer public key</string>
     <string name="awg_field_peer_endpoint">Peer endpoint</string>
     <string name="awg_field_allowed_ips">Allowed IPs</string>
-    <string name="awg_field_preshared_key">Preshared key</string>
+    <string name="awg_field_preshared_key">Pre-shared key</string>
     <string name="awg_field_persistent_keepalive">Persistent keepalive</string>
     <string name="awg_field_jc">Jc</string>
     <string name="awg_field_jmin">Jmin</string>
@@ -234,12 +234,12 @@
     <string name="xray_import_finish_action">Use this mode</string>
     <string name="xray_import_done_action">Done</string>
     <!-- Xray import: per-node skip reasons and errors for native translation. -->
-    <string name="xray_import_skipped_title">Skipped nodes</string>
+    <string name="xray_import_skipped_title">Skipped servers</string>
     <string name="xray_import_error_no_supported">No outbounds in this Xray config can run natively.</string>
     <string name="xray_import_error_unparseable">Not a valid Xray config or share link.</string>
-    <string name="xray_import_error_too_large">Xray input exceeds %1$d MiB or %2$d nodes.</string>
+    <string name="xray_import_error_too_large">Xray input exceeds %1$d MiB or %2$d servers.</string>
     <string name="xray_skip_vmess_removed">VMess is not supported.</string>
-    <string name="xray_skip_vless_requires_reality">Plain VLESS is unsupported; REALITY is required.</string>
+    <string name="xray_skip_vless_requires_reality">Plain VLESS is unsupported; Reality is required.</string>
     <string name="xray_skip_malformed">Malformed or incomplete outbound.</string>
     <string name="xray_provider_card_title">Xray provider</string>
     <string name="xray_provider_settings_section_title">Xray provider</string>
@@ -301,7 +301,7 @@
     <string name="relay_snowflake_front_domain_label">Front domain</string>
     <string name="relay_tor_bridge_line_label">Bridge line</string>
     <string name="relay_tor_bridge_line_helper">Paste an obfs4 bridge line. Tor bootstraps only through this pluggable transport, never a direct connection.</string>
-    <string name="relay_tor_warning_title">Tor is slower and anonymized differently</string>
+    <string name="relay_tor_warning_title">Tor is slower and anonymizes traffic differently</string>
     <string name="relay_tor_warning_message">Traffic is relayed through the volunteer Tor network, so expect higher latency than a direct relay. Anonymity is provided by Tor, not by RIPDPI. Tor carries TCP and DNS only; UDP is not supported.</string>
     <string name="relay_webtunnel_url_label">WebTunnel URL</string>
     <!-- l10n-sweep: subscription failover -->
@@ -442,7 +442,7 @@
     <string name="xray_import_restore_loading_body">Reading the saved provider and profile before this mode can be used.</string>
     <string name="xray_import_restore_failed_title">Could not load Xray mode</string>
     <string name="xray_import_restore_retry_action">Retry</string>
-    <string name="xray_import_skipped_item_format">Node %1$d: %2$s</string>
+    <string name="xray_import_skipped_item_format">Server %1$d: %2$s</string>
     <string name="xray_skip_non_proxy_safe">Utility outbound: nothing to import.</string>
     <string name="xray_skip_unsupported_protocol_safe">This protocol is not supported natively.</string>
     <string name="xray_skip_unsupported_transport_safe">This transport is not supported natively.</string>
@@ -497,7 +497,7 @@
     <string name="param_help_max_handshake_attempts">How many times the app tries a handshake before it stops.</string>
     <string name="param_help_random_trailers">Adds random bytes to the end of handshake messages to hide their size. It also pads data packets when ContentPaddingAddition is not set. The server must use the same setting.</string>
     <string name="param_help_disable_cookies">The app skips the extra cookie check when many handshakes arrive at once. The server does not need the same setting.</string>
-    <string name="param_format_server_name">A host name, without https:// and without a path.</string>
+    <string name="param_format_server_name">A hostname, without https:// and without a path.</string>
     <string name="param_format_key32">32 bytes in Base64, which is 43 or 44 characters.</string>
     <string name="param_format_reality_short_id">An even number of hex digits (0-9, a-f), 16 at most. It can be empty if the server allows that.</string>
     <string name="param_format_vless_uuid">A UUID, or a text ID of up to 30 Latin characters.</string>

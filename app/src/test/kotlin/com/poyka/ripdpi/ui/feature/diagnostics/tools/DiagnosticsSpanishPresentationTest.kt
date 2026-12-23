@@ -149,15 +149,15 @@ class DiagnosticsSpanishPresentationTest {
     }
 
     @Test
-    fun `English DoQ and bootstrap retain their previous labels`() {
+    fun `English DoQ and bootstrap use their own labels`() {
         val model = dnsResult().toUiModel(strings(Locale.ENGLISH))
         assertEquals(
             listOf(
-                "doq ok",
+                "DoQ ok",
                 "DoQ exchange failed",
                 "DoQ TLS failed",
-                "doq integrity divergent",
-                "doq timeout",
+                "DoQ integrity divergent",
+                "DoQ timeout",
                 "Unknown",
                 "Partial DNS agreement",
                 "DNS responses differ",
@@ -271,7 +271,7 @@ class DiagnosticsSpanishPresentationTest {
         }
         val english = strings(Locale.ENGLISH)
         assertEquals(
-            listOf("Pre scan", "Post scan", "Connection sample", "Failure", "Custom_Stage_v2"),
+            listOf("Pre-scan", "Post-scan", "Connection sample", "Failure", "Custom_Stage_v2"),
             labels.keys.map { networkSnapshotTitle(it, english) },
         )
         assertTrue(networkSnapshotTitle("", english).isEmpty())

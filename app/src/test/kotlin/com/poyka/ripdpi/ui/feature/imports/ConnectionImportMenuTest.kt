@@ -122,7 +122,7 @@ class ConnectionImportMenuTest {
             }
         }
 
-        composeRule.onNodeWithText("Clipboard not a proxy link").assertIsDisplayed()
+        composeRule.onNodeWithText("Clipboard is not a proxy link").assertIsDisplayed()
 
         composeRule.runOnIdle {
             assertEquals(0, importRequests)
