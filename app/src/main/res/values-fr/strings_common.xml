@@ -13,8 +13,8 @@
     <string name="copied_to_clipboard">Copié dans le presse-papiers</string>
     <string name="failed_to_start">Échec du démarrage de %1$s</string>
     <string name="failure_awg_unreachable">Le serveur AmneziaWG n’a pas répondu. Vérifiez l’adresse du serveur, le port et les clés, puis reconnectez-vous.</string>
-    <string name="notice_activation_window_reset_message">RIPDPI cessera de filtrer le groupe stratégie de contournement actif par cycle, taille de charge utile ou position d\'octet de flux au prochain démarrage.</string>
-    <string name="notice_adaptive_ttl_reset_next_start_message">RIPDPI reviendra à un faux TTL fixe pour le groupe actif après le prochain redémarrage ou la prochaine reconnexion.</string>
+    <string name="notice_activation_window_reset_message">RIPDPI cessera de filtrer le groupe de stratégie de contournement actif par cycle, taille de charge utile ou position d\'octet dans le flux au prochain démarrage.</string>
+    <string name="notice_adaptive_ttl_reset_next_start_message">RIPDPI reviendra à un TTL factice fixe pour le groupe actif après le prochain redémarrage ou la prochaine reconnexion.</string>
     <string name="notice_fake_payload_reset_next_start_title">Préréglages de charges utiles factices réinitialisés au prochain démarrage</string>
     <string name="notice_fake_tls_reset_title">Profil TLS factice réinitialisé</string>
     <string name="notice_host_pack_verification_failed_message">La somme de contrôle du geosite.dat téléchargé ne correspondait pas au condensé SHA-256 publié. RIPDPI a conservé les packs d\'hôtes sélectionnés actuels.</string>
@@ -25,31 +25,31 @@
     <string name="semantic_state_collapsed">Réduit</string>
     <string name="title_advanced_settings">Paramètres avancés</string>
     <string name="title_data_transparency">Transparence des données</string>
-    <string name="title_onboarding">Intégration</string>
+    <string name="title_onboarding">Configuration initiale</string>
     <string name="version">Version</string>
     <string name="action_learn_more">En savoir plus</string>
     <string name="block_signal_quic_breakage">Rupture QUIC</string>
     <string name="confirm_clear_remembered_networks_title">Effacer les réseaux mémorisés ?</string>
-    <string name="confirm_reset_activation_window_body">Les filtres personnalisés de round, payload et octets de flux seront supprimés. Tous les paquets seront traités sans restriction de fenêtre.</string>
+    <string name="confirm_reset_activation_window_body">Les filtres personnalisés de cycle, de charge utile et d\'octets de flux seront supprimés. Tous les paquets seront traités sans restriction de fenêtre.</string>
     <string name="confirm_reset_adaptive_fake_ttl_confirm">Réinitialiser</string>
     <string name="confirm_reset_adaptive_split_dismiss">Annuler</string>
-    <string name="confirm_reset_fake_payload_library_title">Réinitialiser les préréglages de payload fake ?</string>
-    <string name="confirm_reset_http_parser_evasions_body">Toutes les bascules d\'évasions par mutation d\'en-tête sûres et agressives reviendront aux valeurs par défaut. Un redémarrage du service peut être nécessaire pour appliquer.</string>
+    <string name="confirm_reset_fake_payload_library_title">Réinitialiser les préréglages de charges utiles factices ?</string>
+    <string name="confirm_reset_http_parser_evasions_body">Toutes les options de mutation d\'en-tête, sûres et agressives, reviendront à leurs valeurs par défaut. Un redémarrage du service peut être nécessaire pour appliquer ce changement.</string>
     <string name="confirm_rotate_telemetry_salt_confirm">Réinitialiser</string>
     <string name="crash_report_body">L\'application s\'est arrêtée de manière inattendue à cause de :\n%1$s\n\nSouhaitez-vous partager le rapport de plantage avec le développeur ?</string>
-    <string name="title_connection_health">Santé de connexion</string>
+    <string name="title_connection_health">Santé de la connexion</string>
     <string name="title_subscription_failover">Serveurs d\'abonnement</string>
     <string name="title_strategy_tuner">Réglage de stratégie</string>
     <string name="network_strategy_memory_enabled_body">Stocker une politique de routage validée pour l\'empreinte réseau actuelle et la réutiliser lors des prochains démarrages.</string>
     <string name="notice_activation_window_reset_next_start_message">Le groupe de stratégie de contournement actif est revenu au filtrage permanent. Redémarrez RIPDPI pour supprimer la fenêtre d\'activation enregistrée de la session en cours.</string>
-    <string name="notice_adaptive_ttl_reset_next_start_title">TTL fake adaptatif réinitialisé pour le prochain démarrage</string>
-    <string name="notice_fake_payload_reset_title">Préréglages de payload fake réinitialisés</string>
-    <string name="notice_host_pack_download_failed_message">RIPDPI n\'a pas pu télécharger le fichier geosite.dat ou checksum le plus récent. Les packs d\'hôtes curés actuels restent en service.</string>
+    <string name="notice_adaptive_ttl_reset_next_start_title">TTL factice adaptatif réinitialisé pour le prochain démarrage</string>
+    <string name="notice_fake_payload_reset_title">Préréglages de charges utiles factices réinitialisés</string>
+    <string name="notice_host_pack_download_failed_message">RIPDPI n\'a pas pu télécharger la dernière version de geosite.dat ou de sa somme de contrôle. Les packs d\'hôtes sélectionnés actuels restent en service.</string>
     <string name="notice_host_pack_verification_failed_title">Échec de vérification du pack d\'hôtes</string>
     <string name="notice_http_parser_reset_next_start_title">Évasions du parseur HTTP réinitialisées pour le prochain démarrage</string>
     <string name="notice_learned_hosts_cleared_next_start_message">Le fichier d\'apprentissage d\'hôtes stocké a été supprimé. Le proxy en cours conserve ses routes en mémoire jusqu\'au redémarrage de RIPDPI.</string>
     <string name="notice_remembered_networks_cleared_message">RIPDPI a supprimé toutes les politiques de routage par réseau stockées. Les paramètres actuels restent inchangés.</string>
-    <string name="notice_strategy_packs_refreshed_title">Packs de stratégie actualisés</string>
+    <string name="notice_strategy_packs_refreshed_title">Packs de stratégies actualisés</string>
     <string name="semantic_state_expanded">Développé</string>
     <plurals name="stage_failed_count">
         <item quantity="one">, %d échec</item>
@@ -61,7 +61,7 @@
     <string name="title_owned_stack_browser">Navigateur RIPDPI</string>
     <string name="vpn_connect">Connecter</string>
     <string name="action_show_less">Afficher moins</string>
-    <string name="block_signal_silent_drop">Rejet silencieux</string>
+    <string name="block_signal_silent_drop">Abandon silencieux</string>
     <string name="bye_dpi_proxy_ip_setting">Adresse d\'écoute</string>
     <string name="unsaved_changes_title">Abandonner les modifications non enregistrées ?</string>
     <string name="unsaved_changes_body">Vos modifications ne sont pas enregistrées. Les abandonner et quitter cet écran ?</string>
@@ -70,8 +70,8 @@
     <string name="confirm_forget_learned_hosts_body">Toutes les entrées d\'hôtes apprises automatiquement seront supprimées. Le moteur recommencera l\'apprentissage à partir de zéro lors de la prochaine session.</string>
     <string name="confirm_reset_activation_window_confirm">Réinitialiser</string>
     <string name="confirm_reset_adaptive_fake_ttl_dismiss">Annuler</string>
-    <string name="confirm_reset_adaptive_split_title">Réinitialiser le split adaptatif ?</string>
-    <string name="confirm_reset_fake_tls_profile_body">Le SNI, les mutations et les remplacements de taille reviendront aux valeurs par défaut. Un redémarrage du service peut être nécessaire pour appliquer.</string>
+    <string name="confirm_reset_adaptive_split_title">Réinitialiser le découpage adaptatif ?</string>
+    <string name="confirm_reset_fake_tls_profile_body">Le SNI, les mutations et les remplacements de taille reviendront aux valeurs par défaut. Un redémarrage du service peut être nécessaire pour appliquer ce changement.</string>
     <string name="confirm_reset_http_parser_evasions_confirm">Réinitialiser</string>
     <string name="confirm_rotate_telemetry_salt_dismiss">Annuler</string>
     <string name="crash_report_dismiss">Ignorer</string>
@@ -79,9 +79,9 @@
     <string name="network_strategy_memory_enabled_title">Mémoriser la politique par réseau</string>
     <string name="notice_activation_window_reset_next_start_title">Fenêtre d\'activation réinitialisée au prochain démarrage</string>
     <string name="notice_adaptive_ttl_reset_title">TTL factice adaptatif réinitialisé</string>
-    <string name="notice_fake_tls_reset_message">RIPDPI utilisera le faux ClientHello par défaut, un SNI fixe et une charge utile à taille d\'entrée au prochain démarrage.</string>
+    <string name="notice_fake_tls_reset_message">RIPDPI utilisera le faux ClientHello par défaut, un SNI fixe et une charge utile à la taille de l\'entrée au prochain démarrage.</string>
     <string name="notice_host_pack_download_failed_title">Impossible d\'actualiser les packs d\'hôtes</string>
-    <string name="notice_host_packs_refreshed_message">RIPDPI a téléchargé geosite.dat, vérifié sa somme SHA-256 et mis à jour les packs d\'hôtes curatés sur l\'appareil.</string>
+    <string name="notice_host_packs_refreshed_message">RIPDPI a téléchargé geosite.dat, vérifié sa somme SHA-256 et mis à jour les packs d\'hôtes sélectionnés sur l\'appareil.</string>
     <string name="notice_http_parser_reset_title">Évasions du parseur HTTP réinitialisées</string>
     <string name="notice_learned_hosts_cleared_next_start_title">Hôtes appris effacés au prochain démarrage</string>
     <string name="notice_remembered_networks_cleared_title">Réseaux mémorisés effacés</string>
@@ -113,9 +113,9 @@
     <string name="confirm_rotate_telemetry_salt_title">Réinitialiser le sel de télémétrie ?</string>
     <string name="crash_report_share">Partager le rapport</string>
     <string name="navigation_back">Retour</string>
-    <string name="network_strategy_memory_helper">Seules les correspondances réseau validées s\'appliquent automatiquement. Les identifiants SSID, BSSID et opérateur bruts restent en dehors du stockage.</string>
+    <string name="network_strategy_memory_helper">Seules les correspondances réseau validées s\'appliquent automatiquement. Les SSID, BSSID et identifiants d\'opérateur bruts ne sont pas stockés.</string>
     <string name="network_strategy_memory_inspect_title">Réseaux mémorisés</string>
-    <string name="network_strategy_memory_inspect_body">Consultez et supprimez les règles par réseau stockées sur cet appareil.</string>
+    <string name="network_strategy_memory_inspect_body">Consultez et supprimez les politiques par réseau stockées sur cet appareil.</string>
     <string name="notice_activation_window_reset_title">Fenêtre d\'activation réinitialisée</string>
     <string name="notice_fake_payload_reset_message">RIPDPI utilisera les charges utiles factices par défaut de compatibilité pour HTTP, TLS et UDP au prochain démarrage.</string>
     <string name="notice_fake_tls_reset_next_start_message">Le profil revient au ClientHello factice par défaut. Redémarrez RIPDPI pour l\'appliquer à la session active.</string>
@@ -123,7 +123,7 @@
     <string name="notice_host_packs_refreshed_title">Packs d\'hôtes actualisés</string>
     <string name="notice_learned_hosts_clear_failed_message">RIPDPI n\'a pas pu supprimer le fichier d\'apprentissage des hôtes stocké sur cet appareil.</string>
     <string name="notice_learned_hosts_cleared_title">Hôtes appris effacés</string>
-    <string name="notice_strategy_pack_refresh_failed_message">RIPDPI n\'a pas pu actualiser le dernier catalogue de pack de stratégies. L\'instantané de stratégie actuel reste actif.</string>
+    <string name="notice_strategy_pack_refresh_failed_message">RIPDPI n\'a pas pu actualiser le dernier catalogue de packs de stratégies. L\'instantané de stratégie actuel reste actif.</string>
     <string name="notice_telemetry_salt_reset_title">Sel de télémétrie réinitialisé</string>
     <string name="semantic_action_collapse">Réduire</string>
     <string name="semantic_state_on">Activé</string>
@@ -162,11 +162,11 @@
     <string name="notice_adaptive_ttl_reset_message">RIPDPI cessera d\'apprendre les valeurs de TTL factice et utilisera le TTL factice fixe au prochain démarrage.</string>
     <string name="notice_fake_payload_reset_next_start_message">Les charges utiles factices HTTP, TLS et UDP sont revenues aux valeurs par défaut de compatibilité. Redémarrez RIPDPI pour les appliquer à la session active.</string>
     <string name="notice_fake_tls_reset_next_start_title">Profil TLS factice réinitialisé pour le prochain démarrage</string>
-    <string name="notice_host_pack_refresh_failed_title">Échec de l\'actualisation du paquet d\'hôtes</string>
+    <string name="notice_host_pack_refresh_failed_title">Échec de l\'actualisation du pack d\'hôtes</string>
     <string name="notice_http_parser_reset_message">RIPDPI cessera d\'appliquer les ajustements de parseur HTTP enregistrés et les évasions EOL au prochain démarrage.</string>
     <string name="notice_learned_hosts_clear_failed_title">Impossible d\'effacer les hôtes appris</string>
     <string name="notice_pin_key_lost_message">Votre PIN de secours a été effacé car la clé de sécurité de l\'appareil n\'est plus disponible. Veuillez définir un nouveau PIN de secours.</string>
-    <string name="notice_strategy_pack_refresh_failed_title">Impossible d\'actualiser les paquets de stratégie</string>
+    <string name="notice_strategy_pack_refresh_failed_title">Impossible d\'actualiser les packs de stratégies</string>
     <string name="semantic_action_expand">Développer</string>
     <string name="source_code_link">Code source</string>
     <string name="title_blockcheck">Sonde de stratégie</string>
@@ -185,18 +185,18 @@
     <string name="scanner_invalid_qr_body">Aucun code QR compatible n’a pu être lu. Essayez une autre image ou un autre lien.</string>
     <string name="scanner_pick_image_action">Importer depuis une image</string>
     <!-- RDS deferred VPN surfaces -->
-    <string name="title_replay_failure">Échec de la relecture</string>
+    <string name="title_replay_failure">Rejouer l’échec</string>
     <string name="title_replay_history">Rejeux passés</string>
     <string name="title_pcap_viewer">Capture de paquets</string>
     <string name="title_pcap_capture_list">Captures de paquets</string>
     <string name="vpn_replay_failure_header_format">Dernier échec · %1$s</string>
-    <string name="vpn_replay_failure_replay">Relire</string>
-    <string name="vpn_replay_confirm_title">La relecture perturbe la session active</string>
-    <string name="vpn_replay_confirm_message">La relecture change temporairement la stratégie de contournement et peut interrompre le trafic de la session en cours. La stratégie d\u2019origine est ensuite rétablie.</string>
+    <string name="vpn_replay_failure_replay">Rejouer</string>
+    <string name="vpn_replay_confirm_title">Le rejeu perturbe la session active</string>
+    <string name="vpn_replay_confirm_message">Le rejeu change temporairement la stratégie de contournement et peut interrompre le trafic de la session en cours. La stratégie d\u2019origine est ensuite rétablie.</string>
     <string name="vpn_replay_failure_recommendation_title">Recommandation</string>
     <string name="vpn_pcap_viewer_meta_format">Paquets : %1$d</string>
     <string name="vpn_pcap_viewer_col_no">N°</string>
-    <string name="vpn_pcap_viewer_col_time">HEURE</string>
+    <string name="vpn_pcap_viewer_col_time">TEMPS</string>
     <string name="vpn_pcap_viewer_col_src">SRC</string>
     <string name="vpn_pcap_viewer_col_dst">DST</string>
     <string name="vpn_pcap_viewer_col_summary">RÉSUMÉ</string>
@@ -210,9 +210,9 @@
     <!-- What's-new card -->
     <!-- Replay recommendations -->
     <string name="vpn_replay_rec_rst_after_client_hello">RST + inspection SNI possible · essayez tlsrec_split_host</string>
-    <string name="vpn_replay_rec_dns_tampered">DNS semble altéré · essayez un résolveur DNS-over-HTTPS</string>
+    <string name="vpn_replay_rec_dns_tampered">Le DNS semble altéré · essayez un résolveur DNS-over-HTTPS</string>
     <string name="vpn_replay_rec_tcp_unreachable">Port TCP de destination inaccessible · vérifiez la destination</string>
-    <string name="vpn_replay_rec_handshake_alert">Alerte de handshake TLS · essayez un autre profil TLS</string>
+    <string name="vpn_replay_rec_handshake_alert">Alerte de négociation TLS · essayez un autre profil TLS</string>
     <string name="vpn_replay_rec_timeout_no_response">Pas de réponse dans le délai · essayez une autre stratégie</string>
     <string name="vpn_replay_rec_generic_fallback">La sonde a échoué · essayez une autre stratégie</string>
     <string name="vpn_replay_history_empty">Aucun rejeu pour le moment</string>
@@ -246,7 +246,7 @@
     <string name="vpn_dev_pcap_toggle_label">Capture de paquets (diagnostic)</string>
     <string name="vpn_dev_pcap_toggle_desc">Capture les paquets VPN localement pour inspection. Désactivé par défaut.</string>
     <string name="vpn_dev_pcap_consent_title">Activer la capture de paquets ?</string>
-    <string name="vpn_dev_pcap_consent_warning">Ce réglage permet de démarrer un enregistrement. L’enregistrement conserve sur cet appareil les paquets VPN bruts, y compris leurs adresses IP et leurs données utiles. La désactivation du réglage arrête l’enregistrement.</string>
+    <string name="vpn_dev_pcap_consent_warning">Ce réglage permet de démarrer un enregistrement. L’enregistrement conserve sur cet appareil les paquets VPN bruts, y compris leurs adresses IP et leur contenu. La désactivation du réglage arrête l’enregistrement.</string>
     <!-- OOM recovery surface -->
     <string name="oom_recovery_action_reconnect">Reconnecter</string>
     <!-- Domain bypass list (routing) -->
@@ -257,7 +257,7 @@
     <string name="app_picker_title">Sélectionner des applications</string>
     <string name="app_picker_search">Rechercher des applications</string>
     <string name="app_picker_done">Terminé</string>
-    <string name="title_split_tunnel">Tunnel partagé</string>
+    <string name="title_split_tunnel">Tunnel fractionné</string>
     <string name="title_asset_provider">Fournisseur de données</string>
     <!-- Backup &amp; Restore -->
     <string name="title_backup_restore">Sauvegarde et restauration</string>
@@ -267,7 +267,7 @@
     <string name="service_mode_native_proxy_title">VPN relayé</string>
     <string name="service_mode_native_proxy_desc">Protège cet appareil avec le VPN intégré, via votre relais.</string>
     <string name="service_mode_xray_vpn_title">VPN avancé</string>
-    <string name="service_mode_xray_vpn_desc">Utilisez un profil avancé importé pour une meilleure résistance à la censure.</string>
+    <string name="service_mode_xray_vpn_desc">Utilise un profil avancé importé pour une meilleure résistance à la censure.</string>
     <string name="cd_collapse">Réduire</string>
     <string name="cd_expand">Développer</string>
     <string name="cd_loading">Chargement</string>
@@ -281,7 +281,7 @@
     <string name="error_user_no_network">Impossible d’accéder au réseau. Vérifiez votre connexion ou le DNS, puis réessayez.</string>
     <string name="error_user_tls">Impossible d’établir une connexion sécurisée. La négociation TLS ou la vérification du certificat a échoué.</string>
     <string name="error_user_permission">Autorisation refusée. Accordez l’autorisation requise, puis réessayez.</string>
-    <string name="error_user_generic">Une erreur s’est produite. Consultez Journaux pour plus de détails.</string>
+    <string name="error_user_generic">Une erreur s’est produite. Consultez les journaux pour plus de détails.</string>
     <string name="vpn_pcap_capture_list_empty_title">Aucune capture pour l\'instant</string>
     <string name="vpn_pcap_capture_list_read_failed_body">Impossible d’ouvrir les fichiers de capture enregistrés.</string>
     <string name="unit_milliseconds_format">%1$d ms</string>
@@ -319,7 +319,7 @@
     <string name="ui_app_picker_no_matches">Aucune application correspondante</string>
     <string name="ui_app_picker_clear_search">Effacer la recherche</string>
     <string name="ui_profile_catalog_retry">Recharger les serveurs</string>
-    <string name="scanner_camera_unavailable">L’appareil photo est indisponible. Vous pouvez toujours importer une image de code QR.</string>
+    <string name="scanner_camera_unavailable">La caméra est indisponible. Vous pouvez toujours importer une image de code QR.</string>
     <string name="unit_bits_per_second_format">%1$d bit/s</string>
     <string name="unit_kilobits_per_second_format">%1$.1f kbit/s</string>
     <string name="unit_megabits_per_second_format">%1$.1f Mbit/s</string>
