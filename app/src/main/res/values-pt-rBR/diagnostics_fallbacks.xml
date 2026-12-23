@@ -7,7 +7,7 @@
     <string name="diagnostics_metric_health">Saúde</string>
     <string name="diagnostics_metric_route_changes">Mudanças de rota</string>
     <string name="diagnostics_metric_path">Caminho</string>
-    <string name="diagnostics_metric_probes">Sondas</string>
+    <string name="diagnostics_metric_probes">Sondagens</string>
     <string name="diagnostics_field_hidden">Oculto</string>
     <string name="diagnostics_field_not_stored">Ocultado (não armazenado)</string>
     <string name="diagnostics_field_hidden_count_format">Oculto (%1$d)</string>

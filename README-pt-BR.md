@@ -34,7 +34,7 @@
 | Pergunta | Onde consultar |
 | --- | --- |
 | Por que um site demora para carregar? | **Diagnóstico → Varredura** mostra os tempos de resposta de DNS, TCP, QUIC e de cada site. |
-| Quando as conexões falham? | **Diagnóstico → Ferramentas** permite comparar a disponibilidade dos sites, os tamanhos dos downloads e os transportes HTTPS. |
+| As conexões falham em condições específicas? | **Diagnóstico → Ferramentas** permite comparar a disponibilidade dos sites, os tamanhos dos downloads e os transportes HTTPS. |
 | Quais configurações funcionam nesta rede? | **Conexão** mostra os resultados dos testes de estratégias. O **Fallback adaptativo** pode tentar acessar o destino novamente e guardar a rota que funcionou. |
 | O que mudou desde o último teste? | O **Histórico** lista conexões, sessões de diagnóstico e eventos. |
 
@@ -42,22 +42,22 @@ Um teste pode falhar por filtragem, erro do servidor ou problema temporário na 
 
 ## Modos de conexão
 
-Escolha um modo em **Conexão**. Os dois funcionam sem servidor de retransmissão.
+Escolha um modo em **Conexão**. Os dois funcionam sem servidor de relay.
 
 | Modo | Tráfego processado pelo RIPDPI |
 | --- | --- |
 | **Dispositivo inteiro** | O Android encaminha o tráfego pelo serviço de VPN local. Use o tunelamento dividido para escolher os aplicativos. |
 | **Somente proxy** | Apenas o tráfego dos aplicativos configurados para usar o proxy SOCKS5 local. |
 
-Na conexão direta, o RIPDPI processa o tráfego no dispositivo e mantém o endereço IP público da rede. Para usar um servidor de retransmissão, abra **Conexão → Adicionar servidor** e cole um link, leia um código QR ou importe um arquivo do WireGuard ou do AmneziaWG.
+Na conexão direta, o RIPDPI processa o tráfego no dispositivo e mantém o endereço IP público da rede. Para usar um relay, abra **Conexão → Adicionar servidor** e cole um link, leia um código QR ou importe um arquivo do WireGuard ou do AmneziaWG.
 
 - **DNS** oferece suporte a DoH, DoT, DNSCrypt e DoQ. Veja as [configurações do resolvedor](docs/specs/dns-resolver-settings.md).
-- Os **perfis de retransmissão** variam quanto ao suporte a TCP e UDP. Veja os [protocolos compatíveis](docs/native/README.md#relay-protocols) e a [importação de perfis](docs/specs/in-app-import-surfaces.md).
+- Os **perfis de relay** variam quanto ao suporte a TCP e UDP. Veja os [protocolos compatíveis](docs/native/README.md#relay-protocols) e a [importação de perfis](docs/specs/in-app-import-surfaces.md).
 - A **troca de chaves pós-quântica** está disponível com servidores REALITY compatíveis. O cliente propõe o esquema híbrido X25519 + ML-KEM-768 e pode recorrer ao X25519. Veja a [troca de chaves TLS](docs/specs/tls-kem-audit-contracts.md).
 
 ## Privacidade
 
-O RIPDPI mantém o histórico de diagnóstico no dispositivo. Por padrão, não registra o conteúdo dos pacotes nem os segredos do TLS. Os testes de rede acessam os destinos selecionados. O operador de um servidor de retransmissão processa o tráfego que você envia por ele.
+O RIPDPI mantém o histórico de diagnóstico no dispositivo. Por padrão, não registra o conteúdo dos pacotes nem os segredos do TLS. Os testes de rede acessam os destinos selecionados. Se você usar um relay, o operador dele processa o tráfego que você envia por ele.
 
 - A **captura de pacotes** exige consentimento específico e uma VPN ativa. As capturas brutas ficam em arquivos PCAP locais. Você pode exportar uma cópia sem dados sensíveis separadamente do arquivo de diagnóstico.
 - Os **relatórios anônimos** vêm desativados por padrão. Se você os ativar, eles passam pelo túnel ativo. No Wi-Fi, o aplicativo também pode consultar diretamente o servidor de relatórios da assinatura para obter informações da rede. Veja o [envio de relatórios](docs/specs/field-report-client.md).

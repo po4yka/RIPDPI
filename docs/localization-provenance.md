@@ -331,6 +331,33 @@ Corrections and translations were authored with an AI assistant. This entry
 records no new maintainer or native-speaker sign-off. Resource tests do not
 prove device acceptance or full linguistic correctness of the other locales.
 
+### Complete review (2026-12-23)
+
+The source baseline is `ff7035adee`. This pass compares every Brazilian
+Portuguese resource entry with its English source: 5,900 entries in the app,
+detection and service modules. It corrects 577 existing entries (562 strings and
+15 plurals) and four sentences and one table heading in `README-pt-BR.md`. It
+does not add or remove keys.
+
+The pass corrects these types of defects:
+
+- Wrong or incomplete meaning. Examples are the import warning that TLS
+  certificate verification is off, the HTTP/2 fallback of the MASQUE relay, and
+  the server mismatch message for a subscription.
+- One English term with many translations. The locale now uses one term for each
+  of these concepts: relay, bypass (`desvio`), remembered network, probe
+  (`sondagem`), reachability (`alcance`), handshake, engine, payload, request
+  and preset.
+- English words in Portuguese sentences, such as `fake`, `engine` and `preset`.
+  Literal tokens, such as `fake_burst`, `hostfake` and `fakedsplit`, do not change.
+- Text that a user can misread. `Acessibilidade` (accessibility) no longer means
+  network reachability, and `retransmissão` now means only TCP retransmission.
+- Grammar, agreement and unnatural word order.
+
+The corrections were authored with an AI assistant. A native-speaker review is
+pending. This entry records no maintainer sign-off. No device check of the
+corrected text was done.
+
 ## Arabic and shared Home presentation corrections — 2026-10-15
 
 The audit source is `4e132e8c0e538c96fd46cf5a68abd058a500736e`.

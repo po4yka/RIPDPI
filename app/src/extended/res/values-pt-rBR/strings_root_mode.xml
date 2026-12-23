@@ -3,7 +3,7 @@
     <string name="title_root_mode_strategies">Modo root</string>
     <string name="settings_root_mode_strategies_body">Acesso e status da conexão</string>
     <string name="root_mode_toggle_label">Usar root para estratégias</string>
-    <string name="root_mode_strategies_intro_body">Essas estratégias de dessincronização injetam ou fragmentam pacotes abaixo do soquete VPN e só funcionam em dispositivos com root e com o modo root ativado.</string>
+    <string name="root_mode_strategies_intro_body">Essas estratégias de dessincronização injetam ou fragmentam pacotes abaixo do socket da VPN e só funcionam em dispositivos com root e com o modo root ativado.</string>
     <string name="root_mode_strategies_configure_action">Abrir editor de estratégias</string>
     <string name="root_mode_access_checking">Verificando o acesso root…</string>
     <string name="root_mode_access_granted">Acesso concedido antes. O auxiliar inicia quando uma estratégia precisa dele.</string>

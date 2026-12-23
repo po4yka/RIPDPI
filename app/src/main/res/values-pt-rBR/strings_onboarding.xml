@@ -5,7 +5,7 @@
     <string name="onboarding_persona_advanced_body">Mostra todos os diagnósticos, predefinições e configurações de baixo nível.</string>
     <string name="onboarding_continue">Continuar</string>
     <string name="onboarding_setup_finish">Concluir</string>
-    <string name="onboarding_local_first_title">Privado por design</string>
+    <string name="onboarding_local_first_title">Privacidade desde a concepção</string>
     <string name="onboarding_local_first_body">Tudo é executado no seu dispositivo.</string>
     <string name="onboarding_local_first_body_preset">Suas configurações ficam neste dispositivo. Seu tráfego pode passar pelos servidores que vêm com este app.</string>
     <string name="onboarding_preset_ready_title">Pronto para usar</string>
@@ -97,7 +97,7 @@
     <string name="clipboard_label_ripdpi_domains">Domínios do RIPDPI</string>
     <string name="clipboard_label_error">Erro</string>
     <string name="clipboard_label_lan_auth_token">Token de autenticação LAN</string>
-    <string name="clipboard_label_probe_details">Detalhes da sonda</string>
+    <string name="clipboard_label_probe_details">Detalhes da sondagem</string>
     <string name="clipboard_label_byoh_compatibility_csv">CSV de compatibilidade BYOH</string>
     <string name="clipboard_label_compatible_sni">SNI compatível</string>
     <string name="clipboard_label_detection_diagnostics">Diagnóstico de detecção</string>
@@ -105,14 +105,14 @@
     <string name="clipboard_label_detection_markdown_export">Exportação de detecção em Markdown</string>
     <string name="clipboard_label_profile_link">Link de servidor do RIPDPI</string>
     <string name="clipboard_label_setup_sheet">Guia de configuração do RIPDPI</string>
-    <string name="clipboard_label_log_entry">Entrada de registro</string>
+    <string name="clipboard_label_log_entry">Entrada de log</string>
     <string name="biometric_prompt_device_credential_title">Use o bloqueio de tela</string>
     <string name="biometric_prompt_device_credential_body">Nenhuma impressão digital ou rosto está configurado neste dispositivo. Desbloqueie com o PIN, o padrão ou a senha do dispositivo.</string>
     <string name="biometric_prompt_no_lock_title">O bloqueio do app não está ativo</string>
     <string name="biometric_prompt_no_lock_body">Este dispositivo não tem impressão digital, rosto nem bloqueio de tela, então o RIPDPI não consegue verificar sua identidade. Configure um bloqueio de tela nas configurações do sistema para proteger o app.</string>
     <string name="permissions_local_network_title">Acesso à rede local</string>
     <string name="permissions_local_network_needed">Esta ação precisa de acesso à rede local. As conexões com a Internet continuam disponíveis sem esta permissão.</string>
-    <string name="permissions_local_network_settings">Permita dispositivos próximos nas configurações do aplicativo e tente esta ação novamente.</string>
+    <string name="permissions_local_network_settings">Permita “Dispositivos por perto” nas configurações do app e tente esta ação novamente.</string>
     <plurals name="biometric_prompt_pin_lockout_body">
         <item quantity="one">Tente novamente em %1$d segundo.</item>
         <item quantity="many">Tente novamente em %1$d segundos.</item>
@@ -130,7 +130,7 @@
     <string name="onboarding_done_title">Configuração concluída</string>
     <string name="onboarding_done_interface">Interface do app</string>
     <string name="onboarding_done_mode">Modo de tráfego</string>
-    <string name="onboarding_done_dns">Servidor DNS</string>
+    <string name="onboarding_done_dns">Resolvedor DNS</string>
     <string name="onboarding_done_test">Teste de conexão</string>
     <string name="onboarding_done_test_passed">Aprovado</string>
     <string name="onboarding_done_test_volume_untested">Conectado, volume não testado</string>

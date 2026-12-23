@@ -26,11 +26,11 @@
     <string name="history_events_empty_title">Ainda sem eventos no histórico</string>
     <string name="history_events_empty_body">Os eventos de conexão aparecerão aqui quando o RIPDPI os registrar.</string>
     <string name="history_open_action">Abrir histórico</string>
-    <string name="remembered_networks_intro_title">Rótulos seguros para privacidade</string>
-    <string name="remembered_networks_intro_body">Cada rede é identificada apenas por um hash de escopo unidirecional. SSID bruto, BSSID, operadora e endereços IP nunca são armazenados nem exibidos.</string>
-    <string name="remembered_networks_header_helper">Remover uma entrada limpa permanentemente deste dispositivo a política armazenada e o aprendizado de DNS associado a ela.</string>
+    <string name="remembered_networks_intro_title">Rótulos que preservam a privacidade</string>
+    <string name="remembered_networks_intro_body">Cada rede é identificada apenas por um hash unidirecional do escopo. SSID, BSSID, operadora e endereços IP em formato bruto nunca são armazenados nem exibidos.</string>
+    <string name="remembered_networks_header_helper">Remover uma entrada apaga permanentemente deste dispositivo a política armazenada e o aprendizado de DNS associados a ela.</string>
     <string name="remembered_networks_clear_all_action">Limpar tudo</string>
-    <string name="remembered_networks_empty_title">Nenhuma rede lembrada</string>
+    <string name="remembered_networks_empty_title">Nenhuma rede memorizada</string>
     <string name="remembered_networks_empty_body">Políticas validadas aparecem aqui assim que o app aprende uma estratégia funcional para uma rede.</string>
     <string name="remembered_networks_scope_label">Escopo %1$s</string>
     <string name="remembered_networks_private_dns_label">DNS particular: %1$s</string>
@@ -39,7 +39,7 @@
     <string name="remembered_networks_updated">Atualizado em %1$s</string>
     <string name="remembered_networks_delete_action">Esquecer</string>
     <string name="remembered_networks_transport_wifi">Wi-Fi</string>
-    <string name="remembered_networks_transport_cellular">Celular</string>
+    <string name="remembered_networks_transport_cellular">Rede móvel</string>
     <string name="remembered_networks_transport_ethernet">Ethernet</string>
     <string name="remembered_networks_transport_other">Outra rede</string>
     <string name="remembered_networks_transport_unknown">Rede desconhecida</string>
@@ -57,7 +57,7 @@
     <string name="remembered_networks_delete_confirm_body">A política armazenada e o aprendizado de DNS deste escopo de rede serão removidos permanentemente.</string>
     <string name="remembered_networks_delete_confirm_confirm">Esquecer</string>
     <string name="remembered_networks_delete_confirm_dismiss">Cancelar</string>
-    <string name="remembered_networks_clear_confirm_title">Limpar todas as redes lembradas?</string>
+    <string name="remembered_networks_clear_confirm_title">Limpar todas as redes memorizadas?</string>
     <string name="remembered_networks_clear_confirm_body">Todas as políticas por rede armazenadas serão removidas permanentemente deste dispositivo.</string>
     <string name="remembered_networks_clear_confirm_confirm">Limpar tudo</string>
     <string name="remembered_networks_clear_confirm_dismiss">Cancelar</string>
@@ -77,9 +77,9 @@
     <string name="history_connection_state_halted">interrompido</string>
     <string name="history_connection_state_reconnecting">reconectando</string>
     <plurals name="remembered_networks_count_summary">
-        <item quantity="one">%1$d rede lembrada</item>
-        <item quantity="many">%1$d redes lembradas</item>
-        <item quantity="other">%1$d redes lembradas</item>
+        <item quantity="one">%1$d rede memorizada</item>
+        <item quantity="many">%1$d redes memorizadas</item>
+        <item quantity="other">%1$d redes memorizadas</item>
     </plurals>
     <plurals name="remembered_networks_dns_servers">
         <item quantity="one">%1$d servidor DNS</item>

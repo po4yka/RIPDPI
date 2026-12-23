@@ -2,8 +2,8 @@
 <resources>
     <string name="logs">Logs</string>
     <string name="logs_clear">Limpar</string>
-    <string name="logs_clear_confirm_title">Limpar os registros?</string>
-    <string name="logs_clear_confirm_body">Isso remove todas as entradas do buffer de registros no dispositivo. Não é possível desfazer.</string>
+    <string name="logs_clear_confirm_title">Limpar os logs?</string>
+    <string name="logs_clear_confirm_body">Isso remove todas as entradas do buffer de logs no dispositivo. Não é possível desfazer.</string>
     <string name="logs_status_live">Buffer em tempo real</string>
     <string name="logs_status_empty">Aguardando atividade</string>
     <string name="logs_buffer_title">Buffer</string>
@@ -31,7 +31,7 @@
     <string name="logs_empty_body">Inicie o RIPDPI ou dispare um evento de diagnóstico para preencher o fluxo no dispositivo.</string>
     <string name="logs_filtered_empty_title">Nenhuma entrada corresponde aos filtros atuais</string>
     <string name="logs_filtered_empty_body">Abra Filtros para ver outros eventos no buffer local.</string>
-    <string name="logs_search_placeholder">Pesquisar mensagens do registro</string>
+    <string name="logs_search_placeholder">Pesquisar mensagens de log</string>
     <string name="logs_search_clear">Limpar pesquisa</string>
     <string name="logs_search_empty_title">Nenhuma entrada corresponde à pesquisa</string>
     <string name="logs_search_empty_body">Tente outro termo ou limpe a pesquisa.</string>
@@ -45,7 +45,7 @@
         <item quantity="one">%1$d / %2$d entrada</item>
         <item quantity="other">%1$d / %2$d entradas</item>
     </plurals>
-    <string name="logs_actions_title">Ações do registro</string>
+    <string name="logs_actions_title">Ações dos logs</string>
     <string name="logs_chip_runtime">Execução %1$s</string>
     <string name="logs_chip_scan">Verificação %1$s</string>
     <string name="logs_chip_active">Ativa</string>
