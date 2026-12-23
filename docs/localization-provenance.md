@@ -126,6 +126,27 @@ Russian resource tests also pass. This entry does not record a new maintainer
 or native-speaker sign-off. Device tests and a full linguistic review of other
 locales are not claimed.
 
+### Full review (2026-12-23)
+
+The source baseline was `ff7035adee512c09cd16231ffcaf1d7551566544`.
+This pass compared all Simplified Chinese app, extended, Play, detection, and
+service strings with their English source. It corrected 1,038 entries. In 281 of
+these entries, only the punctuation or the spacing changed.
+
+- Meaning: the corrections include the audit profile scope, the penalty expiry
+  time, the privacy-mode subtitle, the stream gate badge, the detection state,
+  and the ODoH description. The ODoH text no longer promises anonymous DNS.
+- Terms: each concept now has one term. Examples are 伪造 (fake), 拆分 (split),
+  载荷 (payload), 数据块 (chunk), 归档 (archive), 复核 (review), 审计 (audit),
+  运营方 (relay operator), and 分应用代理 (split tunneling).
+- Address: all app strings use 你. The Play Store screenshot copy uses 您, because
+  the pinned marketing font has no glyph for 你.
+- Punctuation: Chinese text uses full-width punctuation and “” quotation marks.
+
+`README-zh-CN.md` has one term correction. The corrections were authored with an
+AI assistant. This entry does not record a native-speaker sign-off or a device
+test. The Roborazzi baselines were not recorded again.
+
 ## Spanish audit corrections (2026-10-13)
 
 The source baseline was `2f6803083d74880f3c47e209aa83dfe9d6953e33`.

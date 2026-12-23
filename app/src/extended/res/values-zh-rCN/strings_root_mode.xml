@@ -2,8 +2,8 @@
 <resources>
     <string name="title_root_mode_strategies">Root 模式</string>
     <string name="settings_root_mode_strategies_body">权限与连接状态</string>
-    <string name="root_mode_toggle_label">为策略使用 root 权限</string>
-    <string name="root_mode_strategies_intro_body">这些去同步策略在 VPN 套接字下方注入或分片数据包,仅在已启用 root 模式的已 root 设备上有效。</string>
+    <string name="root_mode_toggle_label">在策略中使用 root 权限</string>
+    <string name="root_mode_strategies_intro_body">这些去同步策略在 VPN 套接字之下注入数据包或对数据包分片，仅在已 root 并启用 root 模式的设备上有效。</string>
     <string name="root_mode_strategies_configure_action">打开策略编辑器</string>
     <string name="root_mode_access_checking">正在检查 root 权限…</string>
     <string name="root_mode_access_granted">之前已授权。策略需要时会启动 root 助手。</string>

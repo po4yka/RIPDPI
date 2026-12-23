@@ -20,10 +20,10 @@
     <string name="diagnostics_field_tunnel_recovery_retries">隧道恢复重试</string>
     <string name="diagnostics_field_total_retries">重试总数</string>
     <string name="diagnostics_field_classifier">分类器</string>
-    <string name="diagnostics_field_packs">包</string>
+    <string name="diagnostics_field_packs">资源包</string>
     <string name="diagnostics_field_source">来源</string>
     <string name="diagnostics_field_recorded">记录时间</string>
-    <string name="diagnostics_duration_hours_format">%1$d小时%2$d分钟</string>
-    <string name="diagnostics_duration_minutes_format">%1$d分钟%2$d秒</string>
-    <string name="diagnostics_duration_seconds_format">%1$d秒</string>
+    <string name="diagnostics_duration_hours_format">%1$d 小时 %2$d 分钟</string>
+    <string name="diagnostics_duration_minutes_format">%1$d 分钟 %2$d 秒</string>
+    <string name="diagnostics_duration_seconds_format">%1$d 秒</string>
 </resources>

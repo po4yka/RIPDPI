@@ -10,9 +10,9 @@
     <string name="history_connection_remembered_policy_reason">匹配原因</string>
     <string name="history_connection_remembered_policy_exact_match">精确网络匹配</string>
     <string name="history_connection_remembered_policy_fingerprint">匹配的指纹</string>
-    <string name="history_connection_remembered_policy_previous_successes">先前的成功</string>
-    <string name="history_connection_remembered_policy_previous_failures">先前的失败</string>
-    <string name="history_connection_remembered_policy_previous_consecutive_failures">先前的连续失败</string>
+    <string name="history_connection_remembered_policy_previous_successes">先前成功次数</string>
+    <string name="history_connection_remembered_policy_previous_failures">先前失败次数</string>
+    <string name="history_connection_remembered_policy_previous_consecutive_failures">先前连续失败次数</string>
     <string name="history_filter_clear_all">全部清除</string>
     <string name="history_connections_section">连接</string>
     <string name="history_diagnostics_section">诊断</string>
@@ -58,7 +58,7 @@
     <string name="remembered_networks_delete_confirm_confirm">忘记</string>
     <string name="remembered_networks_delete_confirm_dismiss">取消</string>
     <string name="remembered_networks_clear_confirm_title">清除所有已记住的网络？</string>
-    <string name="remembered_networks_clear_confirm_body">每一条存储的各网络策略都将从本设备永久移除。</string>
+    <string name="remembered_networks_clear_confirm_body">存储的所有网络策略都将从本设备永久移除。</string>
     <string name="remembered_networks_clear_confirm_confirm">全部清除</string>
     <string name="remembered_networks_clear_confirm_dismiss">取消</string>
     <string name="history_detail_section_service">服务</string>
