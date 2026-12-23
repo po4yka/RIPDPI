@@ -18,7 +18,7 @@
     <string name="routing_protection_dht_drop_warn_title">إسقاط وتحذير</string>
     <string name="routing_protection_detected_packages">الحزم المكتشفة: %1$s</string>
     <string name="domain_bypass_intro_title">النطاقات المباشرة</string>
-    <string name="domain_bypass_intro_body">النطاقات المدرجة هنا تتجاوز الوكيل وتتصل مباشرةً. يقبل النطاقات العادية (example.com) ولواحق النطاقات (.example.com) والبادئات domain:‏ وdomain_suffix:‏ وdomain_regex:‏.</string>
+    <string name="domain_bypass_intro_body">النطاقات المدرجة هنا تتجاوز الوكيل وتتصل مباشرةً. يقبل النطاقات العادية (example.com) ولواحق النطاقات (.example.com) والبادئات domain:‏ وdomain_suffix:‏ وgeosite:‏.</string>
     <string name="domain_bypass_editor_label">النطاقات (واحد في كل سطر)</string>
     <string name="domain_bypass_placeholder">على سبيل المثال:\nexample.com\n.bank.example</string>
     <string name="domain_bypass_error_line">السطر %1$d: %2$s</string>
@@ -31,7 +31,7 @@
     <string name="domain_bypass_clipboard_empty">الحافظة فارغة</string>
     <string name="domain_bypass_moved">تم النقل إلى محرر القواعد</string>
     <string name="routes_empty_title">لا توجد قواعد بعد</string>
-    <string name="routes_empty_body">أضف قاعدة لتوجيه حركة البيانات أو تجاوزها أو حجبها حسب النطاق أو IP أو المنفذ أو التطبيق وغير ذلك.</string>
+    <string name="routes_empty_body">أضف قاعدة لتوجيه حركة البيانات أو تجاوزها أو حجبها حسب النطاق أو IP أو المنفذ.</string>
     <string name="routes_add_rule">إضافة قاعدة</string>
     <string name="routes_rule_summary_separator">" · "</string>
     <plurals name="rule_summary_domains">
@@ -80,7 +80,7 @@
     <string name="rule_editor_name_label">الاسم</string>
     <string name="rule_editor_enabled">مُفعَّل</string>
     <string name="rule_editor_domains_label">النطاقات</string>
-    <string name="rule_editor_domains_helper">واحد في كل سطر. البادئات: domain:‏، domain_suffix:‏، domain_regex:‏، geosite:</string>
+    <string name="rule_editor_domains_helper">واحد في كل سطر. البادئات: domain:‏، domain_suffix:‏، geosite:</string>
     <string name="rule_editor_ip_label">IP CIDR</string>
     <string name="rule_editor_ip_helper">CIDR واحد في كل سطر، مثال: 10.0.0.0/8</string>
     <string name="rule_editor_ports_label">منافذ الوجهة</string>
@@ -97,7 +97,14 @@
     <string name="rule_editor_save">حفظ</string>
     <string name="rule_editor_cancel">إلغاء</string>
     <string name="rule_editor_empty_error_title">القاعدة فارغة</string>
-    <string name="rule_editor_empty_error_body">أضف محدداً واحداً على الأقل (نطاق، IP، منفذ، تطبيق، إلخ.) قبل الحفظ.</string>
+    <string name="rule_editor_empty_error_body">أضف نطاقاً أو IP أو منفذاً واحداً على الأقل قبل الحفظ.</string>
+    <string name="rule_error_title">لا يمكن تطبيق هذه القاعدة</string>
+    <string name="rule_error_line">%1$s: السطر %2$d غير صالح.</string>
+    <string name="rule_error_unsupported">لا يمكن للقواعد مطابقة منافذ المصدر أو أسماء العمليات أو التطبيقات. امسح هذه الحقول. لاختيار التطبيقات، استخدم النفق المقسّم.</string>
+    <string name="rule_error_server">لا يمكن للقاعدة إرسال حركة البيانات إلى خادم أو مجموعة محددة. اختر اتجاهاً صادراً آخر.</string>
+    <string name="rule_error_too_many">تحتوي هذه القاعدة على عدد كبير جداً من الإدخالات.</string>
+    <string name="routes_rule_blocks_start">تمنع هذه القاعدة بدء الاتصال. عدّلها أو أوقفها.</string>
+    <string name="routes_bypass_list_blocks_start">تحتوي هذه القائمة على إدخالات تمنع بدء الاتصال. افتح القائمة واحذفها.</string>
     <string name="rule_editor_delete">حذف القاعدة</string>
     <string name="split_tunnel_mode_label">وضع التوجيه</string>
     <string name="split_tunnel_mode_off">إيقاف</string>

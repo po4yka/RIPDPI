@@ -26,7 +26,6 @@ class DomainBypassListTest {
             """
             domain:exact.example.com
             domain_suffix:bank.example.com
-            domain_regex:^api\..*\.example\.com$
             geosite:category-ru
             """.trimIndent()
         val result = DomainBypassList.compile(raw)
@@ -34,7 +33,6 @@ class DomainBypassListTest {
             listOf(
                 "domain:exact.example.com",
                 "domain_suffix:bank.example.com",
-                "domain_regex:^api\\..*\\.example\\.com$",
                 "geosite:category-ru",
             ),
             result.cleanLines,
@@ -57,13 +55,21 @@ class DomainBypassListTest {
     }
 
     @Test
-    fun `malformed regex surfaces inline error and other lines still save`() {
-        val raw = "good.com\ndomain_regex:^(unclosed\nother.com"
-        val result = DomainBypassList.compile(raw)
+    fun `entries the engine cannot match are rejected and other lines still save`() {
+        val rejected =
+            listOf(
+                "domain_regex:^api\\..*$",
+                "*.example.com",
+                "_sip.example.com",
+                "-bad.example.com",
+                "domain:.example.com",
+                "${"a".repeat(64)}.example.com",
+                "geosite:not valid",
+            )
+        val result = DomainBypassList.compile((listOf("good.com") + rejected + "other.com").joinToString("\n"))
         assertEquals(listOf("good.com", "other.com"), result.cleanLines)
-        assertEquals(1, result.errors.size)
-        assertEquals(2, result.errors[0].lineNumber)
-        assertTrue(result.errors[0].message.contains("regex", ignoreCase = true))
+        assertEquals(rejected, result.errors.map { it.raw })
+        assertEquals((2..8).toList(), result.errors.map { it.lineNumber })
     }
 
     @Test
@@ -104,7 +110,7 @@ class DomainBypassListTest {
 
     @Test
     fun `toEditorText round-trips the compiled rule domains`() {
-        val text = "bank.ru\n.gov.ru\ndomain_regex:^api\\.x$"
+        val text = "bank.ru\n.gov.ru\ngeosite:category-ru"
         val rule = DomainBypassList.compileToRule(text)
         assertEquals(rule?.domains, DomainBypassList.toEditorText(rule))
     }

@@ -52,6 +52,7 @@ import com.poyka.ripdpi.ui.screens.settings.routes.networks.RememberedNetworksSc
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentSetOf
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -98,6 +99,76 @@ class SetupInteractionQualityTest {
 
         composeRule.onNodeWithText(text(R.string.routes_edit_rule)).performClick()
         assertEquals(1, edits)
+    }
+
+    @Test
+    fun `stored rule with an app shows why it cannot be applied until the app is cleared`() {
+        val stored = RuleEntity(id = 7, domains = "a.example", packages = setOf("com.example.app"))
+        var state by mutableStateOf(
+            RuleEditorUiState(
+                ruleId = stored.id,
+                domains = stored.domains,
+                packages = persistentSetOf("com.example.app"),
+                loaded = true,
+                loadedRule = stored,
+            ),
+        )
+        var saves = 0
+        composeRule.setContent {
+            RipDpiTheme {
+                RuleEditorScreen(
+                    state = state,
+                    onBack = {},
+                    onNameChange = {},
+                    onEnabledChange = {},
+                    onDomainsChange = {},
+                    onIpCidrsChange = {},
+                    onPortsChange = {},
+                    onSourcePortsChange = {},
+                    onNetworkChange = {},
+                    onProcessNameChange = {},
+                    onPackagesChange = {},
+                    onOutboundChange = {},
+                    persistenceActions = RuleEditorPersistenceActions(save = { saves++ }),
+                )
+            }
+        }
+        composeRule.onNodeWithText(text(R.string.rule_error_unsupported)).assertIsDisplayed()
+        composeRule.onNodeWithTag(RipDpiTestTags.RuleEditorSave).performClick()
+        composeRule.runOnIdle { assertEquals(0, saves) }
+
+        state = state.copy(packages = persistentSetOf())
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(text(R.string.rule_error_unsupported)).assertDoesNotExist()
+        composeRule.onNodeWithTag(RipDpiTestTags.RuleEditorSave).performClick()
+        composeRule.runOnIdle { assertEquals(1, saves) }
+    }
+
+    @Test
+    fun `rule list marks only the enabled rule that blocks the start`() {
+        val broken = RuleEntity(id = 1, name = "Broken", domains = "domain_regex:^a$")
+        composeRule.setContent {
+            RipDpiTheme {
+                RoutesScreen(
+                    state =
+                        RoutesUiState(
+                            rows =
+                                persistentListOf(
+                                    RuleRow(broken, "Proxy"),
+                                    RuleRow(broken.copy(id = 2, name = "Off", enabled = false), "Proxy"),
+                                    RuleRow(RuleEntity(id = 3, name = "Good", domains = "a.example"), "Proxy"),
+                                ),
+                        ),
+                    onBack = {},
+                    onAddRule = {},
+                    onEditRule = {},
+                    onToggleEnabled = {},
+                    onDelete = {},
+                    onReorder = {},
+                )
+            }
+        }
+        composeRule.onNodeWithText(text(R.string.routes_rule_blocks_start)).assertIsDisplayed()
     }
 
     @Test

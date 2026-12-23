@@ -154,6 +154,15 @@ internal fun RoutesScreen(
         listState = listState,
     ) {
         savedChangesItem(savedChanges)
+        if (state.bypassListBlocksStart) {
+            item(key = "routes_bypass_list_error") {
+                WarningBanner(
+                    title = stringResource(R.string.title_domain_bypass_list),
+                    message = stringResource(R.string.routes_bypass_list_blocks_start),
+                    tone = WarningBannerTone.Error,
+                )
+            }
+        }
         if (localRows.isEmpty()) {
             item(key = "routes_empty") {
                 WarningBanner(
@@ -312,6 +321,13 @@ private fun RuleListRowSummary(
                 style = type.secondaryBody,
                 color = colors.mutedForeground,
             )
+            if (remember(row.rule) { row.rule.applyError() != null }) {
+                Text(
+                    text = stringResource(R.string.routes_rule_blocks_start),
+                    style = type.secondaryBody,
+                    color = colors.destructive,
+                )
+            }
         }
         RipDpiSwitch(
             checked = row.rule.enabled,

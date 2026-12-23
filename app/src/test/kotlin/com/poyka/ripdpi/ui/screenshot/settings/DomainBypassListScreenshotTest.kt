@@ -51,7 +51,7 @@ class DomainBypassListScreenshotTest {
                         DomainBypassList.BypassListError(
                             lineNumber = 3,
                             raw = "domain_regex:^(bad",
-                            message = "Invalid regex: unclosed group",
+                            message = "domain_regex: is not supported",
                         ),
                         DomainBypassList.BypassListError(
                             lineNumber = 4,
