@@ -3,13 +3,13 @@
     <string name="notification_stop">توقف</string>
     <string name="notification_status_connecting">در حال اتصال…</string>
     <string name="vpn_traffic_blocked">ترافیک VPN مسدود است</string>
-    <string name="notification_status_reconnecting">اتصال مجدد…</string>
+    <string name="notification_status_reconnecting">در حال اتصال مجدد…</string>
     <string name="notification_status_connected">متصل · %1$s</string>
     <string name="notification_status_warning">متصل · %1$s · هشدار</string>
     <string name="notification_status_stopping">در حال توقف…</string>
     <string name="notification_alert_channel_name">هشدارهای اتصال</string>
     <string name="notification_alert_title">اتصال قطع شد</string>
-    <string name="notification_alert_text">برای اتصال دوباره RIPDPI را باز کنید.</string>
+    <string name="notification_alert_text">برای اتصال مجدد، RIPDPI را باز کنید.</string>
     <string name="notification_traffic">دریافت %1$s · ارسال %2$s</string>
     <string name="notification_channel_description">وضعیت اتصال را نشان می‌دهد</string>
     <string name="notification_alert_channel_description">وقتی اتصال به‌طور غیرمنتظره قطع شود اطلاع می‌دهد</string>
