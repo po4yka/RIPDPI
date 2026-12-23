@@ -1,0 +1,37 @@
+name: tmp ru screenshot capture
+
+on:
+  push:
+    branches: [tmp/ru-screenshot-capture]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - uses: ./.github/actions/setup-android-rust
+        with:
+          java-version: "21"
+          rust-components: ""
+          rust-targets: ""
+          setup-rust: "false"
+          setup-android-ndk: "false"
+          gradle-cache-read-only: "true"
+      - run: >-
+          ./gradlew :app:verifyRoborazziGithubDebug
+          -Pripdpi.skipNativeBuild=true
+          -Pripdpi.includeRoborazziUnitTests=true
+          --tests 'com.poyka.ripdpi.ui.screenshot.diagnostics.InstalledReadabilityScreenshotTest'
+          --tests 'com.poyka.ripdpi.ui.screenshot.status.*HomeDisclosureScreenshotTest'
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: roborazzi-results
+          path: "**/build/outputs/roborazzi/"
+          retention-days: 3
