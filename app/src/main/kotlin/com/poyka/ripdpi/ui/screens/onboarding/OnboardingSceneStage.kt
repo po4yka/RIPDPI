@@ -66,6 +66,7 @@ import com.poyka.ripdpi.ui.screens.onboarding.scenes.SceneTextBase
 import com.poyka.ripdpi.ui.screens.onboarding.scenes.SceneWidth
 import com.poyka.ripdpi.ui.screens.onboarding.scenes.SealCenter
 import com.poyka.ripdpi.ui.screens.onboarding.scenes.SealRadius
+import com.poyka.ripdpi.ui.screens.onboarding.scenes.ServerScene
 import com.poyka.ripdpi.ui.screens.onboarding.scenes.TroubleScene
 import com.poyka.ripdpi.ui.screens.onboarding.scenes.UnseenScene
 import com.poyka.ripdpi.ui.screens.onboarding.scenes.WallScene
@@ -112,6 +113,7 @@ internal data class OnboardingSceneState(
     val failedAt: Int = -1,
     val passed: Boolean = false,
     val ending: Boolean = false,
+    val server: Boolean = false,
 )
 
 /**
@@ -128,6 +130,7 @@ internal fun onboardingSceneState(
             advanced = OnboardingPersona.fromId(uiState.selectedPersona) == OnboardingPersona.Advanced,
             proxy = uiState.selectedMode == Mode.Proxy,
             dns = dns,
+            server = uiState.savedServers > 0,
         )
     val stages = OnboardingValidationStep.Connectivity.ordinal + 1
     return when (val test = uiState.validationState.takeIf { statesTest } ?: OnboardingValidationState.Idle) {
@@ -186,7 +189,7 @@ private class SceneStage(
                         SetupPageKind.ModeSelection -> WallScene(parts)
                         SetupPageKind.DnsSelection -> CheckpointScene(parts)
                         SetupPageKind.BackgroundGuidance -> NightScene(parts)
-                        SetupPageKind.OwnServer -> ConnectScene(parts)
+                        SetupPageKind.OwnServer -> ServerScene(parts)
                         SetupPageKind.ConnectionTest, SetupPageKind.Completion -> barriers
                     }
                 }
@@ -256,6 +259,7 @@ private class SceneStage(
         failedAt = state.failedAt
         passed = state.passed
         ending = state.ending
+        server = state.server
     }
 
     /**

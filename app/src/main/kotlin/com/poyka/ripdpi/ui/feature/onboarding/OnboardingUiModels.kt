@@ -58,6 +58,7 @@ data class OnboardingUiState(
     val selectedMode: Mode = Mode.VPN,
     val selectedPersona: String = "simple",
     val selectedDnsProviderId: String = OnboardingDnsSystemId,
+    val savedServers: Int = 0,
     // The step that Back returns to from the completion step: an exit can reach it from any step.
     val completionReturnPage: Int? = null,
     // Android will ask for the notification permission when the test starts, so the step explains it first.

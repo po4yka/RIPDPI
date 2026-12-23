@@ -161,6 +161,7 @@ class OnboardingStepsScreenTest {
                             selectedPersona = "advanced",
                             selectedMode = Mode.Proxy,
                             selectedDnsProviderId = DnsProviderCloudflare,
+                            savedServers = 2,
                         ).withValidationState(
                             OnboardingValidationState.Success(
                                 Mode.Proxy,
@@ -179,7 +180,7 @@ class OnboardingStepsScreenTest {
         }
 
         composeRule.onNodeWithText("Connected").assertIsDisplayed()
-        listOf("Advanced", "Proxy only", "Cloudflare", "Passed").forEach { value ->
+        listOf("Advanced", "Proxy only", "Cloudflare", "Saved servers", "2", "Passed").forEach { value ->
             composeRule.onNodeWithText(value).assertExists()
         }
         composeRule.onAllNodesWithTag(RipDpiTestTags.OnboardingBack).assertCountEquals(0)
@@ -205,6 +206,7 @@ class OnboardingStepsScreenTest {
         }
 
         composeRule.onNodeWithText("Failed").assertExists()
+        composeRule.onAllNodesWithText("Saved servers").assertCountEquals(0)
         composeRule.onNodeWithText("AdGuard DNS").assertExists()
         composeRule.onNodeWithTag(RipDpiTestTags.OnboardingBack).performClick()
 

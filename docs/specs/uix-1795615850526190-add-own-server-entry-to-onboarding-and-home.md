@@ -17,6 +17,11 @@ The step is part of the Advanced flow and of the preset flow. The Guided flow go
 - **WHEN** the linked change is exercised under the conditions defined by the portfolio task
 - **THEN** the observed result MUST demonstrate that onboarding has an optional, skippable step that offers Paste link, Scan QR, Import file, and Add manually
 
+#### Scenario: Server added
+
+- **WHEN** at least one server is saved during onboarding
+- **THEN** the scene of the own-server step MUST show the server as connected with a check, and the completion summary MUST state the number of saved servers
+
 #### Scenario: Guided flow
 
 - **WHEN** the user selects Guided and no preset is applied

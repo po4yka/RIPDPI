@@ -49,7 +49,7 @@ import com.poyka.ripdpi.ui.screens.crash.CrashReportDialog
 import com.poyka.ripdpi.ui.screens.status.MainViewModel
 import com.poyka.ripdpi.ui.screens.status.pause.StatusPauseViewModel
 import com.poyka.ripdpi.ui.screens.status.permissions.VpnPermissionDialog
-import com.poyka.ripdpi.ui.shell.LocalHasSavedServer
+import com.poyka.ripdpi.ui.shell.LocalSavedServerCount
 import com.poyka.ripdpi.ui.shell.RipDpiNavHost
 import com.poyka.ripdpi.ui.shell.RipDpiNavHostActions
 import com.poyka.ripdpi.ui.shell.RipDpiNavHostLaunchRequests
@@ -67,8 +67,8 @@ internal fun MainActivityContent(
     startupState: MainStartupState,
     exportPreview: ExportPreviewViewModel,
     pauseViewModelFactory: @Composable () -> StatusPauseViewModel = { hiltViewModel() },
-    hasSavedServerFactory: @Composable () -> Boolean? = {
-        hiltViewModel<SavedServersViewModel>().hasSavedServer.collectAsStateWithLifecycle().value
+    savedServerCountFactory: @Composable () -> Int? = {
+        hiltViewModel<SavedServersViewModel>().savedServerCount.collectAsStateWithLifecycle().value
     },
 ) {
     RecompositionReportEffect()
@@ -95,7 +95,7 @@ internal fun MainActivityContent(
                     startupState = startupState,
                     exportPreview = exportPreview,
                     pauseViewModelFactory = pauseViewModelFactory,
-                    hasSavedServerFactory = hasSavedServerFactory,
+                    savedServerCountFactory = savedServerCountFactory,
                 )
             }
         }
@@ -149,7 +149,7 @@ private fun ReadyMainActivityContent(
     startupState: MainStartupState,
     exportPreview: ExportPreviewViewModel,
     pauseViewModelFactory: @Composable () -> StatusPauseViewModel,
-    hasSavedServerFactory: @Composable () -> Boolean?,
+    savedServerCountFactory: @Composable () -> Int?,
 ) {
     val runtimeState by viewModel.activityRuntimeState.collectAsStateWithLifecycle(
         initialValue = remember(viewModel) { viewModel.uiState.value.toActivityRuntimeUiState() },
@@ -178,7 +178,7 @@ private fun ReadyMainActivityContent(
         return
     }
     val pauseViewModel = pauseViewModelFactory()
-    val hasSavedServer = hasSavedServerFactory()
+    val savedServerCount = savedServerCountFactory()
     val performHaptic = rememberRipDpiHapticPerformer()
     Box(
         modifier =
@@ -188,7 +188,7 @@ private fun ReadyMainActivityContent(
     ) {
         CompositionLocalProvider(
             LocalRipDpiHandOff provides onboardingHandOff,
-            LocalHasSavedServer provides hasSavedServer,
+            LocalSavedServerCount provides savedServerCount,
         ) {
             key(
                 startupState.startDestination,

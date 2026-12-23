@@ -123,6 +123,7 @@ fun OnboardingRoute(
     onOpenAdvancedDns: () -> Unit,
     onOpenRoute: (Route) -> Unit,
     onImport: (ImportPayload) -> Unit,
+    savedServers: Int,
     modifier: Modifier = Modifier,
     viewModel: OnboardingViewModel = hiltViewModel(),
     clipboardImportViewModel: ClipboardImportViewModel = hiltViewModel(),
@@ -174,7 +175,7 @@ fun OnboardingRoute(
     )
 
     OnboardingScreen(
-        uiState = uiState,
+        uiState = uiState.copy(savedServers = savedServers),
         modifier = modifier,
         actions =
             OnboardingScreenActions(

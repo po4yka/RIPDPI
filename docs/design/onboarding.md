@@ -27,7 +27,7 @@ Nine steps in Advanced and after a preset, six in Guided. Every step is complete
 | 6. Background (Advanced) | battery optimization, Always-on VPN, Block without VPN | Back, Open settings, Open VPN settings, Continue |
 | 7. Own server (Advanced) | paste a link, scan a QR code, import a file, add manually | Back, the four ways to add, Continue |
 | 8. Connection test | notes, three-row checklist, result | Back, Skip test, Start test, Cancel, then Try again, Grant permission, Change DNS, use the suggested mode, Finish without testing |
-| 9. Completion | what was set up: interface, traffic mode, DNS resolver, test result | Back or Disconnect, Done |
+| 9. Completion | what was set up: interface, traffic mode, DNS resolver, saved servers, test result | Back or Disconnect, Done |
 
 States that the design covers:
 
@@ -87,7 +87,7 @@ The layer takes no input. A reveal that is cancelled sets its progress to the en
 
 ## Scene stage
 
-The app icon is a ghost in a tombstone: the grave of DPI, and the traffic that passes where DPI stood. Onboarding tells that as eight drawn scenes, one for each step. The ghost is the only character. It floats, leans into its motion, and trails its hem; it does not jump and has no smile. It shows its state with its eyes only, and it turns to a dashed outline to pass through a thing.
+The app icon is a ghost in a tombstone: the grave of DPI, and the traffic that passes where DPI stood. Onboarding tells that as eight drawn scenes: one for each step, and one that the connection test and the completion step share. The test step holds a passed test for 0.8 seconds before the flow moves on, so the ghost gets through the last barrier. The ghost is the only character. It floats, leans into its motion, and trails its hem; it does not jump and has no smile. It shows its state with its eyes only, and it turns to a dashed outline to pass through a thing.
 
 | Step | Scene | What it shows |
 |---|---|---|
@@ -97,10 +97,11 @@ The app icon is a ghost in a tombstone: the grave of DPI, and the traffic that p
 | Scope | The wall | A brick wall with a scanner stands before the open internet. Whole device: every app sends a ghost through the wall. Proxy only: the loop tightens on two apps, and the plain packets of the others are seen by the scanner and stop. |
 | DNS | The checkpoint | A split-flap board shows the resolver. The ghost carries a sealed name through a checkpoint; the stamp goes through the ghost and marks only the ground, and under the gantry the name reads as noise. |
 | Background | The night watch | Night at the grave. The phone sleeps with its tunnel key lit. The ghost keeps its round with a lantern, and the light sends a hand back into the grave. |
+| Own server | The server | The ghost carries the plug of the phone to a server. The lamps light, and packets run on to the open internet. When a server is saved the plug stays in, and the server has a check. |
 | Connection test | Three barriers | One barrier for each stage of the checklist. A scanner reads the ghost; on a pass the ghost goes through the barrier and the barrier cracks; on a failure the barrier takes `destructive` and the ghost is pushed back. |
-| Completion | Free | After a passed test the barriers fall to rubble, small ghosts drift to the globe, and the seal is the app icon with a new crack. Without a passed test the barriers stand and the seal has no check. |
+| Completion | Free | After a passed test the barriers fall to rubble, small ghosts drift to the globe, and the seal is the app icon with a new crack. Without a passed test the barriers fade, the ghost goes to the globe, and the seal has no check. |
 
-- The scenes use the roles of the theme only: `foreground` for the dark shapes, `background` for the ghost, `signal` for the path, `destructive` for what the censor does, and mixes of these. The night scene takes its sky from the dark end of the theme. On a dark page the ghost stays light and the tombstone is a step above the page.
+- The scenes use the roles of the theme only: `foreground` for the dark shapes, `background` for the ghost, `signal` for the path, `destructive` for what the censor does, and mixes of these. The night scene takes its sky from the dark end of the theme. On a dark page the ghost stays the lightest shape, the props are a mid tone, the tombstone is a step above the page, and a shadow is black.
 - A scene never carries state alone. The title, the option cards, the checklist, and the banner name each state, and the stage has no semantics.
 - A scene that comes into view plays from its start. The scene of a restored step starts at its still frame; only the welcome scene plays on the first frame, because it opens as the splash icon.
 - With motion off every scene is one still frame of its state, and a new selection gives a new still frame.

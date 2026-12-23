@@ -129,6 +129,7 @@ internal class Frame {
     var failedAt = -1
     var passed = false
     var ending = false
+    var server = false
 }
 
 /**
