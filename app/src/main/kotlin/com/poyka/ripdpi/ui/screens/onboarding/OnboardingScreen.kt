@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -458,37 +459,33 @@ private fun OnboardingPinnedBadge(
     }
 }
 
-/** The pager follows the step in the state, and reports a swipe. A change of [steps] jumps: the step is the same. */
+/** The pager follows the step in the state, and reports a swipe. Other [steps] start a pager at the same step. */
 @Composable
 private fun rememberOnboardingPagerState(
     currentPage: Int,
     steps: List<Int>,
     onPageChanged: (Int) -> Unit,
-): PagerState {
-    val position = steps.indexOfLast { it <= currentPage }.coerceAtLeast(0)
-    val pagerState = rememberPagerState(initialPage = position, pageCount = { steps.size })
+): PagerState =
+    key(steps) {
+        val position = steps.indexOfLast { it <= currentPage }.coerceAtLeast(0)
+        val pagerState = rememberPagerState(initialPage = position, pageCount = { steps.size })
 
-    LaunchedEffect(steps) {
-        if (position != pagerState.settledPage) {
-            pagerState.scrollToPage(position)
+        LaunchedEffect(currentPage) {
+            if (position != pagerState.settledPage) {
+                pagerState.animateScrollToPage(position)
+            }
         }
-    }
-    LaunchedEffect(currentPage) {
-        if (position != pagerState.settledPage) {
-            pagerState.animateScrollToPage(position)
-        }
-    }
 
-    val performHaptic = rememberRipDpiHapticPerformer()
-    LaunchedEffect(pagerState.settledPage) {
-        if (pagerState.settledPage != position) {
-            // Only a swipe settles on a step that the state does not hold yet. A button gives its own haptic.
-            performHaptic(RipDpiHapticFeedback.Selection)
-            steps.getOrNull(pagerState.settledPage)?.let(onPageChanged)
+        val performHaptic = rememberRipDpiHapticPerformer()
+        LaunchedEffect(pagerState.settledPage) {
+            if (pagerState.settledPage != position) {
+                // Only a swipe settles on a step that the state does not hold yet. A button gives its own haptic.
+                performHaptic(RipDpiHapticFeedback.Selection)
+                steps.getOrNull(pagerState.settledPage)?.let(onPageChanged)
+            }
         }
+        pagerState
     }
-    return pagerState
-}
 
 /** The weighted, swipeable content region: one page per [LocalOnboardingPages] entry. */
 @Composable

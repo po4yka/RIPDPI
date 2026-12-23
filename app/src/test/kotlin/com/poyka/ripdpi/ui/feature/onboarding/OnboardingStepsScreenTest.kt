@@ -14,6 +14,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -385,6 +386,26 @@ class OnboardingStepsScreenTest {
 
         composeRule.onNodeWithContentDescription("Step 7 of 9").assertExists()
         composeRule.onNodeWithText("Have your own server?").assertIsDisplayed()
+        composeRule.runOnIdle { assertEquals(emptyList<Int>(), reported) }
+    }
+
+    @Test
+    fun `a restored pager does not move the saved step before the persona returns`() {
+        var uiState by mutableStateOf(advancedStep(SetupPageKind.DnsSelection))
+        val reported = mutableListOf<Int>()
+        val restoration = StateRestorationTester(composeRule)
+        restoration.setContent {
+            RipDpiTheme {
+                OnboardingScreen(uiState = uiState, actions = OnboardingScreenActions(onPageChanged = reported::add))
+            }
+        }
+        composeRule.onNodeWithContentDescription("Step 5 of 9").assertExists()
+
+        composeRule.runOnIdle { uiState = uiState.copy(selectedPersona = "simple") }
+        restoration.emulateSavedInstanceStateRestore()
+        composeRule.runOnIdle { uiState = uiState.copy(selectedPersona = "advanced") }
+
+        composeRule.onNodeWithContentDescription("Step 5 of 9").assertExists()
         composeRule.runOnIdle { assertEquals(emptyList<Int>(), reported) }
     }
 
