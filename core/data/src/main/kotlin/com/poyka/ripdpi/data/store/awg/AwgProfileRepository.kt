@@ -293,9 +293,6 @@ class AwgProfileRepository
             }
         }
 
-        private fun AwgProfileEntity.subscriptionOrigin(): JsonElement? =
-            decodeJson.parseToJsonElement(requestJson).jsonObject[SubscriptionOriginKey]
-
         private fun AwgProfileEntity.subscriptionSource(): SubscriptionSource? {
             val root = decodeJson.parseToJsonElement(requestJson).jsonObject
             val supplied = (root[SubscriptionNameKey] as? JsonPrimitive)?.contentOrNull
@@ -416,7 +413,6 @@ class AwgProfileRepository
             }
 
         companion object {
-            private const val SubscriptionOriginKey = "subscriptionOrigin"
             private const val SubscriptionNameKey = "subscriptionName"
 
             /**
@@ -450,6 +446,11 @@ private data class SubscriptionSource(
     val origin: JsonElement,
     val name: String,
 )
+
+private const val SubscriptionOriginKey = "subscriptionOrigin"
+
+private fun AwgProfileEntity.subscriptionOrigin(): JsonElement? =
+    RipDpiContractJson.parseToJsonElement(requestJson).jsonObject[SubscriptionOriginKey]
 
 private fun JsonElement?.originGroupId(): String? = (this as? JsonObject)?.get("groupId")?.jsonPrimitive?.content
 
