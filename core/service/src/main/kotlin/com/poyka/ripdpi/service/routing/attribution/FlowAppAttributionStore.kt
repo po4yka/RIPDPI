@@ -194,7 +194,14 @@ class DefaultFlowAppAttributionStore
                 } else {
                     resolveAttribution(protocol, localIp, localPort, remoteIp, remotePort)
                 }
-            return attributions.commitOwner(session, revision, uid, attribution)
+            val owner = attributions.commitOwner(session, revision, uid, attribution)
+            val needsScope = attribution != null && owner.uid != InvalidUid && owner.appScope == null
+            return if (needsScope) withUnattributedScope(owner) else owner
+        }
+
+        private fun withUnattributedScope(owner: FlowOwnerResolution): FlowOwnerResolution {
+            val ownerName = with(AppScopes) { context.packageManager.ownerName(owner.uid) }
+            return FlowOwnerResolution(owner.uid, AppScopes.unattributedScope(ownerName))
         }
 
         override fun noteFlow(

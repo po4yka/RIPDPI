@@ -71,11 +71,7 @@ class ValidatedSplitStrictDnsPolicy private constructor(
             ?: proxyDecision(policyCoverageReason)
 
     private fun projectMatchedRule(rule: com.poyka.ripdpi.core.routing.DestinationRoutingRule): SplitStrictDnsDecision =
-        if (
-            rule.network != DestinationRoutingNetwork.BOTH ||
-            rule.ipRanges.isNotEmpty() ||
-            rule.destinationPorts.isNotEmpty()
-        ) {
+        if (rule.hasRouteConstraints()) {
             proxyDecision("mixed_route_constraints")
         } else {
             when (rule.action) {
@@ -146,12 +142,11 @@ class ValidatedSplitStrictDnsPolicy private constructor(
 }
 
 private fun DestinationRoutingPolicy.hasUsableDirectDnsRule(): Boolean =
-    rules.any { rule ->
-        rule.action == DestinationRoutingAction.DIRECT &&
-            rule.network == DestinationRoutingNetwork.BOTH &&
-            rule.ipRanges.isEmpty() &&
-            rule.destinationPorts.isEmpty()
-    }
+    rules.any { it.action == DestinationRoutingAction.DIRECT && !it.hasRouteConstraints() }
+
+private fun com.poyka.ripdpi.core.routing.DestinationRoutingRule.hasRouteConstraints(): Boolean =
+    network != DestinationRoutingNetwork.BOTH ||
+        listOf(ipRanges, destinationPorts, appTags).any { it.isNotEmpty() }
 
 private data class NumericAddresses(
     val values: List<String>,

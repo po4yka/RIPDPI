@@ -44,7 +44,7 @@ internal class RequestedRuntimeConfigurationCapture
             val catalog = catalogs.capture(mode, settings, preferences, awg)
             val userRules =
                 groups.list().flatMap { it.packageRoutingRules }.filter { it.origin == PackageRoutingRuleOrigin.User }
-            val tunnelInput = VpnTunnelConfigurationInput(settings, userRules)
+            val tunnelInput = VpnTunnelConfigurationInput(settings, userRules, policy.hasAppRules)
             val groupSelection = catalog.selection
             val transportPolicy =
                 CapturedTransportPolicy(

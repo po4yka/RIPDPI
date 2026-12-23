@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.rules.RuleEntity
+import com.poyka.ripdpi.service.routing.attribution.AppScopes
 import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicyCompileError
 import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicyCompileResult
 import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicyCompiler
@@ -11,7 +12,11 @@ import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicyErro
 import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicyField
 
 internal fun RuleEntity.applyError(): DestinationRoutingPolicyCompileError? =
-    (DestinationRoutingPolicyCompiler.compile(listOf(this)) as? DestinationRoutingPolicyCompileResult.Failure)?.error
+    (
+        DestinationRoutingPolicyCompiler.compile(listOf(this)) { packageName ->
+            AppScopes.tag(packageName).takeIf { AppScopes.supported }
+        } as? DestinationRoutingPolicyCompileResult.Failure
+    )?.error
 
 @Composable
 internal fun ruleApplyErrorText(error: DestinationRoutingPolicyCompileError): String =
@@ -21,7 +26,13 @@ internal fun ruleApplyErrorText(error: DestinationRoutingPolicyCompileError): St
         }
 
         DestinationRoutingPolicyErrorCode.UNSUPPORTED_MATCHER -> {
-            stringResource(R.string.rule_error_unsupported)
+            stringResource(
+                if (error.field == DestinationRoutingPolicyField.PACKAGES) {
+                    R.string.rule_error_apps
+                } else {
+                    R.string.rule_error_unsupported
+                },
+            )
         }
 
         DestinationRoutingPolicyErrorCode.MALFORMED_MATCHER,

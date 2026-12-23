@@ -65,6 +65,7 @@
     <string name="rule_editor_network_both">TCP 和 UDP</string>
     <string name="rule_editor_process_label">进程名称</string>
     <string name="rule_editor_apps_selected">应用：已选择 %1$d 个</string>
+    <string name="rule_editor_apps_helper">仅在 VPN 模式下匹配应用。</string>
     <string name="rule_editor_outbound_label">出站</string>
     <string name="rule_editor_outbound_proxy">代理</string>
     <string name="rule_editor_outbound_bypass">绕过（直连）</string>
@@ -72,10 +73,11 @@
     <string name="rule_editor_save">保存</string>
     <string name="rule_editor_cancel">取消</string>
     <string name="rule_editor_empty_error_title">规则为空</string>
-    <string name="rule_editor_empty_error_body">保存前请至少添加一个域名、IP 或端口。</string>
+    <string name="rule_editor_empty_error_body">保存前请至少添加一个域名、IP、端口或应用。</string>
     <string name="rule_error_title">无法应用此规则</string>
     <string name="rule_error_line">%1$s：第 %2$d 行无效。</string>
-    <string name="rule_error_unsupported">规则无法匹配源端口、进程名称或应用。请清空这些字段。如需选择应用，请使用分应用代理。</string>
+    <string name="rule_error_unsupported">规则无法匹配源端口或进程名称。请清空这些字段。</string>
+    <string name="rule_error_apps">应用规则需要 Android 10 或更高版本。请清除所选应用。</string>
     <string name="rule_error_server">规则无法将流量发送到特定服务器或服务器组。请选择其他出站方式。</string>
     <string name="rule_error_too_many">此规则的条目过多。</string>
     <string name="routes_rule_blocks_start">此规则会阻止连接启动。请编辑或关闭它。</string>

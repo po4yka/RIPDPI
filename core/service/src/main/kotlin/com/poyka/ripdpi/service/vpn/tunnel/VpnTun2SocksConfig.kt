@@ -43,6 +43,7 @@ internal fun buildVpnTun2SocksConfig(
     luaSocketOwned: Boolean = false,
     uidPolicy: NativeUidPolicy = NativeUidPolicy.Disarmed,
     uidPolicyAllowIcmp: Boolean = false,
+    awaitFlowOwner: Boolean = false,
     geositeDbPath: String? = null,
 ): Tun2SocksConfig {
     val tunnelDns = dnsPlan.resolverDns
@@ -98,6 +99,7 @@ internal fun buildVpnTun2SocksConfig(
         uidPolicyMode = uidPolicy.mode,
         uidPolicyUids = uidPolicy.uids,
         uidPolicyAllowIcmp = uidPolicyAllowIcmp,
+        awaitFlowOwner = awaitFlowOwner,
         logContext = logContext,
         username = localProxyEndpoint.username,
         password = localProxyEndpoint.password,
@@ -122,7 +124,7 @@ private fun ValidatedSplitStrictDnsPolicy.toNativeSplitDnsPolicy(geositeDbPath: 
                             )
                         },
                     hasIpRanges = rule.ipRanges.isNotEmpty(),
-                    hasPorts = rule.destinationPorts.isNotEmpty(),
+                    hasPorts = rule.destinationPorts.isNotEmpty() || rule.appTags.isNotEmpty(),
                 )
             },
         directResolverCandidates = directResolverCandidates,
@@ -160,6 +162,7 @@ internal fun buildConsumedVpnTunConfig(
     tunnelMtu: Int,
     logContext: RipDpiLogContext?,
     uidPolicy: NativeUidPolicy,
+    awaitFlowOwner: Boolean,
 ): Tun2SocksConfig {
     val backendSocket =
         environment.packetBackendSocketPathProvider().takeIf {
@@ -181,6 +184,7 @@ internal fun buildConsumedVpnTunConfig(
         luaScriptBaseDir = environment.luaScriptBaseDir,
         luaSocketOwned = settings.strategyChainYaml.isNotBlank() && backendSocket == null,
         uidPolicy = uidPolicy,
+        awaitFlowOwner = awaitFlowOwner,
         geositeDbPath = environment.geositeDbPath,
     )
 }

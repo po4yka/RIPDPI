@@ -70,6 +70,7 @@
     <string name="rule_editor_network_both">TCP und UDP</string>
     <string name="rule_editor_process_label">Prozessname</string>
     <string name="rule_editor_apps_selected">Apps: %1$d ausgewählt</string>
+    <string name="rule_editor_apps_helper">Apps werden nur im VPN-Modus berücksichtigt.</string>
     <string name="rule_editor_outbound_label">Ausgang</string>
     <string name="rule_editor_outbound_proxy">Proxy</string>
     <string name="rule_editor_outbound_bypass">Umgehen (direkt)</string>
@@ -77,10 +78,11 @@
     <string name="rule_editor_save">Speichern</string>
     <string name="rule_editor_cancel">Abbrechen</string>
     <string name="rule_editor_empty_error_title">Regel ist leer</string>
-    <string name="rule_editor_empty_error_body">Fügen Sie vor dem Speichern mindestens eine Domain, eine IP oder einen Port hinzu.</string>
+    <string name="rule_editor_empty_error_body">Fügen Sie vor dem Speichern mindestens eine Domain, eine IP, einen Port oder eine App hinzu.</string>
     <string name="rule_error_title">Diese Regel kann nicht angewendet werden</string>
     <string name="rule_error_line">%1$s: Zeile %2$d ist ungültig.</string>
-    <string name="rule_error_unsupported">Regeln können keine Quellports, Prozessnamen oder Apps abgleichen. Leeren Sie diese Felder. Verwenden Sie Split-Tunneling, um Apps auszuwählen.</string>
+    <string name="rule_error_unsupported">Regeln können keine Quellports oder Prozessnamen abgleichen. Leeren Sie diese Felder.</string>
+    <string name="rule_error_apps">App-Regeln erfordern Android 10 oder neuer. Heben Sie die App-Auswahl auf.</string>
     <string name="rule_error_server">Eine Regel kann Datenverkehr nicht an einen bestimmten Server oder eine Gruppe senden. Wählen Sie einen anderen Ausgang.</string>
     <string name="rule_error_too_many">Diese Regel hat zu viele Einträge.</string>
     <string name="routes_rule_blocks_start">Diese Regel verhindert den Verbindungsstart. Bearbeiten oder deaktivieren Sie sie.</string>

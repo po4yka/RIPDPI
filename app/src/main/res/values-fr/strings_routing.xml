@@ -69,7 +69,8 @@
     <string name="rule_editor_network_label">Réseau</string>
     <string name="rule_editor_network_both">TCP et UDP</string>
     <string name="rule_editor_process_label">Nom du processus</string>
-    <string name="rule_editor_apps_selected">Applications : %1$d sélectionnée(s)</string>
+    <string name="rule_editor_apps_selected">Applications : %1$d sélectionnée(s)</string>
+    <string name="rule_editor_apps_helper">Les applications ne sont prises en compte qu\'en mode VPN.</string>
     <string name="rule_editor_outbound_label">Sortie</string>
     <string name="rule_editor_outbound_proxy">Proxy</string>
     <string name="rule_editor_outbound_bypass">Contourner (direct)</string>
@@ -77,10 +78,11 @@
     <string name="rule_editor_save">Enregistrer</string>
     <string name="rule_editor_cancel">Annuler</string>
     <string name="rule_editor_empty_error_title">La règle est vide</string>
-    <string name="rule_editor_empty_error_body">Ajoutez au moins un domaine, une IP ou un port avant d\'enregistrer.</string>
+    <string name="rule_editor_empty_error_body">Ajoutez au moins un domaine, une IP, un port ou une application avant d\'enregistrer.</string>
     <string name="rule_error_title">Impossible d\'appliquer cette règle</string>
-    <string name="rule_error_line">%1$s : la ligne %2$d n\'est pas valide.</string>
-    <string name="rule_error_unsupported">Les règles ne peuvent pas utiliser les ports source, les noms de processus ni les applications. Videz ces champs. Pour choisir des applications, utilisez le tunnel fractionné.</string>
+    <string name="rule_error_line">%1$s : la ligne %2$d n\'est pas valide.</string>
+    <string name="rule_error_unsupported">Les règles ne peuvent pas utiliser les ports source ni les noms de processus. Videz ces champs.</string>
+    <string name="rule_error_apps">Les règles d\'application nécessitent Android 10 ou version ultérieure. Retirez la sélection d\'applications.</string>
     <string name="rule_error_server">Une règle ne peut pas envoyer le trafic vers un serveur ou un groupe précis. Choisissez une autre sortie.</string>
     <string name="rule_error_too_many">Cette règle contient trop d\'entrées.</string>
     <string name="routes_rule_blocks_start">Cette règle empêche le démarrage de la connexion. Modifiez-la ou désactivez-la.</string>

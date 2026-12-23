@@ -52,7 +52,6 @@ import com.poyka.ripdpi.ui.screens.settings.routes.networks.RememberedNetworksSc
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf
-import kotlinx.collections.immutable.persistentSetOf
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -102,13 +101,13 @@ class SetupInteractionQualityTest {
     }
 
     @Test
-    fun `stored rule with an app shows why it cannot be applied until the app is cleared`() {
-        val stored = RuleEntity(id = 7, domains = "a.example", packages = setOf("com.example.app"))
+    fun `stored rule with a process shows why it cannot be applied until the process is cleared`() {
+        val stored = RuleEntity(id = 7, domains = "a.example", processName = "browser")
         var state by mutableStateOf(
             RuleEditorUiState(
                 ruleId = stored.id,
                 domains = stored.domains,
-                packages = persistentSetOf("com.example.app"),
+                processName = stored.processName,
                 loaded = true,
                 loadedRule = stored,
             ),
@@ -137,7 +136,7 @@ class SetupInteractionQualityTest {
         composeRule.onNodeWithTag(RipDpiTestTags.RuleEditorSave).performClick()
         composeRule.runOnIdle { assertEquals(0, saves) }
 
-        state = state.copy(packages = persistentSetOf())
+        state = state.copy(processName = "")
         composeRule.waitForIdle()
         composeRule.onNodeWithText(text(R.string.rule_error_unsupported)).assertDoesNotExist()
         composeRule.onNodeWithTag(RipDpiTestTags.RuleEditorSave).performClick()

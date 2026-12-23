@@ -70,6 +70,7 @@
     <string name="rule_editor_network_both">TCP y UDP</string>
     <string name="rule_editor_process_label">Nombre del proceso</string>
     <string name="rule_editor_apps_selected">Apps: %1$d seleccionadas</string>
+    <string name="rule_editor_apps_helper">Las aplicaciones solo se tienen en cuenta en modo VPN.</string>
     <string name="rule_editor_outbound_label">Salida</string>
     <string name="rule_editor_outbound_proxy">Proxy</string>
     <string name="rule_editor_outbound_bypass">Omitir (directo)</string>
@@ -77,10 +78,11 @@
     <string name="rule_editor_save">Guardar</string>
     <string name="rule_editor_cancel">Cancelar</string>
     <string name="rule_editor_empty_error_title">La regla está vacía</string>
-    <string name="rule_editor_empty_error_body">Añade al menos un dominio, una IP o un puerto antes de guardar.</string>
+    <string name="rule_editor_empty_error_body">Añade al menos un dominio, una IP, un puerto o una aplicación antes de guardar.</string>
     <string name="rule_error_title">No se puede aplicar esta regla</string>
     <string name="rule_error_line">%1$s: la línea %2$d no es válida.</string>
-    <string name="rule_error_unsupported">Las reglas no pueden usar puertos de origen, nombres de proceso ni aplicaciones. Borra estos campos. Para elegir aplicaciones, usa el túnel dividido.</string>
+    <string name="rule_error_unsupported">Las reglas no pueden usar puertos de origen ni nombres de proceso. Borra estos campos.</string>
+    <string name="rule_error_apps">Las reglas de aplicaciones requieren Android 10 o posterior. Quita la selección de aplicaciones.</string>
     <string name="rule_error_server">Una regla no puede enviar el tráfico a un servidor o grupo concreto. Elige otra salida.</string>
     <string name="rule_error_too_many">Esta regla tiene demasiadas entradas.</string>
     <string name="routes_rule_blocks_start">Esta regla impide que se inicie la conexión. Edítala o desactívala.</string>

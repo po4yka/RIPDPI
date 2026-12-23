@@ -194,6 +194,24 @@ class FlowAppAttributionStoreTest {
     }
 
     @Test
+    fun `scopes of one app keep its rule tag in every session`() {
+        val cache = FlowAttributionCache(2)
+        val app = FlowAttribution.Attributed("com.example.a", 1)
+        val scopes =
+            List(2) {
+                val session = cache.beginSession()
+                val revision = requireNotNull(cache.resolutionRevision(session))
+                requireNotNull(cache.commitOwner(session, revision, 10123, app).appScope)
+            }
+
+        assertEquals(2, scopes.toSet().size)
+        assertTrue(scopes.all { it.startsWith(AppScopes.tag("com.example.a")) })
+        assertFalse(scopes.any { it.startsWith(AppScopes.tag("com.example.b")) })
+        val unattributed = AppScopes.unattributedScope("uid:1000")
+        assertTrue(unattributed, unattributed.matches(Regex("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-8000-0{12}")))
+    }
+
+    @Test
     fun `different UIDs cannot share a scope for the same package and version`() {
         val cache = FlowAttributionCache(2)
         val session = cache.beginSession()

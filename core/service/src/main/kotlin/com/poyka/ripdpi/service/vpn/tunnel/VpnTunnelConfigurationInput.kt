@@ -7,6 +7,7 @@ import com.poyka.ripdpi.proto.AppSettings
 internal class VpnTunnelConfigurationInput(
     val settings: AppSettings,
     packageRoutingRules: List<PackageRoutingRule>,
+    val awaitFlowOwner: Boolean = false,
 ) {
     val packageRoutingRules: List<PackageRoutingRule> = packageRoutingRules.toList()
 
@@ -14,6 +15,7 @@ internal class VpnTunnelConfigurationInput(
         VpnTunnelConfigurationInput(
             settings.toBuilder().setEncryptedDnsTlsRootsPem(requested.settings.encryptedDnsTlsRootsPem).build(),
             packageRoutingRules,
+            awaitFlowOwner,
         )
 
     override fun toString(): String = "VpnTunnelConfigurationInput([REDACTED])"

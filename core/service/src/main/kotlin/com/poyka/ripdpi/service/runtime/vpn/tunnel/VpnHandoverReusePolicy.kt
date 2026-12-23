@@ -39,6 +39,7 @@ internal suspend fun VpnTunnelRuntime.requiresHandoverRefresh(
     val applied = consumedConfiguration
     val requested = resolution.requestedConfiguration.tunnelInput
     return applied.settings != requested.settings || applied.packageRoutingRules != requested.packageRoutingRules ||
+        applied.awaitFlowOwner != requested.awaitFlowOwner ||
         session.currentDns != resolution.activeDns ||
         currentDnsSignature != resolution.vpnDnsSignature() ||
         requiresInterfacePolicyRebuild()

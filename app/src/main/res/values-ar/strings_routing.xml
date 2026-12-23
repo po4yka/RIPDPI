@@ -90,6 +90,7 @@
     <string name="rule_editor_network_both">TCP وUDP</string>
     <string name="rule_editor_process_label">اسم العملية</string>
     <string name="rule_editor_apps_selected">التطبيقات: %1$d محدد</string>
+    <string name="rule_editor_apps_helper">تُطابَق التطبيقات في وضع VPN فقط.</string>
     <string name="rule_editor_outbound_label">الاتجاه الصادر</string>
     <string name="rule_editor_outbound_proxy">وكيل</string>
     <string name="rule_editor_outbound_bypass">تجاوز (مباشر)</string>
@@ -97,10 +98,11 @@
     <string name="rule_editor_save">حفظ</string>
     <string name="rule_editor_cancel">إلغاء</string>
     <string name="rule_editor_empty_error_title">القاعدة فارغة</string>
-    <string name="rule_editor_empty_error_body">أضف نطاقاً أو IP أو منفذاً واحداً على الأقل قبل الحفظ.</string>
+    <string name="rule_editor_empty_error_body">أضف نطاقاً أو IP أو منفذاً أو تطبيقاً واحداً على الأقل قبل الحفظ.</string>
     <string name="rule_error_title">لا يمكن تطبيق هذه القاعدة</string>
     <string name="rule_error_line">%1$s: السطر %2$d غير صالح.</string>
-    <string name="rule_error_unsupported">لا يمكن للقواعد مطابقة منافذ المصدر أو أسماء العمليات أو التطبيقات. امسح هذه الحقول. لاختيار التطبيقات، استخدم النفق المقسّم.</string>
+    <string name="rule_error_unsupported">لا يمكن للقواعد مطابقة منافذ المصدر أو أسماء العمليات. امسح هذه الحقول.</string>
+    <string name="rule_error_apps">تتطلب قواعد التطبيقات Android 10 أو أحدث. ألغِ تحديد التطبيقات.</string>
     <string name="rule_error_server">لا يمكن للقاعدة إرسال حركة البيانات إلى خادم أو مجموعة محددة. اختر اتجاهاً صادراً آخر.</string>
     <string name="rule_error_too_many">تحتوي هذه القاعدة على عدد كبير جداً من الإدخالات.</string>
     <string name="routes_rule_blocks_start">تمنع هذه القاعدة بدء الاتصال. عدّلها أو أوقفها.</string>

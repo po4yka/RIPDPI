@@ -1,7 +1,5 @@
 package com.poyka.ripdpi.service.routing.attribution
 
-import java.util.UUID
-
 private data class ScopeOwner(
     val uid: Int,
     val attribution: FlowAttribution.Attributed,
@@ -69,7 +67,7 @@ internal class FlowAttributionCache(
                 val scope =
                     if (uid != InvalidUid && attribution is FlowAttribution.Attributed) {
                         val owner = ScopeOwner(uid, attribution)
-                        val key = scopesByApp.getOrPut(owner) { UUID.randomUUID().toString() }
+                        val key = scopesByApp.getOrPut(owner) { AppScopes.attributedScope(attribution.packageName) }
                         entries[key] = owner
                         key
                     } else {

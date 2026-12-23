@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.rules.OutboundTag
 import com.poyka.ripdpi.data.rules.RuleNetwork
+import com.poyka.ripdpi.service.routing.attribution.AppScopes
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.buttons.RipDpiTopBarAction
@@ -363,7 +364,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.advancedSection(
                         ),
                 )
             }
-            if (!state.loadedRule?.packages.isNullOrEmpty()) {
+            if (AppScopes.supported || !state.loadedRule?.packages.isNullOrEmpty()) {
                 RipDpiButton(
                     text = stringResource(R.string.rule_editor_apps_selected, state.packages.size),
                     onClick = onOpenAppPicker,
@@ -371,6 +372,11 @@ private fun androidx.compose.foundation.lazy.LazyListScope.advancedSection(
                     variant = RipDpiButtonVariant.Outline,
                     density = RipDpiControlDensity.Compact,
                     leadingIcon = RipDpiIcons.Search,
+                )
+                Text(
+                    text = stringResource(R.string.rule_editor_apps_helper),
+                    style = RipDpiThemeTokens.type.caption,
+                    color = RipDpiThemeTokens.colors.mutedForeground,
                 )
             }
         }

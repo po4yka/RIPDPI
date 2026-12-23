@@ -70,6 +70,7 @@
     <string name="rule_editor_network_both">TCP و UDP</string>
     <string name="rule_editor_process_label">نام فرایند</string>
     <string name="rule_editor_apps_selected">برنامه‌ها: %1$d انتخاب‌شده</string>
+    <string name="rule_editor_apps_helper">برنامه‌ها فقط در حالت VPN تطبیق داده می‌شوند.</string>
     <string name="rule_editor_outbound_label">خروجی</string>
     <string name="rule_editor_outbound_proxy">پراکسی</string>
     <string name="rule_editor_outbound_bypass">عبور (مستقیم)</string>
@@ -77,10 +78,11 @@
     <string name="rule_editor_save">ذخیره</string>
     <string name="rule_editor_cancel">لغو</string>
     <string name="rule_editor_empty_error_title">قانون خالی است</string>
-    <string name="rule_editor_empty_error_body">پیش از ذخیره، حداقل یک دامنه، IP یا پورت اضافه کنید.</string>
+    <string name="rule_editor_empty_error_body">پیش از ذخیره، حداقل یک دامنه، IP، پورت یا برنامه اضافه کنید.</string>
     <string name="rule_error_title">این قانون قابل اعمال نیست</string>
     <string name="rule_error_line">%1$s: خط %2$d معتبر نیست.</string>
-    <string name="rule_error_unsupported">قوانین نمی‌توانند بر اساس پورت مبدأ، نام فرایند یا برنامه عمل کنند. این فیلدها را پاک کنید. برای انتخاب برنامه‌ها از تونل تفکیک‌شده استفاده کنید.</string>
+    <string name="rule_error_unsupported">قانون‌ها نمی‌توانند پورت مبدأ یا نام فرایند را تطبیق دهند. این فیلدها را پاک کنید.</string>
+    <string name="rule_error_apps">قانون‌های برنامه به Android 10 یا جدیدتر نیاز دارند. انتخاب برنامه‌ها را پاک کنید.</string>
     <string name="rule_error_server">قانون نمی‌تواند ترافیک را به یک سرور یا گروه مشخص بفرستد. خروجی دیگری انتخاب کنید.</string>
     <string name="rule_error_too_many">این قانون ورودی‌های بیش از حد دارد.</string>
     <string name="routes_rule_blocks_start">این قانون مانع شروع اتصال می‌شود. آن را ویرایش یا خاموش کنید.</string>
