@@ -10,10 +10,14 @@ import android.os.Process
 import android.system.Os
 import android.system.OsConstants
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import com.poyka.ripdpi.BuildConfig
 import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ServiceStateStore
+import com.poyka.ripdpi.data.rules.OutboundTag
+import com.poyka.ripdpi.data.rules.RuleEntity
+import com.poyka.ripdpi.data.rules.RuleRepository
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.strategy.setStrategyChains
@@ -108,6 +112,9 @@ class NetworkPathE2ETest {
 
     @Inject
     lateinit var flowAttributionBridge: FlowAttributionBridge
+
+    @Inject
+    lateinit var ruleRepository: RuleRepository
 
     private val appContext: Context
         get() = ApplicationProvider.getApplicationContext()
@@ -281,6 +288,52 @@ class NetworkPathE2ETest {
         awaitServiceStatus(serviceStateStore, AppStatus.Halted, Mode.VPN, fixtureClient)
         awaitUntil {
             serviceStateStore.telemetry.value.status == AppStatus.Halted
+        }
+    }
+
+    @Test
+    fun appRuleBlocksOnlyTheSelectedApp() {
+        assumeEmulatorLocalVpnFixture()
+        assumeTrue("App rules need Android 10", Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+        ensureVpnConsentGranted(appContext)
+        val probePackage = InstrumentationRegistry.getInstrumentation().context.packageName
+
+        val otherAppBlocked = tcpRoundTripWithBlockedApp("com.android.shell", "other-app")
+        assertTrue("Expected traffic, got: $otherAppBlocked", otherAppBlocked.contains("GET /other-app HTTP/1.1"))
+        assertTrue(fixtureReceived("other-app"))
+
+        val probeAppBlocked = tcpRoundTripWithBlockedApp(probePackage, "selected-app")
+        assertEquals("", probeAppBlocked)
+        assertFalse("Blocked traffic reached the fixture", fixtureReceived("selected-app"))
+    }
+
+    private fun fixtureReceived(token: String): Boolean =
+        fixtureClient.events().any {
+            it.matchesEcho("tcp_echo", "tcp", fixture.tcpEchoPort, httpEchoPayload(token).size)
+        }
+
+    private fun tcpRoundTripWithBlockedApp(
+        packageName: String,
+        token: String,
+    ): String {
+        val firstOrder = runBlocking { ruleRepository.allRules().first().minOfOrNull { it.userOrder } ?: 0 } - 1
+        val rule =
+            RuleEntity(
+                name = token,
+                userOrder = firstOrder,
+                packages = setOf(packageName),
+                outboundTag = OutboundTag.Block,
+            )
+        val id = runBlocking { ruleRepository.insert(rule) }
+        try {
+            startService(RipDpiVpnService::class.java)
+            awaitServiceStatus(serviceStateStore, AppStatus.Running, Mode.VPN, fixtureClient)
+            val response = vpnTcpRoundTrip(fixture.androidHost, fixture.tcpEchoPort, httpEchoPayloadText(token))
+            stopService(RipDpiVpnService::class.java)
+            awaitServiceStatus(serviceStateStore, AppStatus.Halted, Mode.VPN, fixtureClient)
+            return response
+        } finally {
+            runBlocking { ruleRepository.delete(rule.copy(id = id)) }
         }
     }
 
