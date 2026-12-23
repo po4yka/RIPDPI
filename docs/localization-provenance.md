@@ -193,6 +193,24 @@ Existing Russian and Chinese resource tests also pass. This entry does not
 record a new maintainer or native-speaker sign-off. Device tests and a full
 linguistic review of other locales are not claimed.
 
+### Full Spanish review (2026-12-23)
+
+The source baseline was `7386683d7d`. This pass compared all 5,900 Spanish
+resource entries with their English source: 5,781 in the main app set, 90 in
+the extended set, 4 in the Play set, 5 in detection, and 20 in service. It
+corrected 921 entries (912 strings and nine plural resources) and eight
+phrases in `README-es.md`. The Spanish store copy needed no change.
+
+The corrections restore changed safety and privacy meanings, remove untranslated
+words, and use the informal form of address in all entries. They also apply one
+Spanish term for each concept. Examples are relay, bypass, resolvedor, carga
+útil, escaneo, handshake, reemplazo, paquete de estrategias, and censurado.
+Keys, format arguments, and protocol tokens did not change.
+
+The corrections were authored with an AI assistant. The locale parity,
+translation export, and localization regression checks pass locally. A review by
+a native speaker is pending. No device test is claimed.
+
 ## German audit corrections (2026-10-13)
 
 The source baseline was `ddd0024d494fb2e734223b8c6e77ec239a255bbe`.

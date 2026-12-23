@@ -12,15 +12,15 @@
     <string name="logs_severity_info">INFO</string>
     <string name="logs_subsystem_tunnel">TUNNEL</string>
     <string name="logs_auto_scroll_body">Mantén a la vista la entrada coincidente más reciente a medida que llegan nuevos diagnósticos.</string>
-    <string name="logs_empty_body">Inicia RIPDPI o activa un evento de diagnóstico para poblar el flujo en el dispositivo.</string>
+    <string name="logs_empty_body">Inicia RIPDPI o provoca un evento de diagnóstico para que aparezcan registros en el dispositivo.</string>
     <string name="logs_filtered_empty_title">Ninguna entrada coincide con los filtros actuales</string>
-    <string name="logs_severity_title">Severidad</string>
+    <string name="logs_severity_title">Gravedad</string>
     <string name="logs_stream_title">Entradas recientes</string>
     <string name="logs_subsystems_title">Subsistemas</string>
-    <string name="logs_auto_scroll_title">Auto-desplazar a lo más reciente</string>
+    <string name="logs_auto_scroll_title">Desplazamiento automático a lo más reciente</string>
     <string name="logs_empty_title">Aún no hay registros</string>
-    <string name="logs_filters_helper">Filtra por subsistema o gravedad para centrarte en el runtime que estás depurando.</string>
-    <string name="logs_service_failure_format">%1$s: el servicio no pudo iniciarse: %2$s</string>
+    <string name="logs_filters_helper">Filtra por subsistema o gravedad para centrarte en el entorno de ejecución que estás depurando.</string>
+    <string name="logs_service_failure_format">El servicio %1$s no pudo iniciarse: %2$s</string>
     <string name="logs_severity_warn">WARN</string>
     <string name="logs_subsystem_diagnostics">DIAGNOSTICS</string>
     <string name="logs">Registros</string>
@@ -31,8 +31,8 @@
     <string name="logs_severity_debug">DEBUG</string>
     <string name="logs_status_empty">Esperando actividad</string>
     <string name="logs_subsystem_proxy">PROXY</string>
-    <string name="logs_active_session_body">Muestra primero la conexión actual o la sesión de diagnóstico y oculta el historial persistido más antiguo.</string>
-    <string name="logs_filters_summary_compact">Subsistemas: %1$d • Severidades: %2$d</string>
+    <string name="logs_active_session_body">Muestra primero la conexión actual o la sesión de diagnóstico y oculta el historial guardado más antiguo.</string>
+    <string name="logs_filters_summary_compact">Subsistemas: %1$d • Niveles de gravedad: %2$d</string>
     <string name="logs_severity_error">ERROR</string>
     <string name="logs_status_live">Búfer en vivo</string>
     <string name="logs_subsystem_service">SERVICIO</string>
@@ -47,6 +47,6 @@
     </plurals>
     <string name="logs_actions_title">Acciones del registro</string>
     <string name="logs_chip_runtime">Ejecución %1$s</string>
-    <string name="logs_chip_scan">Análisis %1$s</string>
+    <string name="logs_chip_scan">Escaneo %1$s</string>
     <string name="logs_chip_active">Activa</string>
 </resources>
