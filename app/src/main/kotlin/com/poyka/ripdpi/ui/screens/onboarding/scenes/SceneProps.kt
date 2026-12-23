@@ -18,7 +18,7 @@ internal fun Pen.shadow(
     a: Float = 0.1f,
 ) {
     ell(x, y, rx, rx * 0.2f)
-    fill(colors.ink, a)
+    fill(colors.shade, cl(a * colors.shadeWeight, to = 0.5f))
 }
 
 /** A star with four points. */
