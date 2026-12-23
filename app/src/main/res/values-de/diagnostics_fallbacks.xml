@@ -20,7 +20,7 @@
     <string name="diagnostics_field_tunnel_recovery_retries">Tunnel-Wiederherstellungen</string>
     <string name="diagnostics_field_total_retries">Wiederholungen gesamt</string>
     <string name="diagnostics_field_classifier">Klassifikator</string>
-    <string name="diagnostics_field_packs">Pakete</string>
+    <string name="diagnostics_field_packs">Testpakete</string>
     <string name="diagnostics_field_source">Quelle</string>
     <string name="diagnostics_field_recorded">Erfasst</string>
     <string name="diagnostics_duration_hours_format">%1$d Std. %2$d Min.</string>

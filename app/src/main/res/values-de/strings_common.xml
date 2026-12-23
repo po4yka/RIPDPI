@@ -9,7 +9,7 @@
     <string name="confirm_reset_adaptive_split_confirm">Zurücksetzen</string>
     <string name="confirm_reset_fake_payload_library_dismiss">Abbrechen</string>
     <string name="confirm_reset_fake_tls_profile_title">Fake-TLS-Profil zurücksetzen?</string>
-    <string name="confirm_rotate_telemetry_salt_body">Zuvor erfasste Netzwerk-Fingerprint-Hashes können nicht mehr mit zukünftigen Sitzungen korreliert werden.</string>
+    <string name="confirm_rotate_telemetry_salt_body">Zuvor erfasste Hashes von Netzwerk-Fingerabdrücken können nicht mehr mit zukünftigen Sitzungen korreliert werden.</string>
     <string name="copied_to_clipboard">In die Zwischenablage kopiert</string>
     <string name="failed_to_start">Start von %1$s fehlgeschlagen</string>
     <string name="failure_awg_unreachable">Der AmneziaWG-Server hat nicht geantwortet. Prüfen Sie die Serveradresse, den Port und die Schlüssel und verbinden Sie sich erneut.</string>
@@ -19,7 +19,7 @@
     <string name="notice_fake_tls_reset_title">Fake-TLS-Profil zurückgesetzt</string>
     <string name="notice_host_pack_verification_failed_message">Die Prüfsumme der heruntergeladenen geosite.dat stimmt nicht mit dem veröffentlichten SHA-256-Digest überein. RIPDPI hat die aktuellen kuratierten Host-Pakete beibehalten.</string>
     <string name="notice_http_parser_reset_next_start_message">HTTP-Parser-Anpassungen sind auf ihre Standardwerte zurückgesetzt. Starten Sie RIPDPI neu, um die gespeicherten Parser-Umgehungen aus der aktiven Sitzung zu entfernen.</string>
-    <string name="notice_learned_hosts_cleared_message">Das gespeicherte Host-Lernen wurde entfernt und der nächste RIPDPI-Start baut es von Grund auf neu auf.</string>
+    <string name="notice_learned_hosts_cleared_message">Die Daten zu gelernten Hosts wurden entfernt. Beim nächsten Start baut RIPDPI sie von Grund auf neu auf.</string>
     <string name="notice_pin_key_lost_title">Backup-PIN zurückgesetzt</string>
     <string name="notice_strategy_packs_refreshed_message">RIPDPI hat den neuesten für dieses Gerät zugelassenen Strategie-Paket-Katalog heruntergeladen, verifiziert und aktiviert.</string>
     <string name="semantic_state_collapsed">Eingeklappt</string>
@@ -33,7 +33,7 @@
     <string name="confirm_reset_activation_window_body">Benutzerdefinierte Runden-, Payload- und Stream-Byte-Filter werden entfernt. Alle Pakete werden ohne Fenstereinschränkungen verarbeitet.</string>
     <string name="confirm_reset_adaptive_fake_ttl_confirm">Zurücksetzen</string>
     <string name="confirm_reset_adaptive_split_dismiss">Abbrechen</string>
-    <string name="confirm_reset_fake_payload_library_title">Fake-Payload-Presets zurücksetzen?</string>
+    <string name="confirm_reset_fake_payload_library_title">Fake-Payload-Voreinstellungen zurücksetzen?</string>
     <string name="confirm_reset_http_parser_evasions_body">Alle sicheren und aggressiven Header-Mutations-Schalter werden auf Standardwerte zurückgesetzt. Ein Dienstneustart kann zur Anwendung erforderlich sein.</string>
     <string name="confirm_rotate_telemetry_salt_confirm">Zurücksetzen</string>
     <string name="crash_report_body">Die App wurde unerwartet beendet aufgrund von:\n%1$s\n\nMöchten Sie den Absturzbericht an den Entwickler senden?</string>
@@ -41,16 +41,16 @@
     <string name="title_subscription_failover">Abonnementserver</string>
     <string name="title_strategy_tuner">Strategie-Tuner</string>
     <string name="network_strategy_memory_enabled_body">Speichert eine validierte Routing-Richtlinie für den aktuellen Netzwerkfingerabdruck und verwendet sie bei zukünftigen Starts wieder.</string>
-    <string name="notice_activation_window_reset_next_start_message">Die aktive Bypass-Strategie-Gruppe ist wieder auf Always-On-Gating eingestellt. Starten Sie RIPDPI neu, um das gespeicherte Aktivierungsfenster aus der laufenden Sitzung zu entfernen.</string>
+    <string name="notice_activation_window_reset_next_start_message">Die aktive Bypass-Strategie-Gruppe ist wieder ohne Einschränkung aktiv. Starten Sie RIPDPI neu, um das gespeicherte Aktivierungsfenster aus der laufenden Sitzung zu entfernen.</string>
     <string name="notice_adaptive_ttl_reset_next_start_title">Adaptive Fake-TTL für nächsten Start zurückgesetzt</string>
-    <string name="notice_fake_payload_reset_title">Fake-Payload-Presets zurückgesetzt</string>
+    <string name="notice_fake_payload_reset_title">Fake-Payload-Voreinstellungen zurückgesetzt</string>
     <string name="notice_host_pack_download_failed_message">RIPDPI konnte die neueste geosite.dat- oder Prüfsummendatei nicht herunterladen. Die aktuellen kuratierten Host-Pakete werden weiterhin verwendet.</string>
     <string name="notice_host_pack_verification_failed_title">Host-Paket-Verifizierung fehlgeschlagen</string>
     <string name="notice_http_parser_reset_next_start_title">HTTP-Parser-Umgehungen für nächsten Start zurückgesetzt</string>
     <string name="notice_learned_hosts_cleared_next_start_message">Die gespeicherte Host-Lerndatei wurde entfernt. Der laufende Proxy behält seine In-Memory-Routen, bis RIPDPI neu gestartet wird.</string>
     <string name="notice_remembered_networks_cleared_message">RIPDPI hat alle gespeicherten netzwerkspezifischen Routing-Richtlinien entfernt. Aktuelle Einstellungen bleiben unverändert.</string>
     <string name="notice_strategy_packs_refreshed_title">Strategie-Pakete aktualisiert</string>
-    <string name="semantic_state_expanded">Erweitert</string>
+    <string name="semantic_state_expanded">Ausgeklappt</string>
     <plurals name="stage_failed_count">
         <item quantity="one">, %d fehlgeschlagen</item>
         <item quantity="other">, %d fehlgeschlagen</item>
@@ -61,8 +61,8 @@
     <string name="title_owned_stack_browser">RIPDPI-Browser</string>
     <string name="vpn_connect">Verbinden</string>
     <string name="action_show_less">Weniger anzeigen</string>
-    <string name="block_signal_silent_drop">Stiller Drop</string>
-    <string name="bye_dpi_proxy_ip_setting">Listen-Adresse</string>
+    <string name="block_signal_silent_drop">Stilles Verwerfen</string>
+    <string name="bye_dpi_proxy_ip_setting">Lauschadresse</string>
     <string name="unsaved_changes_title">Ungespeicherte Änderungen verwerfen?</string>
     <string name="unsaved_changes_body">Ihre Änderungen wurden nicht gespeichert. Verwerfen und diesen Bildschirm verlassen?</string>
     <string name="unsaved_changes_discard">Verwerfen</string>
@@ -71,7 +71,7 @@
     <string name="confirm_reset_activation_window_confirm">Zurücksetzen</string>
     <string name="confirm_reset_adaptive_fake_ttl_dismiss">Abbrechen</string>
     <string name="confirm_reset_adaptive_split_title">Adaptiven Split zurücksetzen?</string>
-    <string name="confirm_reset_fake_tls_profile_body">SNI, Mutationen und Größen-Overrides werden auf Standardwerte zurückgesetzt. Möglicherweise ist ein Dienst-Neustart erforderlich, um sie anzuwenden.</string>
+    <string name="confirm_reset_fake_tls_profile_body">SNI, Mutationen und Größen-Überschreibungen werden auf Standardwerte zurückgesetzt. Möglicherweise ist ein Dienst-Neustart erforderlich, um sie anzuwenden.</string>
     <string name="confirm_reset_http_parser_evasions_confirm">Zurücksetzen</string>
     <string name="confirm_rotate_telemetry_salt_dismiss">Abbrechen</string>
     <string name="crash_report_dismiss">Schließen</string>
@@ -84,7 +84,7 @@
     <string name="notice_host_packs_refreshed_message">RIPDPI hat geosite.dat heruntergeladen, die SHA-256-Prüfsumme verifiziert und die kuratierten Host-Pakete auf dem Gerät aktualisiert.</string>
     <string name="notice_http_parser_reset_title">HTTP-Parser-Umgehungen zurückgesetzt</string>
     <string name="notice_learned_hosts_cleared_next_start_title">Gelernte Hosts für den nächsten Start gelöscht</string>
-    <string name="notice_remembered_networks_cleared_title">Gemerkte Netzwerke gelöscht</string>
+    <string name="notice_remembered_networks_cleared_title">Gespeicherte Netzwerke gelöscht</string>
     <string name="notice_telemetry_salt_reset_message">Bei der nächsten Verbindung wird ein neues Salt generiert. Zuvor erfasste Fingerabdruck-Hashes können nicht mehr korreliert werden.</string>
     <string name="save_logs">Logs speichern</string>
     <string name="semantic_state_off">Aus</string>
@@ -100,7 +100,7 @@
     <string name="title_dns_settings">DNS-Einstellungen</string>
     <string name="title_shared_diagnostic_result">Geteilte Diagnose</string>
     <string name="vpn_connected">Verbunden</string>
-    <string name="block_signal_connection_freeze">Verbindungseinfrierung</string>
+    <string name="block_signal_connection_freeze">Eingefrorene Verbindung</string>
     <string name="block_signal_tcp_reset">TCP-Reset</string>
     <string name="command_line_arguments">Befehlszeilenargumente</string>
     <string name="confirm_clear_remembered_networks_body">Gespeicherte netzwerkbezogene Strategieauswahlen werden gelöscht. Die App bewertet jedes Netzwerk bei der erneuten Verbindung neu.</string>
@@ -113,17 +113,17 @@
     <string name="confirm_rotate_telemetry_salt_title">Telemetrie-Salt zurücksetzen?</string>
     <string name="crash_report_share">Bericht teilen</string>
     <string name="navigation_back">Zurück navigieren</string>
-    <string name="network_strategy_memory_helper">Nur validierte Netzwerkübereinstimmungen werden automatisch angewendet. Rohe SSID-, BSSID- und Carrier-Kennungen bleiben außerhalb des Speichers.</string>
+    <string name="network_strategy_memory_helper">Nur validierte Netzwerkübereinstimmungen werden automatisch angewendet. SSID, BSSID und Anbieterkennungen werden nicht im Klartext gespeichert.</string>
     <string name="network_strategy_memory_inspect_title">Gespeicherte Netzwerke</string>
     <string name="network_strategy_memory_inspect_body">Überprüfen und entfernen Sie die auf diesem Gerät gespeicherten Richtlinien pro Netzwerk.</string>
     <string name="notice_activation_window_reset_title">Aktivierungsfenster zurückgesetzt</string>
-    <string name="notice_fake_payload_reset_message">RIPDPI verwendet beim nächsten Start die kompatiblen Fake-Payload-Standardwerte für HTTP, TLS und UDP.</string>
+    <string name="notice_fake_payload_reset_message">RIPDPI verwendet beim nächsten Start für HTTP, TLS und UDP die Kompatibilitäts-Standardwerte für Fake-Payloads.</string>
     <string name="notice_fake_tls_reset_next_start_message">Das Profil ist auf das Standard-Fake-ClientHello zurückgesetzt. Starten Sie RIPDPI neu, um es auf die aktive Sitzung anzuwenden.</string>
-    <string name="notice_host_pack_refresh_failed_message">RIPDPI hat den Download verifiziert, aber die entfernte geosite.dat lieferte keinen vollständigen Katalog für YouTube, Telegram und Discord. Die aktuellen Pakete bleiben in Verwendung.</string>
+    <string name="notice_host_pack_refresh_failed_message">RIPDPI hat den Download verifiziert, aber die heruntergeladene geosite.dat ergab keinen vollständigen Katalog für YouTube, Telegram und Discord. Die aktuellen Pakete bleiben in Verwendung.</string>
     <string name="notice_host_packs_refreshed_title">Host-Pakete aktualisiert</string>
     <string name="notice_learned_hosts_clear_failed_message">RIPDPI konnte die gespeicherte Host-Lerndatei auf diesem Gerät nicht löschen.</string>
     <string name="notice_learned_hosts_cleared_title">Gelernte Hosts gelöscht</string>
-    <string name="notice_strategy_pack_refresh_failed_message">RIPDPI konnte den neuesten Strategie-Pack-Katalog nicht aktualisieren. Der aktuelle Strategie-Snapshot bleibt aktiv.</string>
+    <string name="notice_strategy_pack_refresh_failed_message">RIPDPI konnte den neuesten Strategie-Paket-Katalog nicht abrufen. Der aktuelle Strategie-Snapshot bleibt aktiv.</string>
     <string name="notice_telemetry_salt_reset_title">Telemetrie-Salt zurückgesetzt</string>
     <string name="semantic_action_collapse">Einklappen</string>
     <string name="semantic_state_on">An</string>
@@ -136,8 +136,8 @@
         <item quantity="other">%d abgeschlossen</item>
     </plurals>
     <plurals name="analysis_progress_running">
-        <item quantity="one">%d laufend</item>
-        <item quantity="other">%d laufend</item>
+        <item quantity="one">%d läuft</item>
+        <item quantity="other">%d laufen</item>
     </plurals>
     <plurals name="analysis_progress_failed">
         <item quantity="one">%d fehlgeschlagen</item>
@@ -147,12 +147,12 @@
     <string name="title_local_bypass_config">Einstellungen für den direkten Pfad</string>
     <string name="title_strategy_config">Strategie-Konfiguration</string>
     <string name="title_remembered_networks">Gespeicherte Netzwerke</string>
-    <string name="block_signal_http_blockpage">HTTP-Blockpage</string>
-    <string name="block_signal_tcp_retransmissions">TCP-Retransmissionen</string>
+    <string name="block_signal_http_blockpage">HTTP-Sperrseite</string>
+    <string name="block_signal_tcp_retransmissions">TCP-Neuübertragungen</string>
     <string name="confirm_clear_remembered_networks_confirm">Löschen</string>
     <string name="confirm_forget_learned_hosts_dismiss">Abbrechen</string>
     <string name="confirm_reset_activation_window_title">Aktivierungsfenster zurücksetzen?</string>
-    <string name="confirm_reset_adaptive_split_body">Der Split-Positionsmarker wird in den manuellen Modus zurückgesetzt. Sie müssen ihn neu konfigurieren oder erneut ein Preset auswählen.</string>
+    <string name="confirm_reset_adaptive_split_body">Der Split-Positionsmarker wird in den manuellen Modus zurückgesetzt. Sie müssen ihn neu konfigurieren oder erneut eine Voreinstellung auswählen.</string>
     <string name="confirm_reset_fake_payload_library_confirm">Zurücksetzen</string>
     <string name="confirm_reset_fake_tls_profile_dismiss">Abbrechen</string>
     <string name="confirm_reset_http_parser_evasions_title">HTTP-Parser-Umgehungen zurücksetzen?</string>
@@ -162,30 +162,30 @@
     <string name="notice_adaptive_ttl_reset_message">RIPDPI stoppt das Lernen der Fake-TTL-Werte und verwendet beim nächsten Start die feste Fake-TTL.</string>
     <string name="notice_fake_payload_reset_next_start_message">HTTP-, TLS- und UDP-Fake-Payloads sind auf die Kompatibilitätsstandards zurückgesetzt. Starten Sie RIPDPI neu, um sie auf die aktive Sitzung anzuwenden.</string>
     <string name="notice_fake_tls_reset_next_start_title">Fake-TLS-Profil für nächsten Start zurückgesetzt</string>
-    <string name="notice_host_pack_refresh_failed_title">Aktualisierung des Host-Packs fehlgeschlagen</string>
+    <string name="notice_host_pack_refresh_failed_title">Aktualisierung der Host-Pakete fehlgeschlagen</string>
     <string name="notice_http_parser_reset_message">RIPDPI wendet beim nächsten Start die gespeicherten HTTP-Parser-Anpassungen und EOL-Umgehungen nicht mehr an.</string>
     <string name="notice_learned_hosts_clear_failed_title">Gelernte Hosts konnten nicht gelöscht werden</string>
     <string name="notice_pin_key_lost_message">Ihre Backup-PIN wurde gelöscht, da der Geräte-Sicherheitsschlüssel nicht mehr verfügbar ist. Bitte richten Sie eine neue Backup-PIN ein.</string>
-    <string name="notice_strategy_pack_refresh_failed_title">Strategie-Packs konnten nicht aktualisiert werden</string>
-    <string name="semantic_action_expand">Erweitern</string>
+    <string name="notice_strategy_pack_refresh_failed_title">Strategie-Pakete konnten nicht aktualisiert werden</string>
+    <string name="semantic_action_expand">Ausklappen</string>
     <string name="source_code_link">Quellcode</string>
-    <string name="title_blockcheck">Strategie-Probe</string>
+    <string name="title_blockcheck">Strategieprüfung</string>
     <string name="title_mode_editor">Voreinstellungs-Editor</string>
     <string name="title_vpn_config">VPN-Konfiguration</string>
-    <string name="use_command_line_settings">Kommandozeilen-Einstellungen verwenden</string>
+    <string name="use_command_line_settings">Befehlszeileneinstellungen verwenden</string>
     <string name="vpn_disconnected">Getrennt</string>
     <string name="scanner_title">QR-Code scannen</string>
     <string name="scanner_permission_rationale_title">Kamerazugriff</string>
     <string name="scanner_permission_rationale_body">RIPDPI verwendet die Kamera nur, um QR-Codes mit einem Proxy-Link, einem Abonnement-Link oder einer WireGuard-/AmneziaWG-Konfiguration zu lesen. Es wird nichts aufgezeichnet oder hochgeladen.</string>
     <string name="scanner_scanning_title">Auf einen QR-Code richten</string>
-    <string name="scanner_scanning_body">Halten Sie den Code im Rahmen, um das Profil zu importieren.</string>
+    <string name="scanner_scanning_body">Halten Sie den Code im Rahmen, um ihn zu importieren.</string>
     <string name="scanner_permission_denied_title">Kamera nicht verfügbar</string>
     <string name="scanner_permission_denied_body">Der Kamerazugriff wurde verweigert. Sie können einen QR-Code weiterhin aus einem gespeicherten Bild importieren.</string>
     <string name="scanner_invalid_qr_title">QR-Code nicht erkannt</string>
-    <string name="scanner_invalid_qr_body">Kein unterstützter QR-Code lesbar. Verwende ein anderes Bild oder einen anderen Link.</string>
+    <string name="scanner_invalid_qr_body">Es konnte kein unterstützter QR-Code gelesen werden. Versuchen Sie es mit einem anderen Bild oder Link.</string>
     <string name="scanner_pick_image_action">Aus Bild importieren</string>
     <!-- RDS deferred VPN surfaces -->
-    <string name="title_replay_failure">Wiederholung fehlgeschlagen</string>
+    <string name="title_replay_failure">Fehler nachstellen</string>
     <string name="title_replay_history">Frühere Wiederholungen</string>
     <string name="title_pcap_viewer">Paketmitschnitt</string>
     <string name="title_pcap_capture_list">Paketmitschnitte</string>
@@ -209,12 +209,12 @@
     <string name="vpn_confirm_disconnect_disconnect">Trennen</string>
     <!-- What's-new card -->
     <!-- Replay recommendations -->
-    <string name="vpn_replay_rec_rst_after_client_hello">Möglicher RST + SNI-Inspektion · versuchen Sie tlsrec_split_host</string>
-    <string name="vpn_replay_rec_dns_tampered">DNS scheint manipuliert · versuchen Sie einen DNS-over-HTTPS-Resolver</string>
+    <string name="vpn_replay_rec_rst_after_client_hello">Möglicherweise RST- und SNI-Inspektion · versuchen Sie stattdessen tlsrec_split_host</string>
+    <string name="vpn_replay_rec_dns_tampered">DNS offenbar manipuliert · versuchen Sie einen DNS-over-HTTPS-Resolver</string>
     <string name="vpn_replay_rec_tcp_unreachable">Ziel-TCP-Port nicht erreichbar · prüfen Sie das Ziel</string>
     <string name="vpn_replay_rec_handshake_alert">TLS-Handshake-Alert · versuchen Sie ein anderes TLS-Profil</string>
     <string name="vpn_replay_rec_timeout_no_response">Keine Antwort im Zeitlimit · versuchen Sie eine andere Strategie</string>
-    <string name="vpn_replay_rec_generic_fallback">Probe fehlgeschlagen · versuchen Sie eine andere Strategie</string>
+    <string name="vpn_replay_rec_generic_fallback">Prüfung fehlgeschlagen · versuchen Sie eine andere Strategie</string>
     <string name="vpn_replay_history_empty">Noch keine Wiederholungen</string>
     <string name="vpn_replay_history_verdict_success">Erfolg</string>
     <string name="vpn_replay_history_verdict_failure">Fehler</string>
@@ -230,17 +230,17 @@
     <string name="vpn_quality_metric_rtt_p50">RTT p50</string>
     <string name="vpn_quality_metric_jitter">Jitter</string>
     <string name="vpn_pcap_capture_list_empty">Aktivieren Sie die Paketaufzeichnung in den erweiterten Einstellungen.</string>
-    <string name="vpn_pcap_loading">Paketmitschnitte werden geladen…</string>
+    <string name="vpn_pcap_loading">Paketmitschnitte werden geladen …</string>
     <string name="vpn_pcap_read_failed">PCAP-Daten konnten nicht gelesen werden.</string>
-    <string name="vpn_pcap_truncated">Ein Teil der Aufzeichnung wird angezeigt.</string>
+    <string name="vpn_pcap_truncated">Nur ein Teil dieses Mitschnitts wird angezeigt.</string>
     <string name="vpn_pcap_no_packets">Dieser Mitschnitt enthält keine Pakete.</string>
     <string name="vpn_pcap_capture_limit_reached">Die Aufzeichnung wurde beim Erreichen des Größenlimits beendet.</string>
-    <string name="vpn_pcap_export_redacted">Bereinigte PCAP exportieren</string>
+    <string name="vpn_pcap_export_redacted">Bereinigte PCAP-Datei exportieren</string>
     <string name="vpn_pcap_export_details">IP-Adressen und Nutzdaten werden entfernt. Zeitstempel und Ports bleiben erhalten.</string>
-    <string name="vpn_pcap_export_saved">Bereinigte PCAP gespeichert.</string>
-    <string name="vpn_pcap_export_incomplete">Diese Aufzeichnung ist unvollständig. Es wurde keine Datei erstellt.</string>
+    <string name="vpn_pcap_export_saved">Bereinigte PCAP-Datei gespeichert.</string>
+    <string name="vpn_pcap_export_incomplete">Dieser Mitschnitt ist unvollständig. Es wurde keine Datei erstellt.</string>
     <string name="vpn_pcap_export_failed">Die PCAP-Datei konnte nicht exportiert werden.</string>
-    <string name="vpn_pcap_export_cleanup_failed">Export fehlgeschlagen. Entferne die unvollständige Datei am ausgewählten Speicherort.</string>
+    <string name="vpn_pcap_export_cleanup_failed">Export fehlgeschlagen. Entfernen Sie die unvollständige Datei am ausgewählten Speicherort.</string>
     <!-- P3.8: PCAP capture developer toggle -->
     <string name="vpn_dev_pcap_section_title">Entwickler</string>
     <string name="vpn_dev_pcap_toggle_label">Paketaufzeichnung (Diagnose)</string>
@@ -282,8 +282,8 @@
     <string name="error_user_tls">Es konnte keine sichere Verbindung hergestellt werden. Der TLS-Handshake oder die Zertifikatsprüfung ist fehlgeschlagen.</string>
     <string name="error_user_permission">Zugriff verweigert. Erteilen Sie die nötige Berechtigung und versuchen Sie es erneut.</string>
     <string name="error_user_generic">Etwas ist schiefgelaufen. Details finden Sie unter Logs.</string>
-    <string name="vpn_pcap_capture_list_empty_title">Noch keine Aufnahmen</string>
-    <string name="vpn_pcap_capture_list_read_failed_body">Die gespeicherten Aufnahmedateien konnten nicht geöffnet werden.</string>
+    <string name="vpn_pcap_capture_list_empty_title">Noch keine Mitschnitte</string>
+    <string name="vpn_pcap_capture_list_read_failed_body">Die gespeicherten Mitschnittdateien konnten nicht geöffnet werden.</string>
     <string name="unit_milliseconds_format">%1$d ms</string>
     <string name="unit_seconds_format">%1$d s</string>
     <string name="title_rule_editor_new">Neue Regel</string>
@@ -293,8 +293,8 @@
     <string name="vpn_pcap_open_advanced_settings">Erweiterte Einstellungen öffnen</string>
     <string name="sheet_drag_handle_description">Ziehpunkt</string>
     <plurals name="network_strategy_memory_count_summary">
-        <item quantity="one">%1$d gespeichertes Netzwerk lokal gespeichert.</item>
-        <item quantity="other">%1$d gespeicherte Netzwerke lokal gespeichert.</item>
+        <item quantity="one">%1$d Netzwerk lokal gespeichert.</item>
+        <item quantity="other">%1$d Netzwerke lokal gespeichert.</item>
     </plurals>
     <plurals name="vpn_pcap_capture_meta_format">
         <item quantity="one">%1$s · %2$d Paket</item>

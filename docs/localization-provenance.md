@@ -206,6 +206,24 @@ Corrections and new captions were authored with an AI assistant. The prior
 Native-speaker, device and full linguistic acceptance of the other locales
 are not claimed.
 
+### German full review (2026-12-23)
+
+The source baseline was `ff7035adee`. This pass compared every active German
+resource value with its English source. It changed 986 resource keys in the app,
+flavor and service resources. It also changed two label references in
+`README-de.md`. No key was added or removed.
+
+The pass corrected wrong meanings, literal calques, grammar and gender errors,
+informal address, compound words, quotation marks and punctuation. The app now
+uses one German term for each concept, for example `Voreinstellung` for a
+preset, `Prüfung` for a probe, `Köder` for a decoy, `Netzwerkwechsel` for a
+handover and `Zugangsdaten` for credentials. The app uses the formal address.
+The README and the store copy keep the informal address.
+
+The localization regression tests, locale parity, translation export, format
+argument and XML checks pass. An AI assistant wrote the corrections. A review by
+a native speaker, a device test and new screenshot baselines are pending.
+
 ## French audit corrections (2026-10-14)
 
 The source baseline is `3458ed9c1541d9a5217e5c4618845ecefd4a97bd`.
