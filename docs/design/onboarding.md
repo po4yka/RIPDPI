@@ -15,7 +15,7 @@ It adds two shared pieces:
 
 ## Flow
 
-Eight steps. Every step is complete with buttons only.
+Nine steps in Advanced and after a preset, six in Guided. Every step is complete with buttons only. Guided skips the steps marked Advanced: the defaults work without them, and the main screen offers each one later.
 
 | Step | Content | Controls |
 |---|---|---|
@@ -23,10 +23,11 @@ Eight steps. Every step is complete with buttons only.
 | 2. Local first | title, body, two lists of guarantees | Back, Continue |
 | 3. Persona | Guided or Advanced | Back, Continue |
 | 4. Scope | Whole device or Proxy only | Back, Continue |
-| 5. DNS | the built-in resolvers, the default one marked | Back, Continue |
-| 6. Background | battery optimization, Always-on VPN, Block without VPN | Back, Open settings, Open VPN settings, Continue |
-| 7. Connection test | notes, three-row checklist, result | Back, Skip test, Start test, then Try again, Grant permission, Change DNS, use the suggested mode, Finish without testing |
-| 8. Completion | what was set up: interface, traffic mode, DNS resolver, test result | Back or Disconnect, Done |
+| 5. DNS (Advanced) | the built-in resolvers, the default one marked | Back, Continue |
+| 6. Background (Advanced) | battery optimization, Always-on VPN, Block without VPN | Back, Open settings, Open VPN settings, Continue |
+| 7. Own server (Advanced) | paste a link, scan a QR code, import a file, add manually | Back, the four ways to add, Continue |
+| 8. Connection test | notes, three-row checklist, result | Back, Skip test, Start test, Cancel, then Try again, Grant permission, Change DNS, use the suggested mode, Finish without testing |
+| 9. Completion | what was set up: interface, traffic mode, DNS resolver, saved servers, test result | Back or Disconnect, Done |
 
 States that the design covers:
 
@@ -35,14 +36,15 @@ States that the design covers:
 - The background step is guidance. Its two actions open the battery optimization list and the system VPN settings. It requests no permission. Always-on VPN and Block without VPN show only for Whole device.
 - The connection test is idle, asks for the notification permission, asks for VPN consent, starts the mode, checks DNS, checks traffic, succeeds, or fails. A failure names its step and offers the matching recovery.
 - A permission dialog appears only after the user presses Start test. The idle step explains each dialog first: a notification note when Android will ask for that permission, the local VPN permission note for Whole device, and a local proxy note for Proxy only.
-- Back returns to the previous step and keeps the selections. Back is disabled during the test and hidden after a passed test, because the tunnel is running.
+- Back returns to the previous step and keeps the selections. Back is hidden after a passed test, because the tunnel is running.
+- While the test runs, Cancel takes the place of Start test. Cancel and Back stop the test runtime and return the step to idle; the user stays on the step.
 - Every exit shows the completion step first. Skip setup, Skip test, and Finish without testing go to it at once, and a passed test moves to it. Done then completes onboarding: it keeps the tunnel of a passed test, and otherwise stops the test runtime. After a passed test, Disconnect stops the tunnel and completes onboarding.
 - Back on the completion step returns to the step that the user left. The completion step does not swipe.
 - After process death the flow returns to the saved step. The persona, the scope, and the DNS resolver are saved when the user selects them, so the selections return. The test starts idle again.
 
 ## Transition between steps
 
-The flow is one screen, not eight.
+The flow is one screen, not nine.
 
 - The scene stage stays pinned above the pages. It does not slide with a page. During a drag the scene of the old step fades and moves out and the scene of the new step comes in, with the pager position. [Scene stage](#scene-stage) gives the scenes.
 - Every page puts its title at the same height. During a drag the old page fades and blurs out and the new page comes into focus, and each page moves less than the finger. The titles cross over in place.
@@ -85,7 +87,7 @@ The layer takes no input. A reveal that is cancelled sets its progress to the en
 
 ## Scene stage
 
-The app icon is a ghost in a tombstone: the grave of DPI, and the traffic that passes where DPI stood. Onboarding tells that as eight drawn scenes, one for each step. The ghost is the only character. It floats, leans into its motion, and trails its hem; it does not jump and has no smile. It shows its state with its eyes only, and it turns to a dashed outline to pass through a thing.
+The app icon is a ghost in a tombstone: the grave of DPI, and the traffic that passes where DPI stood. Onboarding tells that as eight drawn scenes: one for each step, and one that the connection test and the completion step share. The test step holds a passed test for 0.8 seconds before the flow moves on, so the ghost gets through the last barrier. The ghost is the only character. It floats, leans into its motion, and trails its hem; it does not jump and has no smile. It shows its state with its eyes only, and it turns to a dashed outline to pass through a thing.
 
 | Step | Scene | What it shows |
 |---|---|---|
@@ -95,10 +97,11 @@ The app icon is a ghost in a tombstone: the grave of DPI, and the traffic that p
 | Scope | The wall | A brick wall with a scanner stands before the open internet. Whole device: every app sends a ghost through the wall. Proxy only: the loop tightens on two apps, and the plain packets of the others are seen by the scanner and stop. |
 | DNS | The checkpoint | A split-flap board shows the resolver. The ghost carries a sealed name through a checkpoint; the stamp goes through the ghost and marks only the ground, and under the gantry the name reads as noise. |
 | Background | The night watch | Night at the grave. The phone sleeps with its tunnel key lit. The ghost keeps its round with a lantern, and the light sends a hand back into the grave. |
+| Own server | The server | The ghost carries the plug of the phone to a server. The lamps light, and packets run on to the open internet. When a server is saved the plug stays in, and the server has a check. |
 | Connection test | Three barriers | One barrier for each stage of the checklist. A scanner reads the ghost; on a pass the ghost goes through the barrier and the barrier cracks; on a failure the barrier takes `destructive` and the ghost is pushed back. |
-| Completion | Free | After a passed test the barriers fall to rubble, small ghosts drift to the globe, and the seal is the app icon with a new crack. Without a passed test the barriers stand and the seal has no check. |
+| Completion | Free | After a passed test the barriers fall to rubble, small ghosts drift to the globe, and the seal is the app icon with a new crack. Without a passed test the barriers fade, the ghost goes to the globe, and the seal has no check. |
 
-- The scenes use the roles of the theme only: `foreground` for the dark shapes, `background` for the ghost, `signal` for the path, `destructive` for what the censor does, and mixes of these. The night scene takes its sky from the dark end of the theme. On a dark page the ghost stays light and the tombstone is a step above the page.
+- The scenes use the roles of the theme only: `foreground` for the dark shapes, `background` for the ghost, `signal` for the path, `destructive` for what the censor does, and mixes of these. The night scene takes its sky from the dark end of the theme. On a dark page the ghost stays the lightest shape, the props are a mid tone, the tombstone is a step above the page, and a shadow is black.
 - A scene never carries state alone. The title, the option cards, the checklist, and the banner name each state, and the stage has no semantics.
 - A scene that comes into view plays from its start. The scene of a restored step starts at its still frame; only the welcome scene plays on the first frame, because it opens as the splash icon.
 - With motion off every scene is one still frame of its state, and a new selection gives a new still frame.

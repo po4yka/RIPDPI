@@ -20,9 +20,9 @@ internal class SavedServersViewModel
         catalog: ProfileUtilityCatalogReader,
         awg: AwgProfileRepository,
     ) : ViewModel() {
-        val hasSavedServer: StateFlow<Boolean?> =
-            combine<_, _, Boolean?>(catalog.observe(), awg.observeProfiles()) { servers, awgProfiles ->
-                servers.entries.isNotEmpty() || awgProfiles.isNotEmpty()
+        val savedServerCount: StateFlow<Int?> =
+            combine<_, _, Int?>(catalog.observe(), awg.observeProfiles()) { servers, awgProfiles ->
+                servers.entries.size + awgProfiles.size
             }.catch {
                 if (it is CancellationException) throw it
                 emit(null)

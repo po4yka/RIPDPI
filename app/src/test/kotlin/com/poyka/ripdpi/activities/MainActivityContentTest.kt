@@ -105,7 +105,7 @@ class MainActivityContentTest {
             recomposeTrigger.intValue
             MainActivityContent(
                 startupState = viewModel.startupState.collectAsStateWithLifecycle().value,
-                hasSavedServerFactory = { null },
+                savedServerCountFactory = { null },
                 pauseViewModelFactory = { rememberPauseViewModelForTest { pauseVmCreations += 1 } },
                 exportPreview = androidx.compose.runtime.remember { createExportPreviewForTest() },
                 viewModel = viewModel,
@@ -140,7 +140,7 @@ class MainActivityContentTest {
         composeRule.setContent {
             MainActivityContent(
                 startupState = viewModel.startupState.collectAsStateWithLifecycle().value,
-                hasSavedServerFactory = { null },
+                savedServerCountFactory = { null },
                 pauseViewModelFactory = {
                     SideEffect { rootCompositions.incrementAndGet() }
                     rememberPauseViewModelForTest { pauseVmCreations += 1 }
@@ -196,7 +196,7 @@ class MainActivityContentTest {
         composeRule.setContent {
             MainActivityContent(
                 startupState = viewModel.startupState.collectAsStateWithLifecycle().value,
-                hasSavedServerFactory = { null },
+                savedServerCountFactory = { null },
                 pauseViewModelFactory = { rememberPauseViewModelForTest { pauseVmCreations += 1 } },
                 exportPreview =
                     androidx.compose.runtime.remember {
@@ -231,7 +231,7 @@ class MainActivityContentTest {
         composeRule.setContent {
             MainActivityContent(
                 startupState = viewModel.startupState.collectAsStateWithLifecycle().value,
-                hasSavedServerFactory = { null },
+                savedServerCountFactory = { null },
                 pauseViewModelFactory = { rememberPauseViewModelForTest { pauseVmCreations += 1 } },
                 exportPreview =
                     androidx.compose.runtime.remember {
@@ -271,7 +271,7 @@ class MainActivityContentTest {
         composeRule.setContent {
             MainActivityContent(
                 startupState = viewModel.startupState.collectAsStateWithLifecycle().value,
-                hasSavedServerFactory = { null },
+                savedServerCountFactory = { null },
                 pauseViewModelFactory = { rememberPauseViewModelForTest { pauseVmCreations += 1 } },
                 exportPreview = androidx.compose.runtime.remember { createExportPreviewForTest() },
                 viewModel = viewModel,
@@ -320,7 +320,7 @@ class MainActivityContentTest {
         composeRule.setContent {
             MainActivityContent(
                 startupState = viewModel.startupState.collectAsStateWithLifecycle().value,
-                hasSavedServerFactory = { null },
+                savedServerCountFactory = { null },
                 pauseViewModelFactory = { rememberPauseViewModelForTest { pauseVmCreations += 1 } },
                 exportPreview = androidx.compose.runtime.remember { createExportPreviewForTest() },
                 viewModel = viewModel,
@@ -404,7 +404,7 @@ class MainActivityContentHostTest {
         composeRule.setContent {
             MainActivityContent(
                 startupState = viewModel.startupState.collectAsStateWithLifecycle().value,
-                hasSavedServerFactory = { null },
+                savedServerCountFactory = { null },
                 pauseViewModelFactory = { rememberPauseViewModelForTest() },
                 exportPreview = androidx.compose.runtime.remember { createExportPreviewForTest() },
                 viewModel = viewModel,
@@ -429,7 +429,7 @@ class MainActivityContentHostTest {
         composeRule.setContent {
             MainActivityContent(
                 startupState = viewModel.startupState.collectAsStateWithLifecycle().value,
-                hasSavedServerFactory = { null },
+                savedServerCountFactory = { null },
                 pauseViewModelFactory = { rememberPauseViewModelForTest() },
                 exportPreview = androidx.compose.runtime.remember { createExportPreviewForTest() },
                 viewModel = viewModel,
@@ -460,7 +460,7 @@ class MainActivityContentHostTest {
         composeRule.setContent {
             MainActivityContent(
                 startupState = viewModel.startupState.collectAsStateWithLifecycle().value,
-                hasSavedServerFactory = { null },
+                savedServerCountFactory = { null },
                 pauseViewModelFactory = { rememberPauseViewModelForTest() },
                 exportPreview = androidx.compose.runtime.remember { createExportPreviewForTest() },
                 viewModel = viewModel,

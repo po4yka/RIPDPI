@@ -84,7 +84,6 @@
     <string name="onboarding_test_step_dns">Vérifier la résolution DNS</string>
     <string name="onboarding_test_step_connectivity">Vérifier la connectivité Internet</string>
     <string name="onboarding_test_start">Démarrer le test</string>
-    <string name="onboarding_test_running_cta">Test en cours…</string>
     <string name="onboarding_test_retry">Réessayer</string>
     <string name="onboarding_test_grant_permission">Accorder l\'autorisation VPN</string>
     <string name="onboarding_test_use_proxy">Utiliser le mode proxy à la place</string>

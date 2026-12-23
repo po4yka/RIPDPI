@@ -49,7 +49,6 @@
     <string name="onboarding_test_step_dns">Check DNS resolution</string>
     <string name="onboarding_test_step_connectivity">Verify internet connectivity</string>
     <string name="onboarding_test_start">Start test</string>
-    <string name="onboarding_test_running_cta">Testing…</string>
     <string name="onboarding_test_retry">Try again</string>
     <string name="onboarding_test_grant_permission">Grant VPN permission</string>
     <string name="onboarding_test_change_dns">Change DNS</string>

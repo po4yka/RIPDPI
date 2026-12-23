@@ -47,6 +47,7 @@ internal fun NavGraphBuilder.addPrimaryRoutes(
             onOpenAdvancedDns = { navController.navigate(Route.DnsSettings) },
             onOpenRoute = { destination -> navController.navigate(destination) },
             onImport = navController::navigateImport,
+            savedServers = LocalSavedServerCount.current ?: 0,
         )
     }
     addHomeRoute(navController, mainViewModel, pauseViewModel, onDiagnosticsInitialSectionChanged)
@@ -129,7 +130,7 @@ private fun NavGraphBuilder.addHomeRoute(
         StatusRoute(
             onAddServer =
                 { navController.navigateConnectionSubRoute(Route.ConnectionAddServer) }
-                    .takeIf { LocalHasSavedServer.current == false },
+                    .takeIf { LocalSavedServerCount.current == 0 },
             onOpenDiagnostics = {
                 onDiagnosticsInitialSectionChanged(DiagnosticsSection.Scan)
                 navController.navigate(Route.Diagnostics()) {
@@ -212,4 +213,4 @@ private fun diagnosticsRouteCallbacks(
         onDismissVerification = mainViewModel.dismissHomeVerificationSheet,
     )
 
-internal val LocalHasSavedServer = compositionLocalOf<Boolean?> { null }
+internal val LocalSavedServerCount = compositionLocalOf<Int?> { null }

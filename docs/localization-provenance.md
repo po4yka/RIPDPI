@@ -72,6 +72,21 @@ record a new maintainer or native-speaker sign-off. Verification for
 `openspec/changes/fix-audited-hindi-localization/verification.md` at repository
 revision `7d9364421d`.
 
+### Full Hindi review — 2026-12-23
+
+The review baseline is `ff7035adee`. The review compared every Hindi string
+in `app`, `core/detection`, and `core/service` with its English source. It also
+compared `README-hi.md` with `README.md`. The change corrects 2,448 resource
+values and does not add or remove a key.
+
+The corrections include wrong meanings, privacy and security statements that
+said more than the English source, literal translations, grammar, spelling, and
+different translations of the same term. The three disputed DNS terms stay
+unchanged. Thirteen diagnostic texts also stay unchanged because Kotlin tests
+pin their exact value.
+
+An AI assistant wrote these corrections. Native-speaker review is pending.
+
 ### MT-origin disclosure (Brazilian Portuguese)
 
 The Brazilian Portuguese (`pt-BR`) locale was produced by machine translation
@@ -192,6 +207,24 @@ locally; the four copy checks report 123 failures against the audit baseline.
 Existing Russian and Chinese resource tests also pass. This entry does not
 record a new maintainer or native-speaker sign-off. Device tests and a full
 linguistic review of other locales are not claimed.
+
+### Full Spanish review (2026-12-23)
+
+The source baseline was `7386683d7d`. This pass compared all 5,900 Spanish
+resource entries with their English source: 5,781 in the main app set, 90 in
+the extended set, 4 in the Play set, 5 in detection, and 20 in service. It
+corrected 921 entries (912 strings and nine plural resources) and eight
+phrases in `README-es.md`. The Spanish store copy needed no change.
+
+The corrections restore changed safety and privacy meanings, remove untranslated
+words, and use the informal form of address in all entries. They also apply one
+Spanish term for each concept. Examples are relay, bypass, resolvedor, carga
+útil, escaneo, handshake, reemplazo, paquete de estrategias, and censurado.
+Keys, format arguments, and protocol tokens did not change.
+
+The corrections were authored with an AI assistant. The locale parity,
+translation export, and localization regression checks pass locally. A review by
+a native speaker is pending. No device test is claimed.
 
 ## German audit corrections (2026-10-13)
 

@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import com.poyka.ripdpi.R
@@ -37,6 +38,7 @@ import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import com.poyka.ripdpi.ui.theme.style.ripDpiFeatureSurface
+import java.text.NumberFormat
 
 /**
  * Low-emphasis info card on the same neutral surface as an unselected option card: a glyph, a title, and
@@ -257,6 +259,15 @@ internal fun OnboardingCompletionContent(
             labelRes = R.string.onboarding_done_dns,
             value = onboardingDnsName(uiState.selectedDnsProviderId),
         )
+        if (uiState.savedServers > 0) {
+            OnboardingSummaryRow(
+                labelRes = R.string.profile_utility_saved,
+                value =
+                    NumberFormat
+                        .getIntegerInstance(LocalConfiguration.current.locales[0])
+                        .format(uiState.savedServers),
+            )
+        }
         OnboardingSummaryRow(
             labelRes = R.string.onboarding_done_test,
             value =

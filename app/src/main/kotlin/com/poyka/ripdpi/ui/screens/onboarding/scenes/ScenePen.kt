@@ -84,28 +84,31 @@ internal class Spring(
     }
 }
 
-/** The colors of the scenes. Every one is a role of the theme, or a mix of two roles. */
+/** The colors of the scenes. Each is a role of the theme or a mix of two. In dark, the ghost is the brightest. */
 internal class SceneColors(
     colors: RipDpiExtendedColors,
 ) {
-    val ink = colors.foreground
+    private val text = colors.foreground
     val paper = colors.background
+    private val dark = paper.luminance() < text.luminance()
+    val ink = if (dark) lerp(paper, text, 0.66f) else text
     val signal = colors.signal
-    val danger = colors.destructive
+    val danger = if (dark) lerp(colors.destructive, colors.destructiveContainer, 0.5f) else colors.destructive
     val mid = colors.mutedForeground
-    private val dark = paper.luminance() < ink.luminance()
+    val shade = if (dark) Color.Black else text
+    val shadeWeight = if (dark) 4f else 1f
 
     /** The ghost is the light shape of the app icon in both themes. */
-    val sheet = if (dark) ink else paper
+    val sheet = if (dark) text else paper
     val eye = if (dark) paper else ink
 
     /** The tombstone is the dark shape of the app icon. On a dark page it is a step above the page. */
-    val stone = if (dark) lerp(paper, ink, 0.3f) else ink
-    val carve = if (dark) ink else paper
+    val stone = if (dark) lerp(paper, text, 0.24f) else ink
+    val carve = if (dark) text else paper
 
     /** The night scene has its own sky, which is the dark end of the theme. */
     val night = if (dark) paper else ink
-    val nightLight = if (dark) ink else paper
+    val nightLight = if (dark) text else paper
     val glow = lerp(signal, nightLight, 0.45f)
     val glowHigh = lerp(signal, nightLight, 0.75f)
 
@@ -125,6 +128,8 @@ internal class Frame {
     var running = false
     var failedAt = -1
     var passed = false
+    var ending = false
+    var server = false
 }
 
 /**

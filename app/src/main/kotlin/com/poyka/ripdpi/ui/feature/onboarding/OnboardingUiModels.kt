@@ -3,8 +3,6 @@ package com.poyka.ripdpi.ui.feature.onboarding
 import android.content.Intent
 import com.poyka.ripdpi.data.status.Mode
 
-private val DefaultOnboardingPageCount = OnboardingPages.size
-
 enum class OnboardingValidationRecoveryKind {
     RETRY,
     REQUEST_NOTIFICATIONS,
@@ -55,12 +53,12 @@ sealed interface OnboardingValidationState {
 
 data class OnboardingUiState(
     val currentPage: Int = 0,
-    val totalPages: Int = DefaultOnboardingPageCount,
     // A packaged preset made the choices: the steps come from the preset page list.
     val presetApplied: Boolean = false,
     val selectedMode: Mode = Mode.VPN,
     val selectedPersona: String = "simple",
     val selectedDnsProviderId: String = OnboardingDnsSystemId,
+    val savedServers: Int = 0,
     // The step that Back returns to from the completion step: an exit can reach it from any step.
     val completionReturnPage: Int? = null,
     // Android will ask for the notification permission when the test starts, so the step explains it first.

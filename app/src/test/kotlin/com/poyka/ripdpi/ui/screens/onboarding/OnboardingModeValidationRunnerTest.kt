@@ -37,12 +37,16 @@ import com.poyka.ripdpi.service.session.LocalSocksRoute
 import com.poyka.ripdpi.service.session.localSocksUnixRoute
 import com.poyka.ripdpi.service.session.withLogin
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationStep
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -54,6 +58,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.Closeable
 import java.io.DataInputStream
+import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.util.concurrent.Executors
@@ -363,95 +368,100 @@ class OnboardingModeValidationRunnerTest {
             )
         }
 
-    private fun validationRunner(
-        serviceStateStore: FakeServiceStateStore,
-        serviceController: ServiceController,
-        registry: ServiceRuntimeRegistry = DefaultServiceRuntimeRegistry(),
-        tlsClientFactory: OwnedTlsClientFactory = RecordingOwnedTlsClientFactory(),
-        settings: FakeAppSettingsRepository = FakeAppSettingsRepository(),
-        groups: FakeProxyGroupRepository = FakeProxyGroupRepository(),
-        applied: FakeAppliedRuntimeConfigurationSource = FakeAppliedRuntimeConfigurationSource(),
-        volumeTransfer: OnboardingVolumeTransfer =
-            OnboardingVolumeTransfer { _, _, _ -> error("volume probe not expected") },
-        chainLocator: OnboardingChainStallLocator =
-            OnboardingChainStallLocator { _, _, _ -> error("chain locator not expected") },
-    ): DefaultOnboardingModeValidationRunner =
-        DefaultOnboardingModeValidationRunner(
-            appSettingsRepository = settings,
-            serviceController = serviceController,
-            serviceStateStore = serviceStateStore,
-            serviceRuntimeRegistry = registry,
-            tlsClientFactory = tlsClientFactory,
-            stringResolver = FakeStringResolver(),
-            dispatchers =
-                AppCoroutineDispatchers(
-                    default = UnconfinedTestDispatcher(),
-                    io = UnconfinedTestDispatcher(),
-                    main = UnconfinedTestDispatcher(),
-                ),
-            volumeCheck = OnboardingVolumeCheck(groups, applied, volumeTransfer, chainLocator),
-        )
-
-    private fun policyControl(
-        host: String,
-        bytes: Int,
-    ) = PayloadProbeControl("https://$host/payload.bin", bytes, "a".repeat(Sha256HexLength))
-
-    private suspend fun volumeSources(
-        probes: List<PayloadProbeControl>?,
-        selection: RuntimeConfigurationSelection =
-            RuntimeConfigurationSelection("relay", selectorGroupId = "g", selectorMemberId = "m"),
-    ): Pair<FakeProxyGroupRepository, FakeAppliedRuntimeConfigurationSource> {
-        val groups = FakeProxyGroupRepository()
-        val failover =
-            probes?.let {
-                SelectorFailover(
-                    probeUrl = "https://probe.example/204",
-                    intervalSeconds = 60,
-                    toleranceMs = 50,
-                    payloadPolicy =
-                        PayloadFailoverPolicy(
-                            schemaVersion = 2,
-                            selectorTag = "select",
-                            probes = it,
-                            intervalSeconds = 60,
-                            timeoutSeconds = 10,
-                            failureThreshold = 2,
-                            recoveryThreshold = 2,
-                            cooldownSeconds = 60,
-                            maxBackoffSeconds = 120,
-                        ),
+    @Test
+    fun `a canceled run that ends late leaves the runtime of the next run up`() =
+        runTest {
+            val (groups, applied) =
+                volumeSources(
+                    listOf(policyControl("a.example", MinControlBytes), policyControl("b.example", LargeControlBytes)),
                 )
-            }
-        groups.add(ProxyGroup("g", "g", ProxyGroupType.SUBSCRIPTION, 0, true, failover = failover))
-        val applied = FakeAppliedRuntimeConfigurationSource()
-        applied.applications.value = runningOn(selection)
-        return groups to applied
-    }
+            val store = FakeServiceStateStore()
+            val controller = RunningServiceController(store)
+            val late = CompletableDeferred<Unit>()
+            val next = CompletableDeferred<Unit>()
+            var transfers = 0
+            FakeSocksListener().use { first ->
+                FakeSocksListener().use { second ->
+                    var route = first.route()
+                    val runner =
+                        validationRunner(
+                            serviceStateStore = store,
+                            serviceController = controller,
+                            registry = registryWithTunnelRoute { route },
+                            groups = groups,
+                            applied = applied,
+                            volumeTransfer = { _, control, _ ->
+                                if (transfers++ == 0) {
+                                    withContext(NonCancellable) { late.await() }
+                                    throw IOException("socket closed")
+                                }
+                                next.await()
+                                CandidateHttpPayloadEvidence(true, 1L, receivedBytes = control.expectedBytes.toLong())
+                            },
+                        )
+                    val canceled = launch { runner.validate(Mode.VPN) { } }
+                    runCurrent()
+                    canceled.cancel()
+                    runner.stopActiveValidation()
+                    assertEquals(AppStatus.Halted, store.status.value.first)
 
-    private suspend fun volumeFixture(
-        probes: List<PayloadProbeControl>?,
-        transfer: OnboardingVolumeTransfer,
-        socks: FakeSocksListener,
-        settings: FakeAppSettingsRepository = FakeAppSettingsRepository(),
-        selection: RuntimeConfigurationSelection =
-            RuntimeConfigurationSelection("relay", selectorGroupId = "g", selectorMemberId = "m"),
-        chainLocator: OnboardingChainStallLocator =
-            OnboardingChainStallLocator { _, _, _ -> error("chain locator not expected") },
-    ): OnboardingValidationResult {
-        val (groups, applied) = volumeSources(probes, selection)
-        val store = FakeServiceStateStore()
-        return validationRunner(
-            serviceStateStore = store,
-            serviceController = RunningServiceController(store),
-            registry = registryWithTunnelRoute(socks.route()),
-            settings = settings,
-            groups = groups,
-            applied = applied,
-            volumeTransfer = transfer,
-            chainLocator = chainLocator,
-        ).validate(Mode.VPN) { }
-    }
+                    route = second.route()
+                    val result = async { runner.validate(Mode.VPN) { } }
+                    runCurrent()
+                    late.complete(Unit)
+                    runCurrent()
+                    assertEquals(AppStatus.Running, store.status.value.first)
+
+                    next.complete(Unit)
+                    assertTrue(result.await() is OnboardingValidationResult.Success)
+                    assertEquals(listOf(Mode.VPN, Mode.VPN), controller.startedModes)
+                }
+            }
+        }
+
+    @Test
+    fun `cancel while the service is starting stops that start`() =
+        runTest {
+            val controller = SlowServiceController()
+            val runner = validationRunner(FakeServiceStateStore(), controller)
+            val starting = launch { runner.validate(Mode.VPN) { } }
+            runCurrent()
+
+            starting.cancel()
+            runner.stopActiveValidation()
+            runCurrent()
+
+            assertEquals(listOf("start", "stop"), controller.commands)
+        }
+
+    @Test
+    fun `canceling a run that waits for the old runtime keeps the next run waiting`() =
+        runTest {
+            val store = FakeServiceStateStore()
+            val controller = SlowServiceController()
+            val runner = validationRunner(store, controller)
+            val first = launch { runner.validate(Mode.VPN) { } }
+            runCurrent()
+            store.setStatus(AppStatus.Running, Mode.VPN)
+            first.cancel()
+            runner.stopActiveValidation()
+            runCurrent()
+
+            val second = launch { runner.validate(Mode.VPN) { } }
+            runCurrent()
+            second.cancel()
+            runner.stopActiveValidation()
+            runCurrent()
+
+            val third = launch { runner.validate(Mode.VPN) { } }
+            runCurrent()
+            assertEquals(listOf("start", "stop"), controller.commands)
+
+            store.setStatus(AppStatus.Halted, Mode.VPN)
+            runCurrent()
+            assertEquals(listOf("start", "stop", "start"), controller.commands)
+            third.cancel()
+        }
 
     @Test
     fun `a stalled user-built chain names the first hop where the volume stops`() =
@@ -690,173 +700,281 @@ class OnboardingModeValidationRunnerTest {
                 assertEquals(false, (result as OnboardingValidationResult.Success).volumeTested)
             }
         }
-
-    private suspend fun FakeAppSettingsRepository.useLanListener(socks: FakeSocksListener) {
-        val route = socks.route()
-        update {
-            setProxyIp(route.host)
-            setProxyPort(route.port)
-            setProxyAllowLan(true)
-            setProxyLanAuthToken("lan-token")
-        }
-    }
-
-    private fun registryWithTunnelRoute(route: LocalSocksRoute): ServiceRuntimeRegistry =
-        DefaultServiceRuntimeRegistry().apply {
-            register(
-                object : ServiceRuntimeHandle {
-                    override val runtimeId = "test"
-                    override val mode = Mode.VPN
-                    override val activeConnectionPolicy = MutableStateFlow<ActiveConnectionPolicy?>(null)
-                    override val tunnelSocksRoute = route
-
-                    override suspend fun reloadConnectionPolicy(
-                        intent: RuntimePolicyReloadIntent,
-                        isCurrent: suspend () -> Boolean,
-                    ) = false
-                },
-            )
-        }
-
-    /** One-connection-at-a-time SOCKS5 listener: records the RFC 1929 username and the CONNECT domain. */
-    private class FakeSocksListener(
-        private val connectReply: Int = 0,
-    ) : Closeable {
-        private val server = ServerSocket(0, 1, InetAddress.getLoopbackAddress())
-
-        @Volatile
-        var username: String? = null
-
-        @Volatile
-        var password: String? = null
-
-        @Volatile
-        var targetHost: String? = null
-
-        init {
-            thread(isDaemon = true) {
-                runCatching {
-                    server.accept().use { socket ->
-                        val input = DataInputStream(socket.getInputStream())
-                        val output = socket.getOutputStream()
-                        input.readByte()
-                        input.readFully(ByteArray(input.readUnsignedByte()))
-                        output.write(byteArrayOf(5, 2))
-                        input.readByte()
-                        username = String(ByteArray(input.readUnsignedByte()).also(input::readFully))
-                        password = String(ByteArray(input.readUnsignedByte()).also(input::readFully))
-                        output.write(byteArrayOf(1, 0))
-                        input.readFully(ByteArray(3))
-                        if (input.readByte() == AddressTypeDomain) {
-                            targetHost = String(ByteArray(input.readUnsignedByte()).also(input::readFully))
-                        } else {
-                            input.readFully(ByteArray(4))
-                        }
-                        input.readFully(ByteArray(2))
-                        output.write(byteArrayOf(5, connectReply.toByte(), 0, 1, 0, 0, 0, 0, 0, 0))
-                        output.flush()
-                        input.read()
-                    }
-                }
-            }
-        }
-
-        fun route() =
-            LocalSocksRoute(server.inetAddress.hostAddress.orEmpty(), server.localPort)
-                .withLogin(FixtureTunnelUsername, FixtureTunnelPassword)
-
-        override fun close() = server.close()
-    }
-
-    private class RunningServiceController(
-        private val serviceStateStore: FakeServiceStateStore,
-    ) : com.poyka.ripdpi.services.TestSynchronousServiceController() {
-        val startedModes = mutableListOf<Mode>()
-
-        override fun recordStart(
-            mode: Mode,
-            receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
-        ): ServiceStartResult {
-            startedModes += mode
-            serviceStateStore.setStatus(AppStatus.Running, mode)
-            return (receipt?.let(ServiceStartResult::Accepted) ?: ServiceStartResult.MaintenanceAccepted(mode))
-        }
-
-        override fun recordStop() {
-            serviceStateStore.setStatus(AppStatus.Halted, serviceStateStore.status.value.second)
-        }
-    }
-
-    private class RejectingServiceController(
-        private val reason: ServiceStartRejectionReason,
-    ) : com.poyka.ripdpi.services.TestSynchronousServiceController() {
-        val startedModes = mutableListOf<Mode>()
-
-        override fun recordStart(
-            mode: Mode,
-            receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
-        ): ServiceStartResult {
-            startedModes += mode
-            return ServiceStartResult.Rejected(mode = mode, reason = reason)
-        }
-
-        override fun recordStop() = Unit
-    }
-
-    private class AcceptedButIdleServiceController :
-        com.poyka.ripdpi.services.TestSynchronousServiceController() {
-        override fun recordStart(
-            mode: Mode,
-            receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
-        ): ServiceStartResult =
-            (
-                receipt?.let(ServiceStartResult::Accepted)
-                    ?: ServiceStartResult.MaintenanceAccepted(mode)
-            )
-
-        override fun recordStop() = Unit
-    }
-
-    private class RecordingOwnedTlsClientFactory(
-        private val responseCode: Int = 204,
-    ) : OwnedTlsClientFactory {
-        var callThreadName: String? = null
-
-        override fun currentProfile(): String = "test"
-
-        override fun selectionForAuthority(authority: String?): OwnedTlsFingerprintSelection =
-            OwnedTlsFingerprintSelection(profileId = "test")
-
-        override fun create(
-            forcedTlsVersions: List<TlsVersion>?,
-            configure: OkHttpClient.Builder.() -> Unit,
-        ): OkHttpClient =
-            OkHttpClient
-                .Builder()
-                .addInterceptor(RecordingInterceptor())
-                .apply(configure)
-                .build()
-
-        override fun createForAuthority(
-            authority: String?,
-            forcedTlsVersions: List<TlsVersion>?,
-            configure: OkHttpClient.Builder.() -> Unit,
-        ): OkHttpClient = create(forcedTlsVersions, configure)
-
-        private inner class RecordingInterceptor : Interceptor {
-            override fun intercept(chain: Interceptor.Chain): Response {
-                callThreadName = Thread.currentThread().name
-                return Response
-                    .Builder()
-                    .request(chain.request())
-                    .protocol(Protocol.HTTP_1_1)
-                    .code(responseCode)
-                    .message("Test")
-                    .body("".toResponseBody(null))
-                    .build()
-            }
-        }
-    }
 }
 
 private const val OutOfRangePort = 70_000
+
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+private fun validationRunner(
+    serviceStateStore: FakeServiceStateStore,
+    serviceController: ServiceController,
+    registry: ServiceRuntimeRegistry = DefaultServiceRuntimeRegistry(),
+    tlsClientFactory: OwnedTlsClientFactory = RecordingOwnedTlsClientFactory(),
+    settings: FakeAppSettingsRepository = FakeAppSettingsRepository(),
+    groups: FakeProxyGroupRepository = FakeProxyGroupRepository(),
+    applied: FakeAppliedRuntimeConfigurationSource = FakeAppliedRuntimeConfigurationSource(),
+    volumeTransfer: OnboardingVolumeTransfer =
+        OnboardingVolumeTransfer { _, _, _ -> error("volume probe not expected") },
+    chainLocator: OnboardingChainStallLocator =
+        OnboardingChainStallLocator { _, _, _ -> error("chain locator not expected") },
+): DefaultOnboardingModeValidationRunner =
+    DefaultOnboardingModeValidationRunner(
+        appSettingsRepository = settings,
+        serviceController = serviceController,
+        serviceStateStore = serviceStateStore,
+        serviceRuntimeRegistry = registry,
+        tlsClientFactory = tlsClientFactory,
+        stringResolver = FakeStringResolver(),
+        dispatchers =
+            AppCoroutineDispatchers(
+                default = UnconfinedTestDispatcher(),
+                io = UnconfinedTestDispatcher(),
+                main = UnconfinedTestDispatcher(),
+            ),
+        volumeCheck = OnboardingVolumeCheck(groups, applied, volumeTransfer, chainLocator),
+    )
+
+private fun policyControl(
+    host: String,
+    bytes: Int,
+) = PayloadProbeControl("https://$host/payload.bin", bytes, "a".repeat(Sha256HexLength))
+
+private suspend fun volumeSources(
+    probes: List<PayloadProbeControl>?,
+    selection: RuntimeConfigurationSelection =
+        RuntimeConfigurationSelection("relay", selectorGroupId = "g", selectorMemberId = "m"),
+): Pair<FakeProxyGroupRepository, FakeAppliedRuntimeConfigurationSource> {
+    val groups = FakeProxyGroupRepository()
+    val failover =
+        probes?.let {
+            SelectorFailover(
+                probeUrl = "https://probe.example/204",
+                intervalSeconds = 60,
+                toleranceMs = 50,
+                payloadPolicy =
+                    PayloadFailoverPolicy(
+                        schemaVersion = 2,
+                        selectorTag = "select",
+                        probes = it,
+                        intervalSeconds = 60,
+                        timeoutSeconds = 10,
+                        failureThreshold = 2,
+                        recoveryThreshold = 2,
+                        cooldownSeconds = 60,
+                        maxBackoffSeconds = 120,
+                    ),
+            )
+        }
+    groups.add(ProxyGroup("g", "g", ProxyGroupType.SUBSCRIPTION, 0, true, failover = failover))
+    val applied = FakeAppliedRuntimeConfigurationSource()
+    applied.applications.value = runningOn(selection)
+    return groups to applied
+}
+
+private suspend fun volumeFixture(
+    probes: List<PayloadProbeControl>?,
+    transfer: OnboardingVolumeTransfer,
+    socks: FakeSocksListener,
+    settings: FakeAppSettingsRepository = FakeAppSettingsRepository(),
+    selection: RuntimeConfigurationSelection =
+        RuntimeConfigurationSelection("relay", selectorGroupId = "g", selectorMemberId = "m"),
+    chainLocator: OnboardingChainStallLocator =
+        OnboardingChainStallLocator { _, _, _ -> error("chain locator not expected") },
+): OnboardingValidationResult {
+    val (groups, applied) = volumeSources(probes, selection)
+    val store = FakeServiceStateStore()
+    return validationRunner(
+        serviceStateStore = store,
+        serviceController = RunningServiceController(store),
+        registry = registryWithTunnelRoute(socks.route()),
+        settings = settings,
+        groups = groups,
+        applied = applied,
+        volumeTransfer = transfer,
+        chainLocator = chainLocator,
+    ).validate(Mode.VPN) { }
+}
+
+private suspend fun FakeAppSettingsRepository.useLanListener(socks: FakeSocksListener) {
+    val route = socks.route()
+    update {
+        setProxyIp(route.host)
+        setProxyPort(route.port)
+        setProxyAllowLan(true)
+        setProxyLanAuthToken("lan-token")
+    }
+}
+
+private fun registryWithTunnelRoute(route: LocalSocksRoute) = registryWithTunnelRoute { route }
+
+private fun registryWithTunnelRoute(route: () -> LocalSocksRoute): ServiceRuntimeRegistry =
+    DefaultServiceRuntimeRegistry().apply {
+        register(
+            object : ServiceRuntimeHandle {
+                override val runtimeId = "test"
+                override val mode = Mode.VPN
+                override val activeConnectionPolicy = MutableStateFlow<ActiveConnectionPolicy?>(null)
+                override val tunnelSocksRoute get() = route()
+
+                override suspend fun reloadConnectionPolicy(
+                    intent: RuntimePolicyReloadIntent,
+                    isCurrent: suspend () -> Boolean,
+                ) = false
+            },
+        )
+    }
+
+/** One-connection-at-a-time SOCKS5 listener: records the RFC 1929 username and the CONNECT domain. */
+private class FakeSocksListener(
+    private val connectReply: Int = 0,
+) : Closeable {
+    private val server = ServerSocket(0, 1, InetAddress.getLoopbackAddress())
+
+    @Volatile
+    var username: String? = null
+
+    @Volatile
+    var password: String? = null
+
+    @Volatile
+    var targetHost: String? = null
+
+    init {
+        thread(isDaemon = true) {
+            runCatching {
+                server.accept().use { socket ->
+                    val input = DataInputStream(socket.getInputStream())
+                    val output = socket.getOutputStream()
+                    input.readByte()
+                    input.readFully(ByteArray(input.readUnsignedByte()))
+                    output.write(byteArrayOf(5, 2))
+                    input.readByte()
+                    username = String(ByteArray(input.readUnsignedByte()).also(input::readFully))
+                    password = String(ByteArray(input.readUnsignedByte()).also(input::readFully))
+                    output.write(byteArrayOf(1, 0))
+                    input.readFully(ByteArray(3))
+                    if (input.readByte() == AddressTypeDomain) {
+                        targetHost = String(ByteArray(input.readUnsignedByte()).also(input::readFully))
+                    } else {
+                        input.readFully(ByteArray(4))
+                    }
+                    input.readFully(ByteArray(2))
+                    output.write(byteArrayOf(5, connectReply.toByte(), 0, 1, 0, 0, 0, 0, 0, 0))
+                    output.flush()
+                    input.read()
+                }
+            }
+        }
+    }
+
+    fun route() =
+        LocalSocksRoute(server.inetAddress.hostAddress.orEmpty(), server.localPort)
+            .withLogin(FixtureTunnelUsername, FixtureTunnelPassword)
+
+    override fun close() = server.close()
+}
+
+private class RunningServiceController(
+    private val serviceStateStore: FakeServiceStateStore,
+) : com.poyka.ripdpi.services.TestSynchronousServiceController() {
+    val startedModes = mutableListOf<Mode>()
+
+    override fun recordStart(
+        mode: Mode,
+        receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
+    ): ServiceStartResult {
+        startedModes += mode
+        serviceStateStore.setStatus(AppStatus.Running, mode)
+        return (receipt?.let(ServiceStartResult::Accepted) ?: ServiceStartResult.MaintenanceAccepted(mode))
+    }
+
+    override fun recordStop() {
+        serviceStateStore.setStatus(AppStatus.Halted, serviceStateStore.status.value.second)
+    }
+}
+
+private class SlowServiceController : com.poyka.ripdpi.services.TestSynchronousServiceController() {
+    val commands = mutableListOf<String>()
+
+    override fun recordStart(
+        mode: Mode,
+        receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
+    ): ServiceStartResult {
+        commands += "start"
+        return ServiceStartResult.Accepted(checkNotNull(receipt))
+    }
+
+    override fun recordStop() {
+        commands += "stop"
+    }
+}
+
+private class RejectingServiceController(
+    private val reason: ServiceStartRejectionReason,
+) : com.poyka.ripdpi.services.TestSynchronousServiceController() {
+    val startedModes = mutableListOf<Mode>()
+
+    override fun recordStart(
+        mode: Mode,
+        receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
+    ): ServiceStartResult {
+        startedModes += mode
+        return ServiceStartResult.Rejected(mode = mode, reason = reason)
+    }
+
+    override fun recordStop() = Unit
+}
+
+private class AcceptedButIdleServiceController : com.poyka.ripdpi.services.TestSynchronousServiceController() {
+    override fun recordStart(
+        mode: Mode,
+        receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
+    ): ServiceStartResult =
+        (
+            receipt?.let(ServiceStartResult::Accepted)
+                ?: ServiceStartResult.MaintenanceAccepted(mode)
+        )
+
+    override fun recordStop() = Unit
+}
+
+private class RecordingOwnedTlsClientFactory(
+    private val responseCode: Int = 204,
+) : OwnedTlsClientFactory {
+    var callThreadName: String? = null
+
+    override fun currentProfile(): String = "test"
+
+    override fun selectionForAuthority(authority: String?): OwnedTlsFingerprintSelection =
+        OwnedTlsFingerprintSelection(profileId = "test")
+
+    override fun create(
+        forcedTlsVersions: List<TlsVersion>?,
+        configure: OkHttpClient.Builder.() -> Unit,
+    ): OkHttpClient =
+        OkHttpClient
+            .Builder()
+            .addInterceptor(RecordingInterceptor())
+            .apply(configure)
+            .build()
+
+    override fun createForAuthority(
+        authority: String?,
+        forcedTlsVersions: List<TlsVersion>?,
+        configure: OkHttpClient.Builder.() -> Unit,
+    ): OkHttpClient = create(forcedTlsVersions, configure)
+
+    private inner class RecordingInterceptor : Interceptor {
+        override fun intercept(chain: Interceptor.Chain): Response {
+            callThreadName = Thread.currentThread().name
+            return Response
+                .Builder()
+                .request(chain.request())
+                .protocol(Protocol.HTTP_1_1)
+                .code(responseCode)
+                .message("Test")
+                .body("".toResponseBody(null))
+                .build()
+        }
+    }
+}

@@ -25,6 +25,7 @@ import com.poyka.ripdpi.service.lifecycle.controller.ServiceUserCommands
 import com.poyka.ripdpi.service.lifecycle.controller.durableIntentGenerationExtra
 import com.poyka.ripdpi.service.lifecycle.controller.explicitUserIntentGenerationExtra
 import com.poyka.ripdpi.service.lifecycle.controller.processDeathRecoveryStartAction
+import com.poyka.ripdpi.service.lifecycle.controller.reserveOwnedStop
 import com.poyka.ripdpi.service.lifecycle.controller.transportActivationStartAction
 import com.poyka.ripdpi.service.lifecycle.controller.transportFailoverRequestIdExtra
 import com.poyka.ripdpi.service.lifecycle.controller.transportFailoverTargetKindExtra
@@ -92,20 +93,26 @@ internal class PreparedServiceUserCommands(
         return result
     }
 
-    override fun stopPrepared(receipt: com.poyka.ripdpi.data.runtime.state.RuntimeStopReceipt): Boolean {
+    override fun stopPrepared(receipt: com.poyka.ripdpi.data.runtime.state.RuntimeStopReceipt): Boolean =
+        stopPrepared(receipt, dispatch.statusMode)
+
+    private fun stopPrepared(
+        receipt: com.poyka.ripdpi.data.runtime.state.RuntimeStopReceipt,
+        mode: Mode,
+    ): Boolean {
         val lease = serviceIntentArbiter.dispatchExplicit(receipt) ?: return false
         val snapshot = pauseAuthority.snapshotAuthority()
         return if (snapshot.command?.commandId != receipt.commandId || snapshot.reference != receipt.authority) {
             false
         } else {
-            dispatch.stop(stopAction, lease, receipt.authority, snapshot)
+            dispatch.stop(stopAction, lease, receipt.authority, snapshot, mode)
             true
         }
     }
 
     override fun finishOwnedRuntime(receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt): Boolean {
-        val stopped = pauseAuthority.finishOwnedRuntime(receipt) ?: return false
-        return stopPrepared(stopped)
+        val stopped = pauseAuthority.reserveOwnedStop(receipt) ?: return false
+        return stopPrepared(stopped, receipt.mode)
     }
 
     override suspend fun stop() {
@@ -123,6 +130,8 @@ internal class ServiceControllerDispatch(
     private val serviceIntentArbiter: ServiceIntentArbiter,
     private val pauseAuthority: com.poyka.ripdpi.data.runtime.PauseIntentAuthority,
 ) {
+    val statusMode: Mode get() = serviceStateStore.status.value.second
+
     private fun acceptedDispatch(
         mode: Mode,
         lease: ServiceDispatchLease?,
@@ -260,14 +269,14 @@ internal class ServiceControllerDispatch(
         lease: ServiceDispatchLease?,
         reference: com.poyka.ripdpi.data.runtime.state.PauseAuthorityRef,
         expectedSnapshot: com.poyka.ripdpi.data.runtime.state.RuntimeAuthoritySnapshot,
+        mode: Mode = statusMode,
     ) {
         if (!serviceIntentArbiter.isDurableCurrent(reference) ||
             (lease != null && !serviceIntentArbiter.isCurrent(lease))
         ) {
             return
         }
-        val currentMode = serviceStateStore.status.value.second
-        if (serviceAutomationController.map { it.interceptStop(currentMode) }.orElse(false)) {
+        if (serviceAutomationController.map { it.interceptStop(mode) }.orElse(false)) {
             if (action == stopAction) {
                 // Automation consumed the user Stop, so no service callback will
                 // record acceptance. Commit the same durable intent here.
@@ -276,9 +285,9 @@ internal class ServiceControllerDispatch(
             }
             return
         }
-        Logger.i(tag = LogTags.SERVICE) { if (currentMode == Mode.VPN) "Stopping VPN" else "Stopping proxy" }
+        Logger.i(tag = LogTags.SERVICE) { if (mode == Mode.VPN) "Stopping VPN" else "Stopping proxy" }
         val intent =
-            Intent(context, currentMode.serviceClass).apply {
+            Intent(context, mode.serviceClass).apply {
                 this.action = action
                 stampRuntimeStop(expectedSnapshot)
                 stampExplicitIntent(action, lease)

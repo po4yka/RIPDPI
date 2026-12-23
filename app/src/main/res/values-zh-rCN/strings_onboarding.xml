@@ -84,7 +84,6 @@
     <string name="onboarding_test_step_dns">检查 DNS 解析</string>
     <string name="onboarding_test_step_connectivity">验证互联网连接</string>
     <string name="onboarding_test_start">开始测试</string>
-    <string name="onboarding_test_running_cta">测试中…</string>
     <string name="onboarding_test_retry">重试</string>
     <string name="onboarding_test_grant_permission">授予 VPN 权限</string>
     <string name="onboarding_test_use_proxy">改用代理模式</string>

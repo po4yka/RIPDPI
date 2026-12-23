@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="status_diagnostics_analysis_starting">निदान शुरू किया जा रहा है…</string>
+    <string name="status_diagnostics_analysis_starting">डायग्नोस्टिक्स शुरू हो रहा है…</string>
     <string name="status_diagnostics_stage_counter">चरण %1$d/%2$d</string>
-    <string name="diagnostics_error_cancel_failed">निदान रद्द नहीं किया जा सका। स्कैन अभी भी चल रहा हो सकता है।</string>
+    <string name="diagnostics_error_cancel_failed">डायग्नोस्टिक्स रद्द नहीं किया जा सका। हो सकता है कि स्कैन अब भी चल रहा हो।</string>
 </resources>

@@ -47,7 +47,7 @@ internal class WelcomeScene(
         rise(1f) { fence(Ground - 1f, 0.22f) }
         rise(2f) { tree(42f, Ground, 1f, colors.ink, 0.85f) }
         ell(150f, Ground + 3f, 74f, 11f)
-        fill(colors.ink, 0.16f)
+        fill(colors.shade, cl(0.16f * colors.shadeWeight, to = 0.5f))
         tilt.step(if (cracked > 0f) -0.045f else 0f, 60f, 5f, frame.dt)
         bob.step(0f, 220f, 9f, frame.dt)
         chipStone()
@@ -313,7 +313,7 @@ internal class UnseenScene(
         puzzled: Boolean,
     ) {
         val aim = atan2(Ground - CameraY, beamX - CameraX)
-        at(CameraX, CameraY, aim - 0.25f + if (puzzled) sin(time * 3f) * 0.05f else 0f) {
+        at(CameraX, CameraY, aim + Pi + if (puzzled) sin(time * 3f) * 0.05f else 0f) {
             rr(-10f, -7f, 24f, 14f, 4f)
             fill(colors.ink, 0.95f)
             rr(-16f, -4.5f, 8f, 9f, 2f)

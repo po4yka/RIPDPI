@@ -84,7 +84,6 @@
     <string name="onboarding_test_step_dns">بررسی حل نام DNS</string>
     <string name="onboarding_test_step_connectivity">بررسی اتصال اینترنت</string>
     <string name="onboarding_test_start">شروع آزمایش</string>
-    <string name="onboarding_test_running_cta">در حال آزمایش…</string>
     <string name="onboarding_test_retry">تلاش مجدد</string>
     <string name="onboarding_test_grant_permission">اعطای مجوز VPN</string>
     <string name="onboarding_test_use_proxy">استفاده از حالت پراکسی به‌جای آن</string>

@@ -78,7 +78,6 @@
     <string name="onboarding_test_step_dns">Проверка разрешения DNS</string>
     <string name="onboarding_test_step_connectivity">Проверка доступа в интернет</string>
     <string name="onboarding_test_start">Начать проверку</string>
-    <string name="onboarding_test_running_cta">Проверка…</string>
     <string name="onboarding_test_retry">Повторить</string>
     <string name="onboarding_test_grant_permission">Предоставить разрешение VPN</string>
     <string name="onboarding_test_use_proxy">Использовать режим прокси</string>

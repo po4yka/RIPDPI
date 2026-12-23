@@ -14,10 +14,14 @@ import com.poyka.ripdpi.ui.feature.onboarding.OnboardingUiState
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationRecoveryKind
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
 import com.poyka.ripdpi.ui.feature.onboarding.isBusy
+import com.poyka.ripdpi.ui.feature.onboarding.steps
 import com.poyka.ripdpi.ui.feature.onboarding.withValidationState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -61,7 +65,23 @@ class OnboardingViewModel
         private var vpnConsentRetryUsed = false
 
         init {
-            observeOnboardingSelections()
+            settingsCoordinator.observeSelections(viewModelScope) { selectedMode, dnsProviderId, persona ->
+                _uiState.update { current ->
+                    // The persona does not change what the test checks, so it returns without a test reset.
+                    val restored = current.copy(selectedPersona = persona)
+                    if (current.selectedMode == selectedMode &&
+                        current.selectedDnsProviderId == dnsProviderId
+                    ) {
+                        restored
+                    } else {
+                        restored
+                            .copy(
+                                selectedMode = selectedMode,
+                                selectedDnsProviderId = dnsProviderId,
+                            ).withValidationState(OnboardingValidationState.Idle)
+                    }
+                }
+            }
         }
 
         /** Every exit shows the completion step first, so it is a step like the others. */
@@ -70,7 +90,7 @@ class OnboardingViewModel
                 return
             }
             _uiState.update { state ->
-                val target = page.coerceIn(0, state.totalPages - 1)
+                val target = page.coerceIn(0, OnboardingPages.lastIndex)
                 if (target == state.currentPage) {
                     state
                 } else {
@@ -87,14 +107,23 @@ class OnboardingViewModel
             savedStateHandle[SavedReturnPageKey] = state.completionReturnPage
         }
 
+        fun nextPage() {
+            val state = _uiState.value
+            setCurrentPage(state.steps.firstOrNull { it > state.currentPage } ?: state.currentPage)
+        }
+
         /** Back: from the completion step to the step that the user left, otherwise one step back. */
         fun previousPage() {
             val state = _uiState.value
+            if (state.validationState.isBusy) {
+                cancelValidation()
+                return
+            }
             // After a passed test the tunnel runs: going back would leave it up under a mode choice.
             if (state.validationState is OnboardingValidationState.Success) {
                 return
             }
-            setCurrentPage(state.completionReturnPage ?: (state.currentPage - 1))
+            setCurrentPage(state.completionReturnPage ?: state.steps.lastOrNull { it < state.currentPage } ?: 0)
         }
 
         fun selectDnsProvider(dnsProviderId: String) {
@@ -102,10 +131,8 @@ class OnboardingViewModel
             if (current.selectedDnsProviderId == dnsProviderId) {
                 return
             }
-            invalidateValidation()
-            _uiState.update {
-                it.copy(selectedDnsProviderId = dnsProviderId).withValidationState(OnboardingValidationState.Idle)
-            }
+            cancelValidation()
+            _uiState.update { it.copy(selectedDnsProviderId = dnsProviderId) }
             viewModelScope.launch {
                 settingsCoordinator.saveSelection(
                     mode = current.selectedMode,
@@ -127,10 +154,8 @@ class OnboardingViewModel
             if (current.selectedMode == mode) {
                 return
             }
-            invalidateValidation()
-            _uiState.update {
-                it.copy(selectedMode = mode).withValidationState(OnboardingValidationState.Idle)
-            }
+            cancelValidation()
+            _uiState.update { it.copy(selectedMode = mode) }
             viewModelScope.launch {
                 settingsCoordinator.saveSelection(
                     mode = mode,
@@ -174,6 +199,15 @@ class OnboardingViewModel
 
                     validateWithPermissions(currentState.selectedMode)
                 }
+        }
+
+        fun cancelValidation() {
+            validationJob?.cancel()
+            validationJob = null
+            vpnConsentRetryUsed = false
+            permissionCoordinator.clearPendingPermission()
+            validationCoordinator.stopActiveValidation()
+            _uiState.update { it.withValidationState(OnboardingValidationState.Idle) }
         }
 
         private suspend fun validateWithPermissions(mode: Mode) {
@@ -255,37 +289,18 @@ class OnboardingViewModel
             super.onCleared()
         }
 
-        private fun observeOnboardingSelections() {
-            settingsCoordinator.observeSelections(viewModelScope) { selectedMode, dnsProviderId, persona ->
-                _uiState.update { current ->
-                    // The persona does not change what the test checks, so it returns without a test reset.
-                    val restored = current.copy(selectedPersona = persona)
-                    if (current.selectedMode == selectedMode &&
-                        current.selectedDnsProviderId == dnsProviderId
-                    ) {
-                        restored
-                    } else {
-                        restored
-                            .copy(
-                                selectedMode = selectedMode,
-                                selectedDnsProviderId = dnsProviderId,
-                            ).withValidationState(OnboardingValidationState.Idle)
-                    }
-                }
-            }
-        }
-
         private suspend fun performValidation(mode: Mode) {
             val validationState =
                 validationCoordinator.validate(mode = mode) { progress ->
                     _uiState.update { it.withValidationState(progress) }
                 }
-            // The service is the authoritative consent gate: it can reject a VPN start for missing
-            // consent even when the advisory pre-check (OnboardingPermissionCoordinator.nextValidationPrompt)
-            // reported consent granted, because VpnService.prepare() can disagree across calls. When that
-            // happens, launch the system consent dialog off the rejection instead of dead-ending on the
-            // "Grant VPN permission" failure state. One-shot per attempt (guarded by vpnConsentRetryUsed)
-            // so a re-rejection after the user grants falls through to the failure state rather than looping.
+            // A blocked probe can end after Cancel with an error instead of the cancellation.
+            currentCoroutineContext().ensureActive()
+            // The service is the authoritative consent gate: it can reject a VPN start for missing consent even when
+            // the advisory pre-check (OnboardingPermissionCoordinator.nextValidationPrompt) reported consent granted,
+            // because VpnService.prepare() can disagree across calls. When that happens, launch the system consent
+            // dialog off the rejection instead of dead-ending on the "Grant VPN permission" failure state. One-shot per
+            // attempt (vpnConsentRetryUsed), so a re-rejection after a grant falls through to the failure state.
             val failed = validationState as? OnboardingValidationState.Failed
             val rejectedForConsent =
                 mode == Mode.VPN &&
@@ -303,16 +318,9 @@ class OnboardingViewModel
                 current.withValidationState(validationState)
             }
             if (validationState is OnboardingValidationState.Success) {
+                delay(PassedTestHoldMs)
                 setCurrentPage(OnboardingCompletionPageIndex)
             }
-        }
-
-        private fun invalidateValidation() {
-            validationJob?.cancel()
-            validationJob = null
-            vpnConsentRetryUsed = false
-            permissionCoordinator.clearPendingPermission()
-            validationCoordinator.stopActiveValidation()
         }
 
         private fun completeOnboarding() {
@@ -327,6 +335,7 @@ class OnboardingViewModel
         }
 
         private companion object {
+            const val PassedTestHoldMs = 800L
             const val SavedPageKey = "onboarding_page"
             const val SavedReturnPageKey = "onboarding_completion_return_page"
         }

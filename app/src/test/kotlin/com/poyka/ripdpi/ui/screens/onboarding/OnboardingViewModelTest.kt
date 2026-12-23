@@ -20,11 +20,16 @@ import com.poyka.ripdpi.ui.feature.onboarding.OnboardingSettingsCoordinator
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationRecoveryKind
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationStep
+import com.poyka.ripdpi.ui.feature.onboarding.steps
 import com.poyka.ripdpi.ui.screens.connection.state.RecordingXrayNativeProviderSelection
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -44,7 +49,7 @@ class OnboardingViewModelTest {
             vm.uiState.test {
                 val state = awaitItem()
                 assertEquals(0, state.currentPage)
-                assertEquals(OnboardingPages.size, state.totalPages)
+                assertEquals(listOf(0, 1, 2, 3, 7, 8), state.steps)
                 assertEquals(OnboardingDnsSystemId, state.selectedDnsProviderId)
                 runCurrent()
                 assertEquals(OnboardingDnsSystemId, vm.uiState.value.selectedDnsProviderId)
@@ -202,10 +207,10 @@ class OnboardingViewModelTest {
             vm.uiState.test {
                 awaitItem()
 
-                vm.setCurrentPage(vm.uiState.value.currentPage + 1)
+                vm.nextPage()
                 assertEquals(1, awaitItem().currentPage)
 
-                vm.setCurrentPage(vm.uiState.value.currentPage + 1)
+                vm.nextPage()
                 assertEquals(2, awaitItem().currentPage)
             }
         }
@@ -217,7 +222,7 @@ class OnboardingViewModelTest {
             vm.setCurrentPage(OnboardingPages.lastIndex)
             vm.uiState.test {
                 assertEquals(OnboardingPages.lastIndex, awaitItem().currentPage)
-                vm.setCurrentPage(vm.uiState.value.currentPage + 1)
+                vm.nextPage()
                 expectNoEvents()
             }
         }
@@ -655,6 +660,7 @@ internal class FakeOnboardingModeValidationRunner : OnboardingModeValidationRunn
             volumeTested = true,
         )
     val validateCalls = mutableListOf<Mode>()
+    var lateGate: CompletableDeferred<Unit>? = null
     var stopCount: Int = 0
     var retainCount: Int = 0
     var disconnectCount: Int = 0
@@ -667,6 +673,11 @@ internal class FakeOnboardingModeValidationRunner : OnboardingModeValidationRunn
         onProgress(OnboardingValidationState.StartingMode(mode))
         onProgress(OnboardingValidationState.CheckingDns(mode))
         onProgress(OnboardingValidationState.RunningTrafficCheck(mode))
+        try {
+            lateGate?.await()
+        } catch (_: CancellationException) {
+            withContext(NonCancellable) { lateGate?.await() }
+        }
         return result
     }
 

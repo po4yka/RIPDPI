@@ -317,6 +317,7 @@ internal object RipDpiTestTags {
     const val OnboardingModeVpn = "onboarding-mode-vpn"
     const val OnboardingModeProxy = "onboarding-mode-proxy"
     const val OnboardingValidateAction = "onboarding-validate-action"
+    const val OnboardingCancelTest = "onboarding-cancel-test"
     const val OnboardingValidationStatus = "onboarding-validation-status"
     const val OnboardingFinishKeepRunning = "onboarding-finish-keep-running"
     const val OnboardingFinishDisconnected = "onboarding-finish-disconnected"

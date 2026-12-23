@@ -39,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,6 +68,7 @@ import com.poyka.ripdpi.platform.permissions.PermissionResult
 import com.poyka.ripdpi.platform.permissions.RuntimePermissionDecision
 import com.poyka.ripdpi.proxyimport.link.ImportPayload
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
+import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.buttons.RipDpiIconButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiTextAction
 import com.poyka.ripdpi.ui.components.foundation.LifecycleEventEffect
@@ -83,7 +85,6 @@ import com.poyka.ripdpi.ui.feature.onboarding.LocalOnboardingPages
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingCompletionPageIndex
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingEffect
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingPage
-import com.poyka.ripdpi.ui.feature.onboarding.OnboardingPages
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingTestPageIndex
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingUiState
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationRecoveryKind
@@ -91,6 +92,7 @@ import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
 import com.poyka.ripdpi.ui.feature.onboarding.SetupPageKind
 import com.poyka.ripdpi.ui.feature.onboarding.isBusy
 import com.poyka.ripdpi.ui.feature.onboarding.onboardingPages
+import com.poyka.ripdpi.ui.feature.onboarding.steps
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
@@ -122,6 +124,7 @@ fun OnboardingRoute(
     onOpenAdvancedDns: () -> Unit,
     onOpenRoute: (Route) -> Unit,
     onImport: (ImportPayload) -> Unit,
+    savedServers: Int,
     modifier: Modifier = Modifier,
     viewModel: OnboardingViewModel = hiltViewModel(),
     clipboardImportViewModel: ClipboardImportViewModel = hiltViewModel(),
@@ -173,7 +176,7 @@ fun OnboardingRoute(
     )
 
     OnboardingScreen(
-        uiState = uiState,
+        uiState = uiState.copy(savedServers = savedServers),
         modifier = modifier,
         actions =
             OnboardingScreenActions(
@@ -185,11 +188,11 @@ fun OnboardingRoute(
                 onOpenVpnSettings = remember(viewModel) { { viewModel.openSystemSettings(vpn = true) } },
                 onFinish = remember(viewModel) { viewModel::finish },
                 onFinishDisconnected = remember(viewModel) { viewModel::finishDisconnected },
-                onContinue =
-                    remember(viewModel) { { viewModel.setCurrentPage(viewModel.uiState.value.currentPage + 1) } },
+                onContinue = remember(viewModel) { viewModel::nextPage },
                 onModeSelected = remember(viewModel) { viewModel::selectMode },
                 onPersonaSelected = remember(viewModel) { viewModel::selectPersona },
                 onRunValidation = remember(viewModel) { viewModel::runValidation },
+                onCancelValidation = remember(viewModel) { viewModel::cancelValidation },
                 onFinishKeepRunning = remember(viewModel) { viewModel::finishKeepingRunning },
                 onAcceptSuggestedMode = remember(viewModel) { viewModel::acceptSuggestedMode },
                 onChangeDns = onOpenAdvancedDns,
@@ -256,6 +259,7 @@ internal data class OnboardingScreenActions(
     val onModeSelected: (Mode) -> Unit = {},
     val onPersonaSelected: (String) -> Unit = {},
     val onRunValidation: () -> Unit = {},
+    val onCancelValidation: () -> Unit = {},
     val onFinishKeepRunning: () -> Unit = {},
     val onAcceptSuggestedMode: () -> Unit = {},
     val onChangeDns: () -> Unit = {},
@@ -270,9 +274,12 @@ internal fun OnboardingScreen(
     actions: OnboardingScreenActions,
     modifier: Modifier = Modifier,
 ) {
-    CompositionLocalProvider(
-        LocalOnboardingPages provides onboardingPages(uiState.presetApplied, uiState.selectedMode),
-    ) {
+    val steps = uiState.steps
+    val pages =
+        remember(steps, uiState.presetApplied, uiState.selectedMode) {
+            steps.map(onboardingPages(uiState.presetApplied, uiState.selectedMode)::get)
+        }
+    CompositionLocalProvider(LocalOnboardingPages provides pages) {
         OnboardingScreenContent(uiState, actions, modifier)
     }
 }
@@ -284,27 +291,26 @@ private fun OnboardingScreenContent(
     modifier: Modifier = Modifier,
 ) {
     val layout = RipDpiThemeTokens.layout
-    val pagerState = rememberOnboardingPagerState(uiState.currentPage, actions.onPageChanged)
+    val steps = uiState.steps
+    val pagerState = rememberOnboardingPagerState(uiState.currentPage, steps, actions.onPageChanged)
     val scrub = RipDpiThemeTokens.motion.animationsEnabled
     val pagePosition = rememberOnboardingPagePosition(pagerState, scrub)
 
-    val settledPage = pagerState.settledPage.coerceIn(0, OnboardingPages.lastIndex)
-    val currentPage = LocalOnboardingPages.current[settledPage]
+    val settledPosition = pagerState.settledPage.coerceIn(0, steps.lastIndex)
+    val settledPage = steps[settledPosition]
+    val currentPage = LocalOnboardingPages.current[settledPosition]
     val isTestPage = settledPage == OnboardingTestPageIndex
     val isCompletionPage = settledPage == OnboardingCompletionPageIndex
     val validationState = uiState.validationState
-    val validationBusy = validationState.isBusy
     val validationSucceeded = validationState is OnboardingValidationState.Success
-    val pageCount = uiState.totalPages.coerceAtMost(OnboardingPages.size)
     // The intro offers Skip; inner steps provide an explicit path to the previous selection.
     val skipVisible = settledPage == 0
-    val skipTestVisible = isTestPage && validationState is OnboardingValidationState.Idle
     val signal = onboardingSignalAt(settledPage, uiState)
     OnboardingResultHaptic(validationState)
 
     BackHandler(enabled = settledPage > 0) {
-        // Keep the validation screen in place during its test and over the running tunnel it leaves behind.
-        if (!validationBusy && !validationSucceeded) {
+        // During the test Back cancels it. Over the running tunnel of a passed test the screen stays in place.
+        if (!validationSucceeded) {
             actions.onBack()
         }
     }
@@ -333,8 +339,7 @@ private fun OnboardingScreenContent(
             // 1) TOP BAR — status inset; inner-step Back and the step's optional text action.
             OnboardingTopBar(
                 skipVisible = skipVisible,
-                backEnabled = !validationBusy,
-                skipTestVisible = skipTestVisible,
+                skipTestVisible = isTestPage && validationState is OnboardingValidationState.Idle,
                 finishDisconnectedVisible = validationSucceeded,
                 // Skip setup and Skip test show the completion step, which completes onboarding.
                 onFinish = actions.onShowCompletion,
@@ -352,7 +357,7 @@ private fun OnboardingScreenContent(
             // 3) CONTENT — weighted; each page renders its own title at the top
             OnboardingPagerContent(
                 pagerState = pagerState,
-                validationBusy = validationBusy,
+                validationBusy = validationState.isBusy,
                 uiState = uiState,
                 actions = actions,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -360,17 +365,18 @@ private fun OnboardingScreenContent(
 
             // 4) BOTTOM BAR — nav inset, page indicator + full-width primary CTA
             OnboardingBottomBar(
-                settledPage = settledPage,
+                settledPage = settledPosition,
                 // Flips halfway through a drag, so the highlight moves with the widths.
-                indicatorPage = { if (scrub) pagerState.currentPage else settledPage },
+                indicatorPage = { if (scrub) pagerState.currentPage else settledPosition },
                 pagePosition = pagePosition,
-                pageCount = pageCount,
+                pageCount = steps.size,
                 isTestPage = isTestPage,
                 isCompletionPage = isCompletionPage,
                 continueLabelRes = currentPage.buttonLabelRes,
                 validationState = validationState,
                 onContinue = actions.onContinue,
                 onRunValidation = actions.onRunValidation,
+                onCancelValidation = actions.onCancelValidation,
                 onFinishKeepRunning = actions.onFinishKeepRunning,
                 onFinish = actions.onFinish,
             )
@@ -428,7 +434,10 @@ private fun OnboardingPinnedBadge(
         val statesTest = onboardingLineStatesTest(step, OnboardingTestPageIndex, uiState.validationState)
         val dns = onboardingDnsName(uiState.selectedDnsProviderId)
         OnboardingSceneStage(
-            state = onboardingSceneState(uiState, dns, statesTest),
+            state =
+                onboardingSceneState(uiState, dns, statesTest)
+                    .copy(ending = step == OnboardingCompletionPageIndex),
+            steps = uiState.steps,
             presetApplied = uiState.presetApplied,
             pagePosition = pagePosition,
             sealed = step == OnboardingCompletionPageIndex,
@@ -448,37 +457,35 @@ private fun OnboardingPinnedBadge(
     }
 }
 
-/** The pager follows the step in the state, and reports a step the user reached with a swipe. */
+/** The pager follows the step in the state, and reports a swipe. Other [steps] start a pager at the same step. */
 @Composable
 private fun rememberOnboardingPagerState(
     currentPage: Int,
+    steps: List<Int>,
     onPageChanged: (Int) -> Unit,
-): PagerState {
-    val pagerState =
-        rememberPagerState(
-            initialPage = currentPage.coerceIn(0, OnboardingPages.lastIndex),
-            pageCount = { OnboardingPages.size },
-        )
+): PagerState =
+    key(steps) {
+        val position = steps.indexOfLast { it <= currentPage }.coerceAtLeast(0)
+        val pagerState = rememberPagerState(initialPage = position, pageCount = { steps.size })
 
-    LaunchedEffect(currentPage) {
-        val targetPage = currentPage.coerceIn(0, OnboardingPages.lastIndex)
-        if (targetPage != pagerState.settledPage) {
-            pagerState.animateScrollToPage(targetPage)
+        LaunchedEffect(currentPage) {
+            if (position != pagerState.settledPage) {
+                pagerState.animateScrollToPage(position)
+            }
         }
+
+        val performHaptic = rememberRipDpiHapticPerformer()
+        LaunchedEffect(pagerState.settledPage) {
+            if (pagerState.settledPage != position) {
+                // Only a swipe settles on a step that the state does not hold yet. A button gives its own haptic.
+                performHaptic(RipDpiHapticFeedback.Selection)
+                steps.getOrNull(pagerState.settledPage)?.let(onPageChanged)
+            }
+        }
+        pagerState
     }
 
-    val performHaptic = rememberRipDpiHapticPerformer()
-    LaunchedEffect(pagerState.settledPage) {
-        if (pagerState.settledPage != currentPage) {
-            // Only a swipe settles on a step that the state does not hold yet. A button gives its own haptic.
-            performHaptic(RipDpiHapticFeedback.Selection)
-            onPageChanged(pagerState.settledPage)
-        }
-    }
-    return pagerState
-}
-
-/** The weighted, swipeable content region: one page per [OnboardingPages] entry. */
+/** The weighted, swipeable content region: one page per [LocalOnboardingPages] entry. */
 @Composable
 private fun OnboardingPagerContent(
     pagerState: PagerState,
@@ -516,7 +523,7 @@ private fun OnboardingPagerContent(
             userScrollEnabled =
                 !validationBusy &&
                     uiState.validationState !is OnboardingValidationState.Success &&
-                    pagerState.settledPage != OnboardingCompletionPageIndex,
+                    pagerState.settledPage != pages.lastIndex,
             modifier = Modifier.fillMaxSize(),
         ) { page ->
             // A page fades and blurs with its distance from the pager position and moves less than the finger, so
@@ -564,7 +571,6 @@ private fun OnboardingPagerContent(
 @Composable
 private fun OnboardingTopBar(
     skipVisible: Boolean,
-    backEnabled: Boolean,
     skipTestVisible: Boolean,
     finishDisconnectedVisible: Boolean,
     onFinish: () -> Unit,
@@ -584,7 +590,6 @@ private fun OnboardingTopBar(
                 contentDescription = stringResource(R.string.navigation_back),
                 onClick = onBack,
                 modifier = Modifier.ripDpiTestTag(RipDpiTestTags.OnboardingBack),
-                enabled = backEnabled,
             )
         }
     }
@@ -705,6 +710,7 @@ private fun OnboardingBottomBar(
     validationState: OnboardingValidationState,
     onContinue: () -> Unit,
     onRunValidation: () -> Unit,
+    onCancelValidation: () -> Unit,
     onFinishKeepRunning: () -> Unit,
     onFinish: () -> Unit,
     modifier: Modifier = Modifier,
@@ -742,6 +748,7 @@ private fun OnboardingBottomBar(
             validationState = validationState,
             onContinue = onContinue,
             onRunValidation = onRunValidation,
+            onCancelValidation = onCancelValidation,
             onFinishKeepRunning = onFinishKeepRunning,
             onFinish = onFinish,
             modifier =
@@ -754,7 +761,7 @@ private fun OnboardingBottomBar(
 
 /**
  * State-driven footer primary CTA. Identical full-width pattern across all pages.
- * On the ConnectionTest page it is driven by [validationState] (Start test / Testing… disabled / Done / Retry).
+ * On the ConnectionTest page it is driven by [validationState] (Start test / Cancel / Done / Retry).
  * On the completion page it completes onboarding: it keeps a passed test running, and otherwise stops the test
  * runtime. On every other page it is the page's Continue action.
  */
@@ -766,6 +773,7 @@ private fun OnboardingFooterCta(
     validationState: OnboardingValidationState,
     onContinue: () -> Unit,
     onRunValidation: () -> Unit,
+    onCancelValidation: () -> Unit,
     onFinishKeepRunning: () -> Unit,
     onFinish: () -> Unit,
     modifier: Modifier = Modifier,
@@ -816,11 +824,10 @@ private fun OnboardingFooterCta(
         is OnboardingValidationState.RunningTrafficCheck,
         -> {
             RipDpiButton(
-                text = stringResource(R.string.onboarding_test_running_cta),
-                onClick = {},
-                enabled = false,
-                loading = true,
-                modifier = modifier,
+                text = stringResource(R.string.config_cancel),
+                onClick = onCancelValidation,
+                variant = RipDpiButtonVariant.Outline,
+                modifier = modifier.ripDpiTestTag(RipDpiTestTags.OnboardingCancelTest),
             )
         }
 
