@@ -14,6 +14,7 @@ import com.poyka.ripdpi.ui.feature.onboarding.OnboardingUiState
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationRecoveryKind
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
 import com.poyka.ripdpi.ui.feature.onboarding.isBusy
+import com.poyka.ripdpi.ui.feature.onboarding.steps
 import com.poyka.ripdpi.ui.feature.onboarding.withValidationState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
@@ -73,7 +74,7 @@ class OnboardingViewModel
                 return
             }
             _uiState.update { state ->
-                val target = page.coerceIn(0, state.totalPages - 1)
+                val target = page.coerceIn(0, OnboardingPages.lastIndex)
                 if (target == state.currentPage) {
                     state
                 } else {
@@ -90,6 +91,11 @@ class OnboardingViewModel
             savedStateHandle[SavedReturnPageKey] = state.completionReturnPage
         }
 
+        fun nextPage() {
+            val state = _uiState.value
+            setCurrentPage(state.steps.firstOrNull { it > state.currentPage } ?: state.currentPage)
+        }
+
         /** Back: from the completion step to the step that the user left, otherwise one step back. */
         fun previousPage() {
             val state = _uiState.value
@@ -101,7 +107,7 @@ class OnboardingViewModel
             if (state.validationState is OnboardingValidationState.Success) {
                 return
             }
-            setCurrentPage(state.completionReturnPage ?: (state.currentPage - 1))
+            setCurrentPage(state.completionReturnPage ?: state.steps.lastOrNull { it < state.currentPage } ?: 0)
         }
 
         fun selectDnsProvider(dnsProviderId: String) {

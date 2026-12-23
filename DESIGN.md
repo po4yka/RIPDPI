@@ -920,7 +920,7 @@ Each screen has one scaffold, one layout recipe, and one contract. Look up the s
 
 - Use the intro hero and footer flow for onboarding, biometric, and permission screens.
 - Offer persona selection before permissions, ask for each permission only when it is needed, and offer an optional first diagnostics check.
-- The steps, in order: welcome (with the language choice), privacy, persona, scope, DNS, background guidance, connection test, completion. `OnboardingPages` is the one list of steps.
+- The steps, in order: welcome (with the language choice), privacy, persona, scope, DNS, background guidance, own server, connection test, completion. `OnboardingPages` is the one list of steps. Guided skips DNS, background guidance, and own server; `OnboardingUiState.steps` gives the steps of the flow.
 - The mode step offers only Whole device and Proxy only, as radio cards. Keep Xray import in the mode editor, not in onboarding.
 - The DNS step lists the built-in resolvers as radio cards. The default resolver keeps the default DNS settings.
 - The background guidance step states battery optimization, Always-on VPN, and Block without VPN in the words of the main-screen advisories. Its actions open system settings; the step requests no permission.

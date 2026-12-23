@@ -71,13 +71,20 @@ class OnboardingViewModelFlowTest {
         }
 
     @Test
-    fun `previousPage goes one step back`() =
+    fun `guided goes from the scope to the test and back, and advanced takes every step`() =
         runTest {
             val vm = createOnboardingViewModel()
-            vm.setCurrentPage(4)
+            vm.setCurrentPage(3)
 
+            vm.nextPage()
+            assertEquals(OnboardingTestPageIndex, vm.uiState.value.currentPage)
             vm.previousPage()
+            assertEquals(3, vm.uiState.value.currentPage)
 
+            vm.selectPersona("advanced")
+            vm.nextPage()
+            assertEquals(4, vm.uiState.value.currentPage)
+            vm.previousPage()
             assertEquals(3, vm.uiState.value.currentPage)
         }
 

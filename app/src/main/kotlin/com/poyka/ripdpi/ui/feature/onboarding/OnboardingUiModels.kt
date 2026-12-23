@@ -3,8 +3,6 @@ package com.poyka.ripdpi.ui.feature.onboarding
 import android.content.Intent
 import com.poyka.ripdpi.data.status.Mode
 
-private val DefaultOnboardingPageCount = OnboardingPages.size
-
 enum class OnboardingValidationRecoveryKind {
     RETRY,
     REQUEST_NOTIFICATIONS,
@@ -55,7 +53,6 @@ sealed interface OnboardingValidationState {
 
 data class OnboardingUiState(
     val currentPage: Int = 0,
-    val totalPages: Int = DefaultOnboardingPageCount,
     // A packaged preset made the choices: the steps come from the preset page list.
     val presetApplied: Boolean = false,
     val selectedMode: Mode = Mode.VPN,

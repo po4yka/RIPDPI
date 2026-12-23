@@ -5,6 +5,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.status.Mode
+import com.poyka.ripdpi.ui.feature.connection.OnboardingPersona
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 
 /** A tab or an action of the app, with the icon and the name that it has there. */
@@ -198,8 +199,26 @@ internal fun onboardingPages(
 /** The welcome and the privacy step, which come before the first choice. */
 internal const val OnboardingInfoPageCount = 2
 
-internal fun onboardingPageIndex(kind: SetupPageKind): Int =
-    OnboardingPages.indexOfFirst { it is OnboardingPage.Setup && it.kind == kind }
+internal fun onboardingPageIndex(
+    kind: SetupPageKind,
+    pages: List<OnboardingPage> = OnboardingPages,
+): Int = pages.indexOfFirst { it is OnboardingPage.Setup && it.kind == kind }
+
+private val AllOnboardingSteps = OnboardingPages.indices.toList()
+
+private val GuidedOnboardingSteps =
+    AllOnboardingSteps -
+        listOf(SetupPageKind.DnsSelection, SetupPageKind.BackgroundGuidance, SetupPageKind.OwnServer)
+            .map { onboardingPageIndex(it) }
+            .toSet()
+
+internal val OnboardingUiState.steps: List<Int>
+    get() =
+        if (presetApplied || OnboardingPersona.fromId(selectedPersona) == OnboardingPersona.Advanced) {
+            AllOnboardingSteps
+        } else {
+            GuidedOnboardingSteps
+        }
 
 /** The steps of the screen that is shown. The step badge reads its icons from them. */
 internal val LocalOnboardingPages = staticCompositionLocalOf { OnboardingPages }

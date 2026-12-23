@@ -20,6 +20,7 @@ import com.poyka.ripdpi.ui.feature.onboarding.OnboardingSettingsCoordinator
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationRecoveryKind
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationStep
+import com.poyka.ripdpi.ui.feature.onboarding.steps
 import com.poyka.ripdpi.ui.screens.connection.state.RecordingXrayNativeProviderSelection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -48,7 +49,7 @@ class OnboardingViewModelTest {
             vm.uiState.test {
                 val state = awaitItem()
                 assertEquals(0, state.currentPage)
-                assertEquals(OnboardingPages.size, state.totalPages)
+                assertEquals(listOf(0, 1, 2, 3, 7, 8), state.steps)
                 assertEquals(OnboardingDnsSystemId, state.selectedDnsProviderId)
                 runCurrent()
                 assertEquals(OnboardingDnsSystemId, vm.uiState.value.selectedDnsProviderId)
@@ -206,10 +207,10 @@ class OnboardingViewModelTest {
             vm.uiState.test {
                 awaitItem()
 
-                vm.setCurrentPage(vm.uiState.value.currentPage + 1)
+                vm.nextPage()
                 assertEquals(1, awaitItem().currentPage)
 
-                vm.setCurrentPage(vm.uiState.value.currentPage + 1)
+                vm.nextPage()
                 assertEquals(2, awaitItem().currentPage)
             }
         }
@@ -221,7 +222,7 @@ class OnboardingViewModelTest {
             vm.setCurrentPage(OnboardingPages.lastIndex)
             vm.uiState.test {
                 assertEquals(OnboardingPages.lastIndex, awaitItem().currentPage)
-                vm.setCurrentPage(vm.uiState.value.currentPage + 1)
+                vm.nextPage()
                 expectNoEvents()
             }
         }

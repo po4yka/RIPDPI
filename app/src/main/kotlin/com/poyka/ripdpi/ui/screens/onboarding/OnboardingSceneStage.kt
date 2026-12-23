@@ -161,7 +161,7 @@ internal fun onboardingSceneState(
     }
 }
 
-/** The scenes of the stage and the time that they share. The last two steps in [pages] share one scene. */
+/** The scenes of [pages] and the time that they share. The last two share one scene. A flow can skip some. */
 private class SceneStage(
     pages: List<OnboardingPage>,
 ) {
@@ -205,14 +205,15 @@ private class SceneStage(
     fun draw(
         pen: Pen,
         state: OnboardingSceneState,
+        steps: List<Int>,
         position: Float,
         moves: Boolean,
     ) {
-        val at = position.coerceIn(0f, scenes.lastIndex.toFloat())
-        val base = floor(at).toInt().coerceAtMost(scenes.lastIndex)
+        val at = position.coerceIn(0f, steps.lastIndex.toFloat())
+        val base = floor(at).toInt()
         val next = ease(at - base)
-        val from = scenes[base]
-        val to = if (next > 0f) scenes[base + 1] else from
+        val from = scenes[steps[base]]
+        val to = if (next > 0f) scenes[steps[base + 1]] else from
         val dt = if (moves) pending.coerceAtMost(LongestStep * 2f) else 0f
         pending = 0f
         time += dt
@@ -322,6 +323,7 @@ private class SceneStage(
 @Composable
 internal fun OnboardingSceneStage(
     state: OnboardingSceneState,
+    steps: List<Int>,
     pagePosition: () -> Float,
     sealed: Boolean,
     modifier: Modifier = Modifier,
@@ -398,7 +400,7 @@ internal fun OnboardingSceneStage(
                         val unit = size.width / SceneWidth
                         scale(unit, unit, pivot = Offset.Zero) {
                             pen.scope = this
-                            stage.draw(pen, currentState, pagePosition(), moves)
+                            stage.draw(pen, currentState, steps, pagePosition(), moves)
                         }
                         drawRect(SideFade, blendMode = BlendMode.DstIn)
                         drawRect(EndFade, blendMode = BlendMode.DstIn)

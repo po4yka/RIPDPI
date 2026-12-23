@@ -129,7 +129,11 @@ class RipDpiScreenCatalogScreenshotTest {
     @Test
     fun onboardingProxyDnsScreen() {
         captureOnboardingScreen(
-            OnboardingUiState(currentPage = OnboardingInfoPageCount + 2, selectedMode = Mode.Proxy),
+            OnboardingUiState(
+                currentPage = OnboardingInfoPageCount + 2,
+                selectedMode = Mode.Proxy,
+                selectedPersona = OnboardingPersona.Advanced.id,
+            ),
         )
     }
 
@@ -157,12 +161,22 @@ class RipDpiScreenCatalogScreenshotTest {
 
     @Test
     fun onboardingBackgroundScreen() {
-        captureOnboardingScreen(OnboardingUiState(currentPage = OnboardingInfoPageCount + 3))
+        captureOnboardingScreen(
+            OnboardingUiState(
+                currentPage = OnboardingInfoPageCount + 3,
+                selectedPersona = OnboardingPersona.Advanced.id,
+            ),
+        )
     }
 
     @Test
     fun onboardingOwnServerScreen() {
-        captureOnboardingScreen(OnboardingUiState(currentPage = onboardingPageIndex(SetupPageKind.OwnServer)))
+        captureOnboardingScreen(
+            OnboardingUiState(
+                currentPage = onboardingPageIndex(SetupPageKind.OwnServer),
+                selectedPersona = OnboardingPersona.Advanced.id,
+            ),
+        )
     }
 
     @Test

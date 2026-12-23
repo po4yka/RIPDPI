@@ -102,7 +102,7 @@ class ArabicLargeFontScreensTest {
         OnboardingPages.indices.forEach { page ->
             render {
                 OnboardingScreen(
-                    uiState = OnboardingUiState(currentPage = page, totalPages = OnboardingPages.size),
+                    uiState = OnboardingUiState(currentPage = page, selectedPersona = "advanced"),
                     actions = OnboardingScreenActions(),
                 )
             }

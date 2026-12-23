@@ -29,7 +29,7 @@ import com.poyka.ripdpi.ui.components.signal.RipDpiSignalField
 import com.poyka.ripdpi.ui.components.signal.RipDpiSignalMode
 import com.poyka.ripdpi.ui.components.signal.RipDpiSignalRipple
 import com.poyka.ripdpi.ui.feature.connection.OnboardingPersona
-import com.poyka.ripdpi.ui.feature.onboarding.OnboardingPages
+import com.poyka.ripdpi.ui.feature.onboarding.LocalOnboardingPages
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationStep
 import com.poyka.ripdpi.ui.feature.onboarding.SetupPageKind
@@ -207,17 +207,18 @@ internal fun OnboardingSignalLine(
     val colors = RipDpiThemeTokens.colors
     val motion = RipDpiThemeTokens.motion
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val lastStep = OnboardingPages.lastIndex.toFloat()
+    val pages = LocalOnboardingPages.current
+    val lastStep = pages.lastIndex.toFloat()
     // A new selection reshapes the ripple over the emphasized bucket; with animations off it changes at once.
     val cycles = animateFloatAsState(signal.rippleCycles, motion.emphasizedTween(), label = "Ripple cycles")
     val amplitude = animateFloatAsState(signal.rippleAmplitude, motion.emphasizedTween(), label = "Ripple amplitude")
     val oneSided =
         animateFloatAsState(if (signal.rippleOneSided) 1f else 0f, motion.emphasizedTween(), label = "Ripple side")
     val ripple =
-        remember(pagePosition, rtl) {
+        remember(pagePosition, rtl, pages) {
             val personaStep = onboardingPageIndex(SetupPageKind.PersonaSelection)
             val scopeStep = onboardingPageIndex(SetupPageKind.ModeSelection)
-            val testStep = onboardingPageIndex(SetupPageKind.ConnectionTest)
+            val testStep = onboardingPageIndex(SetupPageKind.ConnectionTest, pages)
             // The part of the line before the badge that goes flat for Proxy only.
             val flat = { Half * oneSided.value * onboardingScopeWeight(pagePosition(), scopeStep) }
             RipDpiSignalRipple(

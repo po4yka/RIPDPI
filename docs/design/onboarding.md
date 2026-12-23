@@ -15,7 +15,7 @@ It adds two shared pieces:
 
 ## Flow
 
-Eight steps. Every step is complete with buttons only.
+Nine steps in Advanced and after a preset, six in Guided. Every step is complete with buttons only. Guided skips the steps marked Advanced: the defaults work without them, and the main screen offers each one later.
 
 | Step | Content | Controls |
 |---|---|---|
@@ -23,10 +23,11 @@ Eight steps. Every step is complete with buttons only.
 | 2. Local first | title, body, two lists of guarantees | Back, Continue |
 | 3. Persona | Guided or Advanced | Back, Continue |
 | 4. Scope | Whole device or Proxy only | Back, Continue |
-| 5. DNS | the built-in resolvers, the default one marked | Back, Continue |
-| 6. Background | battery optimization, Always-on VPN, Block without VPN | Back, Open settings, Open VPN settings, Continue |
-| 7. Connection test | notes, three-row checklist, result | Back, Skip test, Start test, Cancel, then Try again, Grant permission, Change DNS, use the suggested mode, Finish without testing |
-| 8. Completion | what was set up: interface, traffic mode, DNS resolver, test result | Back or Disconnect, Done |
+| 5. DNS (Advanced) | the built-in resolvers, the default one marked | Back, Continue |
+| 6. Background (Advanced) | battery optimization, Always-on VPN, Block without VPN | Back, Open settings, Open VPN settings, Continue |
+| 7. Own server (Advanced) | paste a link, scan a QR code, import a file, add manually | Back, the four ways to add, Continue |
+| 8. Connection test | notes, three-row checklist, result | Back, Skip test, Start test, Cancel, then Try again, Grant permission, Change DNS, use the suggested mode, Finish without testing |
+| 9. Completion | what was set up: interface, traffic mode, DNS resolver, test result | Back or Disconnect, Done |
 
 States that the design covers:
 
@@ -43,7 +44,7 @@ States that the design covers:
 
 ## Transition between steps
 
-The flow is one screen, not eight.
+The flow is one screen, not nine.
 
 - The scene stage stays pinned above the pages. It does not slide with a page. During a drag the scene of the old step fades and moves out and the scene of the new step comes in, with the pager position. [Scene stage](#scene-stage) gives the scenes.
 - Every page puts its title at the same height. During a drag the old page fades and blurs out and the new page comes into focus, and each page moves less than the finger. The titles cross over in place.

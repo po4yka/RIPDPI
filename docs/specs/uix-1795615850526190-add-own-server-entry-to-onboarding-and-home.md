@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define the observable completion contract for Add an own-server entry point to onboarding and home. A new user who has their own VPN server finds how to add it during onboarding and from the home and Connection screens.
+Define the observable completion contract for Add an own-server entry point to onboarding and home. A new user who has their own VPN server finds how to add it in the Advanced onboarding flow and from the home and Connection screens.
 
 ## Requirements
 
@@ -10,10 +10,17 @@ Define the observable completion contract for Add an own-server entry point to o
 
 The RIPDPI implementation MUST satisfy this portfolio criterion: Onboarding has an optional, skippable step that offers Paste link, Scan QR, Import file, and Add manually.
 
+The step is part of the Advanced flow and of the preset flow. The Guided flow goes from the traffic scope to the connection test. It MUST NOT show the DNS, background, or own-server step; a Guided user adds a server with the home action of REQ-UIX-1795615850526190-002.
+
 #### Scenario: Verify criterion 1
 
 - **WHEN** the linked change is exercised under the conditions defined by the portfolio task
 - **THEN** the observed result MUST demonstrate that onboarding has an optional, skippable step that offers Paste link, Scan QR, Import file, and Add manually
+
+#### Scenario: Guided flow
+
+- **WHEN** the user selects Guided and no preset is applied
+- **THEN** onboarding MUST have six steps: welcome, privacy, persona, scope, connection test, and completion
 
 ### Requirement: REQ-UIX-1795615850526190-002 — The home screen shows an add-server action while no server is saved
 

@@ -44,7 +44,7 @@ class OnboardingKaspressoTest :
     lateinit var appSettingsRepository: AppSettingsRepository
 
     private fun walkOnboarding(
-        persona: (OnboardingPage) -> String,
+        advanced: Boolean,
         mode: (OnboardingPage) -> String,
     ) = run {
         with(OnboardingPage(composeRule)) {
@@ -52,7 +52,7 @@ class OnboardingKaspressoTest :
             step("Privacy page continues to the persona page") { click(next) }
             step("Pick the persona and continue") {
                 waitFor(personaGuided)
-                click(persona(this))
+                click(if (advanced) personaAdvanced else personaGuided)
                 click(next)
             }
             step("Pick the traffic mode and continue") {
@@ -60,17 +60,19 @@ class OnboardingKaspressoTest :
                 click(mode(this))
                 click(next)
             }
-            step("DNS page keeps the default resolver and continues") {
-                waitFor(dnsDefault)
-                click(next)
-            }
-            step("Background page continues without opening a system setting") {
-                waitFor(batterySettings)
-                click(next)
-            }
-            step("Own-server page continues without importing a profile") {
-                awaitDisplayed(ownServerPaste)
-                click(next)
+            if (advanced) {
+                step("DNS page keeps the default resolver and continues") {
+                    waitFor(dnsDefault)
+                    click(next)
+                }
+                step("Background page continues without opening a system setting") {
+                    waitFor(batterySettings)
+                    click(next)
+                }
+                step("Own-server page continues without importing a profile") {
+                    awaitDisplayed(ownServerPaste)
+                    click(next)
+                }
             }
             step("Connection test page offers the validation action, skip the test") {
                 waitFor(validate)
@@ -86,7 +88,7 @@ class OnboardingKaspressoTest :
 
     @Test
     fun advancedPersonaWithProxyModeCompletesOnboardingAndPersistsChoices() {
-        walkOnboarding(persona = { it.personaAdvanced }, mode = { it.modeProxy })
+        walkOnboarding(advanced = true, mode = { it.modeProxy })
         composeRule.waitForSettings(appSettingsRepository) {
             it.onboardingComplete && it.uiPersona == "advanced" && it.ripdpiMode == Mode.Proxy.preferenceValue
         }
@@ -95,7 +97,7 @@ class OnboardingKaspressoTest :
 
     @Test
     fun simplePersonaWithVpnModeCompletesOnboardingAndPersistsChoices() {
-        walkOnboarding(persona = { it.personaGuided }, mode = { it.modeVpn })
+        walkOnboarding(advanced = false, mode = { it.modeVpn })
         composeRule.waitForSettings(appSettingsRepository) {
             it.onboardingComplete && it.uiPersona == "simple" && it.ripdpiMode == Mode.VPN.preferenceValue
         }

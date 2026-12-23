@@ -91,7 +91,7 @@ class OnboardingStepsScreenTest {
         renderOnboarding(OnboardingUiState(currentPage = 0))
 
         composeRule.onNodeWithText("Welcome to RIPDPI").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Step 1 of 9").assertExists()
+        composeRule.onNodeWithContentDescription("Step 1 of 6").assertExists()
         composeRule.onNodeWithTag(RipDpiTestTags.OnboardingLanguage).assertHasClickAction()
     }
 
@@ -264,7 +264,7 @@ class OnboardingStepsScreenTest {
         renderOnboarding(OnboardingUiState(currentPage = 2))
 
         composeRule
-            .onNodeWithContentDescription("Step 3 of 9")
+            .onNodeWithContentDescription("Step 3 of 6")
             .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
     }
 
@@ -290,7 +290,7 @@ class OnboardingStepsScreenTest {
         composeRule.setContent {
             RipDpiTheme {
                 OnboardingScreen(
-                    uiState = OnboardingUiState(currentPage = onboardingPageIndex(SetupPageKind.DnsSelection)),
+                    uiState = advancedStep(SetupPageKind.DnsSelection),
                     actions = OnboardingScreenActions(onDnsSelected = { selected += it }),
                 )
             }
@@ -311,9 +311,7 @@ class OnboardingStepsScreenTest {
 
     @Test
     fun `background step opens system settings and hides vpn settings for the proxy`() {
-        var uiState by mutableStateOf(
-            OnboardingUiState(currentPage = onboardingPageIndex(SetupPageKind.BackgroundGuidance)),
-        )
+        var uiState by mutableStateOf(advancedStep(SetupPageKind.BackgroundGuidance))
         val opened = mutableListOf<String>()
         composeRule.setContent {
             RipDpiTheme {
@@ -347,7 +345,7 @@ class OnboardingStepsScreenTest {
         composeRule.setContent {
             RipDpiTheme {
                 OnboardingScreen(
-                    uiState = OnboardingUiState(currentPage = onboardingPageIndex(SetupPageKind.OwnServer)),
+                    uiState = advancedStep(SetupPageKind.OwnServer),
                     actions =
                         OnboardingScreenActions(
                             onPasteServerLink = { used += "paste" },
@@ -369,6 +367,27 @@ class OnboardingStepsScreenTest {
 
         composeRule.runOnIdle { assertEquals(listOf("paste", "scan", Route.SshProfile, "continue"), used) }
     }
+
+    @Test
+    fun `the saved advanced persona brings back a step that guided does not have`() {
+        var uiState by mutableStateOf(OnboardingUiState(currentPage = onboardingPageIndex(SetupPageKind.OwnServer)))
+        val reported = mutableListOf<Int>()
+        composeRule.setContent {
+            RipDpiTheme {
+                OnboardingScreen(uiState = uiState, actions = OnboardingScreenActions(onPageChanged = reported::add))
+            }
+        }
+        composeRule.onNodeWithContentDescription("Step 4 of 6").assertExists()
+
+        composeRule.runOnIdle { uiState = uiState.copy(selectedPersona = "advanced") }
+
+        composeRule.onNodeWithContentDescription("Step 7 of 9").assertExists()
+        composeRule.onNodeWithText("Have your own server?").assertIsDisplayed()
+        composeRule.runOnIdle { assertEquals(emptyList<Int>(), reported) }
+    }
+
+    private fun advancedStep(kind: SetupPageKind) =
+        OnboardingUiState(currentPage = onboardingPageIndex(kind), selectedPersona = "advanced")
 
     /** A checklist row: the state description is on the row, and the label is its child. */
     private fun rowWithState(

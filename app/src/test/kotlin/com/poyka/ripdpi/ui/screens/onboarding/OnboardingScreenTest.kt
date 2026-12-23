@@ -385,7 +385,7 @@ class OnboardingScreenTest {
         )
 
         composeRule.onNodeWithTag(RipDpiTestTags.OnboardingCancelTest).assertTextEquals("Cancel")
-        composeRule.onNodeWithContentDescription("Step 8 of 9").assertExists()
+        composeRule.onNodeWithContentDescription("Step 5 of 6").assertExists()
         composeRule.onAllNodesWithTag(RipDpiTestTags.OnboardingSkipTest).assertCountEquals(0)
         composeRule.onAllNodesWithTag(RipDpiTestTags.OnboardingValidateAction).assertCountEquals(0)
         composeRule.onNodeWithTag(RipDpiTestTags.OnboardingValidationStatus).assertExists()
@@ -401,7 +401,7 @@ class OnboardingScreenTest {
             ),
         )
 
-        composeRule.onNodeWithContentDescription("Step 8 of 9").assertExists()
+        composeRule.onNodeWithContentDescription("Step 5 of 6").assertExists()
         composeRule.onAllNodesWithTag(RipDpiTestTags.OnboardingSkipTest).assertCountEquals(0)
         composeRule.onAllNodesWithTag(RipDpiTestTags.OnboardingValidateAction).assertCountEquals(0)
     }
@@ -435,7 +435,7 @@ class OnboardingScreenTest {
 
     @Test
     fun `maximum font keeps footer reachable and option copy complete`() {
-        var uiState by mutableStateOf(OnboardingUiState(currentPage = 0))
+        var uiState by mutableStateOf(OnboardingUiState(currentPage = 0, selectedPersona = "advanced"))
         composeRule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(density = 1f, fontScale = 2f)) {
                 RipDpiTheme {
