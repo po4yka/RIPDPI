@@ -61,6 +61,7 @@ data class SubscriptionStatusUiState(
     val addressNamedGroupIds: ImmutableSet<String> = persistentSetOf(),
     val options: ImmutableMap<String, SubscriptionOptions> = persistentMapOf(),
     val optionsFailedGroupId: String? = null,
+    val sourceEdit: SubscriptionSourceEdit? = null,
 )
 
 @HiltViewModel
@@ -102,6 +103,7 @@ class SubscriptionStatusViewModel internal constructor(
     private val refreshFailedGroupId = MutableStateFlow<String?>(null)
     private val deleteFailedGroupId = MutableStateFlow<String?>(null)
     private val optionsFailedGroupId = MutableStateFlow<String?>(null)
+    private val sourceEdit = MutableStateFlow<SubscriptionSourceEdit?>(null)
     private val deletingGroupIds = MutableStateFlow<Set<String>>(emptySet())
 
     // shortcut: the cause lives only in this screen's memory, persist it with the subscription if it must survive.
@@ -156,6 +158,8 @@ class SubscriptionStatusViewModel internal constructor(
             state.copy(inUseGroupIds = inUse.toImmutableSet())
         }.combine(optionsFailedGroupId) { state, failed ->
             state.copy(optionsFailedGroupId = failed)
+        }.combine(sourceEdit) { state, edit ->
+            state.copy(sourceEdit = edit)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
@@ -200,6 +204,42 @@ class SubscriptionStatusViewModel internal constructor(
 
     fun useDeclaredCheck(groupId: String) {
         changeOptions(groupId) { options.useDeclaredCheck(groupId) }
+    }
+
+    fun openSource(groupId: String) {
+        viewModelScope.launch {
+            sourceEdit.value =
+                repository
+                    .groups()
+                    .first()
+                    .firstOrNull { it.id == groupId }
+                    ?.sourceEdit()
+        }
+    }
+
+    fun editSource(edit: SubscriptionSourceEdit?) {
+        if (sourceEdit.value?.saving != true) sourceEdit.value = edit
+    }
+
+    fun saveSource() {
+        val edit = sourceEdit.value?.takeIf { it.valid && !it.saving } ?: return
+        sourceEdit.value = edit.copy(saving = true, linkTaken = false, failed = false)
+        viewModelScope.launch {
+            try {
+                if (edit.newLink != null && repository.list().any { it.subscription?.link == edit.newLink }) {
+                    sourceEdit.value = edit.copy(linkTaken = true)
+                    return@launch
+                }
+                repository.updateGroup(edit.groupId) { it.withSource(edit) }
+                sourceEdit.value = null
+                if (edit.newLink != null) refresh(edit.groupId)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (expectedFailure: Exception) {
+                Logger.w(tag = LogTags.UI) { "Subscription source save failed: ${expectedFailure::class.simpleName}" }
+                sourceEdit.value = edit.copy(failed = true)
+            }
+        }
     }
 
     private fun changeOptions(

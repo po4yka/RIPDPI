@@ -16,3 +16,12 @@ internal fun ProfileRows.addImportedGroup(
     require(current.none { it.id == group.id }) { "Imported group already exists" }
     groups.replace(current + group.copy(order = current.size).withNewOwnershipGeneration())
 }
+
+internal fun ProxyGroup.isImportOf(profileId: String): Boolean =
+    type == ProxyGroupType.BASIC && !isSelector && subscription == null && members.singleOrNull()?.id == profileId
+
+internal fun ProfileRows.removeImportedGroup(profileId: String) {
+    val current = groups.list()
+    val kept = current.filterNot { it.isImportOf(profileId) }
+    if (kept.size != current.size) groups.replace(kept)
+}

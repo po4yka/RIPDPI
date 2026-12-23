@@ -464,6 +464,10 @@
     <string name="mieru_field_handshake">Handshake</string>
     <string name="mieru_field_traffic_pattern">Traffic-Muster</string>
     <string name="subscription_options_save_failed">Speichern fehlgeschlagen. Versuche es erneut.</string>
+    <string name="subscription_edit_title">Abonnement bearbeiten</string>
+    <string name="subscription_edit_link_taken">Ein anderes Abonnement verwendet diesen Link.</string>
+    <string name="subscription_status_traffic_used_format">Verbrauchter Datenverkehr: %1$s</string>
+    <string name="subscription_status_traffic_left_format">Verbleibender Datenverkehr: %1$s</string>
     <string name="param_help_action">Info zu %1$s</string>
     <string name="param_help_source">Wenn der Link oder die Konfigurationsdatei Ihres Servers diesen Wert enthält, verwenden Sie ihn.</string>
     <string name="relay_finalmask_range_error">Verwenden Sie die Form min-max, von 0 bis 16384, zum Beispiel 4-16.</string>

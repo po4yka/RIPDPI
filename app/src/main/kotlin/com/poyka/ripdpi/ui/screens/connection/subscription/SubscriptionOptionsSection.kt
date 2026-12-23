@@ -1,7 +1,6 @@
 package com.poyka.ripdpi.ui.screens.connection.subscription
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -9,10 +8,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.error
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.subscription.SubscriptionCheckOptions
 import com.poyka.ripdpi.subscription.SubscriptionOptions
@@ -27,7 +22,6 @@ import com.poyka.ripdpi.ui.feature.connection.relay.RelayNumberField
 import com.poyka.ripdpi.ui.feature.connection.relay.RelayUrlField
 import com.poyka.ripdpi.ui.feature.connection.relay.RelayValueField
 import com.poyka.ripdpi.ui.screens.connection.editors.RelayAdvancedSection
-import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 private const val MaxUpdateIntervalMinutes = 43_200
@@ -43,25 +37,33 @@ internal fun SubscriptionOptionsSection(
     saveFailed: Boolean,
     onSave: (SubscriptionOptions) -> Unit,
     onUseDeclaredCheck: () -> Unit,
+    editEnabled: Boolean,
+    onEdit: (() -> Unit)?,
 ) {
     val update = options.update
     val check = options.check
-    if (update == null && check == null) return
+    if (update == null && check == null && onEdit == null) return
     var automatic by rememberSaveable(update) { mutableStateOf(update?.automatic ?: false) }
     var updateInterval by rememberSaveable(update) { mutableStateOf(update?.intervalMinutes?.toString().orEmpty()) }
     var userAgent by rememberSaveable(update) { mutableStateOf(update?.userAgent.orEmpty()) }
     var checkUrl by rememberSaveable(check) { mutableStateOf(check?.url.orEmpty()) }
     var checkInterval by rememberSaveable(check) { mutableStateOf(check?.intervalSeconds?.toString().orEmpty()) }
     var tolerance by rememberSaveable(check) { mutableStateOf(check?.toleranceMs?.toString().orEmpty()) }
-    val editedUpdate =
-        (if (automatic) updateInterval.toLongOrNull() else update?.intervalMinutes)
-            ?.takeIf { (!automatic || it in UpdateIntervalRange) && isValidUserAgent(userAgent) }
-            ?.let { SubscriptionUpdateOptions(automatic, it, userAgent.trim()) }
+    val editedUpdate = updateOptions(update, automatic, updateInterval, userAgent)
     val editedCheck = checkOptions(checkUrl, checkInterval, tolerance)
     val edited = SubscriptionOptions(editedUpdate, editedCheck, options.checkSetByUser)
     val valid = (update == null || editedUpdate != null) && (check == null || editedCheck != null)
 
     RelayAdvancedSection(hasError = saveFailed) {
+        onEdit?.let {
+            RipDpiButton(
+                text = stringResource(R.string.subscription_edit_title),
+                onClick = it,
+                variant = RipDpiButtonVariant.Outline,
+                enabled = editEnabled,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         if (update != null) {
             SettingsRow(
                 title = stringResource(R.string.subscription_options_auto_update),
@@ -93,13 +95,15 @@ internal fun SubscriptionOptionsSection(
                 range = ToleranceRange,
             )
         }
-        if (saveFailed) OptionsSaveFailure()
-        RipDpiButton(
-            text = stringResource(R.string.config_save),
-            onClick = { onSave(edited) },
-            enabled = valid && edited != options,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        if (saveFailed) SubscriptionSaveFailure()
+        if (update != null || check != null) {
+            RipDpiButton(
+                text = stringResource(R.string.config_save),
+                onClick = { onSave(edited) },
+                enabled = valid && edited != options,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         if (options.checkSetByUser) {
             RipDpiButton(
                 text = stringResource(R.string.subscription_options_use_declared_check),
@@ -110,6 +114,16 @@ internal fun SubscriptionOptionsSection(
         }
     }
 }
+
+private fun updateOptions(
+    current: SubscriptionUpdateOptions?,
+    automatic: Boolean,
+    interval: String,
+    userAgent: String,
+): SubscriptionUpdateOptions? =
+    (if (automatic) interval.toLongOrNull() else current?.intervalMinutes)
+        ?.takeIf { (!automatic || it in UpdateIntervalRange) && isValidUserAgent(userAgent) }
+        ?.let { SubscriptionUpdateOptions(automatic, it, userAgent.trim()) }
 
 @Composable
 private fun UserAgentField(
@@ -140,21 +154,6 @@ private fun CheckUrlField(
             ),
         value = value,
         onValueChange = onValueChange,
-    )
-}
-
-@Composable
-private fun OptionsSaveFailure() {
-    val failure = stringResource(R.string.subscription_options_save_failed)
-    Text(
-        failure,
-        style = RipDpiThemeTokens.type.body,
-        color = RipDpiThemeTokens.colors.destructive,
-        modifier =
-            Modifier.semantics {
-                liveRegion = LiveRegionMode.Polite
-                error(failure)
-            },
     )
 }
 

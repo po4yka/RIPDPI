@@ -5,6 +5,9 @@ import com.poyka.ripdpi.activities.FakeAppliedRuntimeConfigurationSource
 import com.poyka.ripdpi.activities.runningOn
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
+import com.poyka.ripdpi.data.ProxyGroupType
+import com.poyka.ripdpi.data.Subscription
+import com.poyka.ripdpi.data.SubscriptionKind
 import com.poyka.ripdpi.data.SubscriptionRefreshFailure
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.awg.AwgSubscriptionProfile
@@ -13,6 +16,8 @@ import com.poyka.ripdpi.data.profile.ProfileMutationPreparation
 import com.poyka.ripdpi.data.runtime.state.DurableCommandReceipt
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection
+import com.poyka.ripdpi.data.subscription.delivery.SubscriptionMirror
+import com.poyka.ripdpi.data.subscription.delivery.SubscriptionMirrorSet
 import com.poyka.ripdpi.subscription.SubscriptionExpiryClock
 import com.poyka.ripdpi.subscription.SubscriptionOptions
 import com.poyka.ripdpi.subscription.refresh.SubscriptionRefreshResult
@@ -27,6 +32,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -166,6 +172,135 @@ class SubscriptionStatusViewModelTest {
         }
 
     @Test
+    fun `a new link drops the old source keeps the options and refreshes`() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            val old =
+                Subscription(
+                    link = "https://old.example/sub",
+                    token = "old",
+                    customUserAgent = "Client/1.0",
+                    autoUpdate = true,
+                    autoUpdateDelay = 90L,
+                    subscriptionUserinfo = "upload=1; download=1; total=9",
+                    tokenExpiresAtEpochMillis = 1L,
+                    lastRefreshFailure = SubscriptionRefreshFailure.REVOKED,
+                    mirrors =
+                        SubscriptionMirrorSet(
+                            listOf(SubscriptionMirror("old", "https://old-mirror.example/sub")),
+                        ),
+                )
+            val groups =
+                StoredGroups(
+                    subscriptionGroup("first", "old.example", old),
+                    subscriptionGroup("second", "Second", Subscription(link = "https://taken.example/sub")),
+                )
+            val refreshed = mutableListOf<String>()
+            val viewModel =
+                newViewModel(groups, refresh = {
+                    refreshed += it
+                    SubscriptionRefreshResult.Updated(0)
+                })
+            backgroundScope.launch { viewModel.uiState.collect {} }
+
+            fun edit(link: String) {
+                viewModel.editSource(checkNotNull(viewModel.uiState.value.sourceEdit).copy(link = link))
+                viewModel.saveSource()
+                runCurrent()
+            }
+            viewModel.openSource("first")
+            runCurrent()
+            edit("https://taken.example/sub")
+            assertTrue(checkNotNull(viewModel.uiState.value.sourceEdit).linkTaken)
+            assertEquals(old, groups.list().first().subscription)
+
+            edit("https://new.example/sub")
+
+            assertNull(viewModel.uiState.value.sourceEdit)
+            assertEquals("new.example", groups.list().first().name)
+            assertEquals(
+                Subscription(
+                    link = "https://new.example/sub",
+                    customUserAgent = "Client/1.0",
+                    autoUpdate = true,
+                    autoUpdateDelay = 90L,
+                ),
+                groups.list().first().subscription,
+            )
+            assertEquals(listOf("first"), refreshed)
+        }
+
+    @Test
+    fun `a new name keeps the source and an unusable link is not saved`() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            val saved = Subscription(link = "https://old.example/sub", token = "old")
+            val groups = StoredGroups(subscriptionGroup("first", "old.example", saved))
+            var refreshes = 0
+            val viewModel =
+                newViewModel(groups, refresh = {
+                    refreshes++
+                    SubscriptionRefreshResult.Updated(0)
+                })
+            backgroundScope.launch { viewModel.uiState.collect {} }
+            viewModel.openSource("first")
+            runCurrent()
+            val edit = checkNotNull(viewModel.uiState.value.sourceEdit)
+
+            listOf("http://plain.example/sub", "https://new.example/bootstrap/token", "").forEach { link ->
+                viewModel.editSource(edit.copy(link = link))
+                viewModel.saveSource()
+                runCurrent()
+            }
+            assertEquals(saved, groups.list().single().subscription)
+
+            viewModel.editSource(edit.copy(name = " Home "))
+            viewModel.saveSource()
+            runCurrent()
+
+            assertEquals("Home", groups.list().single().name)
+            assertEquals(saved, groups.list().single().subscription)
+            assertEquals(0, refreshes)
+        }
+
+    @Test
+    fun `a pending one-time subscription is not edited and a link edit keeps a newer name`() =
+        runTest {
+            Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+            val pending = Subscription(link = "https://old.example/b", kind = SubscriptionKind.BOOTSTRAP)
+            val groups =
+                StoredGroups(
+                    subscriptionGroup("pending", "Pending", pending),
+                    subscriptionGroup("first", "old.example", Subscription(link = "https://old.example/sub")),
+                )
+            val viewModel = newViewModel(groups)
+            backgroundScope.launch { viewModel.uiState.collect {} }
+            viewModel.openSource("pending")
+            runCurrent()
+            assertNull(viewModel.uiState.value.sourceEdit)
+
+            viewModel.openSource("first")
+            runCurrent()
+            groups.updateGroup("first") { it.copy(name = "Provider") }
+            viewModel.editSource(
+                checkNotNull(viewModel.uiState.value.sourceEdit).copy(link = "https://new.example/sub"),
+            )
+            viewModel.saveSource()
+            viewModel.saveSource()
+            runCurrent()
+
+            assertEquals("Provider", groups.list().last().name)
+            assertEquals(
+                "https://new.example/sub",
+                groups
+                    .list()
+                    .last()
+                    .subscription
+                    ?.link,
+            )
+        }
+
+    @Test
     fun `failed options save reports the group`() =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
@@ -281,6 +416,30 @@ class SubscriptionStatusViewModelTest {
         SubscriptionOptionsActions(save = saveOptions),
         refresh,
     )
+
+    private fun subscriptionGroup(
+        id: String,
+        name: String,
+        subscription: Subscription,
+    ) = ProxyGroup(id, name, ProxyGroupType.SUBSCRIPTION, 0, isSelector = false, subscription = subscription)
+
+    private class StoredGroups(
+        vararg groups: ProxyGroup,
+    ) : ProxyGroupRepository by EmptyGroups() {
+        private val stored = MutableStateFlow(groups.toList())
+
+        override suspend fun list(): List<ProxyGroup> = stored.value
+
+        override fun groups(): Flow<List<ProxyGroup>> = stored
+
+        override suspend fun updateGroup(
+            id: String,
+            transform: (ProxyGroup) -> ProxyGroup,
+        ): ProxyGroup? {
+            stored.value = stored.value.map { if (it.id == id) transform(it) else it }
+            return stored.value.firstOrNull { it.id == id }
+        }
+    }
 
     private class EmptyGroups(
         var deleteFailure: Exception? = null,

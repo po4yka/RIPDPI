@@ -646,13 +646,16 @@ class RelayProfileInUseException : IllegalStateException("Relay profile is in us
 
 class RelayProfileIdTakenException : IllegalArgumentException("Relay profile id is taken")
 
-private fun com.poyka.ripdpi.data.database.ProfileRows.requireRelayUnreferenced(profileId: String) {
+private fun com.poyka.ripdpi.data.database.ProfileRows.requireRelayUnreferenced(
+    profileId: String,
+    referencingGroups: List<ProxyGroup> = groups.list(),
+) {
     val chained =
         relayProfiles.list().any { other ->
             other.id != profileId &&
                 profileId in (other.chainMiddleProfileIds + other.chainEntryProfileId + other.chainExitProfileId)
         }
-    val grouped = groups.list().any { group -> group.members.any { it.id == profileId } }
+    val grouped = referencingGroups.any { group -> group.members.any { it.id == profileId } }
     if (chained || grouped) throw RelayProfileInUseException()
 }
 
@@ -727,7 +730,7 @@ private class RelayCatalogWriter(
             runtime.afterImageWriter.executeRecovered(preparation, RelayDeleteIntent(profileId)) { rows ->
                 val settings = rows.settings.snapshot()
                 if (settings.relayEnabled && settings.relayProfileId == profileId) throw RelayProfileInUseException()
-                rows.requireRelayUnreferenced(profileId)
+                rows.requireRelayUnreferenced(profileId, rows.groups.list().filterNot { it.isImportOf(profileId) })
             }
         }
 

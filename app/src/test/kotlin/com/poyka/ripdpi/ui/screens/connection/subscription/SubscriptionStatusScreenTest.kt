@@ -1,11 +1,13 @@
 package com.poyka.ripdpi.ui.screens.connection.subscription
 
+import android.view.WindowManager
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -19,10 +21,12 @@ import com.poyka.ripdpi.subscription.SubscriptionOptions
 import com.poyka.ripdpi.subscription.SubscriptionUpdateOptions
 import com.poyka.ripdpi.subscription.subscriptionDetailUiState
 import com.poyka.ripdpi.subscription.subscriptionExpiryUiState
+import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,6 +34,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -149,6 +154,56 @@ class SubscriptionStatusScreenTest {
         composeRule.onNode(hasSetTextAction() and hasText("14")).performTextReplacement("15")
         save.performScrollTo().performClick()
         composeRule.runOnIdle { assertEquals(update.copy(intervalMinutes = 15), saved?.update) }
+    }
+
+    @Test
+    fun `source editor reports an unusable link in a secure window`() {
+        val opened = mutableListOf<String>()
+        val edit = mutableStateOf<SubscriptionSourceEdit?>(null)
+        composeRule.setContent {
+            RipDpiTheme {
+                SubscriptionStatusScreen(
+                    uiState =
+                        state(expiry = Now + EightDaysMillis)
+                            .copy(
+                                options = persistentMapOf(GroupId to SubscriptionOptions()),
+                                sourceEdit = edit.value,
+                            ),
+                    onBack = {},
+                    onToggleSecrets = {},
+                    onRefresh = {},
+                    onDelete = {},
+                    onAddSubscription = {},
+                    onOpenSource = {
+                        opened += it
+                        edit.value = SubscriptionSourceEdit(it, "Phone subscription", FixtureLink)
+                    },
+                    onEditSource = { edit.value = it },
+                    migrationContent = {},
+                )
+            }
+        }
+        composeRule.onNodeWithText(string(R.string.relay_editor_advanced)).performScrollTo().performClick()
+        composeRule.onNodeWithText(string(R.string.subscription_edit_title)).performScrollTo().performClick()
+
+        composeRule
+            .onNodeWithTag(
+                RipDpiTestTags.SubscriptionEditLink,
+            ).performTextReplacement("http://plain.example/sub")
+        composeRule.onNodeWithText(string(R.string.subscription_add_url_invalid)).assertExists()
+        composeRule.runOnIdle {
+            assertEquals(listOf(GroupId), opened)
+            val flags =
+                ShadowDialog
+                    .getLatestDialog()
+                    .window!!
+                    .attributes.flags
+            assertTrue(flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+        }
+        composeRule
+            .onNodeWithTag(RipDpiTestTags.SubscriptionEditLink)
+            .performTextReplacement("https://moved.example/sub")
+        composeRule.onNodeWithText(string(R.string.subscription_add_url_invalid)).assertDoesNotExist()
     }
 
     @Test

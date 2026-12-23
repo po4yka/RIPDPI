@@ -22,6 +22,7 @@ data class SubscriptionAwgWrite(
 data class PreparedSubscriptionRefresh(
     val replacement: ProxyGroup,
     val awgWrites: List<SubscriptionAwgWrite>,
+    val removedAwgIds: List<String> = emptyList(),
 )
 
 interface SubscriptionRefreshMutationCoordinator {
@@ -75,6 +76,7 @@ internal class SubscriptionRefreshMutations(
                     current.map { if (it.id == expected.id) accepted else it },
                     prepared.awgWrites.map { it.toIntent() },
                     ownershipVersion = 1,
+                    removedAwgIds = prepared.removedAwgIds,
                 )
             writer.executeRecovered(
                 ProfileMutationPreparation(ProfileMutationOrigin.SubscriptionRefresh, authority.reference()),
@@ -101,6 +103,7 @@ internal data class SubscriptionRefreshIntent(
     val groups: List<ProxyGroup>,
     val awgProfiles: List<AwgUpsertIntent>,
     val ownershipVersion: Int = 0,
+    val removedAwgIds: List<String> = emptyList(),
 ) : ProfileMutationIntent {
     override val family: ProfileMutationFamily = ProfileMutationFamily.Subscription
 }

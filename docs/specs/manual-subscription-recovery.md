@@ -70,3 +70,50 @@ The subscription screen MUST let the user set automatic update, the update inter
 
 - **WHEN** the user enters an update interval below 15 minutes
 - **THEN** the screen does not save it
+
+### Requirement: REQ-SUB-SOURCE — The user can change the link and the name
+
+The subscription screen MUST let the user change the name of each subscription, except a one-time subscription that is not yet received, and the link of each long-lived subscription that has one. A new link MUST be a usable subscription link, MUST NOT be a bootstrap link, and MUST NOT belong to another subscription. The link MUST stay out of saved instance state and out of screenshots.
+
+#### Scenario: New link
+
+- **WHEN** the user saves a different link
+- **THEN** the token, the mirrors, the expiry, the traffic, and the failure of the old source are removed, the update options stay, and a refresh starts
+
+#### Scenario: New link cannot be fetched
+
+- **WHEN** the refresh after a link change fails
+- **THEN** the saved servers stay available
+
+#### Scenario: New link is fetched
+
+- **WHEN** the first refresh after a link change succeeds
+- **THEN** the AmneziaWG servers that only the old link supplied are removed, except the selected one, and a server that both links supply keeps its key and its name
+
+#### Scenario: One-time subscription not yet received
+
+- **WHEN** a one-time subscription still waits for its delivery
+- **THEN** the screen does not offer to edit it
+
+#### Scenario: Link of another subscription
+
+- **WHEN** the user saves a link that another subscription uses
+- **THEN** the editor stays open, names the conflict, and nothing is saved
+
+### Requirement: REQ-SUB-SERVER-NAME — A server name that the user set survives a refresh
+
+A refresh MUST keep the name that the user gave to an AmneziaWG server of a subscription. A server that the user did not rename MUST follow the name that the subscription supplies. Migration matching MUST use the supplied name.
+
+#### Scenario: Refresh after a rename
+
+- **WHEN** the user renames an AmneziaWG server of a subscription and the subscription refreshes
+- **THEN** the server keeps the name of the user
+
+### Requirement: REQ-SUB-TRAFFIC — Show the traffic that the server reports
+
+The subscription screen MUST show the used traffic and the remaining traffic when the subscription server supplies them. It MUST NOT show a value that the server did not supply, and it MUST NOT show remaining traffic for a total of zero.
+
+#### Scenario: No traffic header
+
+- **WHEN** the server supplies no traffic values
+- **THEN** the screen shows no traffic line

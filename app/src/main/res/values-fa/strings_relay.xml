@@ -464,6 +464,10 @@
     <string name="mieru_field_handshake">دست‌دهی</string>
     <string name="mieru_field_traffic_pattern">الگوی ترافیک</string>
     <string name="subscription_options_save_failed">ذخیره نشد. دوباره تلاش کنید.</string>
+    <string name="subscription_edit_title">ویرایش اشتراک</string>
+    <string name="subscription_edit_link_taken">اشتراک دیگری از این پیوند استفاده می‌کند.</string>
+    <string name="subscription_status_traffic_used_format">ترافیک مصرف‌شده: %1$s</string>
+    <string name="subscription_status_traffic_left_format">ترافیک باقی‌مانده: %1$s</string>
     <string name="param_help_action">دربارهٔ %1$s</string>
     <string name="param_help_source">اگر این مقدار در پیوند یا فایل پیکربندی سرور شما هست، از همان استفاده کنید.</string>
     <string name="relay_finalmask_range_error">به شکل کمینه-بیشینه بنویسید، از 0 تا 16384، برای نمونه \u20664-16\u2069.</string>

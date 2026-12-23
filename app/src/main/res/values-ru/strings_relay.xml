@@ -473,6 +473,10 @@
     <string name="mieru_field_handshake">Рукопожатие</string>
     <string name="mieru_field_traffic_pattern">Шаблон трафика</string>
     <string name="subscription_options_save_failed">Не удалось сохранить. Повторите попытку.</string>
+    <string name="subscription_edit_title">Изменить подписку</string>
+    <string name="subscription_edit_link_taken">Эту ссылку использует другая подписка.</string>
+    <string name="subscription_status_traffic_used_format">Использовано трафика: %1$s</string>
+    <string name="subscription_status_traffic_left_format">Осталось трафика: %1$s</string>
     <string name="param_help_action">О параметре «%1$s»</string>
     <string name="param_help_source">Если это значение есть в ссылке или файле конфигурации сервера, используйте его.</string>
     <string name="relay_finalmask_range_error">Укажите диапазон в виде мин-макс, от 0 до 16384, например 4-16.</string>

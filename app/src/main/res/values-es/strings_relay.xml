@@ -467,6 +467,10 @@
     <string name="mieru_field_handshake">Handshake</string>
     <string name="mieru_field_traffic_pattern">Patrón de tráfico</string>
     <string name="subscription_options_save_failed">No se pudo guardar. Inténtalo de nuevo.</string>
+    <string name="subscription_edit_title">Editar suscripción</string>
+    <string name="subscription_edit_link_taken">Otra suscripción usa este enlace.</string>
+    <string name="subscription_status_traffic_used_format">Tráfico usado: %1$s</string>
+    <string name="subscription_status_traffic_left_format">Tráfico restante: %1$s</string>
     <string name="param_help_action">Acerca de %1$s</string>
     <string name="param_help_source">Si el enlace o el archivo de configuración de tu servidor incluye este valor, úsalo.</string>
     <string name="relay_finalmask_range_error">Usa el formato mín-máx, de 0 a 16384, por ejemplo 4-16.</string>

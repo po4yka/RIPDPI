@@ -123,6 +123,7 @@ internal class ProfileMutationRowWriter(
             is RelayDeleteIntent -> {
                 rows.relayCredentials.clear(intent.profileId)
                 rows.relayProfiles.clear(intent.profileId)
+                rows.removeImportedGroup(intent.profileId)
             }
 
             is RelayRenameIntent -> {
@@ -227,6 +228,9 @@ internal class ProfileMutationRowWriter(
     private fun refreshSubscriptions(intent: SubscriptionRefreshIntent) {
         rows.groups.list()
         intent.awgProfiles.forEach(::saveAwg)
+        intent.removedAwgIds
+            .filter { it != rows.selection.awg() }
+            .forEach { rows.deleteAwg(AwgDeleteIntent(it)) }
         rows.groups.replace(intent.groups)
         replacedSelectorChoices =
             intent.groups.mapNotNull { group ->

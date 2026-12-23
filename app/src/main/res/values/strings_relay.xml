@@ -472,6 +472,10 @@
     <string name="mieru_field_handshake">Handshake</string>
     <string name="mieru_field_traffic_pattern">Traffic pattern</string>
     <string name="subscription_options_save_failed">Could not save. Try again.</string>
+    <string name="subscription_edit_title">Edit subscription</string>
+    <string name="subscription_edit_link_taken">Another subscription uses this link.</string>
+    <string name="subscription_status_traffic_used_format">Traffic used: %1$s</string>
+    <string name="subscription_status_traffic_left_format">Traffic left: %1$s</string>
     <string name="param_help_action">About %1$s</string>
     <string name="param_help_source">If your server’s link or configuration file has this value, use it.</string>
     <string name="relay_finalmask_range_error">Use the form low-high, from 0 to 16384, for example 4-16.</string>

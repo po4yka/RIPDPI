@@ -464,7 +464,7 @@ class ConnectionScreenRelayTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `a local AmneziaWG server offers share from its actions menu and long press`() {
+    fun `a local AmneziaWG server offers share and delete and a subscription server offers neither`() {
         val shared = mutableListOf<String>()
         composeRule.setConfigScreen(
             initialPath = ConnectionPath.Relay,
@@ -474,11 +474,12 @@ class ConnectionScreenRelayTest {
                     com.poyka.ripdpi.ui.screens.connection.profiles
                         .AwgProfileItem("awg-own", "Own", needsPrivateKey = false, shareable = true),
                     com.poyka.ripdpi.ui.screens.connection.profiles
-                        .AwgProfileItem("awg-sub", "Home AWG", needsPrivateKey = false),
+                        .AwgProfileItem("awg-sub", "Home AWG", needsPrivateKey = false, subscriptionOwned = true),
                 ),
         )
         composeRule.onNodeWithTag(RipDpiTestTags.ConnectionProfileChange).performScrollTo().performClick()
         composeRule.onNodeWithTag(RipDpiTestTags.connectionServerActions("awg-own")).performScrollTo().performClick()
+        composeRule.onNodeWithTag(RipDpiTestTags.connectionServerAction("awg-own", "delete")).assertExists()
         composeRule.onNodeWithTag(RipDpiTestTags.connectionServerAction("awg-own", "share")).performClick()
         composeRule
             .onNodeWithTag(RipDpiTestTags.connectionAwgServerRow("awg-own"))
@@ -492,6 +493,7 @@ class ConnectionScreenRelayTest {
 
         composeRule.onNodeWithTag(RipDpiTestTags.connectionServerAction("awg-sub", "rename")).assertExists()
         composeRule.onNodeWithTag(RipDpiTestTags.connectionServerAction("awg-sub", "share")).assertDoesNotExist()
+        composeRule.onNodeWithTag(RipDpiTestTags.connectionServerAction("awg-sub", "delete")).assertDoesNotExist()
         composeRule.runOnIdle { assertEquals(listOf("awg-own", "awg-own"), shared) }
     }
 

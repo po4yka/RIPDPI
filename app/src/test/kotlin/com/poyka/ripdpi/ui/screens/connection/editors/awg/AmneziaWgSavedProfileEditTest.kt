@@ -50,7 +50,7 @@ class AmneziaWgSavedProfileEditTest {
                     .single()
                     .id
             assertEquals(
-                listOf(AwgProfileItem(id, "Home AWG", needsPrivateKey = true)),
+                listOf(AwgProfileItem(id, "Home AWG", needsPrivateKey = true, subscriptionOwned = true)),
                 fixture.repository
                     .observeProfiles()
                     .first()
@@ -77,7 +77,7 @@ class AmneziaWgSavedProfileEditTest {
             assertEquals("Home AWG", saved.name)
             assertTrue(saved.subscriptionOwned)
             assertEquals(
-                listOf(AwgProfileItem(id, "Home AWG", needsPrivateKey = false)),
+                listOf(AwgProfileItem(id, "Home AWG", needsPrivateKey = false, subscriptionOwned = true)),
                 fixture.repository
                     .observeProfiles()
                     .first()

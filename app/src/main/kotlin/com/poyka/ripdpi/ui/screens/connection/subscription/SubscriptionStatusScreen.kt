@@ -1,6 +1,7 @@
 package com.poyka.ripdpi.ui.screens.connection.subscription
 
 import android.content.Intent
+import android.text.format.Formatter
 import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
@@ -25,6 +26,7 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.subscription.ImportRejection
 import com.poyka.ripdpi.platform.locale.TimestampDate
 import com.poyka.ripdpi.platform.locale.localizedTimestamp
+import com.poyka.ripdpi.subscription.SubscriptionDetailUiState
 import com.poyka.ripdpi.subscription.SubscriptionExpiryItemUiState
 import com.poyka.ripdpi.subscription.SubscriptionExpiryStatus
 import com.poyka.ripdpi.subscription.SubscriptionOptions
@@ -82,6 +84,9 @@ fun SubscriptionStatusRoute(
         onAddSubscription = onAddSubscription,
         onSaveOptions = viewModel::saveOptions,
         onUseDeclaredCheck = viewModel::useDeclaredCheck,
+        onOpenSource = viewModel::openSource,
+        onEditSource = viewModel::editSource,
+        onSaveSource = viewModel::saveSource,
         migrationContent = { groupId ->
             migrations[groupId]?.let { state ->
                 MigrationStatusCard(
@@ -107,8 +112,12 @@ internal fun SubscriptionStatusScreen(
     modifier: Modifier = Modifier,
     onSaveOptions: (String, SubscriptionOptions) -> Unit = { _, _ -> },
     onUseDeclaredCheck: (String) -> Unit = {},
+    onOpenSource: (String) -> Unit = {},
+    onEditSource: (SubscriptionSourceEdit?) -> Unit = {},
+    onSaveSource: () -> Unit = {},
 ) {
     if (uiState.secretsRevealed) SecureWindowEffect()
+    uiState.sourceEdit?.let { SubscriptionSourceDialog(it, onEditSource, onSaveSource) }
     var pendingDeleteId by rememberSaveable { mutableStateOf<String?>(null) }
     uiState.summary.items.firstOrNull { it.groupId == pendingDeleteId }?.let { item ->
         SubscriptionDeleteDialog(
@@ -166,6 +175,10 @@ internal fun SubscriptionStatusScreen(
                                 saveFailed = uiState.optionsFailedGroupId == item.groupId,
                                 onSave = { onSaveOptions(item.groupId, it) },
                                 onUseDeclaredCheck = { onUseDeclaredCheck(item.groupId) },
+                                editEnabled = uiState.refreshingGroupId == null,
+                                onEdit =
+                                    { onOpenSource(item.groupId) }
+                                        .takeIf { !item.details.isBootstrap || item.details.consumedAtMillis != null },
                             )
                         }
                     },
@@ -195,6 +208,7 @@ private fun SubscriptionStatusCard(
             pluralStringResource(R.plurals.subscription_status_profiles_format, item.memberCount, item.memberCount),
             style = RipDpiThemeTokens.type.body,
         )
+        TrafficLines(item.details)
         Text(
             stringResource(
                 R.string.subscription_status_last_refresh_format,
@@ -263,6 +277,29 @@ private fun SubscriptionStatusCard(
         }
         optionsContent()
         SubscriptionDeleteAction(item.groupId, deleteStatus, onDelete)
+    }
+}
+
+@Composable
+private fun TrafficLines(details: SubscriptionDetailUiState) {
+    val context = LocalContext.current
+    details.usedBytes?.let {
+        Text(
+            stringResource(
+                R.string.subscription_status_traffic_used_format,
+                Formatter.formatShortFileSize(context, it),
+            ),
+            style = RipDpiThemeTokens.type.body,
+        )
+    }
+    details.remainingBytes?.let {
+        Text(
+            stringResource(
+                R.string.subscription_status_traffic_left_format,
+                Formatter.formatShortFileSize(context, it),
+            ),
+            style = RipDpiThemeTokens.type.body,
+        )
     }
 }
 
