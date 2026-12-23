@@ -12,7 +12,7 @@
     <string name="dns_resolver_google_title">Google Public DNS</string>
     <string name="dns_active_route_encrypted_vpn">Le DNS est intercepté tant que le VPN fonctionne.</string>
     <string name="dns_custom_bootstrap_error">Saisissez une ou plusieurs adresses IP d\'amorçage. N’utilisez pas d’adresses de bouclage ou non spécifiées.</string>
-    <string name="dns_custom_save_requirements_hint">Pour enregistrer, vérifiez : %1$s</string>
+    <string name="dns_custom_save_requirements_hint">Pour enregistrer, vérifiez : %1$s</string>
     <string name="dns_custom_dnscrypt_provider_helper">Nom du fournisseur de certificat annoncé par le résolveur DNSCrypt.</string>
     <string name="dns_custom_dnscrypt_title">DNSCrypt personnalisé</string>
     <string name="dns_custom_doh_url_label">URL DoH</string>
@@ -34,7 +34,7 @@
     <string name="dns_protocol_builtin_and_custom">Intégré + personnalisé</string>
     <string name="dns_protocol_doh_body">Meilleur choix par défaut. Les profils intégrés Cloudflare, Google, Quad9 et AdGuard sont prêts à l\'emploi.</string>
     <string name="dns_save_in_progress">Les paramètres DNS sont en cours d’enregistrement. Réessayez.</string>
-    <string name="dns_proxy_banner_body">Le mode proxy ne modifie pas le DNS de l’appareil. Le DNS chiffré résout les noms publics gérés par le proxy local ; le mode VPN peut intercepter le DNS de l’appareil avec un résolveur compatible.</string>
+    <string name="dns_proxy_banner_body">Le mode proxy ne modifie pas le DNS de l’appareil. Le DNS chiffré résout les noms publics gérés par le proxy local ; le mode VPN peut intercepter le DNS de l’appareil avec un résolveur compatible.</string>
     <string name="dns_private_dns_info_title">RIPDPI gère le DNS lui-même</string>
     <string name="dns_private_dns_info_body">RIPDPI résout le DNS via son propre intercepteur à l\'intérieur du VPN. Le réglage DNS privé du système Android ne change pas la façon dont les noms sont résolus tant que le VPN est actif.</string>
     <string name="dns_private_dns_warning_title">Le DNS privé du système est activé</string>

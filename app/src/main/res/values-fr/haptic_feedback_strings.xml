@@ -3,5 +3,5 @@
     <string name="haptic_feedback_title">Retour haptique</string>
     <string name="haptic_feedback_system">Selon le système</string>
     <string name="haptic_feedback_off">Désactivé</string>
-    <string name="haptic_feedback_accessibility">%1$s : %2$s</string>
+    <string name="haptic_feedback_accessibility">%1$s : %2$s</string>
 </resources>

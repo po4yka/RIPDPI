@@ -8,10 +8,10 @@
     <string name="customization_icon_glitch">Glitch</string>
     <string name="customization_shape_body">Masque contrôlé par le lanceur, utilisé pour cette icône d\'application sur l\'appareil actuel.</string>
     <string name="customization_shape_sheet_title">Forme adaptative</string>
-    <string name="data_transparency_device_context">Contexte de l\'appareil : version Android, modèle de l\'appareil, version de l\'application, états des autorisations</string>
+    <string name="data_transparency_device_context">Contexte de l\'appareil : version Android, modèle de l\'appareil, version de l\'application, états des autorisations</string>
     <string name="data_transparency_export_privacy_section">Confidentialité d\'exportation</string>
-    <string name="data_transparency_network_identity">Identité réseau : empreinte hachée des caractéristiques du réseau (SSID Wi-Fi, informations de l\'opérateur)</string>
-    <string name="data_transparency_optional_ip">Facultatif : adresse IP publique (uniquement lors des analyses de diagnostic manuelles)</string>
+    <string name="data_transparency_network_identity">Identité réseau : empreinte hachée des caractéristiques du réseau (SSID Wi-Fi, informations de l\'opérateur)</string>
+    <string name="data_transparency_optional_ip">Facultatif : adresse IP publique (uniquement lors des analyses de diagnostic manuelles)</string>
     <string name="language_name_en">English</string>
     <string name="language_name_zh_cn">简体中文</string>
     <string name="language_name_hi">हिन्दी</string>
@@ -29,7 +29,7 @@
     <string name="settings_permission_status_optional">Facultatif</string>
     <string name="settings_permissions_notifications_needed">Recommandé afin qu\'Android puisse afficher l\'état et les alertes de service du VPN local ou du proxy.</string>
     <string name="settings_permissions_vpn_optional">Nécessaire uniquement si vous souhaitez exécuter RIPDPI en mode VPN local.</string>
-    <string name="settings_reset_dialog_title">Réinitialiser les paramètres ?</string>
+    <string name="settings_reset_dialog_title">Réinitialiser les paramètres ?</string>
     <string name="settings_strategy_pack_allow_rollback_override_body">Débogage uniquement. Autoriser des séquences téléchargées de packs de stratégies égales ou inférieures pour la validation locale. Les vérifications de signature, de compatibilité et de fraîcheur s\'appliquent toujours.</string>
     <string name="settings_telemetry_salt_reset_action">Réinitialiser le sel de télémétrie</string>
     <string name="settings_webrtc_body">Réduire les fuites de découverte de pairs qui peuvent contourner le tunnel local.</string>
@@ -47,8 +47,8 @@
     <string name="data_transparency_export_redaction">Les résumés, manifestes et rapports exportés masquent les adresses IP, les identifiants Wi-Fi et le contexte d’assistance. Les captures de paquets brutes sont stockées et exportées séparément, et ne sont jamais intégrées aux archives de diagnostic expurgées.</string>
     <string name="data_transparency_no_analytics">Aucun SDK d\'analyse, de rapport de plantage ou de publicité</string>
     <string name="settings_field_report_title">Envoyer des rapports de terrain anonymes</string>
-    <string name="settings_field_report_body">Désactivé par défaut. Si vous l\'activez, l\'application envoie chaque heure un résumé au serveur de rapports de votre abonnement, uniquement via le tunnel actif. Le résumé contient le nombre de connexions par serveur : résultat, étape de l\'échec, plage de latence et type de réseau. Sur les données mobiles, il contient aussi le code de l\'opérateur (MCC-MNC) que l\'application lit sur l\'appareil. En Wi-Fi, il contient l\'ASN et le pays du réseau que renvoie le serveur de rapports : lors de la mise à jour de l\'abonnement, l\'application les demande directement au serveur de rapports, hors du tunnel. Il ne contient ni adresse IP, ni identifiant, ni site visité. Si vous le désactivez, l\'application supprime les résumés non envoyés.</string>
-    <string name="data_transparency_performance_metrics">Métriques de performance : mesures de RTT, nombre de nouvelles tentatives, statistiques de trafic</string>
+    <string name="settings_field_report_body">Désactivé par défaut. Si vous l\'activez, l\'application envoie chaque heure un résumé au serveur de rapports de votre abonnement, uniquement via le tunnel actif. Le résumé contient le nombre de connexions par serveur : résultat, étape de l\'échec, plage de latence et type de réseau. Sur les données mobiles, il contient aussi le code de l\'opérateur (MCC-MNC) que l\'application lit sur l\'appareil. En Wi-Fi, il contient l\'ASN et le pays du réseau que renvoie le serveur de rapports : lors de la mise à jour de l\'abonnement, l\'application les demande directement au serveur de rapports, hors du tunnel. Il ne contient ni adresse IP, ni identifiant, ni site visité. Si vous le désactivez, l\'application supprime les résumés non envoyés.</string>
+    <string name="data_transparency_performance_metrics">Métriques de performance : mesures de RTT, nombre de nouvelles tentatives, statistiques de trafic</string>
     <string name="language_name_es">Español</string>
     <string name="language_picker_native_format">%1$s</string>
     <string name="settings_mixed_inbound_title">Entrée mixte (SOCKS5 + HTTP)</string>
@@ -57,7 +57,7 @@
     <string name="settings_append_http_proxy_body">En mode VPN sur Android 10+, indique au système de router le trafic proxy HTTP via l\'écouteur local. Sans effet en mode proxy.</string>
     <string name="settings_proxy_allow_lan_title">Autoriser l\'accès au réseau local</string>
     <string name="settings_proxy_allow_lan_body">Expose le proxy local aux autres appareils de votre réseau.</string>
-    <string name="settings_proxy_allow_lan_warn_title">Autoriser l\'accès au réseau local ?</string>
+    <string name="settings_proxy_allow_lan_warn_title">Autoriser l\'accès au réseau local ?</string>
     <string name="settings_proxy_allow_lan_warn_message">Le proxy acceptera les connexions d\'autres appareils sur votre réseau local. Gardez le jeton d\'accès confidentiel — quiconque le possède peut acheminer du trafic via cet appareil.</string>
     <string name="settings_proxy_allow_lan_warn_confirm">Activer</string>
     <string name="settings_proxy_allow_lan_warn_dismiss">Annuler</string>
@@ -87,7 +87,7 @@
     <string name="customization_icon_stitch">Stitch</string>
     <string name="customization_shape_sheet_body">Votre lanceur décide du masque d\'icône final. RIPDPI peut changer le visuel de l\'icône, mais l\'application d\'accueil conserve le contrôle de la forme visible.</string>
     <string name="customization_shape_title">Forme adaptative</string>
-    <string name="data_transparency_dpi_detection">Résultats de détection DPI : classifications d\'échecs, efficacité des stratégies</string>
+    <string name="data_transparency_dpi_detection">Résultats de détection DPI : classifications d\'échecs, efficacité des stratégies</string>
     <string name="data_transparency_how_stored_section">Comment les données sont stockées</string>
     <string name="data_transparency_no_browsing">Les diagnostics normaux ne contiennent ni historique de navigation, ni contenu des URL, ni charges utiles des paquets, ni identifiants, ni secrets TLS</string>
     <string name="data_transparency_retention_period">Durée de conservation configurable (1–365 jours)</string>
@@ -111,7 +111,7 @@
     <string name="settings_tethering_dns_warning_body">Quand le partage de connexion est actif, Android exécute un serveur DNS local qui contourne le VPN. Des applications peuvent l\'utiliser pour envoyer des balises de suivi hors du tunnel.</string>
     <string name="settings_vpn_flag_warning_title">L\'indicateur VPN est visible</string>
     <string name="about_license_title">Licence</string>
-    <string name="about_license_body">Copyright (c) 2026 Nikita Pochaev. Distribué sous licence AGPL-3.0-only ; une licence commerciale est également disponible. Fourni sans aucune garantie.</string>
+    <string name="about_license_body">Copyright (c) 2026 Nikita Pochaev. Distribué sous licence AGPL-3.0-only ; une licence commerciale est également disponible. Fourni sans aucune garantie.</string>
     <string name="about_project_section">Projet</string>
     <string name="customization_icon_cracked">Fissuré</string>
     <string name="customization_notice_body">Le changement d\'icône de l\'application peut nécessiter une actualisation de votre lanceur. La mise à jour de l\'icône peut prendre quelques secondes pour apparaître sur votre écran d\'accueil.</string>
@@ -153,15 +153,15 @@
     <string name="customization_shape_sheet_point_two">Si le visuel de l\'icône change, votre lanceur peut nécessiter une actualisation avant que le nouvel aperçu de masque n\'apparaisse.</string>
     <string name="customization_themed_icon_title">Icône thématique monochrome</string>
     <string name="data_transparency_export_explicit">Les archives, journaux et partages ne sont créés que sur votre demande explicite</string>
-    <string name="data_transparency_network_diagnostics">Diagnostics réseau : type de transport, force du signal, configuration DNS</string>
-    <string name="data_transparency_no_personal_data">Aucun compte utilisateur : l\'application fonctionne sans identification</string>
+    <string name="data_transparency_network_diagnostics">Diagnostics réseau : type de transport, force du signal, configuration DNS</string>
+    <string name="data_transparency_no_personal_data">Aucun compte utilisateur : l\'application fonctionne sans identification</string>
     <string name="data_transparency_what_we_do_not_collect_section">Ce que nous ne collectons PAS</string>
     <string name="language_name_de">Deutsch</string>
     <string name="language_name_ru">Русский</string>
     <string name="settings">Paramètres</string>
     <string name="settings_backup_pin_clear">Effacer le PIN</string>
     <string name="settings_biometric_body_with_pin">Le déverrouillage biométrique est activé avec un PIN de secours local en repli.</string>
-    <string name="settings_biometric_confirm_title">Activer l\'authentification ?</string>
+    <string name="settings_biometric_confirm_title">Activer l\'authentification ?</string>
     <string name="settings_biometric_title">Exiger une authentification</string>
     <string name="settings_reset_to_default">Rétablir les valeurs par défaut</string>
     <string name="settings_manage_action">Gérer</string>
@@ -183,7 +183,7 @@
     <string name="import_profile_confirm_empty_body">Ce lien ne contient pas de serveur utilisable.</string>
     <string name="import_confirm_add_action">Ajouter</string>
     <string name="import_profile_confirm_error">Ce serveur n’a pas pu être importé. Vérifiez que le lien est complet et valide.</string>
-    <string name="import_profile_confirm_tls_pin">Empreinte du certificat TLS : %1$s</string>
+    <string name="import_profile_confirm_tls_pin">Empreinte du certificat TLS : %1$s</string>
     <string name="import_profile_confirm_tls_unverified">La vérification du certificat TLS est désactivée pour ce serveur.</string>
     <string name="import_profile_summary_endpoint">%1$s · %2$s:%3$d</string>
     <string name="import_profile_summary_raw">Configuration importée</string>
@@ -203,11 +203,11 @@
     <string name="import_subscription_failed_too_large">Cet abonnement est trop volumineux pour être importé.</string>
     <string name="import_subscription_failed_expired">Cet abonnement a expiré.</string>
     <string name="import_subscription_failed_invalid">Ce lien d\'abonnement n\'est plus valide.</string>
-    <string name="import_done_added">Ajouté : %1$s</string>
+    <string name="import_done_added">Ajouté : %1$s</string>
     <string name="import_unavailable">Cet import n’est plus disponible. Ouvrez à nouveau le lien ou le fichier.</string>
     <string name="import_failure_schema_version">Ce paquet est en version %1$d. L’application prend en charge la version %2$d.</string>
-    <string name="import_entry_unsupported">%1$s : %2$s n’est pas pris en charge</string>
-    <string name="import_entry_invalid">%1$s : paramètres non valides</string>
+    <string name="import_entry_unsupported">%1$s : %2$s n’est pas pris en charge</string>
+    <string name="import_entry_invalid">%1$s : paramètres non valides</string>
     <plurals name="import_entries_skipped">
         <item quantity="one">%1$d entrée ignorée</item>
         <item quantity="many">%1$d entrées ignorées</item>
@@ -216,7 +216,7 @@
     <!-- Clipboard import -->
     <string name="import_clipboard_action">Importer depuis le presse-papiers</string>
     <string name="import_clipboard_unknown_title">Le presse-papiers n\'est pas un lien proxy</string>
-    <string name="import_clipboard_unknown_with_scheme">Le presse-papiers contient un lien « %1$s », qui n\'est pas un lien proxy pris en charge.</string>
+    <string name="import_clipboard_unknown_with_scheme">Le presse-papiers contient un lien « %1$s », qui n\'est pas un lien proxy pris en charge.</string>
     <string name="import_clipboard_unknown_no_scheme">Le presse-papiers ne contient pas de lien proxy pris en charge.</string>
     <string name="import_clipboard_empty_title">Le presse-papiers est vide</string>
     <string name="import_link_label">Lien du serveur</string>
@@ -244,7 +244,7 @@
     <string name="backup_export_biometric_title">Confirmer la sauvegarde complète</string>
     <string name="backup_export_biometric_subtitle">Authentifiez-vous pour exporter une sauvegarde contenant des identifiants</string>
     <string name="backup_export_biometric_cancel">Annuler</string>
-    <string name="backup_export_biometric_failed">Échec de la vérification biométrique : la sauvegarde complète n\'a pas été exportée.</string>
+    <string name="backup_export_biometric_failed">Échec de la vérification biométrique : la sauvegarde complète n\'a pas été exportée.</string>
     <string name="backup_export_biometric_unavailable">Configurez la biométrie de l\'appareil pour exporter une sauvegarde complète avec identifiants.</string>
     <string name="backup_variant_picker_title">Choisissez un type de sauvegarde</string>
     <string name="backup_variant_picker_body">Choisissez ce qu\'il faut inclure dans le fichier exporté.</string>
@@ -264,7 +264,7 @@
     <string name="backup_import_preview_title">Vérifier la sauvegarde</string>
     <string name="backup_import_preview_schema">Sauvegarde version %1$d, créée par l’application %2$s</string>
     <string name="backup_import_shareable_title">Sauvegarde partageable</string>
-    <string name="backup_import_category_profiles">Serveurs et groupes (serveurs : %1$d, groupes : %2$d)</string>
+    <string name="backup_import_category_profiles">Serveurs et groupes (serveurs : %1$d, groupes : %2$d)</string>
     <string name="backup_import_category_routes">Règles de routage (%1$d)</string>
     <string name="backup_import_category_settings">Paramètres (%1$d)</string>
     <string name="backup_import_category_unchecked_hint">Les catégories non cochées conservent leurs valeurs actuelles.</string>
@@ -279,7 +279,7 @@
     <string name="backup_reset_warning_title">Cette action est irréversible</string>
     <string name="backup_reset_warning_body">L\'effacement supprime tous les serveurs, groupes, règles de routage, paramètres et enregistrements de diagnostic, puis redémarre l\'application sur l\'écran de configuration initiale. Exportez d\'abord une sauvegarde si vous souhaitez conserver ces données.</string>
     <string name="backup_reset_action">Effacer toutes les données de l\'application</string>
-    <string name="backup_reset_dialog_title">Effacer toutes les données de l\'application ?</string>
+    <string name="backup_reset_dialog_title">Effacer toutes les données de l\'application ?</string>
     <string name="backup_reset_dialog_body">Saisissez %1$s pour confirmer. Cela efface tous les serveurs, groupes, règles de routage, paramètres et l\'historique de diagnostic, puis redémarre l\'application.</string>
     <string name="backup_reset_confirm_action">Effacer et redémarrer</string>
     <string name="backup_reset_cancel_action">Annuler</string>
@@ -310,7 +310,7 @@
     <string name="backup_encryption_confirm_passphrase">Confirmer la phrase secrète</string>
     <string name="backup_encryption_passphrase_mismatch">Les phrases secrètes ne correspondent pas</string>
     <string name="backup_import_legacy_full_warning">Cette ancienne sauvegarde complète n’est pas chiffrée. Ne la restaurez que depuis une source fiable, puis exportez une nouvelle sauvegarde chiffrée.</string>
-    <string name="settings_backup_pin_clear_dialog_title">Effacer le PIN de secours ?</string>
+    <string name="settings_backup_pin_clear_dialog_title">Effacer le PIN de secours ?</string>
     <string name="settings_backup_pin_clear_dialog_body">Le PIN sera supprimé de cet appareil. Vous ne pourrez plus l\'utiliser pour l\'authentification de secours.</string>
     <string name="support_settings_back_action">Retour</string>
     <string name="data_transparency_packet_capture_section">Capture des paquets</string>
@@ -344,7 +344,7 @@
     <string name="export_preview_prepared_file">Fichier préparé</string>
     <string name="export_preview_error_title">Une action est requise pour l’export</string>
     <string name="export_preview_cleanup_failed">Impossible de supprimer la copie locale préparée.</string>
-    <string name="settings_exclude_russian_apps_full_tunnel_body">Sans effet tant que le mode tunnel complet est activé : toutes les applications passent par le VPN. Votre choix s\'appliquera de nouveau quand vous désactiverez le mode tunnel complet.</string>
+    <string name="settings_exclude_russian_apps_full_tunnel_body">Sans effet tant que le mode tunnel complet est activé : toutes les applications passent par le VPN. Votre choix s\'appliquera de nouveau quand vous désactiverez le mode tunnel complet.</string>
     <string name="settings_option_theme_system">Système</string>
     <string name="settings_option_theme_light">Clair</string>
     <string name="settings_option_theme_dark">Sombre</string>

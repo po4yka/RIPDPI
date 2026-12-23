@@ -3,16 +3,16 @@
     <string name="routing_protection_anti_correlation_title">Mode anti-corrélation</string>
     <string name="routing_protection_dht_off_title">Désactivé</string>
     <string name="routing_protection_policy_off_title">Désactivé</string>
-    <string name="routing_protection_summary_body">Applications à risque détectées : %1$d. Préréglages activés : %2$d.</string>
-    <string name="routing_protection_suggestion_line">%1$s : %2$s</string>
-    <string name="routing_protection_detected_packages">Paquets détectés : %1$s</string>
+    <string name="routing_protection_summary_body">Applications à risque détectées : %1$d. Préréglages activés : %2$d.</string>
+    <string name="routing_protection_suggestion_line">%1$s : %2$s</string>
+    <string name="routing_protection_detected_packages">Paquets détectés : %1$s</string>
     <string name="routing_protection_dht_title">Protection contre les déclencheurs DHT</string>
     <string name="routing_protection_summary_title">Les suggestions de routage utilisent uniquement les applications installées reconnues</string>
     <string name="routing_protection_dht_body">Contrôle la manière dont les CIDR de déclenchement connus sont gérés lorsque le routage fractionné est actif.</string>
     <string name="routing_protection_full_tunnel_active">Le mode tunnel complet est actif, donc les exclusions d\'applications et les indices anti-corrélation sont actuellement suspendus.</string>
     <string name="routing_protection_policy_prompt_title">Demander</string>
     <string name="routing_protection_dht_bypass_title">Contournement direct</string>
-    <string name="routing_protection_policy_body">Les suggestions ne s\'appliquent jamais automatiquement. Le mode « Demander » garde les conseils de routage visibles lorsque des applications à risque sont installées.</string>
+    <string name="routing_protection_policy_body">Les suggestions ne s\'appliquent jamais automatiquement. Le mode « Demander » garde les conseils de routage visibles lorsque des applications à risque sont installées.</string>
     <string name="routing_protection_policy_title">Mode suggestion</string>
     <string name="routing_protection_anti_correlation_body">Conçu pour les réseaux mobiles soumis à des listes blanches. Les destinations nationales restent en connexion directe, tandis que les chemins utilisant beaucoup de CDN passent par le VPN ou le relais.</string>
     <string name="routing_protection_dht_drop_warn_title">Rejeter et avertir</string>
@@ -21,7 +21,7 @@
     <string name="domain_bypass_intro_body">Les domaines listés ici se connectent directement sans passer par le proxy. Accepte les domaines simples (example.com), les suffixes (.example.com) et les préfixes domain:, domain_suffix: et geosite:.</string>
     <string name="domain_bypass_editor_label">Domaines (un par ligne)</string>
     <string name="domain_bypass_placeholder">Par exemple :\nexample.com\n.bank.example</string>
-    <string name="domain_bypass_error_line">Ligne %1$d : %2$s</string>
+    <string name="domain_bypass_error_line">Ligne %1$d : %2$s</string>
     <string name="domain_bypass_paste">Coller</string>
     <string name="domain_bypass_copy">Copier</string>
     <string name="domain_bypass_move_to_editor">Vers les règles</string>
@@ -60,7 +60,7 @@
     <string name="rule_editor_name_label">Nom</string>
     <string name="rule_editor_enabled">Activée</string>
     <string name="rule_editor_domains_label">Domaines</string>
-    <string name="rule_editor_domains_helper">Un par ligne. Préfixes : domain:, domain_suffix:, geosite:</string>
+    <string name="rule_editor_domains_helper">Un par ligne. Préfixes : domain:, domain_suffix:, geosite:</string>
     <string name="rule_editor_ip_label">IP CIDR</string>
     <string name="rule_editor_ip_helper">Un CIDR par ligne, p. ex. 10.0.0.0/8</string>
     <string name="rule_editor_ports_label">Ports de destination</string>
@@ -69,7 +69,7 @@
     <string name="rule_editor_network_label">Réseau</string>
     <string name="rule_editor_network_both">TCP et UDP</string>
     <string name="rule_editor_process_label">Nom du processus</string>
-    <string name="rule_editor_apps_selected">Applications : %1$d sélectionnée(s)</string>
+    <string name="rule_editor_apps_selected">Applications : %1$d sélectionnée(s)</string>
     <string name="rule_editor_outbound_label">Sortie</string>
     <string name="rule_editor_outbound_proxy">Proxy</string>
     <string name="rule_editor_outbound_bypass">Contourner (direct)</string>
@@ -79,7 +79,7 @@
     <string name="rule_editor_empty_error_title">La règle est vide</string>
     <string name="rule_editor_empty_error_body">Ajoutez au moins un domaine, une IP ou un port avant d\'enregistrer.</string>
     <string name="rule_error_title">Impossible d\'appliquer cette règle</string>
-    <string name="rule_error_line">%1$s : la ligne %2$d n\'est pas valide.</string>
+    <string name="rule_error_line">%1$s : la ligne %2$d n\'est pas valide.</string>
     <string name="rule_error_unsupported">Les règles ne peuvent pas utiliser les ports source, les noms de processus ni les applications. Videz ces champs. Pour choisir des applications, utilisez le tunnel fractionné.</string>
     <string name="rule_error_server">Une règle ne peut pas envoyer le trafic vers un serveur ou un groupe précis. Choisissez une autre sortie.</string>
     <string name="rule_error_too_many">Cette règle contient trop d\'entrées.</string>
@@ -91,8 +91,8 @@
     <string name="split_tunnel_mode_exclude">Exclure les applications choisies</string>
     <string name="split_tunnel_mode_include">Seules les applications choisies</string>
     <string name="split_tunnel_mode_off_body">Toutes les applications utilisent le VPN, sauf les exclusions prédéfinies des applications russes.</string>
-    <string name="split_tunnel_mode_exclude_body">Les applications sélectionnées contournent le VPN ; toutes les autres y sont acheminées.</string>
-    <string name="split_tunnel_mode_include_body">Seules les applications sélectionnées sont acheminées via le VPN ; toutes les autres le contournent.</string>
+    <string name="split_tunnel_mode_exclude_body">Les applications sélectionnées contournent le VPN ; toutes les autres y sont acheminées.</string>
+    <string name="split_tunnel_mode_include_body">Seules les applications sélectionnées sont acheminées via le VPN ; toutes les autres le contournent.</string>
     <string name="split_tunnel_edit_apps">Choisir des applications (%1$d sélectionnées)</string>
     <string name="split_tunnel_add_suggested">Ajouter les applications suggérées par le serveur (%1$d)</string>
     <string name="split_tunnel_full_tunnel_title">Le mode tunnel complet est activé</string>
@@ -101,7 +101,7 @@
     <string name="split_tunnel_open_system_settings">Ouvrir les réglages système</string>
     <string name="routing_protection_available_title">La protection du routage des applications est disponible</string>
     <string name="routing_protection_available_description">Des applications connues comme sensibles aux listes blanches sont installées. Activez le routage direct pour les préréglages correspondants avant de supposer que le tunnel fractionné reste invisible.</string>
-    <string name="route_stack_accessibility">Pile de routes sécurisée : %1$s</string>
+    <string name="route_stack_accessibility">Pile de routes sécurisée : %1$s</string>
     <string name="route_stack_node_separator">" vers "</string>
     <string name="route_stack_status_active">actif</string>
     <string name="route_stack_status_failed">échec</string>
@@ -156,8 +156,8 @@
     <string name="routing_protection_failure_unexpected">erreur inattendue</string>
     <string name="routing_protection_failure_fingerprint">échec de la politique d’empreintes</string>
     <string name="routing_protection_known_trigger_cidr">CIDR déclencheur connu</string>
-    <string name="routing_protection_correlation_format">Après un trafic UDP récent vers %1$s, le résultat suivant est apparu : %2$s sur les chemins de relais, WARP ou de contrôle TLS.</string>
-    <string name="routes_delete_confirm_title">Supprimer cette règle ?</string>
+    <string name="routing_protection_correlation_format">Après un trafic UDP récent vers %1$s, le résultat suivant est apparu : %2$s sur les chemins de relais, WARP ou de contrôle TLS.</string>
+    <string name="routes_delete_confirm_title">Supprimer cette règle ?</string>
     <string name="routes_delete_confirm_body">Le trafic ne suivra plus cette règle. Cette action est irréversible.</string>
     <plurals name="domain_bypass_clean_count">
         <item quantity="one">%1$d entrée valide</item>
