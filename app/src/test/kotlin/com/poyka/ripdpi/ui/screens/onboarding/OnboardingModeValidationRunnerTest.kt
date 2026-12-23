@@ -419,6 +419,50 @@ class OnboardingModeValidationRunnerTest {
             }
         }
 
+    @Test
+    fun `cancel while the service is starting stops that start`() =
+        runTest {
+            val controller = SlowServiceController()
+            val runner = validationRunner(FakeServiceStateStore(), controller)
+            val starting = launch { runner.validate(Mode.VPN) { } }
+            runCurrent()
+
+            starting.cancel()
+            runner.stopActiveValidation()
+            runCurrent()
+
+            assertEquals(listOf("start", "stop"), controller.commands)
+        }
+
+    @Test
+    fun `canceling a run that waits for the old runtime keeps the next run waiting`() =
+        runTest {
+            val store = FakeServiceStateStore()
+            val controller = SlowServiceController()
+            val runner = validationRunner(store, controller)
+            val first = launch { runner.validate(Mode.VPN) { } }
+            runCurrent()
+            store.setStatus(AppStatus.Running, Mode.VPN)
+            first.cancel()
+            runner.stopActiveValidation()
+            runCurrent()
+
+            val second = launch { runner.validate(Mode.VPN) { } }
+            runCurrent()
+            second.cancel()
+            runner.stopActiveValidation()
+            runCurrent()
+
+            val third = launch { runner.validate(Mode.VPN) { } }
+            runCurrent()
+            assertEquals(listOf("start", "stop"), controller.commands)
+
+            store.setStatus(AppStatus.Halted, Mode.VPN)
+            runCurrent()
+            assertEquals(listOf("start", "stop", "start"), controller.commands)
+            third.cancel()
+        }
+
     private fun validationRunner(
         serviceStateStore: FakeServiceStateStore,
         serviceController: ServiceController,
@@ -842,6 +886,22 @@ class OnboardingModeValidationRunnerTest {
 
         override fun recordStop() {
             serviceStateStore.setStatus(AppStatus.Halted, serviceStateStore.status.value.second)
+        }
+    }
+
+    private class SlowServiceController : com.poyka.ripdpi.services.TestSynchronousServiceController() {
+        val commands = mutableListOf<String>()
+
+        override fun recordStart(
+            mode: Mode,
+            receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt?,
+        ): ServiceStartResult {
+            commands += "start"
+            return ServiceStartResult.Accepted(checkNotNull(receipt))
+        }
+
+        override fun recordStop() {
+            commands += "stop"
         }
     }
 

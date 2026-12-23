@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import com.poyka.ripdpi.data.runtime.BootSessionStateStore
+import com.poyka.ripdpi.data.runtime.state.RuntimeActivationPhase
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.service.lifecycle.command.RuntimeResumeIntentTracker
 import dagger.Binds
@@ -51,6 +52,19 @@ interface ServiceUserCommands {
     fun finishOwnedRuntime(receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt): Boolean
 
     suspend fun stop()
+}
+
+fun com.poyka.ripdpi.data.runtime.PauseIntentAuthority.reserveOwnedStop(
+    receipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt,
+): com.poyka.ripdpi.data.runtime.state.RuntimeStopReceipt? {
+    var stop = finishOwnedRuntime(receipt)
+    while (stop == null) {
+        val snapshot = snapshotAuthority()
+        val phase = snapshot.command?.takeIf { it.commandId == receipt.commandId }?.phase
+        if (snapshot.pause != null || phase == null || phase is RuntimeActivationPhase.Terminated) break
+        stop = reserveStopIfCurrent(snapshot)
+    }
+    return stop
 }
 
 interface ServiceRecoveryCommands {

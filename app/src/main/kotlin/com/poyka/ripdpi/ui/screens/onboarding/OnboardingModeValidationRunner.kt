@@ -45,6 +45,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.Request
 import java.io.IOException
 import java.net.InetAddress
@@ -220,8 +221,10 @@ class DefaultOnboardingModeValidationRunner
         ) {
             onProgress(OnboardingValidationState.StartingMode(mode))
             if (haltPending) {
+                withTimeoutOrNull(ValidationStopTimeoutMs) {
+                    serviceStateStore.status.first { it.first == AppStatus.Halted }
+                }
                 haltPending = false
-                awaitHalted()
             }
             val current = serviceStateStore.status.value
             if (current.first == AppStatus.Running && current.second != mode) {

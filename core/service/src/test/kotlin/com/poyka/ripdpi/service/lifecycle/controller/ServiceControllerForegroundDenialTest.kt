@@ -811,6 +811,41 @@ class ServiceControllerIntentFencingTest {
     // dispatches the stop Intent to the matching service class, never the wrong one.
 
     @Test
+    fun finishingAnOwnedStartReachesTheStartingServiceAndSparesANewerStart() =
+        kotlinx.coroutines.test.runTest {
+            val starter = RecordingForegroundServiceStarter()
+            val controller =
+                DefaultServiceController(
+                    appSettings = TestAppSettingsRepository(),
+                    profileRecovery =
+                        com.poyka.ripdpi.data
+                            .testProfileRecovery(),
+                    pauseAuthority = authority,
+                    context = RuntimeEnvironment.getApplication(),
+                    serviceStateStore = TestServiceStateStore(initialStatus = AppStatus.Halted to Mode.VPN),
+                    serviceAutomationController = Optional.empty(),
+                    foregroundServiceStarter = starter,
+                    bootSessionStateStore = InMemoryBootSessionStateStore(),
+                    runtimeResumeIntentTracker = RuntimeResumeIntentTracker(authority),
+                    serviceIntentArbiter = ServiceIntentArbiter(authority),
+                )
+            val owned = controller.prepareStart(Mode.Proxy)
+            controller.startPrepared(Mode.Proxy, owned)
+
+            assertTrue(controller.finishOwnedRuntime(owned))
+            assertEquals(stopAction, starter.lastIntent?.action)
+            assertEquals(RipDpiProxyService::class.java.name, starter.lastIntent?.component?.className)
+
+            val replaced = controller.prepareStart(Mode.Proxy)
+            controller.startPrepared(Mode.Proxy, replaced)
+            controller.start(Mode.Proxy)
+            val dispatched = starter.startCount
+
+            assertFalse(controller.finishOwnedRuntime(replaced))
+            assertEquals(dispatched, starter.startCount)
+        }
+
+    @Test
     fun stopWhileProxyActiveRoutesStopToProxyService() =
         kotlinx.coroutines.test.runTest {
             val serviceStateStore = TestServiceStateStore(initialStatus = AppStatus.Running to Mode.Proxy)

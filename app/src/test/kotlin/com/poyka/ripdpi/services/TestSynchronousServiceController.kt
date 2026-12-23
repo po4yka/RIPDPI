@@ -11,6 +11,7 @@ import com.poyka.ripdpi.service.lifecycle.controller.ServiceIntentArbiter
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartPreflightResult
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartRejectionReason
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
+import com.poyka.ripdpi.service.lifecycle.controller.reserveOwnedStop
 import com.poyka.ripdpi.service.relay.model.TransportFailoverTarget
 
 abstract class TestSynchronousServiceController : ServiceController {
@@ -103,7 +104,7 @@ abstract class TestSynchronousServiceController : ServiceController {
     }
 
     override fun finishOwnedRuntime(receipt: RuntimeActivationReceipt): Boolean {
-        val stopped = testAuthority.finishOwnedRuntime(receipt) ?: return false
+        val stopped = testAuthority.reserveOwnedStop(receipt) ?: return false
         return stopPrepared(stopped)
     }
 
