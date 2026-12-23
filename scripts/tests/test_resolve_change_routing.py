@@ -201,6 +201,16 @@ class ResolveChangeRoutingTest(unittest.TestCase):
                 self.assertEqual("false", outputs["run_full_ci"])
                 self.assertEqual("true", outputs[gate])
 
+    def test_semantic_structure_runs_on_network_pins_and_scope_changes(self) -> None:
+        self.assertEqual("true", routing_outputs([])["run_semantic_structure"])
+        for path in ("native/rust/network", "config/static/semantic-enforced-scopes.txt"):
+            with self.subTest(path=path):
+                outputs = routing_outputs([path, "docs/testing.md"])
+                self.assertEqual("true", outputs["run_semantic_structure"])
+        for path in ("README.md", "native/rust/Cargo.toml", "native/rust/network-notes"):
+            with self.subTest(path=path):
+                self.assertEqual("false", routing_outputs([path])["run_semantic_structure"])
+
     def test_targeted_switches_are_exclusive(self) -> None:
         outputs = routing_outputs(["native/rust/Cargo.toml"])
         self.assertEqual("true", outputs["run_rust_native_ci"])

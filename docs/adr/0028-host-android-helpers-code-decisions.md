@@ -10,7 +10,7 @@ Wave 3 of epic `EPC-1796024149053262` (task `RST-1796407543326815`) fixed the se
 
 ### ripdpi-proxy-telemetry: `ProxyTelemetryState` is the proxy telemetry sink
 
-`ProxyTelemetryState` implements `RuntimeTelemetrySink` in `src/state/sink.rs`. The forwarding `ProxyTelemetryObserver` is gone, and the counters and strings of the state are private to the `state` module. `CompositeProxyTelemetrySink::new` takes the `Arc<ProxyTelemetryState>` of the session. `record_client_error` records an error that the adapter has only as text; it does not count a network error, because no errno is known.
+`ProxyTelemetryState` implements `RuntimeTelemetrySink` in `src/state/sink.rs`. The `state` module owns the counters and strings. At startup the Android adapter calls `enable_process_quality_window` on the session state. The two upstream connect callbacks update both session statistics and the process window. A connection without a measured RTT adds no latency sample. `record_client_error` records an error that the adapter has only as text. It does not count a network error because no errno is known.
 
 - `on_listener_started` pushes readiness to the installed observer (ADR 0003) at the point where the `runtime_ready` event is emitted, so the Kotlin wrapper does not poll. Without an observer it is a no-op.
 - A classified failure counts toward the DNS, TLS, or connection warning of its family. `CapabilitySkipped` and `Unknown` count toward none: a skipped candidate did not fail, and an unknown class says nothing about the connection. `is_internet_target` (ADR 0026) now lives in the same file.

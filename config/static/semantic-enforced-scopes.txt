@@ -12,9 +12,13 @@ native/rust/network/crates/host
 native/rust/network/crates/platform
 native/rust/network/crates/protocols
 native/rust/network/crates/relay
+native/rust/network/crates/runtime
 native/rust/network/crates/runtime/ripdpi-geo
+native/rust/network/crates/runtime/ripdpi-proxy-runtime
+native/rust/network/crates/runtime/ripdpi-proxy-runtime-adapter
 native/rust/network/crates/runtime/ripdpi-proxy-runtime-desync-adapter
 native/rust/network/crates/runtime/ripdpi-runtime-adaptive
+native/rust/network/crates/runtime/ripdpi-runtime-api
 native/rust/network/crates/runtime/ripdpi-runtime-decision-ports
 native/rust/network/crates/runtime/ripdpi-runtime-policy
 native/rust/network/crates/runtime/ripdpi-runtime-services

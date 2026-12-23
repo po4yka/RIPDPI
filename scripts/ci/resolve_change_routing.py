@@ -229,6 +229,9 @@ def routing_outputs(paths: list[str]) -> dict[str, str]:
         "run_full_ci": str(run_full_ci).lower(),
         "run_android_ci": str(route == ROUTE_ANDROID).lower(),
         "run_rust_native_ci": str(route == ROUTE_RUST_NATIVE).lower(),
+        "run_semantic_structure": str(
+            not paths or "native/rust/network" in paths or "config/static/semantic-enforced-scopes.txt" in paths
+        ).lower(),
         "run_kotlin_coverage": str(run_kotlin_coverage).lower(),
         "run_rust_coverage": str(run_rust_coverage).lower(),
         "run_fixtures_ci": str(route == ROUTE_FIXTURES).lower(),

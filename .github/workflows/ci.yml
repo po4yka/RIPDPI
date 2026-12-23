@@ -96,6 +96,9 @@ jobs:
       run_full_ci: ${{ steps.resolve.outputs.run_full_ci }}
       run_android_ci: ${{ steps.resolve.outputs.run_android_ci }}
       run_rust_native_ci: ${{ steps.resolve.outputs.run_rust_native_ci }}
+      run_semantic_structure: >-
+        ${{ ((github.event_name == 'push' || github.event_name == 'pull_request') && steps.resolve.outputs.run_semantic_structure == 'true') ||
+            (github.event_name == 'schedule' && github.event.schedule == '23 3 * * *' && steps.resolve.outputs.run_full_ci == 'true') }}
       run_kotlin_coverage: ${{ steps.resolve.outputs.run_kotlin_coverage }}
       run_rust_coverage: ${{ steps.resolve.outputs.run_rust_coverage }}
       run_fixtures_ci: ${{ steps.resolve.outputs.run_fixtures_ci }}
@@ -2349,9 +2352,8 @@ jobs:
           python3 scripts/ci/check_rust_api_snapshots.py
 
   structure-semantic:
-    # Nightly: the rust-analyzer index takes minutes and gigabytes, too much for each PR.
     needs: change-routing
-    if: github.event_name == 'schedule' && github.event.schedule == '23 3 * * *' && needs.change-routing.outputs.run_full_ci == 'true'
+    if: needs.change-routing.outputs.run_semantic_structure == 'true'
     name: Semantic structure gate
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -4472,6 +4474,7 @@ jobs:
           ROUTE: ${{ needs.change-routing.outputs.route }}
           RUN_FULL_CI: ${{ needs.change-routing.outputs.run_full_ci }}
           RUN_ANDROID_CI: ${{ needs.change-routing.outputs.run_android_ci }}
+          RUN_SEMANTIC_STRUCTURE: ${{ needs.change-routing.outputs.run_semantic_structure }}
           RUN_RUST_NATIVE_CI: ${{ needs.change-routing.outputs.run_rust_native_ci }}
           RUN_FIXTURES_CI: ${{ needs.change-routing.outputs.run_fixtures_ci }}
           RUN_WORKFLOW_CI: ${{ needs.change-routing.outputs.run_workflow_ci }}
@@ -4503,6 +4506,9 @@ jobs:
           run_full_ci = os.environ["RUN_FULL_CI"] == "true"
           run_android_ci = os.environ["RUN_ANDROID_CI"] == "true"
           run_rust_native_ci = os.environ["RUN_RUST_NATIVE_CI"] == "true"
+
+          if os.environ["RUN_SEMANTIC_STRUCTURE"] == "true":
+              required_success.add("structure-semantic")
 
           if route == "documentation":
               required_success.add("docs-only-gate")

@@ -12,7 +12,6 @@ use crate::session::{
 };
 use android_support::{throw_illegal_state_env, throw_io_exception_env};
 use ripdpi_ffi_support::decorate_message;
-use ripdpi_proxy_telemetry::CompositeProxyTelemetrySink;
 use ripdpi_proxy_telemetry::ProxyTelemetryState;
 
 pub(crate) fn start_session(env: &mut Env<'_>, handle: jlong) -> jint {
@@ -50,16 +49,10 @@ pub(crate) fn start_session(env: &mut Env<'_>, handle: jlong) -> jint {
     };
 
     session.telemetry.clear_last_error();
-    // Install the QualityWindowSink alongside the session's
-    // ProxyTelemetryState so producer-side TCP-connect timing in
-    // ripdpi-proxy-runtime feeds the process-wide QualityWindow. See
-    // `ripdpi-proxy-telemetry` `quality_sink.rs` for the composition rationale.
+    session.telemetry.enable_process_quality_window();
     let control = Arc::new(
-        EmbeddedProxyControl::new_with_context(
-            Some(Arc::new(CompositeProxyTelemetrySink::new(session.telemetry.clone()))),
-            session.runtime_context.clone(),
-        )
-        .with_local_name_resolver(session.local_resolver.clone()),
+        EmbeddedProxyControl::new_with_context(Some(session.telemetry.clone()), session.runtime_context.clone())
+            .with_local_name_resolver(session.local_resolver.clone()),
     );
 
     {
