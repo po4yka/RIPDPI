@@ -104,6 +104,29 @@ passing tests; it reports 11 failures against the source baseline. This entry
 does not record a new maintainer or native-speaker sign-off for other locales.
 It does not claim a device test or a full linguistic review of the app.
 
+### Full Russian review (2026-12-23)
+
+The source baseline was `ff7035adee`. This pass compared all Russian strings,
+`README-ru.md`, and the Russian store copy with the English source. It corrected
+977 values under 921 keys. A plural category counts as one value.
+
+The corrections cover these areas:
+
+- Privacy text. Redacted copies and archives are now "очищенные". The earlier
+  text could promise anonymous data, or a copy without sensitive data.
+- Lost or changed meanings, literal translations, and incorrect grammar.
+- One term for each concept. The text uses "реле" for a relay, "сеанс" for a
+  session, "служба" for an Android service, "журнал" for a log, "фейковый" for a
+  fake packet, "набор стратегий" for a strategy pack, and "замер" for a sample.
+
+The keys, format arguments, and markup did not change. Three values stay
+because Kotlin tests pin them: `diagnostics_dns_encrypted_unavailable`,
+`diagnostics_tool_state_idle`, and `config_chain_step_split_label`. The
+"Победитель" titles in the strategy report also stay for this reason.
+
+The corrections were authored with an AI assistant. This entry does not record a
+native-speaker review, a device test, or new screenshots.
+
 ## Chinese audit corrections (2026-10-12)
 
 The source baseline was `76169878cae9b947e58140d2a2d788dbaf7466bc`.

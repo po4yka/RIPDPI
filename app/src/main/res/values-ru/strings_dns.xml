@@ -4,7 +4,7 @@
     <string name="dns_mode_section">Режим</string>
     <string name="dns_mode_doh">Зашифрованный DNS</string>
     <string name="dns_mode_plain">Обычный DNS</string>
-    <string name="dns_mode_encrypted_body">Перехватывать DNS внутри VPN и разрешать через выбранный зашифрованный протокол.</string>
+    <string name="dns_mode_encrypted_body">Перехватывать DNS внутри VPN и выполнять запросы через выбранный зашифрованный протокол.</string>
     <string name="dns_mode_plain_body">Отправлять DNS-запросы напрямую на IP-адрес резолвера без зашифрованного перехвата или дополнительной настройки.</string>
     <string name="dns_protocol_section">Зашифрованный протокол</string>
     <string name="dns_protocol_dnscrypt">DNSCrypt</string>
@@ -32,9 +32,9 @@
     <string name="dns_custom_host_label">Хост</string>
     <string name="dns_custom_port_label">Порт</string>
     <string name="dns_custom_tls_server_name_label">TLS-имя сервера</string>
-    <string name="dns_custom_bootstrap_label">Bootstrap IP</string>
+    <string name="dns_custom_bootstrap_label">Bootstrap-IP</string>
     <string name="dns_custom_bootstrap_helper">Введите один или несколько IP-адресов резолвера, разделённых запятыми или пробелами.</string>
-    <string name="dns_custom_bootstrap_error">Введите один или несколько bootstrap IP-адресов. Не используйте петлевые или неопределённые адреса.</string>
+    <string name="dns_custom_bootstrap_error">Введите один или несколько bootstrap-IP. Не используйте петлевые или неопределённые адреса.</string>
     <string name="dns_custom_save_requirements_hint">Чтобы сохранить, проверьте: %1$s</string>
     <string name="dns_custom_switch_hint">Сохраните форму, чтобы заменить текущий встроенный профиль пользовательским адресом.</string>
     <string name="dns_active_detail_endpoint">Адрес</string>
@@ -48,10 +48,10 @@
     <string name="dns_save_in_progress">Настройки DNS сохраняются. Повторите попытку.</string>
     <string name="dns_proxy_banner_body">Режим прокси не меняет DNS устройства. Зашифрованный DNS разрешает публичные имена, обрабатываемые локальным прокси; VPN может перехватывать DNS устройства с поддерживаемым резолвером.</string>
     <string name="dns_private_dns_info_title">RIPDPI обрабатывает DNS самостоятельно</string>
-    <string name="dns_private_dns_info_body">RIPDPI разрешает DNS через собственный перехватчик внутри VPN. Системная настройка «Частный DNS» в Android не влияет на то, как разрешаются имена, пока VPN активен.</string>
-    <string name="dns_private_dns_warning_title">Системный частный DNS включён</string>
-    <string name="dns_private_dns_warning_body">Для этой сети настроен частный DNS Android. RIPDPI всё равно использует собственный распознаватель, поэтому системная настройка может не совпадать с тем, что фактически делает VPN. Никаких действий не требуется.</string>
-    <string name="dns_ipv6_helper">Разрешить локальному VPN-строителю включать IPv6 DNS-маршрутизацию, если выбранная сеть её поддерживает.</string>
+    <string name="dns_private_dns_info_body">RIPDPI выполняет DNS-запросы через собственный перехватчик внутри VPN. Системная настройка Android «Персональный DNS-сервер» не влияет на разрешение имён, пока VPN активен.</string>
+    <string name="dns_private_dns_warning_title">Включён персональный DNS-сервер Android</string>
+    <string name="dns_private_dns_warning_body">Для этой сети в Android настроен персональный DNS-сервер. RIPDPI всё равно использует собственный резолвер, поэтому системная настройка может не совпадать с тем, что фактически делает VPN. Никаких действий не требуется.</string>
+    <string name="dns_ipv6_helper">Разрешить добавлять маршрутизацию DNS по IPv6 при создании локального VPN, если выбранная сеть её поддерживает.</string>
     <string name="dns_resolver_cloudflare_title">Cloudflare</string>
     <string name="dns_resolver_cloudflare_body">Быстрый публичный резолвер с минимальными требованиями к настройке.</string>
     <string name="dns_resolver_google_title">Google Public DNS</string>
@@ -65,7 +65,7 @@
     <string name="dns_placeholder_public_key">0123abcd\u2026</string>
     <string name="dns_placeholder_bootstrap_ips">1.1.1.1, 1.0.0.1</string>
     <string name="dns_protocol_doq" translatable="false">DoQ</string>
-    <string name="dns_protocol_doq_body">DNS через QUIC. Укажите свой хост, TLS-имя, порт и IP-адреса начальной загрузки.</string>
+    <string name="dns_protocol_doq_body">DNS через QUIC. Укажите свой хост, TLS-имя, порт и bootstrap-IP.</string>
     <string name="dns_protocol_odoh" translatable="false">ODoH</string>
     <string name="dns_protocol_odoh_body">Обезличенный DNS через HTTPS. Настройте прокси, целевой сервер и ключ.</string>
     <string name="dns_custom_doq_title">Пользовательский DoQ</string>
@@ -94,7 +94,7 @@
     <string name="dns_local_resolver">DNS сети Wi-Fi · %1$s</string>
     <string name="dns_local_system">Android использует DNS этой сети Wi-Fi.</string>
     <string name="dns_tls_roots_label">Сертификат частного ЦС (PEM)</string>
-    <string name="dns_tls_roots_error">Вставьте один или несколько сертификатов PEM без закрытого ключа.</string>
-    <string name="dns_relay_bypass_title">DNS не идёт через релей</string>
-    <string name="dns_relay_bypass_body">Нажмите, чтобы отправлять DNS через сервер релея.</string>
+    <string name="dns_tls_roots_error">Вставьте один или несколько сертификатов PEM без приватного ключа.</string>
+    <string name="dns_relay_bypass_title">DNS не идёт через реле</string>
+    <string name="dns_relay_bypass_body">Нажмите, чтобы отправлять DNS через сервер реле.</string>
 </resources>
