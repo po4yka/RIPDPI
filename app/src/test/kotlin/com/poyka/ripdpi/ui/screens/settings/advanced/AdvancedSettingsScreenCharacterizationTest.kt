@@ -323,7 +323,7 @@ class AdvancedSettingsScreenCharacterizationTest {
         )
         scrollToKey("advanced_profile_address_lookup")
         composeRule.onNodeWithText("Which group matches this address?").performClick()
-        val host = composeRule.onNodeWithContentDescription("Host name")
+        val host = composeRule.onNodeWithContentDescription("Hostname")
         host.performTextReplacement("private.example.test")
         composeRule.onNodeWithText("Check").performClick()
         composeRule.onNodeWithText("Group 2", substring = true).assertIsDisplayed()
@@ -334,7 +334,7 @@ class AdvancedSettingsScreenCharacterizationTest {
         composeRule.onNodeWithText("No matching group").assertExists()
         host.performTextReplacement("")
         composeRule.onNodeWithText("Check").performClick()
-        composeRule.onNodeWithText("Enter a valid host name", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Enter a valid hostname", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("No matching group").assertDoesNotExist()
     }
 
