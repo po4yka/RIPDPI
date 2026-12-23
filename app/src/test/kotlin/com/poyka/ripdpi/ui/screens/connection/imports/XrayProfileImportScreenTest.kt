@@ -142,7 +142,7 @@ class XrayProfileImportScreenTest {
 
         composeRule.onNodeWithTag("xray_import_skipped").performScrollTo().assertIsDisplayed()
         composeRule
-            .onNodeWithText("Node 1: ${string(R.string.xray_skip_unsupported_protocol_safe)}")
+            .onNodeWithText("Server 1: ${string(R.string.xray_skip_unsupported_protocol_safe)}")
             .assertIsDisplayed()
         assertEquals(
             0,
