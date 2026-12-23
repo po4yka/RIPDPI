@@ -13,6 +13,7 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayCloudflarePublishOrigin
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayCloudflareTunnelToken
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
 import com.poyka.ripdpi.ui.feature.connection.relay.RelayPasswordField
 import com.poyka.ripdpi.ui.feature.connection.relay.RelayUrlField
@@ -89,6 +90,7 @@ private fun CloudflareLocalOriginFields(
         label = stringResource(R.string.relay_cloudflare_tunnel_token_label),
         value = draft.relayCloudflareTunnelToken,
         onValueChange = actions.onRelayCloudflareTunnelTokenChanged,
+        errorText = validationMessage(uiState.validationErrors[ConnectionFieldRelayCloudflareTunnelToken]),
         helperText = stringResource(R.string.relay_cloudflare_tunnel_token_helper),
     )
     RelayPasswordField(

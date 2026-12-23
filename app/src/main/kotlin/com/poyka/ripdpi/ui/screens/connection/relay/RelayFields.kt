@@ -26,11 +26,14 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiChip
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayAnyTlsPin
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayFinalmask
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayFinalmaskFragmentBytes
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayFinalmaskRange
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayHysteriaHopInterval
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayHysteriaHopPorts
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayHysteriaPin
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayLocalSocksPort
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayMasqueTcpProtocol
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayUdp
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessFingerprint
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessFlow
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessTransport
@@ -115,7 +118,7 @@ internal fun RelayFieldsContent(
         }
 
         RelayKindGoogleAppsScript -> {
-            AppsScriptRelayFields(draft = draft, actions = actions.additional)
+            AppsScriptRelayFields(draft = draft, actions = actions.additional, errors = uiState.validationErrors)
         }
 
         RelayKindCloudflareTunnel -> {
@@ -154,7 +157,7 @@ internal fun RelayFieldsContent(
         }
 
         RelayKindShadowTlsV3 -> {
-            ShadowTlsRelayFields(draft = draft, actions = actions.misc)
+            ShadowTlsRelayFields(draft = draft, actions = actions.misc, errors = uiState.validationErrors)
         }
 
         RelayKindNaiveProxy -> {
@@ -162,19 +165,19 @@ internal fun RelayFieldsContent(
         }
 
         RelayKindSnowflake -> {
-            SnowflakeRelayFields(draft = draft, actions = actions.misc)
+            SnowflakeRelayFields(draft = draft, actions = actions.misc, errors = uiState.validationErrors)
         }
 
         RelayKindWebTunnel -> {
-            WebTunnelRelayFields(draft = draft, actions = actions.misc)
+            WebTunnelRelayFields(draft = draft, actions = actions.misc, errors = uiState.validationErrors)
         }
 
         RelayKindObfs4 -> {
-            Obfs4RelayFields(draft = draft, actions = actions.misc)
+            Obfs4RelayFields(draft = draft, actions = actions.misc, errors = uiState.validationErrors)
         }
 
         RelayKindTor -> {
-            TorRelayFields(draft = draft, actions = actions.misc)
+            TorRelayFields(draft = draft, actions = actions.misc, errors = uiState.validationErrors)
         }
     }
 }
@@ -186,6 +189,9 @@ internal val RelayAdvancedErrorKeys =
         ConnectionFieldRelayVlessFlow,
         ConnectionFieldRelayXhttpMode,
         ConnectionFieldRelayFinalmask,
+        ConnectionFieldRelayFinalmaskRange,
+        ConnectionFieldRelayFinalmaskFragmentBytes,
+        ConnectionFieldRelayUdp,
         ConnectionFieldRelayLocalSocksPort,
         ConnectionFieldRelayHysteriaPin,
         ConnectionFieldRelayHysteriaHopPorts,

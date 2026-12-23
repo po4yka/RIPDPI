@@ -16,8 +16,10 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaiveConcurrency
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaiveExtraHeaders
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaivePassword
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaivePath
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaiveServerPin
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaiveUsername
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
 import com.poyka.ripdpi.ui.feature.connection.relay.RelayNumberField
 import com.poyka.ripdpi.ui.feature.connection.relay.RelayPasswordField
@@ -38,12 +40,14 @@ internal fun NaiveProxyRelayFields(
             RipDpiTextFieldDecoration(
                 label = stringResource(R.string.config_relay_naive_username),
                 helperText = stringResource(R.string.config_relay_naive_username_helper),
+                errorText = validationMessage(uiState.validationErrors[ConnectionFieldRelayNaiveUsername]),
             ),
     )
     RelayPasswordField(
         label = stringResource(R.string.config_relay_naive_password),
         value = draft.relayNaivePassword,
         onValueChange = actions.onRelayNaivePasswordChanged,
+        errorText = validationMessage(uiState.validationErrors[ConnectionFieldRelayNaivePassword]),
         helperText = stringResource(R.string.config_relay_naive_password_helper),
     )
     RipDpiTextField(

@@ -9,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.ui.components.inputs.ParameterHelp
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
@@ -35,10 +36,14 @@ internal data class RelayValueField(
     val errorText: String? = null,
     val helperText: String? = null,
     val placeholder: String? = null,
+    val help: ParameterHelp? = null,
     val testTag: String? = null,
     val readOnly: Boolean = false,
     val enabled: Boolean = true,
-)
+) {
+    val shownPlaceholder: String?
+        get() = placeholder ?: help?.example?.takeIf { enabled && !readOnly }
+}
 
 @Composable
 private fun RelayValueInput(
@@ -55,7 +60,8 @@ private fun RelayValueInput(
         decoration =
             RipDpiTextFieldDecoration(
                 label = field.label,
-                placeholder = field.placeholder,
+                placeholder = field.shownPlaceholder,
+                help = field.help,
                 helperText = field.helperText,
                 errorText = field.errorText,
                 testTag = field.testTag,

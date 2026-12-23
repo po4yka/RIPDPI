@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.RelayKindSnell
+import com.poyka.ripdpi.ui.components.inputs.ParameterHelp
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayServer
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayServerName
@@ -42,7 +43,12 @@ internal fun RelayEndpointFields(
         field =
             RelayValueField(
                 label = stringResource(R.string.config_relay_server_name),
-                errorText = validationMessage(uiState.validationErrors[ConnectionFieldRelayServerName]),
+                errorText =
+                    validationMessage(
+                        uiState.validationErrors[ConnectionFieldRelayServerName],
+                        ParameterHelp.TlsServerName,
+                    ),
+                help = ParameterHelp.TlsServerName,
             ),
         value = draft.relayServerName,
         onValueChange = actions.onRelayServerNameChanged,

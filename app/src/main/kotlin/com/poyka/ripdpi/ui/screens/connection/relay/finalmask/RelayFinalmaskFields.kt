@@ -18,8 +18,11 @@ import com.poyka.ripdpi.data.RelayFinalmaskTypeOff
 import com.poyka.ripdpi.data.RelayFinalmaskTypeSudoku
 import com.poyka.ripdpi.ui.components.inputs.RipDpiChip
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayFinalmask
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
 import com.poyka.ripdpi.ui.screens.connection.relay.RelayFinalmaskActions
+import com.poyka.ripdpi.ui.screens.connection.relay.kinds.RelayChoiceError
+import com.poyka.ripdpi.ui.screens.connection.relay.validationMessage
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 
 private const val finalmaskHelpWeight = 1.7f
@@ -46,6 +49,9 @@ internal fun RelayFinalmaskFields(
             )
         }
     }
+    RelayChoiceError(
+        uiState.validationErrors[ConnectionFieldRelayFinalmask].takeIf { it == "unsupported" },
+    )
     if (!canConfigure) return
     when (draft.relayFinalmaskType) {
         RelayFinalmaskTypeHeaderCustom -> RelayFinalmaskHeaderFields(draft, uiState, actions)
@@ -54,6 +60,10 @@ internal fun RelayFinalmaskFields(
         RelayFinalmaskTypeNoise -> RelayFinalmaskNoiseFields(draft, uiState, actions)
     }
 }
+
+@Composable
+internal fun finalmaskFieldError(uiState: ConnectionUiState): String? =
+    validationMessage(uiState.validationErrors[ConnectionFieldRelayFinalmask].takeUnless { it == "unsupported" })
 
 @Composable
 private fun FinalmaskOptionRow(

@@ -22,6 +22,7 @@ import com.poyka.ripdpi.data.relay.RelayVlessFlowVisionUdp443
 import com.poyka.ripdpi.data.relay.RelayXhttpModeAuto
 import com.poyka.ripdpi.data.relay.RelayXhttpModePacketUp
 import com.poyka.ripdpi.data.relay.RelayXhttpModeStreamUp
+import com.poyka.ripdpi.ui.components.inputs.ParameterHelp
 import com.poyka.ripdpi.ui.components.inputs.RipDpiChip
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
@@ -87,7 +88,8 @@ internal fun VlessUuidField(
         label = stringResource(R.string.config_relay_vless_uuid),
         value = draft.relayVlessUuid,
         onValueChange = actions.onRelayVlessUuidChanged,
-        errorText = validationMessage(errors[ConnectionFieldRelayVlessUuid]),
+        errorText = validationMessage(errors[ConnectionFieldRelayVlessUuid], ParameterHelp.VlessUuid),
+        help = ParameterHelp.VlessUuid,
     )
 }
 

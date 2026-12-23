@@ -3,6 +3,7 @@ package com.poyka.ripdpi.ui.components.inputs
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.text.KeyboardOptions
@@ -19,6 +20,7 @@ import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentDataType
 import androidx.compose.ui.draw.alpha
@@ -53,6 +55,7 @@ data class RipDpiTextFieldDecoration(
     val placeholder: String? = null,
     val helperText: String? = null,
     val errorText: String? = null,
+    val help: ParameterHelp? = null,
     val testTag: String? = null,
 )
 
@@ -100,12 +103,15 @@ fun RipDpiTextField(
         verticalArrangement = Arrangement.spacedBy(components.inputs.textFieldLabelGap),
     ) {
         decoration.label?.let {
-            Text(
-                text = it,
-                modifier = Modifier.fillMaxWidth(),
-                style = RipDpiThemeTokens.type.smallLabel,
-                color = supportingColor,
-            )
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = it,
+                    modifier = Modifier.weight(1f),
+                    style = RipDpiThemeTokens.type.smallLabel,
+                    color = supportingColor,
+                )
+                decoration.help?.let { help -> ParameterHelpButton(label = it, help = help) }
+            }
         }
         RipDpiTextFieldInput(
             controlledState = controlledState,

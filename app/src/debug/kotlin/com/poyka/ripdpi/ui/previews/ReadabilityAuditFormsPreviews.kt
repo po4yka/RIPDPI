@@ -86,7 +86,7 @@ private fun ReadabilityAuditRelayOptionsPreview() {
 private fun ReadabilityAuditMasqueImportPreview() {
     RipDpiComponentPreview(themePreference = formsReadabilityTheme()) {
         RipDpiCard {
-            MasqueCloudflareMtlsFields(draft = ConnectionDraft(), actions = RelayMasqueActions())
+            MasqueCloudflareMtlsFields(ConnectionDraft(), RelayMasqueActions(), errors = emptyMap())
         }
     }
 }

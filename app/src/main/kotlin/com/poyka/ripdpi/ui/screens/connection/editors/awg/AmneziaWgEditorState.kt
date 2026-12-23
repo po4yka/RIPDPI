@@ -11,6 +11,7 @@ import com.poyka.ripdpi.data.awg.requireRuntimeReady
 import com.poyka.ripdpi.data.wireguard.AmneziaWgV3Parameters
 import com.poyka.ripdpi.data.wireguard.AmneziaWgWireProfile
 import com.poyka.ripdpi.data.wireguard.AwgHeaderProtectionKey
+import com.poyka.ripdpi.ui.components.inputs.ParameterHelp
 
 /**
  * Every editable field of the AmneziaWG profile editor.
@@ -29,6 +30,7 @@ enum class AwgEditorField(
     val isObfuscation: Boolean,
     val isV3: Boolean = false,
     @param:StringRes val label: Int,
+    val help: ParameterHelp? = null,
 ) {
     // Identity / standard WireGuard fields — always editable.
     SERVER(isObfuscation = false, label = R.string.awg_field_server),
@@ -51,31 +53,76 @@ enum class AwgEditorField(
     CARRIER_WS_URL(isObfuscation = false, label = R.string.awg_field_carrier_ws_url),
 
     // Obfuscation fields — locked when a cohort preset is selected.
-    JC(isObfuscation = true, label = R.string.awg_field_jc),
-    JMIN(isObfuscation = true, label = R.string.awg_field_jmin),
-    JMAX(isObfuscation = true, label = R.string.awg_field_jmax),
-    S1(isObfuscation = true, label = R.string.awg_field_s1),
-    S2(isObfuscation = true, label = R.string.awg_field_s2),
-    S3(isObfuscation = true, label = R.string.awg_field_s3),
-    S4(isObfuscation = true, label = R.string.awg_field_s4),
-    H1(isObfuscation = true, label = R.string.awg_field_h1),
-    H2(isObfuscation = true, label = R.string.awg_field_h2),
-    H3(isObfuscation = true, label = R.string.awg_field_h3),
-    H4(isObfuscation = true, label = R.string.awg_field_h4),
-    I1(isObfuscation = true, label = R.string.awg_field_i1),
-    I2(isObfuscation = true, label = R.string.awg_field_i2),
-    I3(isObfuscation = true, label = R.string.awg_field_i3),
-    I4(isObfuscation = true, label = R.string.awg_field_i4),
-    I5(isObfuscation = true, label = R.string.awg_field_i5),
-    HEADER_PROTECTION_KEY(isObfuscation = true, isV3 = true, label = R.string.awg_field_header_protection_key),
-    CONTENT_PADDING_ADDITION(isObfuscation = true, isV3 = true, label = R.string.awg_field_content_padding_addition),
-    REKEY_AFTER_TIME(isObfuscation = true, isV3 = true, label = R.string.awg_field_rekey_after_time),
-    REKEY_TIMEOUT(isObfuscation = true, isV3 = true, label = R.string.awg_field_rekey_timeout),
-    REJECT_AFTER_TIME(isObfuscation = true, isV3 = true, label = R.string.awg_field_reject_after_time),
-    KEEPALIVE_TIMEOUT(isObfuscation = true, isV3 = true, label = R.string.awg_field_keepalive_timeout),
-    MAX_HANDSHAKE_ATTEMPTS(isObfuscation = true, isV3 = true, label = R.string.awg_field_max_handshake_attempts),
-    RANDOM_TRAILERS(isObfuscation = true, isV3 = true, label = R.string.awg_field_random_trailers),
-    DISABLE_COOKIES(isObfuscation = true, isV3 = true, label = R.string.awg_field_disable_cookies),
+    JC(isObfuscation = true, label = R.string.awg_field_jc, help = ParameterHelp.JunkCount),
+    JMIN(isObfuscation = true, label = R.string.awg_field_jmin, help = ParameterHelp.JunkSize),
+    JMAX(isObfuscation = true, label = R.string.awg_field_jmax, help = ParameterHelp.JunkSize),
+    S1(isObfuscation = true, label = R.string.awg_field_s1, help = ParameterHelp.MessagePadding),
+    S2(isObfuscation = true, label = R.string.awg_field_s2, help = ParameterHelp.MessagePadding),
+    S3(isObfuscation = true, label = R.string.awg_field_s3, help = ParameterHelp.MessagePadding),
+    S4(isObfuscation = true, label = R.string.awg_field_s4, help = ParameterHelp.MessagePadding),
+    H1(isObfuscation = true, label = R.string.awg_field_h1, help = ParameterHelp.MessageHeader),
+    H2(isObfuscation = true, label = R.string.awg_field_h2, help = ParameterHelp.MessageHeader),
+    H3(isObfuscation = true, label = R.string.awg_field_h3, help = ParameterHelp.MessageHeader),
+    H4(isObfuscation = true, label = R.string.awg_field_h4, help = ParameterHelp.MessageHeader),
+    I1(isObfuscation = true, label = R.string.awg_field_i1, help = ParameterHelp.SignaturePacket),
+    I2(isObfuscation = true, label = R.string.awg_field_i2, help = ParameterHelp.SignaturePacket),
+    I3(isObfuscation = true, label = R.string.awg_field_i3, help = ParameterHelp.SignaturePacket),
+    I4(isObfuscation = true, label = R.string.awg_field_i4, help = ParameterHelp.SignaturePacket),
+    I5(isObfuscation = true, label = R.string.awg_field_i5, help = ParameterHelp.SignaturePacket),
+    HEADER_PROTECTION_KEY(
+        isObfuscation = true,
+        isV3 = true,
+        label = R.string.awg_field_header_protection_key,
+        help = ParameterHelp.HeaderProtectionKey,
+    ),
+    CONTENT_PADDING_ADDITION(
+        isObfuscation = true,
+        isV3 = true,
+        label = R.string.awg_field_content_padding_addition,
+        help = ParameterHelp.ContentPadding,
+    ),
+    REKEY_AFTER_TIME(
+        isObfuscation = true,
+        isV3 = true,
+        label = R.string.awg_field_rekey_after_time,
+        help = ParameterHelp.RekeyAfterTime,
+    ),
+    REKEY_TIMEOUT(
+        isObfuscation = true,
+        isV3 = true,
+        label = R.string.awg_field_rekey_timeout,
+        help = ParameterHelp.RekeyTimeout,
+    ),
+    REJECT_AFTER_TIME(
+        isObfuscation = true,
+        isV3 = true,
+        label = R.string.awg_field_reject_after_time,
+        help = ParameterHelp.RejectAfterTime,
+    ),
+    KEEPALIVE_TIMEOUT(
+        isObfuscation = true,
+        isV3 = true,
+        label = R.string.awg_field_keepalive_timeout,
+        help = ParameterHelp.KeepaliveTimeout,
+    ),
+    MAX_HANDSHAKE_ATTEMPTS(
+        isObfuscation = true,
+        isV3 = true,
+        label = R.string.awg_field_max_handshake_attempts,
+        help = ParameterHelp.MaxHandshakeAttempts,
+    ),
+    RANDOM_TRAILERS(
+        isObfuscation = true,
+        isV3 = true,
+        label = R.string.awg_field_random_trailers,
+        help = ParameterHelp.RandomTrailers,
+    ),
+    DISABLE_COOKIES(
+        isObfuscation = true,
+        isV3 = true,
+        label = R.string.awg_field_disable_cookies,
+        help = ParameterHelp.DisableCookies,
+    ),
     ;
 
     /**

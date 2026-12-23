@@ -3,6 +3,7 @@ package com.poyka.ripdpi.ui.screens.connection.relay.kinds
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.ui.components.inputs.ParameterHelp
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
@@ -33,7 +34,12 @@ private fun RealityTlsFields(
         decoration =
             RipDpiTextFieldDecoration(
                 label = stringResource(R.string.config_relay_reality_public_key),
-                errorText = validationMessage(errors[ConnectionFieldRelayRealityPublicKey]),
+                errorText =
+                    validationMessage(
+                        errors[ConnectionFieldRelayRealityPublicKey],
+                        ParameterHelp.RealityPublicKey,
+                    ),
+                help = ParameterHelp.RealityPublicKey,
             ),
     )
     RipDpiTextField(
@@ -42,7 +48,9 @@ private fun RealityTlsFields(
         decoration =
             RipDpiTextFieldDecoration(
                 label = stringResource(R.string.config_relay_reality_short_id),
-                errorText = validationMessage(errors[ConnectionFieldRelayRealityShortId]),
+                errorText = validationMessage(errors[ConnectionFieldRelayRealityShortId], ParameterHelp.RealityShortId),
+                placeholder = ParameterHelp.RealityShortId.example,
+                help = ParameterHelp.RealityShortId,
             ),
     )
 }

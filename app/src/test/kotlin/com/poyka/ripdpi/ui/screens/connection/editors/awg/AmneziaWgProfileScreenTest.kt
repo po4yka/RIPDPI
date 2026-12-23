@@ -16,6 +16,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -121,6 +122,21 @@ class AmneziaWgProfileScreenTest {
                 .FakeAppliedRuntimeConfigurationSource(),
             FakeTunnelKeyPairGenerator(),
         )
+
+    @Test
+    fun `every obfuscation field explains itself`() {
+        val context = RuntimeEnvironment.getApplication()
+        val viewModel = viewModel()
+        composeRule.setContent {
+            RipDpiTheme { AmneziaWgProfileRoute(onBack = {}, viewModel = viewModel, appPin = null) }
+        }
+        openAdvanced()
+
+        AwgEditorField.entries.filter { it.isObfuscation }.forEach { field ->
+            val name = context.getString(R.string.param_help_action, context.getString(field.label))
+            composeRule.onNodeWithContentDescription(name).assertExists()
+        }
+    }
 
     @Test
     fun `route hides revealed secrets when the app goes to the background`() {

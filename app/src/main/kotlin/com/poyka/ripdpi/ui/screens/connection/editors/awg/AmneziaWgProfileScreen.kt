@@ -602,6 +602,7 @@ internal fun PlainField(
         RelayValueField(
             label = stringResource(field.label),
             placeholder = placeholder,
+            help = field.help,
             helperText = if (managed) stringResource(R.string.awg_field_from_subscription) else helperText,
             errorText =
                 when {
@@ -618,7 +619,7 @@ internal fun PlainField(
                     }
 
                     hasError -> {
-                        fieldErrorText(value, hasError = true)
+                        fieldErrorText(value, hasError = true, field.help?.format ?: R.string.field_error_invalid)
                     }
 
                     // An empty field the runtime requires, inside Advanced where the user may not have looked.
@@ -661,9 +662,10 @@ internal fun PlainField(
                 decoration =
                     RipDpiTextFieldDecoration(
                         label = valueField.label,
-                        placeholder = placeholder,
+                        placeholder = valueField.shownPlaceholder,
                         helperText = valueField.helperText,
                         errorText = valueField.errorText,
+                        help = valueField.help,
                         testTag = valueField.testTag,
                     ),
                 behavior = RipDpiTextFieldBehavior(enabled = enabled, readOnly = managed),

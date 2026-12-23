@@ -33,6 +33,22 @@ The Mode Editor MUST reject missing credentials, invalid endpoint values, and un
 - **WHEN** a user tries to save a profile without the required password, key, or UUID
 - **THEN** the editor shows a validation error and does not replace the saved profile
 
+Each error MUST appear on the field that causes it and MUST say what is wrong. A range error MUST name the accepted form.
+
+#### Scenario: Wrong Finalmask range
+
+- **WHEN** the user enters `16-4` as the Finalmask random range
+- **THEN** the range field shows the accepted form and limits, and other fields show no error
+
+### Requirement: REQ-RLY-PARAMETER-HELP — Explain technical parameters on demand
+
+The VLESS Reality, AmneziaWG and WARP Amnezia fields MUST offer an info button that opens the purpose and format of the parameter. The text MUST NOT stay on the screen. The button MUST have an accessible name that contains the field label.
+
+#### Scenario: Look up a parameter
+
+- **WHEN** the user taps the info button next to Reality short ID
+- **THEN** a sheet shows what the ID does, its format and an example
+
 ### Requirement: REQ-RLY-1790340340749310-004 — Preserve saved identity
 
 The Mode Editor MUST preserve the saved profile ID and kind during an edit and reject a stale save when the underlying profile changed concurrently.

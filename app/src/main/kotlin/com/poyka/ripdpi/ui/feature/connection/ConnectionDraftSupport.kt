@@ -519,6 +519,50 @@ internal const val ConnectionFieldRelaySnellUserKey = "relaySnellUserKey"
 internal const val ConnectionFieldRelayNaiveConcurrency = "relayNaiveConcurrency"
 internal const val ConnectionFieldRelayCloudflarePublishOrigin = "relayCloudflarePublishOrigin"
 internal const val ConnectionFieldRelayFinalmask = "relayFinalmask"
+internal const val ConnectionFieldRelayFinalmaskRange = "relayFinalmaskRandRange"
+internal const val ConnectionFieldRelayNaiveUsername = "relayNaiveUsername"
+internal const val ConnectionFieldRelayNaivePassword = "relayNaivePassword"
+internal const val ConnectionFieldRelaySnowflakeBrokerUrl = "relaySnowflakeBrokerUrl"
+internal const val ConnectionFieldRelayWebTunnelUrl = "relayWebTunnelUrl"
+internal const val ConnectionFieldRelayBridgeLine = "relayBridgeLine"
+internal const val ConnectionFieldRelayShadowTlsInnerProfile = "relayShadowTlsInnerProfile"
+internal const val ConnectionFieldRelayShadowTlsPassword = "relayShadowTlsPassword"
+internal const val ConnectionFieldRelayAppsScriptIds = "relayAppsScriptIds"
+internal const val ConnectionFieldRelayAppsScriptAuthKey = "relayAppsScriptAuthKey"
+internal const val ConnectionFieldRelayAppsScriptGoogleIp = "relayAppsScriptGoogleIp"
+internal const val ConnectionFieldRelayUdp = "relayUdp"
+internal const val ConnectionFieldRelayAppsScriptVerifySsl = "relayAppsScriptVerifySsl"
+internal const val ConnectionFieldRelayMasqueAuthMode = "relayMasqueAuthMode"
+internal const val ConnectionFieldRelayFinalmaskFragmentBytes = "relayFinalmaskFragmentBytes"
+internal const val ConnectionFieldRelayMasqueUrl = "relayMasqueUrl"
+internal const val ConnectionFieldRelayMasqueToken = "relayMasqueToken"
+internal const val ConnectionFieldRelayMasqueClientCertificate = "relayMasqueClientCertificate"
+internal const val ConnectionFieldRelayMasqueClientKey = "relayMasqueClientKey"
+internal const val ConnectionFieldRelayCloudflareTunnelToken = "relayCloudflareTunnelToken"
+
+internal val RelayCredentialFieldKeys =
+    setOf(
+        ConnectionFieldRelayVlessUuid,
+        ConnectionFieldRelayNaiveUsername,
+        ConnectionFieldRelayNaivePassword,
+        ConnectionFieldRelaySnowflakeBrokerUrl,
+        ConnectionFieldRelayWebTunnelUrl,
+        ConnectionFieldRelayBridgeLine,
+        ConnectionFieldRelayShadowTlsInnerProfile,
+        ConnectionFieldRelayShadowTlsPassword,
+        ConnectionFieldRelayAppsScriptIds,
+        ConnectionFieldRelayAppsScriptAuthKey,
+        ConnectionFieldRelayAppsScriptGoogleIp,
+        ConnectionFieldRelayChain,
+        ConnectionFieldRelayUdp,
+        ConnectionFieldRelayAppsScriptVerifySsl,
+        ConnectionFieldRelayMasqueAuthMode,
+        ConnectionFieldRelayMasqueUrl,
+        ConnectionFieldRelayMasqueToken,
+        ConnectionFieldRelayMasqueClientCertificate,
+        ConnectionFieldRelayMasqueClientKey,
+        ConnectionFieldRelayCloudflareTunnelToken,
+    )
 
 internal const val LegacyChainEntryProfileSuffix = "__ripdpi_chain_entry"
 internal const val LegacyChainExitProfileSuffix = "__ripdpi_chain_exit"

@@ -29,7 +29,9 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayCredentials
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayLocalSocksPort
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayProfileId
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayUdp
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
+import com.poyka.ripdpi.ui.feature.connection.RelayCredentialFieldKeys
 import com.poyka.ripdpi.ui.feature.connection.RelayPresetUiState
 import com.poyka.ripdpi.ui.feature.connection.relay.RelayChipOption
 import com.poyka.ripdpi.ui.feature.connection.relay.RelayPortField
@@ -137,7 +139,8 @@ private fun ModeEditorRelayEnabledFields(
             tone = WarningBannerTone.Warning,
         )
     }
-    if (uiState.validationErrors[ConnectionFieldRelayCredentials] != null) {
+    val errorFields = uiState.validationErrors.keys
+    if (ConnectionFieldRelayCredentials in errorFields && errorFields.none { it in RelayCredentialFieldKeys }) {
         WarningBanner(
             title = stringResource(R.string.config_relay_credentials_title),
             message = stringResource(R.string.config_relay_credentials_body),
@@ -146,9 +149,13 @@ private fun ModeEditorRelayEnabledFields(
     }
     val kindActions = relayKindFieldActions(actions)
     RelayKindFields(draft = draft, uiState = uiState, actions = kindActions)
-    RelayAdvancedSection(hasError = uiState.validationErrors.keys.any { it in RelayAdvancedErrorKeys }) {
+    RelayAdvancedSection(hasError = errorFields.any { it in RelayAdvancedErrorKeys }) {
         RelayKindAdvancedFields(draft = draft, uiState = uiState, actions = kindActions)
-        ModeEditorRelayUdpToggle(draft = draft, actions = actions)
+        ModeEditorRelayUdpToggle(
+            draft = draft,
+            errorKey = uiState.validationErrors[ConnectionFieldRelayUdp],
+            actions = actions,
+        )
         ModeEditorRelayLocalPortField(draft = draft, uiState = uiState, actions = actions)
     }
 }
@@ -296,15 +303,18 @@ private fun List<RelayPresetUiState>.toRelayPresetChips(): List<RelayChipOption>
 @Composable
 private fun ModeEditorRelayUdpToggle(
     draft: ConnectionDraft,
+    errorKey: String?,
     actions: ModeEditorActions,
 ) {
     if (
+        errorKey != null ||
         draft.relayKind in setOf(RelayKindAnyTls, RelayKindHysteria2, RelayKindMasque, RelayKindTuicV5)
     ) {
         RipDpiSwitch(
             checked = draft.relayUdpEnabled,
             onCheckedChange = actions.onRelayUdpEnabledChanged,
             label = stringResource(R.string.config_relay_udp),
+            errorText = validationMessage(errorKey),
         )
     }
 }

@@ -76,6 +76,7 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldProxyPort
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayCloudflarePublishOrigin
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayCredentials
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayFinalmask
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayMasqueAuthMode
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayRealityPublicKey
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayRealityShortId
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessFlow
@@ -634,7 +635,7 @@ class ConnectionViewModelTest {
                 ),
             )
 
-        assertEquals("unsupported", masqueErrors[ConnectionFieldRelayCredentials])
+        assertEquals("unsupported", masqueErrors[ConnectionFieldRelayMasqueAuthMode])
     }
 
     @Test
