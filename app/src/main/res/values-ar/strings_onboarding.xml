@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="onboarding_persona_title">اختر الواجهة</string>
-    <string name="onboarding_persona_guided_body">تبقى عناصر التحكم اليومية ظاهرة وتبقى التفاصيل الخبيرة مطوية.</string>
+    <string name="onboarding_persona_guided_body">تبقى عناصر التحكم اليومية ظاهرة وتبقى تفاصيل الخبراء مطوية.</string>
     <string name="onboarding_persona_advanced_body">عرض كل أدوات التشخيص والإعدادات المسبقة والإعدادات منخفضة المستوى.</string>
     <string name="onboarding_continue">متابعة</string>
     <string name="onboarding_setup_finish">إنهاء</string>
-    <string name="onboarding_local_first_title">خاص بحكم التصميم</string>
+    <string name="onboarding_local_first_title">الخصوصية في صميم التصميم</string>
     <string name="onboarding_local_first_body">كل شيء يعمل على جهازك.</string>
     <string name="onboarding_local_first_body_preset">تبقى إعداداتك على هذا الجهاز. قد تمر حركة بياناتك عبر الخوادم المضمَّنة في هذا التطبيق.</string>
     <string name="onboarding_preset_ready_title">جاهز للاستخدام</string>
@@ -30,13 +30,13 @@
     <string name="permissions_vpn_body">سيطلب Android إذن VPN ليتمكّن RIPDPI من توجيه حركة المرور عبر نفقه المحلي. يستخدم RIPDPI الخوادم في الإعداد النشط.</string>
     <string name="permissions_vpn_continue">متابعة</string>
     <string name="permissions_vpn_not_now">ليس الآن</string>
-    <string name="permissions_vpn_error_title">الإذن مطلوب</string>
-    <string name="permissions_vpn_error_body">امنح إذن VPN لنظام Android لاستمرار تشغيل RIPDPI محلياً على هذا الجهاز.</string>
+    <string name="permissions_vpn_error_title">لا يزال الإذن مطلوبًا</string>
+    <string name="permissions_vpn_error_body">امنح إذن VPN في Android لمواصلة تشغيل RIPDPI محلياً على هذا الجهاز.</string>
     <string name="permissions_notifications_title">السماح بإشعارات الحالة</string>
     <string name="permissions_notifications_denied">اسمح بالإشعارات لعرض حالة RIPDPI وتنبيهات الخدمة أثناء تشغيل VPN المحلي أو الوكيل.</string>
-    <string name="permissions_notifications_open_settings">إذن الإشعارات لا يزال محظوراً. افتح إعدادات التطبيق وأذّن بالإشعارات لـ RIPDPI.</string>
+    <string name="permissions_notifications_open_settings">لا يزال إذن الإشعارات محظوراً. افتح إعدادات التطبيق واسمح بالإشعارات لـ RIPDPI.</string>
     <string name="permissions_battery_title">تحسين البطارية</string>
-    <string name="permissions_battery_body">اسمح لـ RIPDPI بتجاهل تحسين بطارية Android لتقليل احتمال مقاطعة VPN المحلية أو الوكيل في الخلفية من وضع Doze.</string>
+    <string name="permissions_battery_body">اسمح لـ RIPDPI بتجاهل تحسين البطارية في Android لتقليل احتمال أن يقاطع وضع Doze عمل VPN المحلي أو الوكيل في الخلفية.</string>
     <string name="permissions_background_activity_title">نشاط الخلفية</string>
     <string name="permissions_background_activity_body">تضيف بعض الأجهزة قيوداً إضافية على الخلفية تتجاوز تحسين بطارية Android. إذا توقف RIPDPI في الخلفية، راجع إعدادات استخدام البطارية أو الخلفية للتطبيق.</string>
     <string name="permissions_background_activity_body_xiaomi">قد تمنع أجهزة Xiaomi/MIUI تشغيل RIPDPI في الخلفية. اذهب إلى الإعدادات &gt; التطبيقات &gt; إدارة التطبيقات &gt; RIPDPI، اضبط موفّر البطارية على بلا قيود وفعّل البدء التلقائي.</string>
@@ -115,7 +115,7 @@
     <string name="clipboard_label_setup_sheet">ورقة إعداد RIPDPI</string>
     <string name="clipboard_label_log_entry">إدخال سجل</string>
     <string name="biometric_prompt_device_credential_title">استخدم قفل الشاشة</string>
-    <string name="biometric_prompt_device_credential_body">لم يتم إعداد بصمة إصبع أو وجه على هذا الجهاز. افتح القفل باستخدام رقم التعريف الشخصي أو النقش أو كلمة مرور الجهاز.</string>
+    <string name="biometric_prompt_device_credential_body">لم يتم إعداد بصمة إصبع أو وجه على هذا الجهاز. افتح القفل باستخدام رمز PIN أو النقش أو كلمة مرور الجهاز.</string>
     <string name="biometric_prompt_no_lock_title">قفل التطبيق غير نشط</string>
     <string name="biometric_prompt_no_lock_body">لا يحتوي هذا الجهاز على بصمة إصبع أو وجه أو قفل شاشة، لذلك لا يستطيع RIPDPI التحقق من هويتك. اضبط قفل الشاشة في إعدادات النظام لحماية التطبيق.</string>
     <string name="permissions_local_network_title">الوصول إلى الشبكة المحلية</string>

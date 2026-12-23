@@ -17,12 +17,12 @@
     <string name="diagnostics_field_resolver_rtt_band">نطاق RTT للمحلل</string>
     <string name="diagnostics_field_aggregate_rtt_band">نطاق RTT الإجمالي</string>
     <string name="diagnostics_field_proxy_route_retries">إعادات محاولة مسار الوكيل</string>
-    <string name="diagnostics_field_tunnel_recovery_retries">إعادات استعادة النفق</string>
-    <string name="diagnostics_field_total_retries">إجمالي الإعادات</string>
+    <string name="diagnostics_field_tunnel_recovery_retries">إعادات محاولة استعادة النفق</string>
+    <string name="diagnostics_field_total_retries">إجمالي إعادات المحاولة</string>
     <string name="diagnostics_field_classifier">المصنّف</string>
     <string name="diagnostics_field_packs">الحزم</string>
     <string name="diagnostics_field_source">المصدر</string>
-    <string name="diagnostics_field_recorded">مسجل</string>
+    <string name="diagnostics_field_recorded">وقت التسجيل</string>
     <string name="diagnostics_duration_hours_format">%1$d س %2$d د</string>
     <string name="diagnostics_duration_minutes_format">%1$d د %2$d ث</string>
     <string name="diagnostics_duration_seconds_format">%1$d ث</string>
