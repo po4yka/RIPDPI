@@ -154,7 +154,7 @@
     <string name="config_relay_masque_url">MASQUE URL</string>
     <string name="config_relay_masque_auth_none">None</string>
     <string name="config_relay_masque_auth_bearer">Bearer</string>
-    <string name="config_relay_masque_auth_preshared">Preshared</string>
+    <string name="config_relay_masque_auth_preshared">Pre-shared</string>
     <string name="config_relay_masque_auth_cloudflare_direct">Cloudflare Direct</string>
     <string name="config_relay_masque_auth_privacy_pass">Privacy Pass</string>
     <string name="config_relay_masque_privacy_pass_available">Privacy Pass provider is configured for this build.</string>

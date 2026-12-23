@@ -144,7 +144,7 @@
     <string name="title_detection_check">Detection check</string>
     <string name="title_detection_settings">Detection settings</string>
     <string name="title_shared_diagnostic_result">Shared diagnostic</string>
-    <string name="title_owned_stack_browser">RIPDPI browser</string>
+    <string name="title_owned_stack_browser">RIPDPI Browser</string>
     <plurals name="stage_passed_count">
         <item quantity="one">%d passed</item>
         <item quantity="other">%d passed</item>

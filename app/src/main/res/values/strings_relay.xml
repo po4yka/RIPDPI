@@ -66,18 +66,18 @@
     <string name="owned_stack_browser_banner_fallback">Android platform HttpEngine is unavailable here. RIPDPI uses its native owned TLS fetcher so the browser shell still works.</string>
     <string name="owned_stack_browser_url_label">HTTPS URL</string>
     <string name="owned_stack_browser_url_placeholder">example.org</string>
-    <string name="owned_stack_browser_open_action">Open in RIPDPI browser</string>
+    <string name="owned_stack_browser_open_action">Open in RIPDPI Browser</string>
     <string name="owned_stack_browser_error_title">Owned-stack request failed</string>
     <string name="owned_stack_browser_backend_http_engine">Android HttpEngine</string>
     <string name="owned_stack_browser_backend_native_fallback">RIPDPI native fallback</string>
     <string name="owned_stack_browser_status_value">HTTP %1$d · %2$s</string>
     <string name="owned_stack_browser_tls_profile_value">TLS profile: %1$s</string>
-    <string name="owned_stack_browser_trace_confirmed_ech">Using Android platform path with confirmed ECH-capable authority policy.</string>
-    <string name="owned_stack_browser_trace_opportunistic_platform">Using Android platform path opportunistically; no confirmed ECH-capable authority is cached for this host.</string>
-    <string name="owned_stack_browser_trace_h2_retry">Retried with H2-only platform stack after the QUIC-capable attempt failed.</string>
+    <string name="owned_stack_browser_trace_confirmed_ech">Using the Android platform path with a confirmed ECH-capable authority policy.</string>
+    <string name="owned_stack_browser_trace_opportunistic_platform">Using the Android platform path opportunistically; no confirmed ECH-capable authority is cached for this host.</string>
+    <string name="owned_stack_browser_trace_h2_retry">Retried with the H2-only platform stack after the QUIC-capable attempt failed.</string>
     <string name="owned_stack_browser_trace_native_ech_missing">Confirmed Android 17 ECH is unavailable for this authority, so RIPDPI used native owned TLS.</string>
-    <string name="owned_stack_browser_trace_native_platform_failure">Android platform stack failed, so RIPDPI used native owned TLS.</string>
-    <string name="owned_stack_browser_trace_native_platform_unavailable">Android platform stack is unavailable on this device, so RIPDPI used native owned TLS.</string>
+    <string name="owned_stack_browser_trace_native_platform_failure">The Android platform stack failed, so RIPDPI used native owned TLS.</string>
+    <string name="owned_stack_browser_trace_native_platform_unavailable">The Android platform stack is unavailable on this device, so RIPDPI used native owned TLS.</string>
     <string name="owned_stack_browser_empty_body">No response body.</string>
     <string name="relay_editor_activation_failed">Couldn\'t activate this server. Check the details and try again.</string>
     <!-- AmneziaWG profile editor -->
@@ -99,7 +99,7 @@
     <string name="awg_field_peer_public_key">Peer public key</string>
     <string name="awg_field_peer_endpoint">Peer endpoint</string>
     <string name="awg_field_allowed_ips">Allowed IPs</string>
-    <string name="awg_field_preshared_key">Preshared key</string>
+    <string name="awg_field_preshared_key">Pre-shared key</string>
     <string name="awg_field_persistent_keepalive">Persistent keepalive</string>
     <string name="awg_field_jc">Jc</string>
     <string name="awg_field_jmin">Jmin</string>

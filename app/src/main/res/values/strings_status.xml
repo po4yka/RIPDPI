@@ -103,8 +103,8 @@
     <string name="status_remediation_no_actionable_step_review">Review the latest audit details and evidence.</string>
     <string name="status_remediation_no_actionable_step_rerun">Try another full analysis on the same network if conditions changed.</string>
     <string name="status_remediation_open_diagnostics_action">Open diagnostics</string>
-    <string name="status_remediation_owned_stack_title">This authority needs the RIPDPI browser</string>
-    <string name="status_remediation_owned_stack_summary">Status analysis found an owned-stack-only result. Open Diagnostics and launch the authority through the RIPDPI browser path.</string>
+    <string name="status_remediation_owned_stack_title">This authority needs the RIPDPI Browser</string>
+    <string name="status_remediation_owned_stack_summary">Status analysis found an owned-stack-only result. Open Diagnostics and launch the authority through the RIPDPI Browser path.</string>
     <string name="status_remediation_owned_stack_step_open_diagnostics">Open Diagnostics.</string>
     <string name="status_remediation_owned_stack_step_open_browser">Use the remediation action there to open the authority in RIPDPI Browser.</string>
     <string name="status_remediation_owned_stack_step_verify_result">Verify the authority loads there before promoting other relay changes.</string>
