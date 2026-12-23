@@ -20,9 +20,9 @@ import java.util.Locale
 /** Compiles persisted rules into one bounded snapshot or rejects the whole snapshot. */
 object DestinationRoutingPolicyCompiler {
     const val MAX_RULES: Int = 256
-    const val MAX_ENTRIES_PER_FIELD: Int = 256
+    const val MAX_ENTRIES_PER_FIELD: Int = DomainBypassList.MaxEntries
     const val MAX_TOTAL_MATCHERS: Int = 1_024
-    const val MAX_TOKEN_LENGTH: Int = 253
+    const val MAX_TOKEN_LENGTH: Int = DomainBypassList.MaxTokenLength
     const val MAX_RAW_ENTRY_LENGTH: Int = 512
     const val MAX_CANONICAL_LENGTH: Int = 65_536
 
@@ -209,16 +209,6 @@ private class SnapshotCompiler(
                     values += result.value
                 }
 
-                MatcherParseResult.Unsupported -> {
-                    reject(
-                        rule,
-                        field,
-                        DestinationRoutingPolicyErrorCode.UNSUPPORTED_MATCHER,
-                        "Unsupported ${field.displayName()} matcher at line ${index + 1}: $line",
-                        entryIndex = index,
-                    )
-                }
-
                 MatcherParseResult.Malformed -> {
                     reject(
                         rule,
@@ -246,7 +236,7 @@ private object DestinationMatcherParser {
             when (parsed?.first) {
                 DestinationDomainMatcherKind.GEOSITE -> {
                     canonical
-                        ?.takeIf { it.isValidGeoToken() }
+                        ?.takeIf { DomainBypassList.isValidGeoToken(it) }
                         ?.let { DestinationDomainMatcher(parsed.first, it) }
                 }
 
@@ -254,7 +244,7 @@ private object DestinationMatcherParser {
                 DestinationDomainMatcherKind.SUFFIX,
                 -> {
                     canonical
-                        ?.takeIf { it.isValidHost() }
+                        ?.takeIf { DomainBypassList.isValidHost(it) }
                         ?.let { DestinationDomainMatcher(parsed.first, it) }
                 }
 
@@ -262,11 +252,7 @@ private object DestinationMatcherParser {
                     null
                 }
             }
-        return when {
-            matcher != null -> MatcherParseResult.Value(matcher)
-            raw.isValidRepositoryDomainMatcher() -> MatcherParseResult.Unsupported
-            else -> MatcherParseResult.Malformed
-        }
+        return matcher?.let { MatcherParseResult.Value(it) } ?: MatcherParseResult.Malformed
     }
 
     fun ip(raw: String): MatcherParseResult<DestinationIpMatcher> {
@@ -275,7 +261,7 @@ private object DestinationMatcherParser {
                 raw
                     .substring(GEO_IP_PREFIX.length)
                     .lowercase(Locale.ROOT)
-                    .takeIf { it.isValidGeoToken() }
+                    .takeIf { DomainBypassList.isValidGeoToken(it) }
                     ?.let { DestinationIpMatcher(DestinationIpMatcherKind.GEO_IP, it) }
             } else {
                 NumericIp
@@ -324,38 +310,10 @@ private object DestinationMatcherParser {
             }
         }
 
-    private fun String.isValidHost(): Boolean =
-        isValidTokenLength() &&
-            !startsWith('.') &&
-            !endsWith('.') &&
-            !contains("..") &&
-            split('.').all { it.isValidHostLabel() }
-
-    private fun String.isValidHostLabel(): Boolean =
-        isNotEmpty() &&
-            length <= MAX_HOST_LABEL_LENGTH &&
-            first().isAsciiLetterOrDigit() &&
-            last().isAsciiLetterOrDigit() &&
-            all { it.isAsciiLetterOrDigit() || it == '-' }
-
-    private fun String.isValidGeoToken(): Boolean =
-        isValidTokenLength() && all { it.isAsciiLetterOrDigit() || it == '-' || it == '_' }
-
-    private fun String.isValidRepositoryDomainMatcher(): Boolean {
-        val result = DomainBypassList.compile(this)
-        return result.errors.isEmpty() && result.cleanLines.size == 1
-    }
-
-    private fun String.isValidTokenLength(): Boolean =
-        isNotEmpty() && length <= DestinationRoutingPolicyCompiler.MAX_TOKEN_LENGTH
-
-    private fun Char.isAsciiLetterOrDigit(): Boolean = this in 'a'..'z' || this in '0'..'9'
-
     private const val EXACT_PREFIX = "domain:"
     private const val SUFFIX_PREFIX = "domain_suffix:"
     private const val GEOSITE_PREFIX = "geosite:"
     private const val GEO_IP_PREFIX = "geoip:"
-    private const val MAX_HOST_LABEL_LENGTH = 63
     private const val PORT_RANGE_PART_COUNT = 2
     private const val INVALID_PORT = -1
     private const val MIN_PORT = 1
@@ -454,8 +412,6 @@ private sealed interface MatcherParseResult<out T> {
     data class Value<T>(
         val value: T,
     ) : MatcherParseResult<T>
-
-    data object Unsupported : MatcherParseResult<Nothing>
 
     data object Malformed : MatcherParseResult<Nothing>
 }

@@ -4264,6 +4264,7 @@ app:route_state_needs_setup
 app:route_state_restricted
 app:route_state_selected
 app:routes_add_rule
+app:routes_bypass_list_blocks_start
 app:routes_delete_confirm_body
 app:routes_delete_confirm_title
 app:routes_edit_rule
@@ -4271,6 +4272,7 @@ app:routes_empty_body
 app:routes_empty_title
 app:routes_move_down
 app:routes_move_up
+app:routes_rule_blocks_start
 app:routes_rule_summary_separator
 app:routing_protection_anti_correlation_body
 app:routing_protection_anti_correlation_description
@@ -4346,6 +4348,11 @@ app:rule_editor_ports_label
 app:rule_editor_process_label
 app:rule_editor_save
 app:rule_editor_source_ports_label
+app:rule_error_line
+app:rule_error_server
+app:rule_error_title
+app:rule_error_too_many
+app:rule_error_unsupported
 app:rule_summary_process
 app:runtime_config_applied
 app:runtime_config_applying

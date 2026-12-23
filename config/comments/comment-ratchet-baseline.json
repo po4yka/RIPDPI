@@ -1,5 +1,5 @@
 {
- "total": 43891,
+ "total": 43888,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 16,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -863,7 +863,7 @@
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/persistence/ProfileRecordAccess.kt": 1,
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/persistence/ProfileSelectionRows.kt": 5,
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/persistence/RelayProfileRows.kt": 1,
-  "core/data/src/main/kotlin/com/poyka/ripdpi/data/rules/DomainBypassList.kt": 60,
+  "core/data/src/main/kotlin/com/poyka/ripdpi/data/rules/DomainBypassList.kt": 57,
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/rules/OutboundTag.kt": 17,
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/rules/ProfileRoutingDao.kt": 1,
   "core/data/src/main/kotlin/com/poyka/ripdpi/data/rules/RipDpiDatabase.kt": 6,

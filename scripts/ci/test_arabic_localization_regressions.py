@@ -58,7 +58,7 @@ class ArabicLocalizationRegressionsTest(unittest.TestCase):
     def test_suffix_matching_keeps_dsl_entry_types(self):
         value = self.value("domain_bypass_intro_body")
         self.assertIn("لواحق", value)
-        for token in ("example.com", ".example.com", "domain:", "domain_suffix:", "domain_regex:"):
+        for token in ("example.com", ".example.com", "domain:", "domain_suffix:", "geosite:"):
             self.assertIn(token, value)
         value = self.value("host_pack_semantics_note")
         self.assertIn("full:", value)

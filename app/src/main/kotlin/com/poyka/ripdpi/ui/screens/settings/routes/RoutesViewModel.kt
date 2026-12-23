@@ -35,6 +35,7 @@ data class RuleRow(
 /** Render state for the routing-rule list screen. */
 data class RoutesUiState(
     val rows: ImmutableList<RuleRow> = persistentListOf(),
+    val bypassListBlocksStart: Boolean = false,
 )
 
 /**
@@ -68,7 +69,8 @@ class RoutesViewModel
                 ruleRepository.userRules(),
                 proxyGroupRepository.groups(),
                 profiles,
-            ) { rules, groups, relayProfiles ->
+                ruleRepository.domainBypassRule(),
+            ) { rules, groups, relayProfiles, bypassRule ->
                 RoutesUiState(
                     rows =
                         rules
@@ -83,6 +85,7 @@ class RoutesViewModel
                                         ),
                                 )
                             }.toImmutableList(),
+                    bypassListBlocksStart = bypassRule?.applyError() != null,
                 )
             }.stateIn(
                 scope = viewModelScope,

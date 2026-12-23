@@ -52,7 +52,6 @@ import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.collections.immutable.toImmutableSet
 
 @Composable
 fun RuleEditorRoute(
@@ -93,16 +92,16 @@ internal class RuleEditorPersistenceActions(
  * count is saved with the attempts, so restoring after a rotation does not scroll again.
  */
 @Composable
-private fun ScrollToWarningOnEmptySave(
+private fun ScrollToWarningOnRejectedSave(
     saveAttempts: Int,
-    isEmpty: Boolean,
+    rejected: Boolean,
     listState: LazyListState,
 ) {
     var handledAttempts by rememberSaveable { mutableIntStateOf(saveAttempts) }
     LaunchedEffect(saveAttempts) {
         if (saveAttempts != handledAttempts) {
             handledAttempts = saveAttempts
-            if (isEmpty) listState.animateScrollToItem(0)
+            if (rejected) listState.animateScrollToItem(0)
         }
     }
 }
@@ -130,10 +129,11 @@ internal fun RuleEditorScreen(
     val saveAttempted = saveAttempts > 0
     val listState = rememberLazyListState()
     val requestBack = unsavedChangesBack(state.dirty, onBack)
-    ScrollToWarningOnEmptySave(saveAttempts, state.isEmpty, listState)
+    val canApply = remember(state) { state.canApply }
+    ScrollToWarningOnRejectedSave(saveAttempts, !canApply, listState)
     val onSave: () -> Unit = {
         saveAttempts++
-        if (!state.isEmpty) persistenceActions.save()
+        if (canApply) persistenceActions.save()
     }
 
     RipDpiSettingsScaffold(
@@ -162,16 +162,7 @@ internal fun RuleEditorScreen(
         if (!state.loaded && state.failure == null) {
             item(key = "rule_editor_loading") { RipDpiSpinner() }
         } else if (state.loaded) {
-            if (saveAttempted && state.isEmpty) {
-                // First in the list, beside the Save action in the top bar.
-                item(key = "rule_editor_empty_warning") {
-                    WarningBanner(
-                        title = stringResource(R.string.rule_editor_empty_error_title),
-                        message = stringResource(R.string.rule_editor_empty_error_body),
-                        tone = WarningBannerTone.Warning,
-                    )
-                }
-            }
+            rejectionSection(state = state, saveAttempted = saveAttempted)
             identitySection(state = state, onNameChange = onNameChange, onEnabledChange = onEnabledChange)
             matchersSection(
                 state = state,
@@ -193,7 +184,7 @@ internal fun RuleEditorScreen(
 
     if (showAppPicker) {
         AppPickerSheet(
-            apps = state.installedApps,
+            apps = state.pickerApps,
             initialSelection = state.packages,
             onConfirm = {
                 onPackagesChange(it)
@@ -239,6 +230,33 @@ private fun RuleEditorFailureCard(
                 onClick = onRetryLoad,
                 modifier = Modifier.fillMaxWidth(),
                 wrapLabel = true,
+            )
+        }
+    }
+}
+
+private fun androidx.compose.foundation.lazy.LazyListScope.rejectionSection(
+    state: RuleEditorUiState,
+    saveAttempted: Boolean,
+) {
+    val applyError = state.applyError
+    val storedRuleRejected = state.ruleId != 0L && state.loadedRule?.applyError() != null
+    if (saveAttempted && state.isEmpty) {
+        // First in the list, beside the Save action in the top bar.
+        item(key = "rule_editor_empty_warning") {
+            WarningBanner(
+                title = stringResource(R.string.rule_editor_empty_error_title),
+                message = stringResource(R.string.rule_editor_empty_error_body),
+                tone = WarningBannerTone.Warning,
+            )
+        }
+    }
+    if (applyError != null && (saveAttempted || storedRuleRejected)) {
+        item(key = "rule_editor_apply_error") {
+            WarningBanner(
+                title = stringResource(R.string.rule_error_title),
+                message = ruleApplyErrorText(applyError),
+                tone = WarningBannerTone.Error,
             )
         }
     }
@@ -309,12 +327,14 @@ private fun androidx.compose.foundation.lazy.LazyListScope.matchersSection(
                 label = stringResource(R.string.rule_editor_ports_label),
                 helperText = stringResource(R.string.rule_editor_ports_helper),
             )
-            MultilineMatcher(
-                value = state.sourcePorts,
-                onValueChange = onSourcePortsChange,
-                label = stringResource(R.string.rule_editor_source_ports_label),
-                helperText = stringResource(R.string.rule_editor_ports_helper),
-            )
+            if (!state.loadedRule?.sourcePorts.isNullOrBlank()) {
+                MultilineMatcher(
+                    value = state.sourcePorts,
+                    onValueChange = onSourcePortsChange,
+                    label = stringResource(R.string.rule_editor_source_ports_label),
+                    helperText = stringResource(R.string.rule_editor_ports_helper),
+                )
+            }
         }
     }
 }
@@ -333,22 +353,26 @@ private fun androidx.compose.foundation.lazy.LazyListScope.advancedSection(
                 onValueSelected = onNetworkChange,
                 label = stringResource(R.string.rule_editor_network_label),
             )
-            RipDpiTextField(
-                value = state.processName,
-                onValueChange = onProcessNameChange,
-                decoration =
-                    RipDpiTextFieldDecoration(
-                        label = stringResource(R.string.rule_editor_process_label),
-                    ),
-            )
-            RipDpiButton(
-                text = stringResource(R.string.rule_editor_apps_selected, state.packages.size),
-                onClick = onOpenAppPicker,
-                modifier = Modifier.fillMaxWidth(),
-                variant = RipDpiButtonVariant.Outline,
-                density = RipDpiControlDensity.Compact,
-                leadingIcon = RipDpiIcons.Search,
-            )
+            if (!state.loadedRule?.processName.isNullOrBlank()) {
+                RipDpiTextField(
+                    value = state.processName,
+                    onValueChange = onProcessNameChange,
+                    decoration =
+                        RipDpiTextFieldDecoration(
+                            label = stringResource(R.string.rule_editor_process_label),
+                        ),
+                )
+            }
+            if (!state.loadedRule?.packages.isNullOrEmpty()) {
+                RipDpiButton(
+                    text = stringResource(R.string.rule_editor_apps_selected, state.packages.size),
+                    onClick = onOpenAppPicker,
+                    modifier = Modifier.fillMaxWidth(),
+                    variant = RipDpiButtonVariant.Outline,
+                    density = RipDpiControlDensity.Compact,
+                    leadingIcon = RipDpiIcons.Search,
+                )
+            }
         }
     }
 }
@@ -362,6 +386,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.outboundSection(
             RipDpiDropdown(
                 options =
                     state.outboundTargets
+                        .filter { it.tag == state.outboundTag || it.tag.isRoutable() }
                         .map { RipDpiDropdownOption(it.tag, it.label) }
                         .toImmutableList(),
                 selectedValue = state.outboundTag,
@@ -372,6 +397,8 @@ private fun androidx.compose.foundation.lazy.LazyListScope.outboundSection(
         }
     }
 }
+
+private fun OutboundTag.isRoutable(): Boolean = this !is OutboundTag.Profile && this !is OutboundTag.Group
 
 private fun androidx.compose.foundation.lazy.LazyListScope.cancelSection(onBack: () -> Unit) {
     item(key = "rule_editor_actions") {
@@ -427,7 +454,6 @@ private fun previewRuleEditorScreen() {
                     name = "Streaming direct",
                     domains = "domain_suffix:netflix.com\ngeosite:netflix",
                     network = RuleNetwork.BOTH,
-                    packages = setOf("com.netflix.mediaclient").toImmutableSet(),
                     outboundTag = OutboundTag.Bypass,
                     outboundTargets =
                         listOf(

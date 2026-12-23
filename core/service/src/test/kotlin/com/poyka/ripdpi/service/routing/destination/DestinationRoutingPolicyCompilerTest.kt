@@ -8,6 +8,7 @@ import com.poyka.ripdpi.core.routing.DestinationIpMatcherKind
 import com.poyka.ripdpi.core.routing.DestinationPortRange
 import com.poyka.ripdpi.core.routing.DestinationRoutingAction
 import com.poyka.ripdpi.core.routing.DestinationRoutingNetwork
+import com.poyka.ripdpi.data.rules.DomainBypassList
 import com.poyka.ripdpi.data.rules.OutboundTag
 import com.poyka.ripdpi.data.rules.RuleEntity
 import com.poyka.ripdpi.data.rules.RuleNetwork
@@ -231,7 +232,7 @@ class DestinationRoutingPolicyCompilerTest {
     }
 
     @Test
-    fun `surfaces repository-valid regex as unsupported and preserves source line index`() {
+    fun `rejects a regex and preserves source line index`() {
         val error =
             compileFailure(
                 listOf(
@@ -242,26 +243,46 @@ class DestinationRoutingPolicyCompilerTest {
                 ),
             )
 
-        assertEquals(DestinationRoutingPolicyErrorCode.UNSUPPORTED_MATCHER, error.code)
+        assertEquals(DestinationRoutingPolicyErrorCode.MALFORMED_MATCHER, error.code)
         assertEquals(DestinationRoutingPolicyField.DOMAINS, error.field)
         assertEquals(4, error.entryIndex)
         assertTrue(error.message.contains("line 5"))
     }
 
     @Test
-    fun `surfaces permissive managed bypass host and geosite forms as unsupported`() {
-        val repositoryValidUnsupported =
+    fun `rejects wildcard and underscore hosts and geosite categories with spaces`() {
+        val rejected =
             listOf(
                 "*.wildcard.example",
                 "_sip._tcp.srv.example",
                 "geosite:any non-empty category",
             )
 
-        repositoryValidUnsupported.forEachIndexed { index, matcher ->
+        rejected.forEachIndexed { index, matcher ->
             val error = compileFailure(listOf(rule(id = index.toLong(), domains = matcher)))
-            assertEquals(matcher, DestinationRoutingPolicyErrorCode.UNSUPPORTED_MATCHER, error.code)
+            assertEquals(matcher, DestinationRoutingPolicyErrorCode.MALFORMED_MATCHER, error.code)
             assertEquals(matcher, DestinationRoutingPolicyField.DOMAINS, error.field)
         }
+    }
+
+    @Test
+    fun `applies every rule that the domain bypass list saves`() {
+        val draft =
+            listOf(".Suffix.example", "domain:exact.example", "domain_suffix:.dot.example", "geosite:Category-RU") +
+                listOf("domain_regex:^a$", "*.wild.example", "_sip.example", "x".repeat(600)) +
+                List(300) { "host$it.example" }
+        val saved = requireNotNull(DomainBypassList.compileToRule(draft.joinToString("\n")))
+
+        val result = DestinationRoutingPolicyCompiler.compile(listOf(saved))
+
+        assertTrue(result.toString(), result is DestinationRoutingPolicyCompileResult.Success)
+        val policy = (result as DestinationRoutingPolicyCompileResult.Success).policy
+        assertEquals(
+            256,
+            policy.rules
+                .single()
+                .domains.size,
+        )
     }
 
     @Test
@@ -278,7 +299,7 @@ class DestinationRoutingPolicyCompilerTest {
                         "host$index.example"
                     }.joinToString("\n"),
             )
-        val repositoryValidUnsupportedToken =
+        val tooLongHost =
             rule(
                 id = 901,
                 domains = "${"a".repeat(DestinationRoutingPolicyCompiler.MAX_TOKEN_LENGTH)}.example",
@@ -287,8 +308,8 @@ class DestinationRoutingPolicyCompilerTest {
         assertFailureCode(tooManyRules, DestinationRoutingPolicyErrorCode.TOO_MANY_RULES)
         assertFailureCode(listOf(tooManyEntries), DestinationRoutingPolicyErrorCode.TOO_MANY_FIELD_ENTRIES)
         assertFailureCode(
-            listOf(repositoryValidUnsupportedToken),
-            DestinationRoutingPolicyErrorCode.UNSUPPORTED_MATCHER,
+            listOf(tooLongHost),
+            DestinationRoutingPolicyErrorCode.MALFORMED_MATCHER,
         )
     }
 

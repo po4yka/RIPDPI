@@ -18,7 +18,7 @@
     <string name="routing_protection_dht_drop_warn_title">Verwerfen und warnen</string>
     <string name="routing_protection_section_title">App-Routing-Schutz</string>
     <string name="domain_bypass_intro_title">Direkte Domains</string>
-    <string name="domain_bypass_intro_body">Hier aufgeführte Domains verbinden sich direkt am Proxy vorbei. Akzeptiert einfache Domains (example.com), Suffixe (.example.com) sowie die Präfixe domain:, domain_suffix: und domain_regex:.</string>
+    <string name="domain_bypass_intro_body">Hier aufgeführte Domains verbinden sich direkt am Proxy vorbei. Akzeptiert einfache Domains (example.com), Suffixe (.example.com) sowie die Präfixe domain:, domain_suffix: und geosite:.</string>
     <string name="domain_bypass_editor_label">Domains (eine pro Zeile)</string>
     <string name="domain_bypass_placeholder">Zum Beispiel:\nexample.com\n.bank.example</string>
     <string name="domain_bypass_error_line">Zeile %1$d: %2$s</string>
@@ -31,7 +31,7 @@
     <string name="domain_bypass_clipboard_empty">Zwischenablage ist leer</string>
     <string name="domain_bypass_moved">In den Regeleditor verschoben</string>
     <string name="routes_empty_title">Noch keine Regeln</string>
-    <string name="routes_empty_body">Fügen Sie eine Regel hinzu, um Datenverkehr nach Domain, IP, Port, App und mehr zu routen, zu umgehen oder zu blockieren.</string>
+    <string name="routes_empty_body">Fügen Sie eine Regel hinzu, um Datenverkehr nach Domain, IP oder Port zu routen, zu umgehen oder zu blockieren.</string>
     <string name="routes_add_rule">Regel hinzufügen</string>
     <string name="routes_rule_summary_separator">" · "</string>
     <plurals name="rule_summary_domains">
@@ -60,7 +60,7 @@
     <string name="rule_editor_name_label">Name</string>
     <string name="rule_editor_enabled">Aktiviert</string>
     <string name="rule_editor_domains_label">Domains</string>
-    <string name="rule_editor_domains_helper">Eine pro Zeile. Präfixe: domain:, domain_suffix:, domain_regex:, geosite:</string>
+    <string name="rule_editor_domains_helper">Eine pro Zeile. Präfixe: domain:, domain_suffix:, geosite:</string>
     <string name="rule_editor_ip_label">IP-CIDR</string>
     <string name="rule_editor_ip_helper">Ein CIDR pro Zeile, z. B. 10.0.0.0/8</string>
     <string name="rule_editor_ports_label">Zielports</string>
@@ -77,7 +77,14 @@
     <string name="rule_editor_save">Speichern</string>
     <string name="rule_editor_cancel">Abbrechen</string>
     <string name="rule_editor_empty_error_title">Regel ist leer</string>
-    <string name="rule_editor_empty_error_body">Fügen Sie vor dem Speichern mindestens ein Kriterium hinzu (Domain, IP, Port, App usw.).</string>
+    <string name="rule_editor_empty_error_body">Fügen Sie vor dem Speichern mindestens eine Domain, eine IP oder einen Port hinzu.</string>
+    <string name="rule_error_title">Diese Regel kann nicht angewendet werden</string>
+    <string name="rule_error_line">%1$s: Zeile %2$d ist ungültig.</string>
+    <string name="rule_error_unsupported">Regeln können keine Quellports, Prozessnamen oder Apps abgleichen. Leeren Sie diese Felder. Verwenden Sie Split-Tunneling, um Apps auszuwählen.</string>
+    <string name="rule_error_server">Eine Regel kann Datenverkehr nicht an einen bestimmten Server oder eine Gruppe senden. Wählen Sie einen anderen Ausgang.</string>
+    <string name="rule_error_too_many">Diese Regel hat zu viele Einträge.</string>
+    <string name="routes_rule_blocks_start">Diese Regel verhindert den Verbindungsstart. Bearbeiten oder deaktivieren Sie sie.</string>
+    <string name="routes_bypass_list_blocks_start">Diese Liste enthält Einträge, die den Verbindungsstart verhindern. Öffnen Sie die Liste und entfernen Sie sie.</string>
     <string name="rule_editor_delete">Regel löschen</string>
     <string name="split_tunnel_mode_label">Routing-Modus</string>
     <string name="split_tunnel_mode_off">Aus</string>

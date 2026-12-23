@@ -8,6 +8,7 @@ import com.poyka.ripdpi.data.rules.OutboundTag
 import com.poyka.ripdpi.data.rules.RuleEntity
 import com.poyka.ripdpi.data.rules.RuleNetwork
 import com.poyka.ripdpi.data.rules.RuleRepository
+import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicyCompileError
 import com.poyka.ripdpi.ui.navigation.Route
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
@@ -70,6 +71,18 @@ data class RuleEditorUiState(
                 sourcePorts.isBlank() &&
                 processName.isBlank() &&
                 packages.isEmpty()
+
+    val pickerApps: ImmutableList<InstalledAppItem>
+        get() {
+            val missing = packages - installedApps.map(InstalledAppItem::packageName).toSet()
+            return (missing.map { InstalledAppItem(it, it) } + installedApps).toImmutableList()
+        }
+
+    val applyError: DestinationRoutingPolicyCompileError?
+        get() = if (isEmpty) null else toRule().applyError()
+
+    val canApply: Boolean
+        get() = !isEmpty && applyError == null
 
     /** Label for the currently selected outbound, resolved against [outboundTargets]. */
     val outboundLabel: String
@@ -189,13 +202,13 @@ class RuleEditorViewModel
 
         /**
          * Persists the current form as a routing rule. No-ops when the rule has no matcher fields
-         * (see [RuleEditorUiState.isEmpty]); the screen disables Save in that case as a UX guard, but
-         * this is the authoritative gate. Invokes [onSaved] on success.
+         * or cannot be applied (see [RuleEditorUiState.canApply]); the screen
+         * explains why. Invokes [onSaved] on success.
          */
         fun save(onSaved: () -> Unit) {
             var snapshot = state.value
             while (true) {
-                if (!snapshot.loaded || snapshot.saving || snapshot.isEmpty) return
+                if (!snapshot.loaded || snapshot.saving || !snapshot.canApply) return
                 if (state.compareAndSet(snapshot, snapshot.copy(saving = true, failure = null))) break
                 snapshot = state.value
             }

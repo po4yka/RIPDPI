@@ -15,6 +15,8 @@ import com.poyka.ripdpi.data.rules.RuleRepository
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.service.routing.app.InstalledPackagesProvider
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -68,6 +70,51 @@ class RuleEditorViewModelTest {
             runCurrent()
             assertEquals(existing.copy(domains = "new.example"), dao.rules.single())
         }
+
+    @Test
+    fun `rule the engine rejects is not saved until it is fixed or disabled`() =
+        runTest {
+            val rejected =
+                listOf(
+                    RuleEntity(id = 3L, domains = "a.example", packages = setOf("com.example.app")),
+                    RuleEntity(id = 3L, domains = "a.example", processName = "app"),
+                    RuleEntity(id = 3L, domains = "a.example", sourcePorts = "1024"),
+                    RuleEntity(id = 3L, domains = "a.example", outboundTag = OutboundTag.Profile(9L)),
+                    RuleEntity(id = 3L, domains = "domain_regex:^a$"),
+                    RuleEntity(id = 3L, ipCidrs = "10.0.0.0/99"),
+                    RuleEntity(id = 3L, ports = "70000"),
+                )
+            rejected.forEach { rule ->
+                val dao = FakeRuleDao(listOf(rule))
+                val viewModel = newViewModel(rule.id, dao)
+                viewModel.uiState.first { it.loaded }
+                var saves = 0
+                viewModel.setName("Renamed")
+
+                viewModel.save { saves++ }
+                runCurrent()
+                assertEquals(rule.toString(), rule, dao.rules.single())
+                assertEquals(0, saves)
+
+                viewModel.setEnabled(false)
+                viewModel.save { saves++ }
+                runCurrent()
+                assertEquals(1, saves)
+                assertFalse(dao.rules.single().enabled)
+            }
+        }
+
+    @Test
+    fun `picker keeps a stored app that is not installed`() {
+        val installed = InstalledAppItem("com.example.here", "Here")
+        val state =
+            RuleEditorUiState(
+                packages = persistentSetOf("com.example.gone", "com.example.here"),
+                installedApps = persistentListOf(installed),
+            )
+
+        assertEquals(listOf(InstalledAppItem("com.example.gone", "com.example.gone"), installed), state.pickerApps)
+    }
 
     @Test
     fun `repeated save while insertion is pending writes once`() =

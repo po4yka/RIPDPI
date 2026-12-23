@@ -18,7 +18,7 @@
     <string name="routing_protection_summary_body">检测到的风险应用：%1$d。已启用的预设：%2$d。</string>
     <string name="routing_protection_suggestion_line">%1$s：%2$s</string>
     <string name="domain_bypass_intro_title">直连域名</string>
-    <string name="domain_bypass_intro_body">此处列出的域名将绕过代理直接连接。支持普通域名(example.com)、后缀(.example.com)以及 domain:、domain_suffix: 和 domain_regex: 前缀。</string>
+    <string name="domain_bypass_intro_body">此处列出的域名将绕过代理直接连接。支持普通域名(example.com)、后缀(.example.com)以及 domain:、domain_suffix: 和 geosite: 前缀。</string>
     <string name="domain_bypass_editor_label">域名(每行一个)</string>
     <string name="domain_bypass_placeholder">例如：\nexample.com\n.bank.example</string>
     <string name="domain_bypass_error_line">第 %1$d 行:%2$s</string>
@@ -31,7 +31,7 @@
     <string name="domain_bypass_clipboard_empty">剪贴板为空</string>
     <string name="domain_bypass_moved">已移至规则编辑器</string>
     <string name="routes_empty_title">暂无规则</string>
-    <string name="routes_empty_body">添加规则，按域名、IP、端口、应用等对流量进行路由、绕过或拦截。</string>
+    <string name="routes_empty_body">添加规则，按域名、IP 或端口对流量进行路由、绕过或拦截。</string>
     <string name="routes_add_rule">添加规则</string>
     <string name="routes_rule_summary_separator">" · "</string>
     <plurals name="rule_summary_domains">
@@ -55,7 +55,7 @@
     <string name="rule_editor_name_label">名称</string>
     <string name="rule_editor_enabled">已启用</string>
     <string name="rule_editor_domains_label">域名</string>
-    <string name="rule_editor_domains_helper">每行一个。前缀：domain:、domain_suffix:、domain_regex:、geosite:</string>
+    <string name="rule_editor_domains_helper">每行一个。前缀：domain:、domain_suffix:、geosite:</string>
     <string name="rule_editor_ip_label">IP CIDR</string>
     <string name="rule_editor_ip_helper">每行一个 CIDR，例如 10.0.0.0/8</string>
     <string name="rule_editor_ports_label">目标端口</string>
@@ -72,7 +72,14 @@
     <string name="rule_editor_save">保存</string>
     <string name="rule_editor_cancel">取消</string>
     <string name="rule_editor_empty_error_title">规则为空</string>
-    <string name="rule_editor_empty_error_body">保存前请至少添加一个匹配条件（域名、IP、端口、应用等）。</string>
+    <string name="rule_editor_empty_error_body">保存前请至少添加一个域名、IP 或端口。</string>
+    <string name="rule_error_title">无法应用此规则</string>
+    <string name="rule_error_line">%1$s：第 %2$d 行无效。</string>
+    <string name="rule_error_unsupported">规则无法匹配源端口、进程名称或应用。请清空这些字段。如需选择应用，请使用分应用代理。</string>
+    <string name="rule_error_server">规则无法将流量发送到特定服务器或服务器组。请选择其他出站方式。</string>
+    <string name="rule_error_too_many">此规则的条目过多。</string>
+    <string name="routes_rule_blocks_start">此规则会阻止连接启动。请编辑或关闭它。</string>
+    <string name="routes_bypass_list_blocks_start">此列表中有条目会阻止连接启动。请打开列表并删除这些条目。</string>
     <string name="rule_editor_delete">删除规则</string>
     <string name="split_tunnel_mode_label">路由模式</string>
     <string name="split_tunnel_mode_off">关闭</string>

@@ -18,7 +18,7 @@
     <string name="routing_protection_dht_drop_warn_title">Descartar e avisar</string>
     <string name="routing_protection_detected_packages">Apps detectados: %1$s</string>
     <string name="domain_bypass_intro_title">Domínios diretos</string>
-    <string name="domain_bypass_intro_body">Domínios listados aqui ficam fora do proxy e conectam diretamente. Aceita domínios simples (example.com), sufixos (.example.com) e os prefixos domain:, domain_suffix: e domain_regex:.</string>
+    <string name="domain_bypass_intro_body">Domínios listados aqui ficam fora do proxy e conectam diretamente. Aceita domínios simples (example.com), sufixos (.example.com) e os prefixos domain:, domain_suffix: e geosite:.</string>
     <string name="domain_bypass_editor_label">Domínios (um por linha)</string>
     <string name="domain_bypass_placeholder">Por exemplo:\nexample.com\n.bank.example</string>
     <string name="domain_bypass_error_line">Linha %1$d: %2$s</string>
@@ -31,7 +31,7 @@
     <string name="domain_bypass_clipboard_empty">A área de transferência está vazia</string>
     <string name="domain_bypass_moved">Movido para o editor de regras</string>
     <string name="routes_empty_title">Nenhuma regra ainda</string>
-    <string name="routes_empty_body">Adicione uma regra para rotear, desviar ou bloquear tráfego por domínio, IP, porta, app e mais.</string>
+    <string name="routes_empty_body">Adicione uma regra para rotear, desviar ou bloquear tráfego por domínio, IP ou porta.</string>
     <string name="routes_add_rule">Adicionar regra</string>
     <string name="routes_rule_summary_separator">" · "</string>
     <plurals name="rule_summary_domains">
@@ -60,7 +60,7 @@
     <string name="rule_editor_name_label">Nome</string>
     <string name="rule_editor_enabled">Ativado</string>
     <string name="rule_editor_domains_label">Domínios</string>
-    <string name="rule_editor_domains_helper">Um por linha. Prefixos: domain:, domain_suffix:, domain_regex:, geosite:</string>
+    <string name="rule_editor_domains_helper">Um por linha. Prefixos: domain:, domain_suffix:, geosite:</string>
     <string name="rule_editor_ip_label">CIDR de IP</string>
     <string name="rule_editor_ip_helper">Um CIDR por linha, por exemplo 10.0.0.0/8</string>
     <string name="rule_editor_ports_label">Portas de destino</string>
@@ -77,7 +77,14 @@
     <string name="rule_editor_save">Salvar</string>
     <string name="rule_editor_cancel">Cancelar</string>
     <string name="rule_editor_empty_error_title">A regra está vazia</string>
-    <string name="rule_editor_empty_error_body">Adicione pelo menos um critério (domínio, IP, porta, app etc.) antes de salvar.</string>
+    <string name="rule_editor_empty_error_body">Adicione pelo menos um domínio, IP ou porta antes de salvar.</string>
+    <string name="rule_error_title">Não é possível aplicar esta regra</string>
+    <string name="rule_error_line">%1$s: a linha %2$d não é válida.</string>
+    <string name="rule_error_unsupported">As regras não podem usar portas de origem, nomes de processo nem apps. Limpe esses campos. Para escolher apps, use o tunelamento dividido.</string>
+    <string name="rule_error_server">Uma regra não pode enviar o tráfego para um servidor ou grupo específico. Escolha outra saída.</string>
+    <string name="rule_error_too_many">Esta regra tem entradas demais.</string>
+    <string name="routes_rule_blocks_start">Esta regra impede o início da conexão. Edite ou desative a regra.</string>
+    <string name="routes_bypass_list_blocks_start">Esta lista tem entradas que impedem o início da conexão. Abra a lista e remova essas entradas.</string>
     <string name="rule_editor_delete">Excluir regra</string>
     <string name="split_tunnel_mode_label">Modo de roteamento</string>
     <string name="split_tunnel_mode_off">Desativado</string>

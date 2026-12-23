@@ -8,7 +8,6 @@ import com.poyka.ripdpi.ui.screens.settings.routes.RuleEditorScreen
 import com.poyka.ripdpi.ui.screens.settings.routes.RuleEditorUiState
 import com.poyka.ripdpi.ui.screenshot.captureScreenBothThemes
 import kotlinx.collections.immutable.toImmutableList
-import kotlinx.collections.immutable.toImmutableSet
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -40,10 +39,7 @@ class RuleEditorScreenshotTest {
                 domains = "domain_suffix:netflix.com\ngeosite:netflix",
                 ipCidrs = "203.0.113.0/24",
                 ports = "443",
-                sourcePorts = "1024-65535",
                 network = RuleNetwork.BOTH,
-                processName = "com.netflix.mediaclient",
-                packages = setOf("com.netflix.mediaclient", "com.google.android.youtube").toImmutableSet(),
                 outboundTag = OutboundTag.Bypass,
                 outboundTargets = OUTBOUND_TARGETS,
                 loaded = true,

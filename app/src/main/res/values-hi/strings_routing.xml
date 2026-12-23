@@ -18,7 +18,7 @@
     <string name="routing_protection_dht_drop_warn_title">ड्रॉप करें और चेतावनी दें</string>
     <string name="routing_protection_detected_packages">पहचाने गए पैकेज: %1$s</string>
     <string name="domain_bypass_intro_title">सीधे डोमेन</string>
-    <string name="domain_bypass_intro_body">यहाँ सूचीबद्ध डोमेन प्रॉक्सी से बाहर रहते हैं और सीधे कनेक्ट होते हैं। सादे डोमेन (example.com), प्रत्यय (.example.com), और domain:, domain_suffix: तथा domain_regex: उपसर्ग स्वीकार करता है।</string>
+    <string name="domain_bypass_intro_body">यहाँ सूचीबद्ध डोमेन प्रॉक्सी से बाहर रहते हैं और सीधे कनेक्ट होते हैं। सादे डोमेन (example.com), प्रत्यय (.example.com), और domain:, domain_suffix: तथा geosite: उपसर्ग स्वीकार करता है।</string>
     <string name="domain_bypass_editor_label">डोमेन (प्रति पंक्ति एक)</string>
     <string name="domain_bypass_placeholder">उदाहरण के लिए:\nexample.com\n.bank.example</string>
     <string name="domain_bypass_error_line">पंक्ति %1$d: %2$s</string>
@@ -31,7 +31,7 @@
     <string name="domain_bypass_clipboard_empty">क्लिपबोर्ड खाली है</string>
     <string name="domain_bypass_moved">नियम संपादक में ले जाया गया</string>
     <string name="routes_empty_title">अभी कोई नियम नहीं</string>
-    <string name="routes_empty_body">डोमेन, IP, पोर्ट, ऐप और अन्य के आधार पर ट्रैफ़िक को रूट, बायपास या ब्लॉक करने के लिए एक नियम जोड़ें।</string>
+    <string name="routes_empty_body">डोमेन, IP या पोर्ट के आधार पर ट्रैफ़िक को रूट, बायपास या ब्लॉक करने के लिए एक नियम जोड़ें।</string>
     <string name="routes_add_rule">नियम जोड़ें</string>
     <string name="routes_rule_summary_separator">" · "</string>
     <plurals name="rule_summary_domains">
@@ -60,7 +60,7 @@
     <string name="rule_editor_name_label">नाम</string>
     <string name="rule_editor_enabled">सक्षम</string>
     <string name="rule_editor_domains_label">डोमेन</string>
-    <string name="rule_editor_domains_helper">प्रति पंक्ति एक। उपसर्ग: domain:, domain_suffix:, domain_regex:, geosite:</string>
+    <string name="rule_editor_domains_helper">प्रति पंक्ति एक। उपसर्ग: domain:, domain_suffix:, geosite:</string>
     <string name="rule_editor_ip_label">IP CIDR</string>
     <string name="rule_editor_ip_helper">प्रति पंक्ति एक CIDR, जैसे 10.0.0.0/8</string>
     <string name="rule_editor_ports_label">गंतव्य पोर्ट</string>
@@ -77,7 +77,14 @@
     <string name="rule_editor_save">सहेजें</string>
     <string name="rule_editor_cancel">रद्द करें</string>
     <string name="rule_editor_empty_error_title">नियम खाली है</string>
-    <string name="rule_editor_empty_error_body">सहेजने से पहले कम से कम एक मैचर (डोमेन, IP, पोर्ट, ऐप, आदि) जोड़ें।</string>
+    <string name="rule_editor_empty_error_body">सहेजने से पहले कम से कम एक डोमेन, IP या पोर्ट जोड़ें।</string>
+    <string name="rule_error_title">यह नियम लागू नहीं किया जा सकता</string>
+    <string name="rule_error_line">%1$s: पंक्ति %2$d मान्य नहीं है।</string>
+    <string name="rule_error_unsupported">नियम स्रोत पोर्ट, प्रोसेस नाम या ऐप से मिलान नहीं कर सकते। इन फ़ील्ड को खाली करें। ऐप चुनने के लिए स्प्लिट टनलिंग का उपयोग करें।</string>
+    <string name="rule_error_server">नियम ट्रैफ़िक को किसी खास सर्वर या समूह पर नहीं भेज सकता। कोई दूसरा आउटबाउंड चुनें।</string>
+    <string name="rule_error_too_many">इस नियम में बहुत अधिक प्रविष्टियाँ हैं।</string>
+    <string name="routes_rule_blocks_start">यह नियम कनेक्शन को शुरू होने से रोकता है। इसे संपादित करें या बंद करें।</string>
+    <string name="routes_bypass_list_blocks_start">इस सूची में ऐसी प्रविष्टियाँ हैं जो कनेक्शन को शुरू होने से रोकती हैं। सूची खोलें और उन्हें हटाएँ।</string>
     <string name="rule_editor_delete">नियम हटाएँ</string>
     <string name="split_tunnel_mode_label">रूटिंग मोड</string>
     <string name="split_tunnel_mode_off">बंद</string>
