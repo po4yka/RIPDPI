@@ -150,7 +150,7 @@ class PluggableTransportLocaleSwitchTest {
         }
         composeRule.onNodeWithText("Exact_Raw_Error").assertIsDisplayed()
         composeRule.onNodeWithText("Exact_Custom_Summary").assertDoesNotExist()
-        composeRule.onNodeWithText("PT पहुँच जाँच विफल रही.").assertDoesNotExist()
+        composeRule.onNodeWithText("PT तक पहुँच की जाँच विफल रही।").assertDoesNotExist()
         capture("hindi-pt-retained-custom-error.png")
     }
 
