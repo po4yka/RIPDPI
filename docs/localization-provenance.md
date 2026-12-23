@@ -223,6 +223,39 @@ Corrections and new captions were authored with an AI assistant. This entry
 records no new maintainer or native-speaker sign-off. Resource tests do not
 prove device acceptance or full linguistic correctness of the other locales.
 
+## French review corrections (2026-12-23)
+
+The source baseline is `ff7035adee512c09cd16231ffcaf1d7551566544`.
+This pass compared every French string with its English source in the app,
+extended, play, detection and service resources. It also compared
+`README-fr.md` and the French Play Store copy.
+
+The pass changes 959 resource keys. The wording of 603 keys changes. The other
+356 keys change only French spacing: a no-break space goes before a colon,
+semicolon, question mark, exclamation mark and percent sign, and inside
+guillemets.
+
+The wording changes correct these types of defects:
+
+- Wrong meaning, for example "shared tunnel" for split tunneling and "deleted"
+  for a suspended remembered network.
+- English words that had a French equivalent, for example "payload", "fake",
+  "burst", "listener" and "scan".
+- Different names for one concept. The French text now uses one term each for
+  application, split, bootstrap, endpoint, handshake and strategy pack.
+- Agreement, accent and elision errors.
+
+Two diagnostics captions keep an ordinary space before the colon, because
+`DiagnosticsFrenchDebugLocaleTest` pins their exact text:
+`diagnostics_performance_input_format` and
+`diagnostics_performance_slowest_format`.
+
+No key, placeholder or markup changes. The rendered Play Store images are not
+regenerated and still show the earlier French caption for the DNS slide.
+
+Corrections were authored with an AI assistant. This entry records no
+maintainer or native-speaker sign-off. A native-speaker review is pending.
+
 ## Brazilian Portuguese audit corrections (2026-10-14)
 
 The source baseline is `af004adb89dbf443be8f190a3cead0e275026b24`.

@@ -47,7 +47,7 @@ export const fr: SlideCopy = {
     "État de connexion et trafic",
     "Résultats de votre test réseau",
     "Choisissez un transport pour votre profil",
-    "Configurer un résolveur DoH",
+    "Définissez un résolveur DoH personnalisé",
     "Réglez les paquets de votre connexion",
     "Exportez et restaurez votre configuration"
   ]

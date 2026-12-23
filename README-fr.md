@@ -25,7 +25,7 @@
 
 1. Installez l’APK universel depuis [GitHub Releases](https://github.com/po4yka/RIPDPI/releases/latest). Consultez les [canaux de distribution](docs/distribution.md) pour les autres versions.
 2. Ouvrez **Diagnostics → Tableau de bord** et appuyez sur **Vérifier le réseau**. Un test direct du réseau peut interrompre temporairement une connexion RIPDPI active.
-3. Consultez les résultats dans **Diagnostics → Scan**. Pour comparer les réseaux, refaites le test en Wi-Fi et sur le réseau mobile, puis ouvrez **Historique**.
+3. Consultez les résultats dans **Diagnostics → Analyse**. Pour comparer les réseaux, refaites le test en Wi-Fi et sur le réseau mobile, puis ouvrez **Historique**.
 
 > Les **versions de développement** issues de `main` peuvent inclure des changements incompatibles et des migrations de données. Pour un usage quotidien, choisissez une version publiée.
 
@@ -33,10 +33,10 @@
 
 | Question | Où chercher la réponse |
 | --- | --- |
-| Pourquoi un site se charge-t-il lentement ? | **Diagnostics → Scan** affiche les temps de réponse pour DNS, TCP, QUIC et chaque site. |
-| Dans quelles conditions la connexion échoue-t-elle ? | **Diagnostics → Outils** permet de comparer la disponibilité des sites, les volumes téléchargés et les transports HTTPS. |
-| Quels réglages fonctionnent sur ce réseau ? | **Connexion** affiche les résultats des tests de stratégie. La fonction **Repli adaptatif** peut réessayer de joindre une destination et retenir la route qui fonctionne. |
-| Qu’est-ce qui a changé depuis le dernier test ? | **Historique** répertorie les connexions, les sessions de diagnostic et les événements. |
+| Pourquoi un site se charge-t-il lentement ? | **Diagnostics → Analyse** affiche les temps de réponse pour DNS, TCP, QUIC et chaque site. |
+| Dans quelles conditions la connexion échoue-t-elle ? | **Diagnostics → Outils** permet de comparer la disponibilité des sites, les volumes téléchargés et les transports HTTPS. |
+| Quels réglages fonctionnent sur ce réseau ? | **Connexion** affiche les résultats des tests de stratégie. La fonction **Repli adaptatif** peut réessayer de joindre une destination et retenir la route qui fonctionne. |
+| Qu’est-ce qui a changé depuis le dernier test ? | **Historique** répertorie les connexions, les sessions de diagnostic et les événements. |
 
 Un échec peut provenir d’un filtrage, d’une erreur du serveur ou d’un problème réseau temporaire. Un seul résultat ne suffit pas à établir la politique de votre fournisseur d’accès.
 
@@ -46,7 +46,7 @@ Choisissez un mode dans **Connexion**. Les deux modes fonctionnent sans serveur 
 
 | Mode | Trafic traité par RIPDPI |
 | --- | --- |
-| **Tout l'appareil** | Android dirige le trafic vers le service VPN local. Utilisez le tunneling fractionné pour sélectionner les applications. |
+| **Tout l'appareil** | Android dirige le trafic vers le service VPN local. Utilisez le tunnel fractionné pour sélectionner les applications. |
 | **Proxy uniquement** | Uniquement le trafic des applications configurées pour utiliser le proxy SOCKS5 local. |
 
 En connexion directe, RIPDPI traite le trafic sur l’appareil et conserve l’adresse IP publique du réseau. Pour utiliser un relais, ouvrez **Connexion → Ajouter un serveur**, puis collez un lien, scannez un code QR ou importez un fichier WireGuard ou AmneziaWG.

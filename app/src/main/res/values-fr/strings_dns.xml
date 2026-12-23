@@ -11,8 +11,8 @@
     <string name="dns_resolver_adguard_title">AdGuard DNS</string>
     <string name="dns_resolver_google_title">Google Public DNS</string>
     <string name="dns_active_route_encrypted_vpn">Le DNS est intercepté tant que le VPN fonctionne.</string>
-    <string name="dns_custom_bootstrap_error">Saisissez une ou plusieurs adresses IP de bootstrap. N’utilisez pas d’adresses de bouclage ou non spécifiées.</string>
-    <string name="dns_custom_save_requirements_hint">Pour enregistrer, vérifiez : %1$s</string>
+    <string name="dns_custom_bootstrap_error">Saisissez une ou plusieurs adresses IP d\'amorçage. N’utilisez pas d’adresses de bouclage ou non spécifiées.</string>
+    <string name="dns_custom_save_requirements_hint">Pour enregistrer, vérifiez : %1$s</string>
     <string name="dns_custom_dnscrypt_provider_helper">Nom du fournisseur de certificat annoncé par le résolveur DNSCrypt.</string>
     <string name="dns_custom_dnscrypt_title">DNSCrypt personnalisé</string>
     <string name="dns_custom_doh_url_label">URL DoH</string>
@@ -22,28 +22,28 @@
     <string name="dns_placeholder_bootstrap_ips">1.1.1.1, 1.0.0.1</string>
     <string name="dns_placeholder_resolver_example">resolver.example</string>
     <string name="dns_protocol_section">Protocole chiffré</string>
-    <string name="dns_resolver_cloudflare_body">Résolveur public rapide avec une empreinte de configuration minimale.</string>
+    <string name="dns_resolver_cloudflare_body">Résolveur public rapide nécessitant très peu de configuration.</string>
     <string name="dns_resolver_quad9_body">Résolveur public axé sur la sécurité avec blocage des menaces.</string>
-    <string name="dns_active_bootstrap_not_required">Non requis en mode DNS clair</string>
+    <string name="dns_active_bootstrap_not_required">Non requis en mode DNS en clair</string>
     <string name="dns_active_route_plain_vpn">Tant que le VPN fonctionne, les requêtes vont directement à cette IP de résolveur.</string>
     <string name="dns_custom_bootstrap_helper">Saisissez une ou plusieurs IP de résolveur séparées par des virgules ou des espaces.</string>
     <string name="dns_custom_dnscrypt_provider_label">Nom du fournisseur</string>
-    <string name="dns_custom_doh_body">Utiliser un point de terminaison DNS-over-HTTPS personnalisé avec des IP de bootstrap explicites afin que la résolution du tunnel ne dépende pas du DNS clair.</string>
+    <string name="dns_custom_doh_body">Utiliser un point de terminaison DNS-over-HTTPS personnalisé avec des IP d\'amorçage explicites afin que la résolution du tunnel ne dépende pas du DNS en clair.</string>
     <string name="dns_custom_title">DNS personnalisé</string>
     <string name="dns_placeholder_dnscrypt_cert">2.dnscrypt-cert.resolver.example</string>
     <string name="dns_protocol_builtin_and_custom">Intégré + personnalisé</string>
-    <string name="dns_protocol_doh_body">Meilleur flux par défaut. Les profils intégrés Cloudflare, Google, Quad9 et AdGuard sont prêts à l\'emploi.</string>
+    <string name="dns_protocol_doh_body">Meilleur choix par défaut. Les profils intégrés Cloudflare, Google, Quad9 et AdGuard sont prêts à l\'emploi.</string>
     <string name="dns_save_in_progress">Les paramètres DNS sont en cours d’enregistrement. Réessayez.</string>
-    <string name="dns_proxy_banner_body">Le mode proxy ne modifie pas le DNS de l’appareil. Le DNS chiffré résout les noms publics gérés par le proxy local ; le mode VPN peut intercepter le DNS de l’appareil avec un résolveur compatible.</string>
+    <string name="dns_proxy_banner_body">Le mode proxy ne modifie pas le DNS de l’appareil. Le DNS chiffré résout les noms publics gérés par le proxy local ; le mode VPN peut intercepter le DNS de l’appareil avec un résolveur compatible.</string>
     <string name="dns_private_dns_info_title">RIPDPI gère le DNS lui-même</string>
     <string name="dns_private_dns_info_body">RIPDPI résout le DNS via son propre intercepteur à l\'intérieur du VPN. Le réglage DNS privé du système Android ne change pas la façon dont les noms sont résolus tant que le VPN est actif.</string>
     <string name="dns_private_dns_warning_title">Le DNS privé du système est activé</string>
     <string name="dns_private_dns_warning_body">Le DNS privé d\'Android est configuré pour ce réseau. RIPDPI utilise toujours son propre résolveur, le réglage système peut donc ne pas correspondre à ce que fait réellement le VPN. Aucune action n\'est requise.</string>
     <string name="dns_resolver_cloudflare_title">Cloudflare</string>
     <string name="dns_resolver_quad9_title">Quad9</string>
-    <string name="dns_active_detail_bootstrap">Bootstrap</string>
+    <string name="dns_active_detail_bootstrap">Amorçage</string>
     <string name="dns_active_route_saved">Résout les noms gérés par le proxy local. Le DNS de l’appareil reste inchangé.</string>
-    <string name="dns_custom_bootstrap_label">IP de bootstrap</string>
+    <string name="dns_custom_bootstrap_label">IP d\'amorçage</string>
     <string name="dns_custom_dnscrypt_public_key_error">Saisissez une clé publique hexadécimale valide de 64 caractères.</string>
     <string name="dns_custom_doh_title">DoH personnalisé</string>
     <string name="dns_custom_port_label">Port</string>
@@ -59,15 +59,15 @@
     <string name="dns_custom_dot_title">DoT personnalisé</string>
     <string name="dns_custom_section">Serveur personnalisé</string>
     <string name="dns_ipv6_helper">Autoriser le générateur VPN local à inclure le routage DNS IPv6 lorsque le réseau sélectionné le prend en charge.</string>
-    <string name="dns_mode_plain_body">Envoyez le DNS directement à l\'IP du résolveur sans interception chiffrée ni configuration de démarrage.</string>
+    <string name="dns_mode_plain_body">Envoyer le DNS directement à l\'IP du résolveur sans interception chiffrée ni configuration d\'amorçage.</string>
     <string name="dns_protocol_dnscrypt">DNSCrypt</string>
     <string name="dns_protocol_dot_body">DNS-over-TLS sur le port 853. Bon choix lorsque vous contrôlez le nom d\'hôte et le nom de serveur TLS.</string>
     <string name="dns_resolver_adguard_body">Résolveur public mettant l\'accent sur le blocage des publicités et des traqueurs.</string>
     <string name="dns_resolver_google_body">Résolveur public largement accessible avec des valeurs par défaut familières.</string>
     <string name="dns_protocol_doq" translatable="false">DoQ</string>
-    <string name="dns_protocol_doq_body">DNS sur QUIC. Indiquez un hôte, un nom TLS, un port et des IP de démarrage.</string>
+    <string name="dns_protocol_doq_body">DNS sur QUIC. Indiquez un hôte, un nom TLS, un port et des IP d\'amorçage.</string>
     <string name="dns_protocol_odoh" translatable="false">ODoH</string>
-    <string name="dns_protocol_odoh_body">DNS privé sur HTTPS. Configurez un proxy, une cible et sa clé.</string>
+    <string name="dns_protocol_odoh_body">Oblivious DNS over HTTPS. Configurez un proxy, une cible et sa clé.</string>
     <string name="dns_custom_doq_title">DoQ personnalisé</string>
     <string name="dns_custom_odoh_title">ODoH personnalisé</string>
     <string name="dns_custom_odoh_proxy_url_label">URL HTTPS du proxy</string>
@@ -96,5 +96,5 @@
     <string name="dns_tls_roots_label">Certificat de CA privée (PEM)</string>
     <string name="dns_tls_roots_error">Collez un ou plusieurs certificats PEM, sans clé privée.</string>
     <string name="dns_relay_bypass_title">Le DNS n’utilise pas le relais</string>
-    <string name="dns_relay_bypass_body">Touchez pour envoyer le DNS par le serveur relais.</string>
+    <string name="dns_relay_bypass_body">Appuyez pour envoyer le DNS par le serveur relais.</string>
 </resources>
