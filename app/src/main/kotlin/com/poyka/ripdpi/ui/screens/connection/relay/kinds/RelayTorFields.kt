@@ -7,7 +7,9 @@ import com.poyka.ripdpi.ui.components.feedback.WarningBanner
 import com.poyka.ripdpi.ui.components.inputs.RipDpiConfigTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayBridgeLine
 import com.poyka.ripdpi.ui.screens.connection.relay.RelayMiscKindActions
+import com.poyka.ripdpi.ui.screens.connection.relay.validationMessage
 import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 
 /**
@@ -22,6 +24,7 @@ import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 internal fun TorRelayFields(
     draft: ConnectionDraft,
     actions: RelayMiscKindActions,
+    errors: Map<String, String>,
 ) {
     RipDpiConfigTextField(
         value = draft.relayPtBridgeLine,
@@ -30,6 +33,7 @@ internal fun TorRelayFields(
             RipDpiTextFieldDecoration(
                 label = stringResource(R.string.relay_tor_bridge_line_label),
                 helperText = stringResource(R.string.relay_tor_bridge_line_helper),
+                errorText = validationMessage(errors[ConnectionFieldRelayBridgeLine]),
             ),
     )
     WarningBanner(

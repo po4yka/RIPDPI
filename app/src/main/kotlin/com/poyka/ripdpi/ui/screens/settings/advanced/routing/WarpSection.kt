@@ -20,6 +20,7 @@ import com.poyka.ripdpi.ui.screens.settings.advanced.handlers.warpAmneziaInputIs
 import com.poyka.ripdpi.ui.screens.settings.advanced.sections.AdvancedDropdownSetting
 import com.poyka.ripdpi.ui.screens.settings.advanced.sections.AdvancedSettingsSection
 import com.poyka.ripdpi.ui.screens.settings.advanced.sections.AdvancedTextSetting
+import com.poyka.ripdpi.ui.screens.settings.advanced.sections.parameterHelp
 import com.poyka.ripdpi.ui.screens.settings.options.AdvancedOptionSetting
 import com.poyka.ripdpi.ui.screens.settings.options.AdvancedTextSetting
 import com.poyka.ripdpi.ui.screens.settings.options.AdvancedToggleSetting
@@ -636,7 +637,7 @@ private fun warpAmneziaTextSetting(
         title = title,
         value = value,
         validator = { warpAmneziaInputIsValid(setting, it) },
-        invalidMessage = stringResource(R.string.config_error_out_of_range),
+        invalidMessage = stringResource(setting.parameterHelp?.format ?: R.string.config_error_out_of_range),
         disabledMessage = disabledMessage,
         keyboardOptions = keyboardOptions,
         setting = setting,

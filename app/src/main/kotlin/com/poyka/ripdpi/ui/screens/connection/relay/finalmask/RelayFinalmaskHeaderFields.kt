@@ -6,7 +6,7 @@ import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
-import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayFinalmask
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayFinalmaskRange
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
 import com.poyka.ripdpi.ui.screens.connection.relay.RelayFinalmaskActions
 import com.poyka.ripdpi.ui.screens.connection.relay.validationMessage
@@ -23,7 +23,7 @@ internal fun RelayFinalmaskHeaderFields(
         decoration =
             RipDpiTextFieldDecoration(
                 label = stringResource(R.string.relay_finalmask_header_hex_label),
-                errorText = validationMessage(uiState.validationErrors[ConnectionFieldRelayFinalmask]),
+                errorText = finalmaskFieldError(uiState),
             ),
     )
     RipDpiTextField(
@@ -34,7 +34,11 @@ internal fun RelayFinalmaskHeaderFields(
     RipDpiTextField(
         value = draft.relayFinalmaskRandRange,
         onValueChange = actions.onRelayFinalmaskRandRangeChanged,
-        decoration = RipDpiTextFieldDecoration(label = stringResource(R.string.relay_finalmask_random_range_label)),
+        decoration =
+            RipDpiTextFieldDecoration(
+                label = stringResource(R.string.relay_finalmask_random_range_label),
+                errorText = validationMessage(uiState.validationErrors[ConnectionFieldRelayFinalmaskRange]),
+            ),
     )
 }
 
@@ -50,7 +54,7 @@ internal fun RelayFinalmaskSudokuFields(
         decoration =
             RipDpiTextFieldDecoration(
                 label = stringResource(R.string.relay_finalmask_sudoku_seed_label),
-                errorText = validationMessage(uiState.validationErrors[ConnectionFieldRelayFinalmask]),
+                errorText = finalmaskFieldError(uiState),
             ),
     )
 }
@@ -67,7 +71,7 @@ internal fun RelayFinalmaskNoiseFields(
         decoration =
             RipDpiTextFieldDecoration(
                 label = stringResource(R.string.relay_finalmask_noise_range_label),
-                errorText = validationMessage(uiState.validationErrors[ConnectionFieldRelayFinalmask]),
+                errorText = validationMessage(uiState.validationErrors[ConnectionFieldRelayFinalmaskRange]),
             ),
     )
 }

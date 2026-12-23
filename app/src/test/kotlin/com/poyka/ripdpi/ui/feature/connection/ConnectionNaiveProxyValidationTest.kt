@@ -4,6 +4,7 @@ import com.poyka.ripdpi.data.AppSettingsSerializer
 import com.poyka.ripdpi.data.RelayKindNaiveProxy
 import com.poyka.ripdpi.ui.screens.connection.state.validateConfigDraft
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 private fun validNaiveProxyDraft(relayNaivePath: String): ConnectionDraft =
@@ -44,7 +45,8 @@ class ConnectionNaiveProxyValidationTest {
             )
 
         assertEquals(null, errors[ConnectionFieldRelayCredentials])
-        assertEquals("required", passwordOnly[ConnectionFieldRelayCredentials])
+        assertEquals("required", passwordOnly[ConnectionFieldRelayNaiveUsername])
+        assertNull(passwordOnly[ConnectionFieldRelayNaivePassword])
     }
 
     @Test
@@ -52,13 +54,15 @@ class ConnectionNaiveProxyValidationTest {
         val valid = validNaiveProxyDraft(relayNaivePath = "")
         val invalid =
             listOf(
-                valid.copy(relayNaiveUsername = "private:user"),
-                valid.copy(relayNaiveUsername = "private\u0000user"),
-                valid.copy(relayNaivePassword = "secret\npass"), // Fixture credential.
-                valid.copy(relayNaivePassword = "secret\u007fpass"), // Fixture credential.
+                valid.copy(relayNaiveUsername = "private:user") to ConnectionFieldRelayNaiveUsername,
+                valid.copy(relayNaiveUsername = "private\u0000user") to ConnectionFieldRelayNaiveUsername,
+                valid.copy(relayNaivePassword = "fixture\npass") to ConnectionFieldRelayNaivePassword,
+                valid.copy(relayNaivePassword = "fixture\u007fpass") to ConnectionFieldRelayNaivePassword,
             )
-        for (draft in invalid) {
-            assertEquals("invalid", validateConfigDraft(draft)[ConnectionFieldRelayCredentials])
+        for ((draft, field) in invalid) {
+            val errors = validateConfigDraft(draft)
+            assertEquals("invalid", errors[field])
+            assertEquals(1, errors.keys.count { it in RelayCredentialFieldKeys })
         }
         val preserved =
             valid.copy(

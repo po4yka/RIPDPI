@@ -269,11 +269,13 @@ class ReadabilityFormsLayoutTest {
         assertMatrix(labels = labels) {
             MasqueCloudflareMtlsFields(
                 ConnectionDraft(),
-                RelayMasqueActions(
-                    onRelayMasqueImportCertificateChainClicked = { certificateClicks++ },
-                    onRelayMasqueImportPrivateKeyClicked = { keyClicks++ },
-                    onRelayMasqueImportPkcs12Clicked = { bundleClicks++ },
-                ),
+                errors = emptyMap(),
+                actions =
+                    RelayMasqueActions(
+                        onRelayMasqueImportCertificateChainClicked = { certificateClicks++ },
+                        onRelayMasqueImportPrivateKeyClicked = { keyClicks++ },
+                        onRelayMasqueImportPkcs12Clicked = { bundleClicks++ },
+                    ),
             )
         }
         labels.forEach { composeRule.onNodeWithText(text(it)).performScrollTo().performClick() }

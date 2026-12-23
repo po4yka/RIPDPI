@@ -14,6 +14,9 @@ import com.poyka.ripdpi.data.normalizeRelayFinalmaskType
 import com.poyka.ripdpi.data.relay.isShadowsocks2022Method
 import com.poyka.ripdpi.ui.components.inputs.validateIntRange
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayFinalmask
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayFinalmaskFragmentBytes
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayFinalmaskRange
 import com.poyka.ripdpi.ui.feature.connection.relayFinalmaskFragmentBytesMax
 import com.poyka.ripdpi.ui.feature.connection.relayFinalmaskFragmentBytesMin
 import com.poyka.ripdpi.ui.feature.connection.relayFinalmaskFragmentPacketsMax
@@ -57,45 +60,66 @@ internal fun validateRelayFinalmaskDraft(draft: ConnectionDraft): String? {
     }
 }
 
-private fun validateHeaderCustomFinalmaskDraft(draft: ConnectionDraft): String? =
-    when {
-        draft.relayFinalmaskRandRange.isNotBlank() &&
-            !draft.relayFinalmaskRandRange.matches(Regex("\\d+-\\d+")) -> "invalid_range"
-
+private fun validateHeaderCustomFinalmaskDraft(draft: ConnectionDraft): String? {
+    val range = draft.relayFinalmaskRandRange
+    return when {
+        range.isNotBlank() && !isFinalmaskRange(range) -> "invalid_range"
         draft.relayFinalmaskHeaderHex.isBlank() && draft.relayFinalmaskTrailerHex.isBlank() -> "required"
-
         else -> null
     }
+}
 
 private fun validateNoiseFinalmaskDraft(draft: ConnectionDraft): String? =
     when {
-        draft.relayFinalmaskRandRange.isBlank() -> {
-            "required"
+        draft.relayFinalmaskRandRange.isBlank() -> "required"
+        !isFinalmaskRange(draft.relayFinalmaskRandRange) -> "invalid_range"
+        else -> null
+    }
+
+private const val FinalmaskRangeMaxBytes = 16 * 1024
+private val FinalmaskRange = Regex("(\\d+)-(\\d+)")
+
+private fun isFinalmaskRange(value: String): Boolean {
+    val bounds =
+        FinalmaskRange.matchEntire(value.trim())?.destructured?.toList()?.map {
+            it.toIntOrNull()
+                ?: Int.MAX_VALUE
+        }
+    return bounds != null && bounds[0] <= bounds[1] && bounds[1] <= FinalmaskRangeMaxBytes
+}
+
+internal fun relayFinalmaskErrorField(
+    draft: ConnectionDraft,
+    error: String,
+): String =
+    when {
+        error == "invalid_range" -> {
+            ConnectionFieldRelayFinalmaskRange
         }
 
-        !draft.relayFinalmaskRandRange.matches(Regex("\\d+-\\d+")) -> {
-            "invalid_range"
+        error == "required" && normalizeRelayFinalmaskType(draft.relayFinalmaskType) == RelayFinalmaskTypeNoise -> {
+            ConnectionFieldRelayFinalmaskRange
+        }
+
+        error == "out_of_range" && fragmentPacketsValid(draft) -> {
+            ConnectionFieldRelayFinalmaskFragmentBytes
         }
 
         else -> {
-            val (min, max) =
-                draft.relayFinalmaskRandRange
-                    .split('-', limit = 2)
-                    .mapNotNull { it.toIntOrNull() }
-                    .let { values ->
-                        if (values.size == 2) values[0] to values[1] else return "invalid_range"
-                    }
-            if (min > max) "invalid_range" else null
+            ConnectionFieldRelayFinalmask
         }
     }
 
+private fun fragmentPacketsValid(draft: ConnectionDraft): Boolean =
+    validateIntRange(
+        draft.relayFinalmaskFragmentPackets,
+        relayFinalmaskFragmentPacketsMin,
+        relayFinalmaskFragmentPacketsMax,
+    )
+
 private fun validateFragmentFinalmaskDraft(draft: ConnectionDraft): String? =
     if (
-        !validateIntRange(
-            draft.relayFinalmaskFragmentPackets,
-            relayFinalmaskFragmentPacketsMin,
-            relayFinalmaskFragmentPacketsMax,
-        ) ||
+        !fragmentPacketsValid(draft) ||
         !validateIntRange(
             draft.relayFinalmaskFragmentMinBytes,
             relayFinalmaskFragmentBytesMin,

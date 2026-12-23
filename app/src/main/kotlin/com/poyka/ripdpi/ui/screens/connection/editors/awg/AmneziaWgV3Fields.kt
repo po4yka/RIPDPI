@@ -2,13 +2,17 @@ package com.poyka.ripdpi.ui.screens.connection.editors.awg
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.chrome.RipDpiPanelHeader
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialog
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogAction
 import com.poyka.ripdpi.ui.components.feedback.RipDpiDialogVisuals
+import com.poyka.ripdpi.ui.components.inputs.ParameterHelpButton
 import com.poyka.ripdpi.ui.components.inputs.RipDpiSwitch
 import com.poyka.ripdpi.ui.feature.connection.relay.RelaySecretField
 import com.poyka.ripdpi.ui.feature.connection.relay.fieldErrorText
@@ -37,7 +41,9 @@ internal fun AwgV3Fields(
                 fieldErrorText(
                     editor.rawText(AwgEditorField.HEADER_PROTECTION_KEY),
                     editor.hasFieldError(AwgEditorField.HEADER_PROTECTION_KEY),
+                    R.string.param_format_header_protection_key,
                 ),
+            help = AwgEditorField.HEADER_PROTECTION_KEY.help,
             enabled = !editor.obfuscationLocked,
             readOnly = editor.isManaged(AwgEditorField.HEADER_PROTECTION_KEY),
             testTag = RipDpiTestTags.awgField(AwgEditorField.HEADER_PROTECTION_KEY.name),
@@ -53,20 +59,24 @@ internal fun AwgV3Fields(
             PlainField(field, editor, onFieldChanged, enabled = !editor.obfuscationLocked)
         }
         listOf(AwgEditorField.RANDOM_TRAILERS, AwgEditorField.DISABLE_COOKIES).forEach { field ->
-            RipDpiSwitch(
-                checked =
-                    if (field ==
-                        AwgEditorField.RANDOM_TRAILERS
-                    ) {
-                        editor.form.v3.randomTrailers
-                    } else {
-                        editor.form.v3.disableCookies
-                    },
-                onCheckedChange = { onFieldChanged(field, it.toString()) },
-                label = stringResource(field.label),
-                enabled = !editor.obfuscationLocked && !editor.isManaged(field),
-                testTag = RipDpiTestTags.awgField(field.name),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RipDpiSwitch(
+                    modifier = Modifier.weight(1f),
+                    checked =
+                        if (field ==
+                            AwgEditorField.RANDOM_TRAILERS
+                        ) {
+                            editor.form.v3.randomTrailers
+                        } else {
+                            editor.form.v3.disableCookies
+                        },
+                    onCheckedChange = { onFieldChanged(field, it.toString()) },
+                    label = stringResource(field.label),
+                    enabled = !editor.obfuscationLocked && !editor.isManaged(field),
+                    testTag = RipDpiTestTags.awgField(field.name),
+                )
+                field.help?.let { ParameterHelpButton(label = stringResource(field.label), help = it) }
+            }
         }
     }
 }

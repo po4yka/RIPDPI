@@ -511,6 +511,7 @@ The layout carries the meaning, not the words around it:
 
 - Cut taglines, helper text, and secondary labels.
 - Remove any label that only exists to explain the layout. If a screen needs a caption to make sense, the screen is broken: fix its hierarchy, grouping, order, or control choice, then delete the caption.
+- Explain a technical parameter on demand: an info button by its label opens a sheet with its purpose and format (`ParameterHelp`). Do not put that text on the screen.
 - Do not add a subtitle that repeats its title, a description that repeats its control label, or a section header above a single item.
 
 Text that stays because no layout can carry it:

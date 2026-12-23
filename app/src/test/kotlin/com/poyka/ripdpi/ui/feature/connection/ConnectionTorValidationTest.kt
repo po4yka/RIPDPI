@@ -11,7 +11,7 @@ class ConnectionTorValidationTest {
     fun `Tor validates bridge credentials before save`() {
         val cert = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMw"
         val draft = ConnectionDraft(relayEnabled = true, relayKind = RelayKindTor)
-        assertEquals("required", validateConfigDraft(draft)[ConnectionFieldRelayCredentials])
+        assertEquals("required", validateConfigDraft(draft)[ConnectionFieldRelayBridgeLine])
         listOf(
             "Bridge 192.0.2.1:443",
             "snowflake - 0BAC39417268B96B9F514E7F63FA6FBA1A788955",
@@ -26,7 +26,7 @@ class ConnectionTorValidationTest {
             assertEquals(
                 line,
                 "invalid",
-                validateConfigDraft(draft.copy(relayPtBridgeLine = line))[ConnectionFieldRelayCredentials],
+                validateConfigDraft(draft.copy(relayPtBridgeLine = line))[ConnectionFieldRelayBridgeLine],
             )
         }
         listOf(

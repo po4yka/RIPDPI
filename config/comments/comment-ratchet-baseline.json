@@ -1,5 +1,5 @@
 {
- "total": 43893,
+ "total": 43891,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 16,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -680,7 +680,7 @@
   "app/src/test/kotlin/com/poyka/ripdpi/ui/components/signal/RipDpiLinkFigureTest.kt": 24,
   "app/src/test/kotlin/com/poyka/ripdpi/ui/components/signal/RipDpiLinkTileColorsTest.kt": 2,
   "app/src/test/kotlin/com/poyka/ripdpi/ui/components/signal/RipDpiSignalFieldTest.kt": 10,
-  "app/src/test/kotlin/com/poyka/ripdpi/ui/feature/connection/ConnectionNaiveProxyValidationTest.kt": 3,
+  "app/src/test/kotlin/com/poyka/ripdpi/ui/feature/connection/ConnectionNaiveProxyValidationTest.kt": 1,
   "app/src/test/kotlin/com/poyka/ripdpi/ui/feature/connection/VlessChoiceNormalizationTest.kt": 1,
   "app/src/test/kotlin/com/poyka/ripdpi/ui/feature/connection/relay/ConnectionChainRelayUiStateTest.kt": 5,
   "app/src/test/kotlin/com/poyka/ripdpi/ui/feature/connection/relay/ConnectionShadowsocksValidationTest.kt": 6,

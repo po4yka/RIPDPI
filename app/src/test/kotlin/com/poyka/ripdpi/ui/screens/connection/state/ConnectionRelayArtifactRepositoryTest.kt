@@ -24,6 +24,7 @@ import com.poyka.ripdpi.platform.SystemAppClock
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.testsupport.NoOpProfileMutationCoordinator
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayAppsScriptVerifySsl
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayCredentials
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayPassword
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayProfileId
@@ -197,7 +198,7 @@ class ConnectionRelayArtifactRepositoryTest {
         assertNull(validateConfigDraft(draft)[ConnectionFieldRelayCredentials])
         assertEquals(
             "unsupported",
-            validateConfigDraft(draft.copy(relayAppsScriptVerifySsl = false))[ConnectionFieldRelayCredentials],
+            validateConfigDraft(draft.copy(relayAppsScriptVerifySsl = false))[ConnectionFieldRelayAppsScriptVerifySsl],
         )
         assertEquals(
             "unsupported",

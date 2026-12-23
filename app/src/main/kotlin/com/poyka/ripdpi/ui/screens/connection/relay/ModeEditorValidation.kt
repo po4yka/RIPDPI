@@ -3,11 +3,28 @@ package com.poyka.ripdpi.ui.screens.connection.relay
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
+import com.poyka.ripdpi.ui.components.inputs.ParameterHelp
 import com.poyka.ripdpi.ui.feature.connection.ConnectionPresetKind
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
 
 @Composable
-internal fun validationMessage(errorKey: String?): String? =
+private fun invalidMessage(
+    errorKey: String,
+    help: ParameterHelp?,
+): String =
+    stringResource(
+        if (errorKey == "invalid_range") {
+            R.string.relay_finalmask_range_error
+        } else {
+            help?.format ?: R.string.field_error_invalid
+        },
+    )
+
+@Composable
+internal fun validationMessage(
+    errorKey: String?,
+    help: ParameterHelp? = null,
+): String? =
     when (errorKey) {
         "invalid_dns_ip" -> stringResource(R.string.config_error_invalid_dns)
         "invalid_proxy_ip" -> stringResource(R.string.config_error_invalid_proxy_ip)
@@ -17,7 +34,7 @@ internal fun validationMessage(errorKey: String?): String? =
         "required" -> stringResource(R.string.config_error_required)
         "taken" -> stringResource(R.string.config_relay_profile_id_taken)
         "unsupported" -> stringResource(R.string.config_error_unsupported)
-        "invalid" -> stringResource(R.string.field_error_invalid)
+        "invalid", "invalid_range" -> invalidMessage(errorKey, help)
         "conflict_vless_transport" -> conflictMessage(R.string.config_relay_vless_transport)
         "conflict_realm" -> conflictMessage(R.string.config_relay_hysteria_realm)
         "conflict_udp" -> conflictMessage(R.string.config_relay_udp)

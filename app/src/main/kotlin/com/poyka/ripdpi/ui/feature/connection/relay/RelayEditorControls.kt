@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.buttons.RipDpiIconButton
+import com.poyka.ripdpi.ui.components.inputs.ParameterHelp
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
@@ -36,6 +37,7 @@ internal fun RelaySecretField(
     enabled: Boolean = true,
     helperText: String? = null,
     readOnly: Boolean = false,
+    help: ParameterHelp? = null,
 ) {
     RipDpiTextField(
         value = value,
@@ -46,6 +48,7 @@ internal fun RelaySecretField(
                 label = label,
                 helperText = helperText,
                 errorText = errorText,
+                help = help,
                 testTag = testTag,
             ),
         behavior =
@@ -77,6 +80,7 @@ internal fun RelayPasswordField(
     errorText: String? = null,
     testTag: String? = null,
     helperText: String? = null,
+    help: ParameterHelp? = null,
 ) {
     var revealed by remember { mutableStateOf(false) }
     RelaySecretField(
@@ -88,6 +92,7 @@ internal fun RelayPasswordField(
         errorText = errorText,
         testTag = testTag,
         helperText = helperText,
+        help = help,
     )
 }
 

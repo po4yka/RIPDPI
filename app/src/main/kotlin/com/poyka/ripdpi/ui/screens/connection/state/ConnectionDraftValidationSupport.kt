@@ -73,15 +73,27 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldDefaultTtl
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldMaxConnections
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldProxyIp
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldProxyPort
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayAppsScriptAuthKey
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayAppsScriptGoogleIp
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayAppsScriptIds
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayAppsScriptVerifySsl
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayBridgeLine
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayChain
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayCloudflarePublishOrigin
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayCloudflareTunnelToken
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayCredentials
-import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayFinalmask
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayLocalSocksPort
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayMasqueAuthMode
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayMasqueClientCertificate
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayMasqueClientKey
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayMasqueToken
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayMasqueUrl
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaiveConcurrency
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaiveExtraHeaders
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaivePassword
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaivePath
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaiveServerPin
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayNaiveUsername
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayPassword
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayProfileId
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayRealityPublicKey
@@ -89,17 +101,23 @@ import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayRealityShortId
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayServer
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayServerName
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayServerPort
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayShadowTlsInnerProfile
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayShadowTlsPassword
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayShadowsocksMethod
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelaySnellUserKey
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelaySnowflakeBrokerUrl
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayTuicUuid
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayUdp
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessFlow
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessTransport
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayVlessUuid
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayWebTunnelUrl
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayXhttpMode
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldStrategyChain
 import com.poyka.ripdpi.ui.feature.connection.bufferSizeDiv
 import com.poyka.ripdpi.ui.feature.connection.defaultTtlMax
 import com.poyka.ripdpi.ui.feature.connection.relay.isSupportedMasqueTcpProtocol
+import com.poyka.ripdpi.ui.feature.connection.relay.relayFinalmaskErrorField
 import com.poyka.ripdpi.ui.feature.connection.relay.relayLines
 import com.poyka.ripdpi.ui.feature.connection.relay.relayServerOptionErrors
 import com.poyka.ripdpi.ui.feature.connection.relay.selectedVlessFlow
@@ -160,10 +178,10 @@ private fun validateRelayDraft(
         }
         putAll(validateRelayKindDraft(draft, supportsMasquePrivacyPass, relayProfiles))
         putAll(relayServerOptionErrors(draft))
-        validateRelayFinalmaskDraft(draft)?.let { put(ConnectionFieldRelayFinalmask, it) }
+        validateRelayFinalmaskDraft(draft)?.let { put(relayFinalmaskErrorField(draft, it), it) }
         // Shadowsocks has no UDP toggle; saving clears UDP for a legacy method instead of blocking it.
         if (draft.relayUdpEnabled && draft.relayKind != RelayKindShadowsocks && !draft.supportsUdpRelay()) {
-            put(ConnectionFieldRelayCredentials, "unsupported")
+            putCredentialError(ConnectionFieldRelayUdp, "unsupported")
         }
     }
 
@@ -225,15 +243,24 @@ private fun validateRelayKindDraft(
         }
 
         RelayKindSnowflake -> {
-            validateTcpOnlyCredentialDraft(draft.relaySnowflakeBrokerUrl.isBlank(), draft.relayUdpEnabled)
+            validateTcpOnlyCredentialDraft(
+                draft.relayUdpEnabled,
+                ConnectionFieldRelaySnowflakeBrokerUrl to draft.relaySnowflakeBrokerUrl,
+            )
         }
 
         RelayKindWebTunnel -> {
-            validateTcpOnlyCredentialDraft(draft.relayWebTunnelUrl.isBlank(), draft.relayUdpEnabled)
+            validateTcpOnlyCredentialDraft(
+                draft.relayUdpEnabled,
+                ConnectionFieldRelayWebTunnelUrl to draft.relayWebTunnelUrl,
+            )
         }
 
         RelayKindObfs4 -> {
-            validateTcpOnlyCredentialDraft(draft.relayPtBridgeLine.isBlank(), draft.relayUdpEnabled)
+            validateTcpOnlyCredentialDraft(
+                draft.relayUdpEnabled,
+                ConnectionFieldRelayBridgeLine to draft.relayPtBridgeLine,
+            )
         }
 
         RelayKindTor -> {
@@ -255,7 +282,7 @@ private fun validateRelayKindDraft(
 
 private fun validateTorDraft(draft: ConnectionDraft): Map<String, String> =
     buildMap {
-        torBridgeValidationError(draft.relayPtBridgeLine)?.let { put(ConnectionFieldRelayCredentials, it) }
+        putCredentialError(ConnectionFieldRelayBridgeLine, torBridgeValidationError(draft.relayPtBridgeLine))
     }
 
 private fun validateImportedKindDraft(draft: ConnectionDraft): Map<String, String> =
@@ -339,13 +366,20 @@ private fun validateAppsScriptDraft(draft: ConnectionDraft): Map<String, String>
     buildMap {
         if (draft.mode != Mode.Proxy) {
             put(ConnectionFieldRelayCredentials, "unsupported")
-        } else if (draft.relayAppsScriptScriptIds.relayLines().isEmpty() || draft.relayAppsScriptAuthKey.isBlank()) {
-            put(ConnectionFieldRelayCredentials, "required")
-        } else if (draft.relayAppsScriptGoogleIp.isNotBlank() && !checkIp(draft.relayAppsScriptGoogleIp)) {
-            put(ConnectionFieldRelayCredentials, "invalid")
-        } else if (!draft.relayAppsScriptVerifySsl) {
-            put(ConnectionFieldRelayCredentials, "unsupported")
         }
+        putCredentialError(
+            ConnectionFieldRelayAppsScriptVerifySsl,
+            "unsupported".takeUnless { draft.relayAppsScriptVerifySsl },
+        )
+        putCredentialError(
+            ConnectionFieldRelayAppsScriptIds,
+            "required".takeIf { draft.relayAppsScriptScriptIds.relayLines().isEmpty() },
+        )
+        putCredentialError(ConnectionFieldRelayAppsScriptAuthKey, requiredError(draft.relayAppsScriptAuthKey))
+        putCredentialError(
+            ConnectionFieldRelayAppsScriptGoogleIp,
+            "invalid".takeIf { draft.relayAppsScriptGoogleIp.isNotBlank() && !checkIp(draft.relayAppsScriptGoogleIp) },
+        )
     }
 
 private fun validateMieruDraft(draft: ConnectionDraft): Map<String, String> =
@@ -435,13 +469,22 @@ private fun ConnectionDraft.nativeVlessErrors(security: String): Map<String, Str
 
 private fun requiredError(value: String): String? = "required".takeIf { value.isBlank() }
 
+private fun MutableMap<String, String>.putCredentialError(
+    field: String,
+    error: String?,
+) {
+    if (error == null) return
+    put(field, error)
+    put(ConnectionFieldRelayCredentials, error)
+}
+
 private fun vlessUuidError(value: String): String? =
     requiredError(value) ?: "invalid".takeUnless { isValidVlessUuid(value) }
 
 private fun validateCloudflareTunnelDraft(draft: ConnectionDraft): Map<String, String> =
     buildMap {
         if (draft.relayServer.isBlank()) put(ConnectionFieldRelayServer, "required")
-        if (draft.relayVlessUuid.isBlank()) put(ConnectionFieldRelayCredentials, "required")
+        putCredentialError(ConnectionFieldRelayVlessUuid, requiredError(draft.relayVlessUuid))
         if (normalizeRelayCloudflareTunnelMode(draft.relayCloudflareTunnelMode) ==
             RelayCloudflareTunnelModePublishLocalOrigin
         ) {
@@ -452,7 +495,7 @@ private fun validateCloudflareTunnelDraft(draft: ConnectionDraft): Map<String, S
                 draft.relayCloudflareTunnelToken.isBlank() &&
                 draft.relayCloudflareTunnelCredentialsJson.isBlank()
             ) {
-                put(ConnectionFieldRelayCredentials, "required")
+                putCredentialError(ConnectionFieldRelayCloudflareTunnelToken, "required")
             }
         }
         if (draft.relayUdpEnabled) {
@@ -473,8 +516,9 @@ private fun validateEndpointRelayDraft(
 
 private fun validateShadowTlsDraft(draft: ConnectionDraft): Map<String, String> =
     validateTcpOnlyCredentialDraft(
-        credentialsMissing = draft.relayShadowTlsInnerProfileId.isBlank() || draft.relayShadowTlsPassword.isBlank(),
-        udpEnabled = draft.relayUdpEnabled,
+        draft.relayUdpEnabled,
+        ConnectionFieldRelayShadowTlsInnerProfile to draft.relayShadowTlsInnerProfileId,
+        ConnectionFieldRelayShadowTlsPassword to draft.relayShadowTlsPassword,
     )
 
 private fun validateNaiveProxyDraft(draft: ConnectionDraft): Map<String, String> =
@@ -483,14 +527,17 @@ private fun validateNaiveProxyDraft(draft: ConnectionDraft): Map<String, String>
             validateEndpointRelayDraft(
                 draft,
                 ConnectionFieldRelayServerName to requiredError(draft.relayServerName),
-                ConnectionFieldRelayCredentials to requiredError(draft.relayNaiveUsername),
             ),
         )
-        if (draft.relayNaiveUsername.isNotBlank() &&
-            !isValidNaiveCredentials(draft.relayNaiveUsername, draft.relayNaivePassword)
-        ) {
-            put(ConnectionFieldRelayCredentials, "invalid")
-        }
+        putCredentialError(
+            ConnectionFieldRelayNaiveUsername,
+            requiredError(draft.relayNaiveUsername)
+                ?: "invalid".takeUnless { isValidNaiveCredentials(draft.relayNaiveUsername, password = "") },
+        )
+        putCredentialError(
+            ConnectionFieldRelayNaivePassword,
+            "invalid".takeUnless { isValidNaiveCredentials(username = "user", draft.relayNaivePassword) },
+        )
         (parseNaiveExtraHeaders(draft.relayNaiveExtraHeaders) as? NaiveExtraHeadersResult.Invalid)?.let {
             put(
                 ConnectionFieldRelayNaiveExtraHeaders,
@@ -520,13 +567,11 @@ private fun validateNaiveProxyDraft(draft: ConnectionDraft): Map<String, String>
     }
 
 private fun validateTcpOnlyCredentialDraft(
-    credentialsMissing: Boolean,
     udpEnabled: Boolean,
+    vararg requiredFields: Pair<String, String>,
 ): Map<String, String> =
     buildMap {
-        if (credentialsMissing) {
-            put(ConnectionFieldRelayCredentials, "required")
-        }
+        requiredFields.forEach { (field, value) -> putCredentialError(field, requiredError(value)) }
         if (udpEnabled) {
             put(ConnectionFieldRelayCredentials, "unsupported")
         }
@@ -541,12 +586,10 @@ private fun validateChainRelayDraft(
             draft.relayChainEntryProfileId.isNotBlank() || draft.relayChainEntryServer.isNotBlank()
         val hasExitReference =
             draft.relayChainExitProfileId.isNotBlank() || draft.relayChainExitServer.isNotBlank()
+        putCredentialError(ConnectionFieldRelayChain, "invalid".takeIf { draft.hasInvalidInlineHop() })
         if (!hasEntryReference || !hasExitReference) {
             put(ConnectionFieldRelayServer, "required")
             put(ConnectionFieldRelayChain, "required")
-        }
-        if (draft.hasInvalidInlineHop()) {
-            put(ConnectionFieldRelayCredentials, "invalid")
         }
         validateChainRelayProfileSelection(draft, relayProfiles)?.let {
             put(ConnectionFieldRelayChain, it)
@@ -585,45 +628,37 @@ private fun validateMasqueDraft(
     supportsMasquePrivacyPass: Boolean,
 ): Map<String, String> =
     buildMap {
-        if (draft.relayMasqueUrl.isBlank()) {
-            put(ConnectionFieldRelayCredentials, "required")
-        }
-        masqueAuthError(draft, supportsMasquePrivacyPass)?.let {
-            put(ConnectionFieldRelayCredentials, it)
-        }
-    }
-
-private fun masqueAuthError(
-    draft: ConnectionDraft,
-    supportsMasquePrivacyPass: Boolean,
-): String? =
-    when (normalizeRelayMasqueAuthMode(draft.relayMasqueAuthMode)) {
-        RelayMasqueAuthModeNone -> {
-            null
-        }
-
-        RelayMasqueAuthModeBearer,
-        RelayMasqueAuthModePreshared,
-        -> {
-            if (draft.relayMasqueAuthToken.isBlank()) "required" else null
-        }
-
-        RelayMasqueAuthModePrivacyPass -> {
-            if (supportsMasquePrivacyPass) null else "unsupported"
-        }
-
-        RelayMasqueAuthModeCloudflareMtls -> {
-            if (draft.relayMasqueClientCertificateChainPem.isBlank() ||
-                draft.relayMasqueClientPrivateKeyPem.isBlank()
-            ) {
-                "required"
-            } else {
-                null
+        putCredentialError(ConnectionFieldRelayMasqueUrl, requiredError(draft.relayMasqueUrl))
+        when (normalizeRelayMasqueAuthMode(draft.relayMasqueAuthMode)) {
+            RelayMasqueAuthModeNone -> {
+                Unit
             }
-        }
 
-        else -> {
-            "required"
+            RelayMasqueAuthModeBearer, RelayMasqueAuthModePreshared -> {
+                putCredentialError(ConnectionFieldRelayMasqueToken, requiredError(draft.relayMasqueAuthToken))
+            }
+
+            RelayMasqueAuthModePrivacyPass -> {
+                putCredentialError(
+                    ConnectionFieldRelayMasqueAuthMode,
+                    "unsupported".takeUnless { supportsMasquePrivacyPass },
+                )
+            }
+
+            RelayMasqueAuthModeCloudflareMtls -> {
+                putCredentialError(
+                    ConnectionFieldRelayMasqueClientCertificate,
+                    requiredError(draft.relayMasqueClientCertificateChainPem),
+                )
+                putCredentialError(
+                    ConnectionFieldRelayMasqueClientKey,
+                    requiredError(draft.relayMasqueClientPrivateKeyPem),
+                )
+            }
+
+            else -> {
+                putCredentialError(ConnectionFieldRelayMasqueAuthMode, "required")
+            }
         }
     }
 

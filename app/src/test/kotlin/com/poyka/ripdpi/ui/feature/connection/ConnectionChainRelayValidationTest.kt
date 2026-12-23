@@ -34,7 +34,7 @@ class ConnectionChainRelayValidationTest {
         for (bad in listOf(draft.copy(relayChainEntryShortId = "abc"), draft.copy(relayChainExitShortId = "zz"))) {
             assertEquals(
                 "invalid",
-                validateConfigDraft(bad, relayProfiles = emptyList())[ConnectionFieldRelayCredentials],
+                validateConfigDraft(bad, relayProfiles = emptyList())[ConnectionFieldRelayChain],
             )
         }
     }

@@ -35,6 +35,8 @@ import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.foundation.RipDpiControlDensity
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicatorTone
+import com.poyka.ripdpi.ui.components.inputs.ParameterHelp
+import com.poyka.ripdpi.ui.components.inputs.ParameterHelpButton
 import com.poyka.ripdpi.ui.components.inputs.RipDpiConfigTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdown
 import com.poyka.ripdpi.ui.components.inputs.RipDpiDropdownLabels
@@ -178,11 +180,15 @@ internal fun AdvancedTextSetting(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
-        Text(
-            text = title,
-            style = type.bodyEmphasis,
-            color = colors.foreground,
-        )
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = title,
+                modifier = Modifier.weight(1f),
+                style = type.bodyEmphasis,
+                color = colors.foreground,
+            )
+            setting.parameterHelp?.let { ParameterHelpButton(label = title, help = it) }
+        }
         description?.let { Text(it, style = type.secondaryBody, color = colors.mutedForeground) }
         RipDpiConfigTextField(
             value = input,
@@ -229,6 +235,30 @@ internal fun AdvancedTextSetting(
         }
     }
 }
+
+internal val AdvancedTextSetting.parameterHelp: ParameterHelp?
+    get() =
+        when (this) {
+            AdvancedTextSetting.WarpAmneziaJc -> ParameterHelp.JunkCount
+
+            AdvancedTextSetting.WarpAmneziaJmin,
+            AdvancedTextSetting.WarpAmneziaJmax,
+            -> ParameterHelp.JunkSize
+
+            AdvancedTextSetting.WarpAmneziaS1,
+            AdvancedTextSetting.WarpAmneziaS2,
+            AdvancedTextSetting.WarpAmneziaS3,
+            AdvancedTextSetting.WarpAmneziaS4,
+            -> ParameterHelp.MessagePadding
+
+            AdvancedTextSetting.WarpAmneziaH1,
+            AdvancedTextSetting.WarpAmneziaH2,
+            AdvancedTextSetting.WarpAmneziaH3,
+            AdvancedTextSetting.WarpAmneziaH4,
+            -> ParameterHelp.MessageHeader
+
+            else -> null
+        }
 
 @Composable
 private fun AdvancedTextSettingFooter(

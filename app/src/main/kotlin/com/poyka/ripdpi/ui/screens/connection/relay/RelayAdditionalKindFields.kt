@@ -13,6 +13,10 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayAppsScriptAuthKey
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayAppsScriptGoogleIp
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayAppsScriptIds
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayAppsScriptVerifySsl
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayPassword
 import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayShadowsocksMethod
 import com.poyka.ripdpi.ui.feature.connection.relay.RelayPasswordField
@@ -85,17 +89,20 @@ internal fun ShadowsocksRelayFields(
 internal fun AppsScriptRelayFields(
     draft: ConnectionDraft,
     actions: RelayAdditionalKindActions,
+    errors: Map<String, String>,
 ) {
     AppsScriptCaExport()
     RelayPlainField(
         draft.relayAppsScriptScriptIds,
         R.string.config_relay_apps_script_ids,
         actions.onAppsScriptScriptIdsChanged,
+        errors[ConnectionFieldRelayAppsScriptIds],
     )
     RelayPlainField(
         draft.relayAppsScriptGoogleIp,
         R.string.config_relay_apps_script_google_ip,
         actions.onAppsScriptGoogleIpChanged,
+        errors[ConnectionFieldRelayAppsScriptGoogleIp],
     )
     RelayPlainField(
         draft.relayAppsScriptFrontDomain,
@@ -116,11 +123,13 @@ internal fun AppsScriptRelayFields(
         label = stringResource(R.string.config_relay_apps_script_auth_key),
         value = draft.relayAppsScriptAuthKey,
         onValueChange = actions.onAppsScriptAuthKeyChanged,
+        errorText = validationMessage(errors[ConnectionFieldRelayAppsScriptAuthKey]),
     )
     RipDpiSwitch(
         checked = draft.relayAppsScriptVerifySsl,
         onCheckedChange = actions.onAppsScriptVerifySslChanged,
         label = stringResource(R.string.config_relay_apps_script_verify_ssl),
+        errorText = validationMessage(errors[ConnectionFieldRelayAppsScriptVerifySsl]),
         enabled = !draft.relayAppsScriptVerifySsl,
     )
 }
@@ -130,10 +139,12 @@ private fun RelayPlainField(
     value: String,
     labelRes: Int,
     onChanged: (String) -> Unit,
+    errorKey: String? = null,
 ) {
     RipDpiTextField(
         value = value,
         onValueChange = onChanged,
-        decoration = RipDpiTextFieldDecoration(label = stringResource(labelRes)),
+        decoration =
+            RipDpiTextFieldDecoration(label = stringResource(labelRes), errorText = validationMessage(errorKey)),
     )
 }

@@ -13,8 +13,11 @@ import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.inputs.RipDpiConfigTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.feature.connection.ConnectionDraft
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayMasqueClientCertificate
+import com.poyka.ripdpi.ui.feature.connection.ConnectionFieldRelayMasqueClientKey
 import com.poyka.ripdpi.ui.feature.connection.relay.RelayPasswordField
 import com.poyka.ripdpi.ui.screens.connection.relay.RelayMasqueActions
+import com.poyka.ripdpi.ui.screens.connection.relay.validationMessage
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -22,6 +25,7 @@ import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 internal fun MasqueCloudflareMtlsFields(
     draft: ConnectionDraft,
     actions: RelayMasqueActions,
+    errors: Map<String, String>,
 ) {
     val spacing = RipDpiThemeTokens.spacing
     RipDpiConfigTextField(
@@ -31,6 +35,7 @@ internal fun MasqueCloudflareMtlsFields(
             RipDpiTextFieldDecoration(
                 label = stringResource(R.string.config_relay_masque_client_certificate_chain),
                 helperText = stringResource(R.string.config_relay_masque_client_certificate_chain_helper),
+                errorText = validationMessage(errors[ConnectionFieldRelayMasqueClientCertificate]),
             ),
         multiline = true,
     )
@@ -38,6 +43,7 @@ internal fun MasqueCloudflareMtlsFields(
         label = stringResource(R.string.config_relay_masque_client_private_key),
         value = draft.relayMasqueClientPrivateKeyPem,
         onValueChange = actions.onRelayMasqueClientPrivateKeyPemChanged,
+        errorText = validationMessage(errors[ConnectionFieldRelayMasqueClientKey]),
         helperText = stringResource(R.string.config_relay_masque_client_private_key_helper),
     )
     FlowRow(
