@@ -46,6 +46,7 @@ data class AwgProfileItem(
     val needsPrivateKey: Boolean,
     val measurement: ProfileMeasurementUiState = ProfileMeasurementUiState.NotChecked,
     val shareable: Boolean = false,
+    val subscriptionOwned: Boolean = false,
 )
 
 internal fun SavedAwgProfile.toAwgProfileItem(
@@ -57,6 +58,7 @@ internal fun SavedAwgProfile.toAwgProfileItem(
         needsPrivateKey = request.privateKey.isBlank(),
         measurement,
         shareable = !subscriptionOwned && request.isConfExportable,
+        subscriptionOwned = subscriptionOwned,
     )
 
 sealed interface ProfileMeasurementUiState {

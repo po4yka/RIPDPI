@@ -465,6 +465,10 @@
     <string name="mieru_field_handshake">हैंडशेक</string>
     <string name="mieru_field_traffic_pattern">ट्रैफ़िक पैटर्न</string>
     <string name="subscription_options_save_failed">सहेजा नहीं जा सका। फिर से कोशिश करें।</string>
+    <string name="subscription_edit_title">सदस्यता संपादित करें</string>
+    <string name="subscription_edit_link_taken">कोई दूसरी सदस्यता इस लिंक का उपयोग करती है।</string>
+    <string name="subscription_status_traffic_used_format">उपयोग किया गया ट्रैफ़िक: %1$s</string>
+    <string name="subscription_status_traffic_left_format">शेष ट्रैफ़िक: %1$s</string>
     <string name="param_help_action">%1$s के बारे में</string>
     <string name="param_help_source">अगर आपके सर्वर के लिंक या कॉन्फ़िगरेशन फ़ाइल में यह मान है, तो उसी का उपयोग करें।</string>
     <string name="relay_finalmask_range_error">न्यूनतम-अधिकतम के रूप में लिखें, 0 से 16384 तक, जैसे 4-16।</string>

@@ -10,4 +10,4 @@ suspend fun AwgProfileRepository.saveMigrationTargets(profiles: List<AwgSubscrip
 
 /** Uses the exact rehydrated after-image, including its assigned row id and merged key fields. */
 fun SavedAwgProfile.toMigrationTarget(): MigrationTarget =
-    MigrationTarget(name, id, true, request.migrationFingerprint())
+    MigrationTarget(subscriptionName ?: name, id, true, request.migrationFingerprint())

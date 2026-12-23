@@ -458,6 +458,10 @@
     <string name="mieru_field_handshake">握手</string>
     <string name="mieru_field_traffic_pattern">流量模式</string>
     <string name="subscription_options_save_failed">无法保存，请重试。</string>
+    <string name="subscription_edit_title">编辑订阅</string>
+    <string name="subscription_edit_link_taken">其他订阅正在使用此链接。</string>
+    <string name="subscription_status_traffic_used_format">已用流量：%1$s</string>
+    <string name="subscription_status_traffic_left_format">剩余流量：%1$s</string>
     <string name="param_help_action">关于 %1$s</string>
     <string name="param_help_source">如果服务器的链接或配置文件中有此值，请使用该值。</string>
     <string name="relay_finalmask_range_error">请使用“最小值-最大值”格式，范围为 0 到 16384，例如 4-16。</string>

@@ -30,6 +30,7 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
 import kotlinx.serialization.json.jsonObject
@@ -52,6 +53,7 @@ data class SavedAwgProfile(
     val request: AwgActivationRequest,
     /** The subscription group that imported this row; its refresh owns the server, local edits keep the rest. */
     val subscriptionGroupId: String? = null,
+    val subscriptionName: String? = null,
 ) {
     val subscriptionOwned: Boolean get() = subscriptionGroupId != null
 }
@@ -175,8 +177,14 @@ class AwgProfileRepository
             mutationMutex.withLock {
                 profileMutations.recover()
                 val id = existingId ?: generateProfileId()
-                val origin = profileRow(id)?.subscriptionOrigin()
-                saveLocked(name, request, id, origin, ProfileMutationOrigin.SavedEdit)
+                val row = profileRow(id)
+                saveLocked(
+                    name,
+                    request,
+                    id,
+                    row?.subscriptionSource(),
+                    ProfileMutationOrigin.SavedEdit,
+                )
             }
 
         /**
@@ -213,9 +221,29 @@ class AwgProfileRepository
                     PreparedSubscriptionRefresh(
                         prepareGroup(writes.map { checkNotNull(it.profile.toSavedProfile(it.secrets)) }),
                         writes,
+                        removedAwgIds = replacedSourceProfiles(expected, profiles),
                     )
                 }
             }
+
+        private suspend fun replacedSourceProfiles(
+            group: ProxyGroup,
+            profiles: List<AwgSubscriptionProfile>,
+        ): List<String> {
+            val firstRefresh = group.subscription?.let { it.link.isNotBlank() && it.lastUpdated == 0L } == true
+            if (!firstRefresh) return emptyList()
+            val kept =
+                profiles.flatMapTo(mutableSetOf()) { profile ->
+                    listOfNotNull(
+                        profile.origin,
+                        profile.previousMemberId?.let { profile.copy(memberId = it).origin },
+                    )
+                }
+            return readStore.list().map { it.profile }.mapNotNull { row ->
+                val origin = row.subscriptionOrigin()
+                row.id.takeIf { origin.originGroupId() == group.id && origin !in kept }
+            }
+        }
 
         private suspend fun prepareSubscriptionWrites(
             profiles: List<AwgSubscriptionProfile>,
@@ -254,38 +282,34 @@ class AwgProfileRepository
                     } else {
                         request
                     }
-                profileWrite(profile.name, preserved, id, profile.origin)
+                val userName =
+                    keySource?.profile?.let { row -> row.name.takeIf { it != row.subscriptionSource()?.name } }
+                profileWrite(
+                    userName ?: profile.name,
+                    preserved,
+                    id,
+                    SubscriptionSource(profile.origin, profile.name),
+                )
             }
         }
 
-        private fun mergeSubscriptionRequest(
-            incoming: AwgSubscriptionProfile,
-            existing: AwgActivationRequest?,
-        ): AwgActivationRequest =
-            if (existing == null) {
-                incoming.request
-            } else {
-                incoming.request.copy(
-                    privateKey = incoming.request.privateKey.ifEmpty { existing.privateKey },
-                    dnsServers = if (incoming.dnsSpecified) incoming.request.dnsServers else existing.dnsServers,
-                    allowedIps = if (incoming.allowedIpsSpecified) incoming.request.allowedIps else existing.allowedIps,
-                    // Subscription formats do not import the editor-owned carrier settings.
-                    carrier = existing.carrier,
-                    carrierWsUrl = existing.carrierWsUrl,
-                )
-            }
-
         private fun AwgProfileEntity.subscriptionOrigin(): JsonElement? =
             decodeJson.parseToJsonElement(requestJson).jsonObject[SubscriptionOriginKey]
+
+        private fun AwgProfileEntity.subscriptionSource(): SubscriptionSource? {
+            val root = decodeJson.parseToJsonElement(requestJson).jsonObject
+            val supplied = (root[SubscriptionNameKey] as? JsonPrimitive)?.contentOrNull
+            return root[SubscriptionOriginKey]?.let { SubscriptionSource(it, supplied ?: name) }
+        }
 
         private suspend fun saveLocked(
             name: String,
             request: AwgActivationRequest,
             id: String,
-            origin: JsonElement?,
+            source: SubscriptionSource?,
             mutationOrigin: ProfileMutationOrigin,
         ): String {
-            val write = profileWrite(name, request, id, origin)
+            val write = profileWrite(name, request, id, source)
             profileMutations.upsertAwg(
                 profileMutations.captureMutation(mutationOrigin),
                 profile = write.profile,
@@ -298,7 +322,7 @@ class AwgProfileRepository
             name: String,
             request: AwgActivationRequest,
             id: String,
-            origin: JsonElement?,
+            source: SubscriptionSource?,
         ): SubscriptionAwgWrite {
             request.obfuscation.requireSupportedProfile()
             val obfuscation = request.obfuscation
@@ -311,7 +335,10 @@ class AwgProfileRepository
                         obfuscation.copy(v3 = obfuscation.v3.copy(headerProtectionKey = AwgHeaderProtectionKey.None)),
                 )
             val fields = encodeJson.encodeToJsonElement(sanitized).jsonObject.toMutableMap()
-            if (origin != null) fields[SubscriptionOriginKey] = origin
+            if (source != null) {
+                fields[SubscriptionOriginKey] = source.origin
+                fields[SubscriptionNameKey] = JsonPrimitive(source.name)
+            }
             return SubscriptionAwgWrite(
                 AwgProfileEntity(
                     id = id,
@@ -365,6 +392,7 @@ class AwgProfileRepository
                             ),
                     ),
                 subscriptionGroupId = subscriptionOrigin().originGroupId(),
+                subscriptionName = subscriptionSource()?.name,
             )
         }
 
@@ -389,6 +417,7 @@ class AwgProfileRepository
 
         companion object {
             private const val SubscriptionOriginKey = "subscriptionOrigin"
+            private const val SubscriptionNameKey = "subscriptionName"
 
             /**
              * Mints an opaque, non-secret profile id. A random UUID, NOT derived from the
@@ -399,6 +428,28 @@ class AwgProfileRepository
             fun generateProfileId(): String = "awg-${UUID.randomUUID()}"
         }
     }
+
+private fun mergeSubscriptionRequest(
+    incoming: AwgSubscriptionProfile,
+    existing: AwgActivationRequest?,
+): AwgActivationRequest =
+    if (existing == null) {
+        incoming.request
+    } else {
+        incoming.request.copy(
+            privateKey = incoming.request.privateKey.ifEmpty { existing.privateKey },
+            dnsServers = if (incoming.dnsSpecified) incoming.request.dnsServers else existing.dnsServers,
+            allowedIps = if (incoming.allowedIpsSpecified) incoming.request.allowedIps else existing.allowedIps,
+            // Subscription formats do not import the editor-owned carrier settings.
+            carrier = existing.carrier,
+            carrierWsUrl = existing.carrierWsUrl,
+        )
+    }
+
+private data class SubscriptionSource(
+    val origin: JsonElement,
+    val name: String,
+)
 
 private fun JsonElement?.originGroupId(): String? = (this as? JsonObject)?.get("groupId")?.jsonPrimitive?.content
 

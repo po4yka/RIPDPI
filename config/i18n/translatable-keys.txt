@@ -5289,6 +5289,8 @@ app:subscription_add_body
 app:subscription_add_continue
 app:subscription_add_url_invalid
 app:subscription_add_url_label
+app:subscription_edit_link_taken
+app:subscription_edit_title
 app:subscription_failover_active_server_label
 app:subscription_failover_detail_available_on_switch
 app:subscription_failover_detail_current_server
@@ -5360,6 +5362,8 @@ app:subscription_status_reveal_secrets
 app:subscription_status_title
 app:subscription_status_token_expiry_format
 app:subscription_status_token_format
+app:subscription_status_traffic_left_format
+app:subscription_status_traffic_used_format
 app:subscription_status_unknown
 app:subscription_status_url_format
 app:support_settings_apply_action

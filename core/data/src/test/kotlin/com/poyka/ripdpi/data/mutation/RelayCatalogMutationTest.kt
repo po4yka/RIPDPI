@@ -1,9 +1,13 @@
 package com.poyka.ripdpi.data.mutation
 
+import com.poyka.ripdpi.data.ProxyGroup
+import com.poyka.ripdpi.data.ProxyGroupType
+import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.RelayCredentialRecord
 import com.poyka.ripdpi.data.RelayKindChainRelay
 import com.poyka.ripdpi.data.RelayKindTrojan
 import com.poyka.ripdpi.data.RelayProfileRecord
+import com.poyka.ripdpi.data.Subscription
 import com.poyka.ripdpi.data.database.RoomProfileTest
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
 import kotlinx.coroutines.test.runTest
@@ -70,5 +74,62 @@ class RelayCatalogMutationTest : RoomProfileTest() {
             assertNull(fixture.relayProfiles.load("chain"))
             assertNull(fixture.relayProfiles.load("hop"))
             assertNull(fixture.relayCredentials.load("hop"))
+        }
+
+    @Test
+    fun `delete removes an imported server with its own group and refuses a subscription server`() =
+        runTest {
+            val fixture = fixture()
+            val coordinator = fixture.coordinator()
+
+            fun group(
+                id: String,
+                subscription: Subscription?,
+            ) = ProxyGroup(
+                id = "group-$id",
+                name = id,
+                type = if (subscription == null) ProxyGroupType.BASIC else ProxyGroupType.SUBSCRIPTION,
+                order = 0,
+                isSelector = false,
+                subscription = subscription,
+                members = listOf(ProxyProfile.Trojan(id, id, "group-$id", "$id.example", 443, password = "fixture")),
+            )
+
+            suspend fun save(
+                id: String,
+                importedGroup: ProxyGroup?,
+            ) = coordinator.upsertRelay(
+                coordinator.captureMutation(ProfileMutationOrigin.ImportOnly),
+                RelayProfileRecord(id, RelayKindTrojan, server = "$id.example"),
+                RelayCredentialRecord(id, trojanPassword = "fixture"),
+                enabled = false,
+                select = false,
+                expectedState = ExpectedRelayProfileState(null, null),
+                importedGroup = importedGroup,
+            )
+            fixture.groups.add(group("subscribed", Subscription(link = "https://provider.example/sub")))
+            save("imported", group("imported", subscription = null))
+            save("subscribed", importedGroup = null)
+            coordinator.upsertRelay(
+                coordinator.captureMutation(ProfileMutationOrigin.SavedEdit),
+                RelayProfileRecord("chain", RelayKindChainRelay, chainEntryProfileId = "imported"),
+                RelayCredentialRecord("chain"),
+                enabled = false,
+                select = false,
+            )
+
+            suspend fun delete(id: String) =
+                coordinator.deleteRelay(coordinator.captureMutation(ProfileMutationOrigin.ExplicitDeletion), id)
+
+            assertTrue(runCatching { delete("imported") }.exceptionOrNull() is RelayProfileInUseException)
+            assertEquals(2, fixture.groups.list().size)
+            delete("chain")
+            delete("imported")
+            val refusal = runCatching { delete("subscribed") }.exceptionOrNull()
+
+            assertNull(fixture.relayProfiles.load("imported"))
+            assertNull(fixture.relayCredentials.load("imported"))
+            assertTrue(refusal is RelayProfileInUseException)
+            assertEquals(listOf("group-subscribed"), fixture.groups.list().map { it.id })
         }
 }

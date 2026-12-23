@@ -46,6 +46,19 @@ class SubscriptionDetailUiStateTest {
     }
 
     @Test
+    fun `traffic is shown only for the values that the server supplied`() {
+        fun traffic(header: String) =
+            subscriptionDetailUiState(Subscription(subscriptionUserinfo = header), revealSecrets = false)
+                .let { it.usedBytes to it.remainingBytes }
+
+        assertEquals(30L to 70L, traffic("upload=10; download=20; total=100"))
+        assertEquals(120L to 0L, traffic("upload=100; download=20; total=100"))
+        assertEquals(30L to null, traffic("upload=10; download=20; total=0"))
+        assertEquals(null to null, traffic("expire=1900000000"))
+        assertEquals(null to null, traffic(""))
+    }
+
+    @Test
     fun `detail state marks a bootstrap token distinct from a long-lived one`() {
         val bootstrap =
             subscriptionDetailUiState(Subscription(kind = SubscriptionKind.BOOTSTRAP), revealSecrets = false)

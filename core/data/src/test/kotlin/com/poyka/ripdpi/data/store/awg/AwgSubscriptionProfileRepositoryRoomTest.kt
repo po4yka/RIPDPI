@@ -1,5 +1,8 @@
 package com.poyka.ripdpi.data.store.awg
 
+import com.poyka.ripdpi.data.ProxyGroup
+import com.poyka.ripdpi.data.ProxyGroupType
+import com.poyka.ripdpi.data.Subscription
 import com.poyka.ripdpi.data.awg.AwgActivationObfuscation
 import com.poyka.ripdpi.data.awg.AwgActivationRequest
 import com.poyka.ripdpi.data.awg.AwgSubscriptionProfile
@@ -112,6 +115,74 @@ internal class AwgSubscriptionProfileRepositoryRoomTest : AwgProfileRepositoryRo
                 },
             )
             assertEquals(1, commits)
+        }
+
+    @Test
+    fun `refresh keeps the name the user set and otherwise follows the subscription`() =
+        runRoomTest {
+            val supplied = subscriptionProfile(memberId = "peer:home")
+            val id = repository.saveSubscriptionProfiles(listOf(supplied)).single().id
+
+            val followed = repository.saveSubscriptionProfiles(listOf(supplied.copy(name = "supplied"))).single()
+            repository.save("Office", followed.request, existingId = id)
+            repository.saveSubscriptionProfiles(listOf(supplied.copy(name = "supplied")))
+            val refreshed = repository.saveSubscriptionProfiles(listOf(supplied.copy(name = "supplied again"))).single()
+
+            assertEquals("supplied", followed.name)
+            assertEquals(id, refreshed.id)
+            assertEquals("Office", refreshed.name)
+            assertEquals("supplied again", refreshed.toMigrationTarget().tag)
+        }
+
+    @Test
+    fun `a row saved without the supplied name follows it until the user renames the server`() =
+        runRoomTest {
+            val id = repository.saveSubscriptionProfiles(listOf(subscriptionProfile())).single().id
+            val row = requireNotNull(dao.getProfile(id))
+            val older = row.copy(requestJson = row.requestJson.replace(",\"subscriptionName\":\"home\"", ""))
+            assertTrue(older != row)
+            dao.upsertProfile(older)
+
+            assertEquals("home", repository.saveSubscriptionProfiles(listOf(subscriptionProfile())).single().name)
+            dao.upsertProfile(older)
+            repository.save("Office", repository.load(id)!!.request, existingId = id)
+
+            assertEquals("Office", repository.saveSubscriptionProfiles(listOf(subscriptionProfile())).single().name)
+        }
+
+    @Test
+    fun `the first refresh of a new link drops the servers that only the old link supplied`() =
+        runRoomTest {
+            suspend fun refresh(
+                link: String,
+                lastUpdated: Long,
+                vararg names: String,
+            ): List<String> {
+                val group =
+                    ProxyGroup(
+                        id = "subscription-one",
+                        name = "Provider",
+                        type = ProxyGroupType.SUBSCRIPTION,
+                        order = 0,
+                        isSelector = false,
+                        subscription = Subscription(link = link, lastUpdated = lastUpdated),
+                    )
+                if (fixture.groups.list().isEmpty()) fixture.groups.add(group)
+                val stored =
+                    checkNotNull(fixture.groups.updateGroup(group.id) { it.copy(subscription = group.subscription) })
+                val profiles = names.map { subscriptionProfile(memberId = "tag:$it").copy(name = it) }
+                assertTrue(repository.commitSubscriptionRefresh(stored, profiles) { stored })
+                return repository
+                    .observeProfiles()
+                    .first()
+                    .map { it.name }
+                    .sorted()
+            }
+            repository.save("manual", sampleRequest())
+
+            assertEquals(listOf("both", "manual", "old"), refresh("https://old.example/sub", 0L, "both", "old"))
+            assertEquals(listOf("both", "manual", "old"), refresh("https://old.example/sub", 5L, "both"))
+            assertEquals(listOf("both", "manual", "new"), refresh("https://new.example/sub", 0L, "both", "new"))
         }
 
     private fun subscriptionProfile(

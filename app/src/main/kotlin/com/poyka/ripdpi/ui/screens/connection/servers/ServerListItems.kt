@@ -95,6 +95,7 @@ internal fun AwgServerRow(
         kindLabel = stringResource(R.string.awg_editor_title),
         onOpen = { actions.openAwg(server.id, server.needsPrivateKey) },
         onShare = { actions.shareAwg(server.id) }.takeIf { server.shareable },
+        deletable = !server.subscriptionOwned,
         actions = actions,
         testTag = RipDpiTestTags.connectionAwgServer(server.id),
         rowTestTag = RipDpiTestTags.connectionAwgServerRow(server.id),
@@ -120,6 +121,7 @@ private fun ServerRow(
     kindLabel: String,
     onOpen: (() -> Unit)?,
     onShare: (() -> Unit)?,
+    deletable: Boolean = true,
     actions: ConnectionProfileActions,
     testTag: String,
     rowTestTag: String,
@@ -146,7 +148,14 @@ private fun ServerRow(
             SettingsRow(title = name, subtitle = detail, value = kindLabel, showChevron = onOpen != null)
             RipDpiContextMenu(
                 visible = showMenu,
-                actions = serverMenuActions(server, onShare, { renaming = true }, { deleting = true }, actions),
+                actions =
+                    serverMenuActions(
+                        server = server,
+                        onShare = onShare,
+                        onRename = { renaming = true },
+                        onDelete = { deleting = true }.takeIf { deletable },
+                        actions = actions,
+                    ),
                 onDismiss = { showMenu = false },
             )
         }
@@ -224,7 +233,7 @@ private fun serverMenuActions(
     server: ServerKey,
     onShare: (() -> Unit)?,
     onRename: () -> Unit,
-    onDelete: () -> Unit,
+    onDelete: (() -> Unit)?,
     actions: ConnectionProfileActions,
 ): ImmutableList<RipDpiContextMenuAction> =
     listOfNotNull(
@@ -248,13 +257,15 @@ private fun serverMenuActions(
                 onClick = it,
             )
         },
-        RipDpiContextMenuAction(
-            label = stringResource(R.string.server_action_delete),
-            icon = RipDpiIcons.Delete,
-            destructive = true,
-            testTag = RipDpiTestTags.connectionServerAction(server.id, "delete"),
-            onClick = onDelete,
-        ),
+        onDelete?.let {
+            RipDpiContextMenuAction(
+                label = stringResource(R.string.server_action_delete),
+                icon = RipDpiIcons.Delete,
+                destructive = true,
+                testTag = RipDpiTestTags.connectionServerAction(server.id, "delete"),
+                onClick = it,
+            )
+        },
     ).toImmutableList()
 
 @Composable

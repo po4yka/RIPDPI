@@ -486,6 +486,10 @@
     <string name="mieru_field_handshake">المصافحة</string>
     <string name="mieru_field_traffic_pattern">نمط حركة البيانات</string>
     <string name="subscription_options_save_failed">تعذّر الحفظ. حاول مرة أخرى.</string>
+    <string name="subscription_edit_title">تعديل الاشتراك</string>
+    <string name="subscription_edit_link_taken">يستخدم اشتراك آخر هذا الرابط.</string>
+    <string name="subscription_status_traffic_used_format">البيانات المستخدمة: %1$s</string>
+    <string name="subscription_status_traffic_left_format">البيانات المتبقية: %1$s</string>
     <string name="param_help_action">حول %1$s</string>
     <string name="param_help_source">إذا كانت هذه القيمة موجودة في رابط الخادم أو ملف إعداداته، فاستخدمها.</string>
     <string name="relay_finalmask_range_error">استخدم صيغة الأدنى-الأقصى، من 0 إلى 16384، مثل \u20664-16\u2069.</string>

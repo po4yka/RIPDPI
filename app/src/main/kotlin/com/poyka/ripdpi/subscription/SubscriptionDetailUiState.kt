@@ -2,6 +2,7 @@ package com.poyka.ripdpi.subscription
 
 import com.poyka.ripdpi.data.Subscription
 import com.poyka.ripdpi.data.SubscriptionKind
+import com.poyka.ripdpi.data.subscription.delivery.SubscriptionUserinfo
 
 /** Number of leading characters kept when redacting a secret for display. */
 private const val RedactPrefixLength = 8
@@ -28,6 +29,8 @@ data class SubscriptionDetailUiState(
     val lastUpdatedMillis: Long,
     val tokenExpiryMillis: Long?,
     val credentialExpiryMillis: Long?,
+    val usedBytes: Long? = null,
+    val remainingBytes: Long? = null,
 )
 
 /**
@@ -42,6 +45,7 @@ fun subscriptionDetailUiState(
     revealSecrets: Boolean,
 ): SubscriptionDetailUiState {
     val isBootstrap = subscription.kind == SubscriptionKind.BOOTSTRAP
+    val traffic = SubscriptionUserinfo.parse(subscription.subscriptionUserinfo)
     return SubscriptionDetailUiState(
         displayLink = if (revealSecrets) subscription.link else redactSecret(subscription.link),
         displayToken = if (revealSecrets) subscription.token else redactSecret(subscription.token),
@@ -52,6 +56,11 @@ fun subscriptionDetailUiState(
         lastUpdatedMillis = subscription.lastUpdated,
         tokenExpiryMillis = subscription.tokenExpiresAtEpochMillis,
         credentialExpiryMillis = subscription.expiryDate.takeIf { it > 0L }?.times(MillisPerSecond),
+        usedBytes = traffic.bytesUsed?.takeIf { it >= 0L },
+        remainingBytes =
+            traffic.bytesRemaining
+                ?.takeIf { (traffic.total ?: 0L) > 0L }
+                ?.coerceAtLeast(0L),
     )
 }
 
