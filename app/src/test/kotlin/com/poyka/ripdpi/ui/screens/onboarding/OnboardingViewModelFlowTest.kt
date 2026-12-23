@@ -14,6 +14,7 @@ import com.poyka.ripdpi.ui.feature.onboarding.OnboardingTestPageIndex
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -105,6 +106,9 @@ class OnboardingViewModelFlowTest {
             vm.setCurrentPage(OnboardingTestPageIndex)
 
             vm.runValidation()
+            runCurrent()
+            assertTrue(vm.uiState.value.validationState is OnboardingValidationState.Success)
+            assertEquals(OnboardingTestPageIndex, vm.uiState.value.currentPage)
             advanceUntilIdle()
 
             assertEquals(OnboardingCompletionPageIndex, vm.uiState.value.currentPage)

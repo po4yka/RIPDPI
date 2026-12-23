@@ -35,12 +35,11 @@ private fun road(x: Float): Float = Ground - 7f * sin(cl((x - 10f) / 280f) * Pi)
  * the ghost at each barrier. On a pass the ghost does not open the barrier: it goes through it, and the barrier
  * cracks. On a failure the barrier takes the failure color, bars come down, and the ghost is pushed back.
  *
- * With [arrival] it is the last scene: after a passed test the barriers fall into rubble one after the other,
+ * The last step continues the same scene: after a passed test the barriers fall into rubble one after the other,
  * small ghosts drift through the arches, and the seal is the app icon with a new crack in its stone.
  */
 internal class BarrierScene(
     parts: Parts,
-    private val arrival: Boolean,
 ) : Scene(parts) {
     private class Follower(
         var x: Float,
@@ -59,33 +58,35 @@ internal class BarrierScene(
     private var ringed = -1
     private var due = 0f
     private var sealed = false
+    private var ended = 0f
 
     override val stillAt = 6f
 
     override fun enter(frame: Frame) {
         super.enter(frame)
+        clearEnding()
+        ringed = -1
+        marks.fill(0)
+        (doors + walker).forEach { it.v = 0f }
+        doors.forEach { it.x = 0f }
+        walker.x = -14f
+    }
+
+    private fun clearEnding() {
+        ended = 0f
         followers.clear()
         sealIn.x = 0f
         sealIn.v = 0f
         sealed = false
-        ringed = -1
-        if (arrival) {
-            // The doors of a passed test are already cracked when the last scene opens.
-            doors.forEach { it.x = if (frame.passed) 1f else 0f }
-            marks.fill(if (frame.passed) 4 else 0)
-        } else if (!frame.passed) {
-            walker.x = -14f
-            walker.v = 0f
-        }
     }
 
     override fun Pen.draw(frame: Frame) {
         val dt = frame.dt
-        val bad = if (arrival) -1 else frame.failedAt
+        if (frame.ending) ended += dt else clearEnding()
+        val bad = frame.failedAt
         val done =
             when {
                 frame.passed -> Gates
-                arrival -> 0
                 bad >= 0 -> bad
                 else -> frame.stage
             }
@@ -98,8 +99,10 @@ internal class BarrierScene(
         shake *= exp(-dt * 5f)
         sky(0.8f)
         roadAndGlobe(done)
-        repeat(Gates) { i -> rise(1f + i) { gate(i, done, bad, frame.running && !arrival, dt) } }
-        if (arrival) arrive(frame.passed, dt) else traveller(done, bad, frame.running, dt)
+        repeat(Gates) { i -> rise(1f + i) { gate(i, done, bad, frame.running, dt) } }
+        if (frame.passed) followers(dt)
+        traveller(done, bad, frame.running, dt)
+        seal(frame.passed, dt)
     }
 
     private fun Pen.roadAndGlobe(done: Int) {
@@ -146,7 +149,7 @@ internal class BarrierScene(
         val door = doors[index]
         door.step(if (open) 1f else 0f, 34f, 7f, dt)
         val k = cl(door.x)
-        val fall = if (arrival && open) ease((since - 0.35f - index * 0.4f) / 0.55f) else 0f
+        val fall = if (open) ease((ended - 0.35f - index * 0.4f) / 0.55f) else 0f
         gateEvents(index, open, k, fall)
         val x = GateX[index]
         at(x, road(x) + 2f, if (isBad) sin(time * 38f) * shake * 0.07f else 0f) {
@@ -307,7 +310,7 @@ internal class BarrierScene(
         }
     }
 
-    /** The ghost on the road during the test. */
+    /** The ghost on the road. At the end it looks back at the rubble, and then turns to the globe. */
     private fun Pen.traveller(
         done: Int,
         bad: Int,
@@ -317,7 +320,7 @@ internal class BarrierScene(
         val target =
             when {
                 bad >= 0 -> GateX[bad] - 33f
-                done >= Gates -> 242f
+                done >= Gates -> 238f
                 running -> GateX[done] - 24f
                 else -> 30f
             }
@@ -332,20 +335,25 @@ internal class BarrierScene(
             }
         }
         if (bad >= 0) through = 0f
-        val y = road(walker.x) - 3f
+        val lift = if (done >= Gates) ease(ended / 0.8f) else 0f
+        val looksBack = lift > 0f && ended < 2.2f
+        val ground = road(walker.x) - 3f
+        val y = ground - lift * (11f - sin(time * 0.6f) * 4f)
         val waits = running && bad < 0 && abs(walker.v) < 8f
         val eye =
             when {
                 bad >= 0 -> Eye.Crossed
-                waits || through > 0.3f -> Eye.Narrow
+                waits || looksBack || through > 0.3f -> Eye.Narrow
                 else -> Eye.Open
             }
         val x = walker.x + if (bad >= 0) sin(time * 50f) * shake * 2f else 0f
-        shadow(walker.x, y + 5f, 9f * (1f - through * 0.8f), 0.09f * (1f - through))
+        shadow(walker.x, ground + 5f, 9f * (1f - through * 0.8f), 0.09f * (1f - through))
         ghost(
             Ghost(
                 x = x,
                 y = y,
+                s = 1f + lift * 0.1f,
+                flip = looksBack,
                 ph = through * 0.97f,
                 lag = walker.v / 60f,
                 tilt = if (bad >= 0) -0.14f - shake * 0.2f else 0f,
@@ -358,12 +366,8 @@ internal class BarrierScene(
         if (waits) scanLine(x, y, (time * 30f) % 44f / 44f)
     }
 
-    /** The last scene: the followers, the ghost at the globe, and the seal. */
-    private fun Pen.arrive(
-        passed: Boolean,
-        dt: Float,
-    ) {
-        if (passed && since > 1.6f) {
+    private fun Pen.followers(dt: Float) {
+        if (ended > 1.6f) {
             due += dt
             if (due > 0.8f) {
                 due = 0f
@@ -386,19 +390,13 @@ internal class BarrierScene(
                 ),
             )
         }
-        // The ghost looks back at the rubble, and then turns to the globe.
-        val looksBack = passed && since < 2.2f
-        val x = if (passed) 238f else 34f
-        val y = if (passed) road(238f) - 14f + sin(time * 0.6f) * 4f else road(34f) - 3f
-        ghost(Ghost(x, y, 1.1f, flip = looksBack, look = 1f, eye = if (looksBack) Eye.Narrow else Eye.Open, id = 7))
-        seal(passed, dt)
     }
 
     private fun Pen.seal(
         passed: Boolean,
         dt: Float,
     ) {
-        sealIn.step(if (since > 2f) 1f else 0f, 150f, 10f, dt)
+        sealIn.step(if (ended > 2f) 1f else 0f, 150f, 10f, dt)
         val k = cl(sealIn.x, 0f, 1.3f)
         val tint = if (passed) colors.signal else colors.mid
         if (k > 0.9f && !sealed) {
@@ -417,9 +415,9 @@ internal class BarrierScene(
             circ(0f, 0f, SealRadius)
             fill(colors.paper)
             stroke(colors.ink, 0.9f, 1.5f)
-            tomb(0f, 13f, 22f, 27f, cracked = if (passed) cl((since - 2.6f) / 0.8f) else 0f)
+            tomb(0f, 13f, 22f, 27f, cracked = if (passed) cl((ended - 2.6f) / 0.8f) else 0f)
             ghost(Ghost(0f, 7.5f, 0.42f, still = true, id = 1))
-            val drawn = cl((since - 3f) / 0.4f)
+            val drawn = cl((ended - 3f) / 0.4f)
             if (passed && drawn > 0f) {
                 circ(14f, 12f, 7f * back(drawn))
                 fill(colors.signal)

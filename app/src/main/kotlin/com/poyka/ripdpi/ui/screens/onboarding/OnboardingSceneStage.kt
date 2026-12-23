@@ -111,6 +111,7 @@ internal data class OnboardingSceneState(
     /** The stage at which the test failed, or -1. */
     val failedAt: Int = -1,
     val passed: Boolean = false,
+    val ending: Boolean = false,
 )
 
 /**
@@ -160,11 +161,12 @@ internal fun onboardingSceneState(
     }
 }
 
-/** The scenes of the stage, one for each step in [pages], and the time that they share. */
+/** The scenes of the stage and the time that they share. The last two steps in [pages] share one scene. */
 private class SceneStage(
     pages: List<OnboardingPage>,
 ) {
     private val parts = Parts(Random(SceneSeed))
+    private val barriers = BarrierScene(parts)
     private val scenes: List<Scene> =
         pages.map { page ->
             when (page) {
@@ -185,16 +187,15 @@ private class SceneStage(
                         SetupPageKind.DnsSelection -> CheckpointScene(parts)
                         SetupPageKind.BackgroundGuidance -> NightScene(parts)
                         SetupPageKind.OwnServer -> ConnectScene(parts)
-                        SetupPageKind.ConnectionTest -> BarrierScene(parts, arrival = false)
-                        SetupPageKind.Completion -> BarrierScene(parts, arrival = true)
+                        SetupPageKind.ConnectionTest, SetupPageKind.Completion -> barriers
                     }
                 }
             }
         }
-    private val shown = BooleanArray(scenes.size)
+    private var shown = emptyList<Scene>()
     private val frame = Frame()
     private var time = 0f
-    private var front = -1
+    private var front: Scene? = null
     private var started = false
     private var still: OnboardingSceneState? = null
 
@@ -210,31 +211,35 @@ private class SceneStage(
         val at = position.coerceIn(0f, scenes.lastIndex.toFloat())
         val base = floor(at).toInt().coerceAtMost(scenes.lastIndex)
         val next = ease(at - base)
+        val from = scenes[base]
+        val to = if (next > 0f) scenes[base + 1] else from
         val dt = if (moves) pending.coerceAtMost(LongestStep * 2f) else 0f
         pending = 0f
         time += dt
         frame.take(state, dt)
-        scenes.forEachIndexed { index, scene ->
-            val visible = index == base || (index == base + 1 && next > 0f)
-            if (visible && !shown[index]) arrive(pen, scene, moves)
-            shown[index] = visible
-        }
+        val visible = if (to === from) listOf(from) else listOf(from, to)
+        visible.forEach { scene -> if (scene !in shown) arrive(pen, scene, moves) }
+        shown = visible
         // With no motion every change of the setup gives a new still frame, and so does the end of motion.
         if (moves) still = null
         if (!moves && still != state) {
             still = state
-            scenes.forEachIndexed { index, scene -> if (shown[index]) settle(pen, scene) }
+            shown.forEach { scene -> settle(pen, scene) }
         }
-        val leading = if (next < HalfWay) base else base + 1
-        if (leading != front) {
+        val leading = if (next < HalfWay) from else to
+        if (leading !== front) {
             front = leading
             if (started) parts.clear()
         }
         started = true
         pen.time = time
+        if (to === from) {
+            drawScene(pen, from, 1f, 0f, dt)
+            return
+        }
         // The scene that goes is almost out before the scene that comes shows, so the two do not mix.
-        drawScene(pen, base, 1f - ease(next / FadeSpan), -SceneSlide * next, dt)
-        if (next > 0f) drawScene(pen, base + 1, ease((next - 1f + FadeSpan) / FadeSpan), SceneSlide * (1f - next), dt)
+        drawScene(pen, from, 1f - ease(next / FadeSpan), -SceneSlide * next, dt)
+        drawScene(pen, to, ease((next - 1f + FadeSpan) / FadeSpan), SceneSlide * (1f - next), dt)
     }
 
     private fun Frame.take(
@@ -249,6 +254,7 @@ private class SceneStage(
         running = state.running
         failedAt = state.failedAt
         passed = state.passed
+        ending = state.ending
     }
 
     /**
@@ -286,17 +292,16 @@ private class SceneStage(
 
     private fun drawScene(
         pen: Pen,
-        index: Int,
+        scene: Scene,
         alpha: Float,
         shift: Float,
         dt: Float,
     ) {
-        val scene = scenes[index]
         scene.since += dt
         pen.alpha = alpha
         pen.at(shift, 0f) {
             with(scene) { pen.draw(frame) }
-            if (index == front) parts.draw(pen, dt)
+            if (scene === front) parts.draw(pen, dt)
         }
         pen.alpha = 1f
     }

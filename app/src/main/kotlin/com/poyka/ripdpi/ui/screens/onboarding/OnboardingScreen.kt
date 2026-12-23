@@ -428,7 +428,9 @@ private fun OnboardingPinnedBadge(
         val statesTest = onboardingLineStatesTest(step, OnboardingTestPageIndex, uiState.validationState)
         val dns = onboardingDnsName(uiState.selectedDnsProviderId)
         OnboardingSceneStage(
-            state = onboardingSceneState(uiState, dns, statesTest),
+            state =
+                onboardingSceneState(uiState, dns, statesTest)
+                    .copy(ending = step == OnboardingCompletionPageIndex),
             presetApplied = uiState.presetApplied,
             pagePosition = pagePosition,
             sealed = step == OnboardingCompletionPageIndex,
