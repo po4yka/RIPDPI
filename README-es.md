@@ -12,7 +12,7 @@
   <a href="https://github.com/po4yka/RIPDPI/issues">Informar de un problema</a>
 </p>
 
-<p align="center">Android 8.1+ · Sin acceso root · <a href="LICENSING.md">AGPL-3.0 o licencia comercial</a></p>
+<p align="center">Android 8.1+ · No requiere root · <a href="LICENSING.md">AGPL-3.0 o licencia comercial</a></p>
 
 <p align="center"><a href="README.md">English</a> | <a href="README-ru.md">Русский</a> | <b>Español</b> | <a href="README-de.md">Deutsch</a> | <a href="README-fr.md">Français</a> | <a href="docs/fa/README.md">فارسی</a> | <a href="README-zh-CN.md">简体中文</a> | <a href="README-hi.md">हिन्दी</a> | <a href="README-pt-BR.md">Português (Brasil)</a></p>
 
@@ -42,25 +42,25 @@ Una prueba puede fallar por filtrado, un error del servidor o un problema tempor
 
 ## Modos de conexión
 
-Elige un modo en **Conexión**. Ambos funcionan sin servidor de retransmisión.
+Elige un modo en **Conexión**. Ambos funcionan sin servidor de relay.
 
 | Modo | Tráfico que procesa RIPDPI |
 | --- | --- |
 | **Todo el dispositivo** | Android dirige el tráfico al servicio VPN local. Usa el túnel dividido para elegir las aplicaciones. |
 | **Solo proxy** | Solo el tráfico de las aplicaciones que configures para usar el proxy SOCKS5 local. |
 
-En una conexión directa, RIPDPI procesa el tráfico en el dispositivo y conserva la IP pública de tu red. Para usar un servidor de retransmisión, abre **Conexión → Añadir servidor** y pega un enlace, escanea un código QR o importa un archivo de WireGuard o AmneziaWG.
+En una conexión directa, RIPDPI procesa el tráfico en el dispositivo y conserva la IP pública de tu red. Para usar un relay, abre **Conexión → Añadir servidor** y pega un enlace, escanea un código QR o importa un archivo de WireGuard o AmneziaWG.
 
 - **DNS** admite DoH, DoT, DNSCrypt y DoQ. Consulta los [ajustes del servidor DNS](docs/specs/dns-resolver-settings.md).
-- Los **perfiles de retransmisión** ofrecen distintas opciones para TCP y UDP. Consulta los [protocolos compatibles](docs/native/README.md#relay-protocols) y la [importación de perfiles](docs/specs/in-app-import-surfaces.md).
+- Los **perfiles de relay** ofrecen distintas opciones para TCP y UDP. Consulta los [protocolos compatibles](docs/native/README.md#relay-protocols) y la [importación de perfiles](docs/specs/in-app-import-surfaces.md).
 - El **intercambio de claves poscuántico** está disponible con servidores REALITY compatibles. El cliente propone el esquema híbrido X25519 + ML-KEM-768 y puede recurrir a X25519. Consulta el [intercambio de claves TLS](docs/specs/tls-kem-audit-contracts.md).
 
 ## Privacidad
 
-RIPDPI guarda el historial de diagnóstico en el dispositivo. De forma predeterminada, no registra el contenido de los paquetes ni los secretos TLS. Las pruebas contactan con los destinos seleccionados. Si usas un servidor de retransmisión, su operador procesa el tráfico que envías a través de él.
+RIPDPI guarda el historial de diagnóstico en el dispositivo. De forma predeterminada, no registra el contenido de los paquetes ni los secretos TLS. Las pruebas contactan con los destinos seleccionados. Si usas un relay, su operador procesa el tráfico que envías a través de él.
 
-- La **captura de paquetes** requiere consentimiento específico y una VPN activa. Las capturas originales se guardan en archivos PCAP locales. Puedes exportar una copia sin datos sensibles por separado del archivo de diagnóstico.
-- Los **informes anónimos** están desactivados de forma predeterminada. Si los activas, se envían por el túnel activo. Con Wi-Fi, la aplicación también puede consultar directamente al servidor de informes de la suscripción para obtener información de la red. Consulta el [envío de informes](docs/specs/field-report-client.md).
+- La **captura de paquetes** requiere consentimiento específico y una VPN activa. Las capturas sin procesar se guardan en archivos PCAP locales. Puedes exportar una copia censurada por separado del archivo de diagnóstico.
+- Los **informes de campo anónimos** están desactivados de forma predeterminada. Si los activas, se envían por el túnel activo. Con Wi-Fi, la aplicación también puede consultar directamente al servidor de informes de la suscripción para obtener información de la red. Consulta el [envío de informes](docs/specs/field-report-client.md).
 
 Para comunicar una vulnerabilidad, sigue las [instrucciones de notificación privada](SECURITY.md).
 
