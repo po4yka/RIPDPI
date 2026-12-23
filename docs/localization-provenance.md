@@ -440,6 +440,24 @@ entry records no new maintainer or native-speaker sign-off. Resource tests
 do not prove device acceptance or full linguistic correctness of other
 locales.
 
+### Full Persian review — 2026-12-23
+
+The audit source is `ff7035adee512c09cd16231ffcaf1d7551566544`. This pass
+compared all 6,011 Persian string values and plural items in the app, detection
+and service modules with their English source. It changed 2,097 strings and 37
+plural resources in 24 files, and one label in the store copy.
+
+The pass corrected wrong or lost meaning in safety, privacy, redaction, DNS and
+diagnostic text. It also corrected missing ezafe marks and text that was not
+translated. It then applied one Persian term to each of these concepts: proxy
+(پراکسی), strategy (راهبرد), port (پورت), address (نشانی), header (سرآیند),
+resolver (حل‌کننده), audit (ممیزی), payload (بار داده), password (گذرواژه),
+clipboard (بریده‌دان), share (اشتراک‌گذاری) and rule (قانون). VPN, Wi-Fi and
+Android stay in Latin script. Keys, placeholders and markup did not change.
+
+The corrections were authored with an AI assistant. A native-speaker review is
+pending. The 2026-05-30 maintainer review does not sign off this text.
+
 ## Field-report consent copy — 2026-11-19
 
 `settings_field_report_title`, `settings_field_report_body`, and the changed `data_transparency_no_external_servers` value are AI-authored in all nine translated locales (ru, es, de, fr, fa, ar, zh-CN, hi, pt-BR) for the opt-in field report (DGN-1795085498592630). The body now names the on-device operator code (MCC-MNC) on mobile data and the report-server network hint (ASN and country), fetched outside the tunnel, on Wi-Fi. Native-speaker review is pending for these three keys in every translated locale; the maintainer sign-off above does not cover them.
