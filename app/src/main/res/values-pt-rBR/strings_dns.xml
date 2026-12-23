@@ -5,12 +5,12 @@
     <string name="dns_mode_doh">DNS criptografado</string>
     <string name="dns_mode_plain">DNS simples</string>
     <string name="dns_mode_encrypted_body">Intercepta o DNS dentro da VPN e o resolve pelo protocolo criptografado selecionado.</string>
-    <string name="dns_mode_plain_body">Envia o DNS diretamente ao IP do resolvedor, sem intercepção criptografada nem configuração de bootstrap.</string>
+    <string name="dns_mode_plain_body">Envia o DNS diretamente ao IP do resolvedor, sem interceptação criptografada nem configuração de bootstrap.</string>
     <string name="dns_protocol_section">Protocolo criptografado</string>
     <string name="dns_protocol_dnscrypt">DNSCrypt</string>
-    <string name="dns_protocol_doh_body">Melhor fluxo padrão. Os perfis integrados Cloudflare, Google, Quad9 e AdGuard estão prontos para uso.</string>
+    <string name="dns_protocol_doh_body">Melhor opção padrão. Os perfis integrados Cloudflare, Google, Quad9 e AdGuard estão prontos para uso.</string>
     <string name="dns_protocol_dot_body">DNS-over-TLS na porta 853. Bom quando você controla o hostname e o nome de servidor TLS.</string>
-    <string name="dns_protocol_dnscrypt_body">DNSCrypt com validação de provider-name e chave pública. Use apenas para resolvedores personalizados.</string>
+    <string name="dns_protocol_dnscrypt_body">DNSCrypt com validação do nome do provedor e da chave pública. Use apenas para resolvedores personalizados.</string>
     <string name="dns_protocol_builtin_and_custom">Integrado + personalizado</string>
     <string name="dns_protocol_custom_only">Apenas personalizado</string>
     <string name="dns_resolvers_section">Resolvedores</string>
@@ -65,9 +65,9 @@
     <string name="dns_placeholder_public_key">0123abcd\u2026</string>
     <string name="dns_placeholder_bootstrap_ips">1.1.1.1, 1.0.0.1</string>
     <string name="dns_protocol_doq" translatable="false">DoQ</string>
-    <string name="dns_protocol_doq_body">DNS sobre QUIC. Informe host, nome TLS, porta e IPs de inicialização.</string>
+    <string name="dns_protocol_doq_body">DNS over QUIC. Informe host, nome TLS, porta e IPs de bootstrap.</string>
     <string name="dns_protocol_odoh" translatable="false">ODoH</string>
-    <string name="dns_protocol_odoh_body">DNS oculto sobre HTTPS. Configure proxy, destino e chave do destino.</string>
+    <string name="dns_protocol_odoh_body">Oblivious DNS over HTTPS. Configure proxy, destino e chave do destino.</string>
     <string name="dns_custom_doq_title">DoQ personalizado</string>
     <string name="dns_custom_odoh_title">ODoH personalizado</string>
     <string name="dns_custom_odoh_proxy_url_label">URL HTTPS do proxy</string>

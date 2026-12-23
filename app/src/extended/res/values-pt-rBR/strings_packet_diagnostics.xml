@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="detection_exposure_native_signs_reason">As verificações nativas encontraram indícios de interceptadores, root ou interfaces ocultas.</string>
+    <string name="detection_exposure_native_signs_reason">As verificações nativas encontraram indícios de hooks, root ou interfaces ocultas.</string>
     <string name="diagnostics_strategy_emitter_non_root">Uso real sem root</string>
     <string name="diagnostics_strategy_emitter_rooted">Uso real com root</string>
     <string name="diagnostics_strategy_realization_rooted">Execução exata com root</string>
