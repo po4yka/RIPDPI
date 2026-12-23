@@ -25,7 +25,7 @@ Eight steps. Every step is complete with buttons only.
 | 4. Scope | Whole device or Proxy only | Back, Continue |
 | 5. DNS | the built-in resolvers, the default one marked | Back, Continue |
 | 6. Background | battery optimization, Always-on VPN, Block without VPN | Back, Open settings, Open VPN settings, Continue |
-| 7. Connection test | notes, three-row checklist, result | Back, Skip test, Start test, then Try again, Grant permission, Change DNS, use the suggested mode, Finish without testing |
+| 7. Connection test | notes, three-row checklist, result | Back, Skip test, Start test, Cancel, then Try again, Grant permission, Change DNS, use the suggested mode, Finish without testing |
 | 8. Completion | what was set up: interface, traffic mode, DNS resolver, test result | Back or Disconnect, Done |
 
 States that the design covers:
@@ -35,7 +35,8 @@ States that the design covers:
 - The background step is guidance. Its two actions open the battery optimization list and the system VPN settings. It requests no permission. Always-on VPN and Block without VPN show only for Whole device.
 - The connection test is idle, asks for the notification permission, asks for VPN consent, starts the mode, checks DNS, checks traffic, succeeds, or fails. A failure names its step and offers the matching recovery.
 - A permission dialog appears only after the user presses Start test. The idle step explains each dialog first: a notification note when Android will ask for that permission, the local VPN permission note for Whole device, and a local proxy note for Proxy only.
-- Back returns to the previous step and keeps the selections. Back is disabled during the test and hidden after a passed test, because the tunnel is running.
+- Back returns to the previous step and keeps the selections. Back is hidden after a passed test, because the tunnel is running.
+- While the test runs, Cancel takes the place of Start test. Cancel and Back stop the test runtime and return the step to idle; the user stays on the step.
 - Every exit shows the completion step first. Skip setup, Skip test, and Finish without testing go to it at once, and a passed test moves to it. Done then completes onboarding: it keeps the tunnel of a passed test, and otherwise stops the test runtime. After a passed test, Disconnect stops the tunnel and completes onboarding.
 - Back on the completion step returns to the step that the user left. The completion step does not swipe.
 - After process death the flow returns to the saved step. The persona, the scope, and the DNS resolver are saved when the user selects them, so the selections return. The test starts idle again.

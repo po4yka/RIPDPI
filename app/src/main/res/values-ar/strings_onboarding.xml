@@ -84,7 +84,6 @@
     <string name="onboarding_test_step_dns">التحقُّق من تحليل DNS</string>
     <string name="onboarding_test_step_connectivity">التحقُّق من اتصال الإنترنت</string>
     <string name="onboarding_test_start">بدء الاختبار</string>
-    <string name="onboarding_test_running_cta">جارٍ الاختبار…</string>
     <string name="onboarding_test_retry">إعادة المحاولة</string>
     <string name="onboarding_test_grant_permission">منح إذن VPN</string>
     <string name="onboarding_test_use_proxy">استخدام وضع الوكيل بدلاً من ذلك</string>

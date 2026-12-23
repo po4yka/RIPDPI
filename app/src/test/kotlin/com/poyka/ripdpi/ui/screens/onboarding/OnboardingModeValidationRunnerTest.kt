@@ -37,12 +37,16 @@ import com.poyka.ripdpi.service.session.LocalSocksRoute
 import com.poyka.ripdpi.service.session.localSocksUnixRoute
 import com.poyka.ripdpi.service.session.withLogin
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationStep
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -54,6 +58,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.Closeable
 import java.io.DataInputStream
+import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.util.concurrent.Executors
@@ -361,6 +366,57 @@ class OnboardingModeValidationRunnerTest {
                 FakeStringResolver().getString(R.string.failure_server_settings_rejected),
                 failure.reason,
             )
+        }
+
+    @Test
+    fun `a canceled run that ends late leaves the runtime of the next run up`() =
+        runTest {
+            val (groups, applied) =
+                volumeSources(
+                    listOf(policyControl("a.example", MinControlBytes), policyControl("b.example", LargeControlBytes)),
+                )
+            val store = FakeServiceStateStore()
+            val controller = RunningServiceController(store)
+            val late = CompletableDeferred<Unit>()
+            val next = CompletableDeferred<Unit>()
+            var transfers = 0
+            FakeSocksListener().use { first ->
+                FakeSocksListener().use { second ->
+                    var route = first.route()
+                    val runner =
+                        validationRunner(
+                            serviceStateStore = store,
+                            serviceController = controller,
+                            registry = registryWithTunnelRoute { route },
+                            groups = groups,
+                            applied = applied,
+                            volumeTransfer = { _, control, _ ->
+                                if (transfers++ == 0) {
+                                    withContext(NonCancellable) { late.await() }
+                                    throw IOException("socket closed")
+                                }
+                                next.await()
+                                CandidateHttpPayloadEvidence(true, 1L, receivedBytes = control.expectedBytes.toLong())
+                            },
+                        )
+                    val canceled = launch { runner.validate(Mode.VPN) { } }
+                    runCurrent()
+                    canceled.cancel()
+                    runner.stopActiveValidation()
+                    assertEquals(AppStatus.Halted, store.status.value.first)
+
+                    route = second.route()
+                    val result = async { runner.validate(Mode.VPN) { } }
+                    runCurrent()
+                    late.complete(Unit)
+                    runCurrent()
+                    assertEquals(AppStatus.Running, store.status.value.first)
+
+                    next.complete(Unit)
+                    assertTrue(result.await() is OnboardingValidationResult.Success)
+                    assertEquals(listOf(Mode.VPN, Mode.VPN), controller.startedModes)
+                }
+            }
         }
 
     private fun validationRunner(
@@ -701,14 +757,16 @@ class OnboardingModeValidationRunnerTest {
         }
     }
 
-    private fun registryWithTunnelRoute(route: LocalSocksRoute): ServiceRuntimeRegistry =
+    private fun registryWithTunnelRoute(route: LocalSocksRoute) = registryWithTunnelRoute { route }
+
+    private fun registryWithTunnelRoute(route: () -> LocalSocksRoute): ServiceRuntimeRegistry =
         DefaultServiceRuntimeRegistry().apply {
             register(
                 object : ServiceRuntimeHandle {
                     override val runtimeId = "test"
                     override val mode = Mode.VPN
                     override val activeConnectionPolicy = MutableStateFlow<ActiveConnectionPolicy?>(null)
-                    override val tunnelSocksRoute = route
+                    override val tunnelSocksRoute get() = route()
 
                     override suspend fun reloadConnectionPolicy(
                         intent: RuntimePolicyReloadIntent,

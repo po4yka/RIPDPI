@@ -12,6 +12,7 @@ import com.poyka.ripdpi.ui.feature.onboarding.OnboardingDnsSystemId
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingEffect
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingTestPageIndex
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
@@ -117,6 +118,29 @@ class OnboardingViewModelFlowTest {
             vm.previousPage()
             assertEquals(OnboardingCompletionPageIndex, vm.uiState.value.currentPage)
             assertEquals(0, runner.stopCount)
+        }
+
+    @Test
+    fun `cancel and back stop a running test on its step and ignore its late result`() =
+        runTest {
+            listOf(OnboardingViewModel::cancelValidation, OnboardingViewModel::previousPage).forEach { cancel ->
+                val gate = CompletableDeferred<Unit>()
+                val runner = FakeOnboardingModeValidationRunner().apply { lateGate = gate }
+                val vm = createOnboardingViewModel(validationRunner = runner)
+                vm.setCurrentPage(OnboardingTestPageIndex)
+                vm.runValidation()
+                runCurrent()
+                assertTrue(vm.uiState.value.validationState is OnboardingValidationState.RunningTrafficCheck)
+
+                cancel(vm)
+                assertEquals(OnboardingValidationState.Idle, vm.uiState.value.validationState)
+                assertEquals(1, runner.stopCount)
+
+                gate.complete(Unit)
+                advanceUntilIdle()
+                assertEquals(OnboardingValidationState.Idle, vm.uiState.value.validationState)
+                assertEquals(OnboardingTestPageIndex, vm.uiState.value.currentPage)
+            }
         }
 
     @Test

@@ -21,10 +21,14 @@ import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationRecoveryKind
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationState
 import com.poyka.ripdpi.ui.feature.onboarding.OnboardingValidationStep
 import com.poyka.ripdpi.ui.screens.connection.state.RecordingXrayNativeProviderSelection
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -655,6 +659,7 @@ internal class FakeOnboardingModeValidationRunner : OnboardingModeValidationRunn
             volumeTested = true,
         )
     val validateCalls = mutableListOf<Mode>()
+    var lateGate: CompletableDeferred<Unit>? = null
     var stopCount: Int = 0
     var retainCount: Int = 0
     var disconnectCount: Int = 0
@@ -667,6 +672,11 @@ internal class FakeOnboardingModeValidationRunner : OnboardingModeValidationRunn
         onProgress(OnboardingValidationState.StartingMode(mode))
         onProgress(OnboardingValidationState.CheckingDns(mode))
         onProgress(OnboardingValidationState.RunningTrafficCheck(mode))
+        try {
+            lateGate?.await()
+        } catch (_: CancellationException) {
+            withContext(NonCancellable) { lateGate?.await() }
+        }
         return result
     }
 

@@ -44,7 +44,6 @@
     <string name="onboarding_test_step_dns">DNS रिज़ॉल्यूशन जाँचें</string>
     <string name="onboarding_test_step_connectivity">इंटरनेट कनेक्टिविटी सत्यापित करें</string>
     <string name="onboarding_test_start">परीक्षण शुरू करें</string>
-    <string name="onboarding_test_running_cta">परीक्षण हो रहा है…</string>
     <string name="onboarding_test_retry">पुनः प्रयास करें</string>
     <string name="onboarding_test_grant_permission">VPN अनुमति दें</string>
     <string name="onboarding_test_change_dns">DNS बदलें</string>

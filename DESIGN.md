@@ -926,6 +926,7 @@ Each screen has one scaffold, one layout recipe, and one contract. Look up the s
 - The background guidance step states battery optimization, Always-on VPN, and Block without VPN in the words of the main-screen advisories. Its actions open system settings; the step requests no permission.
 - The idle connection test explains each system dialog before Start test can open it: a notification note when Android will ask, the VPN permission note for Whole device, and the local proxy note for Proxy only.
 - Every exit shows the completion step first: Skip setup, Skip test, Finish without testing, and a passed test. It states the interface, the traffic mode, the DNS resolver, and the test result. Its Done completes onboarding; after a passed test, Disconnect is the second exit.
+- While the test runs, Cancel replaces Start test, and Back also cancels it. The step stays in place and the test is idle again.
 - The current step survives process death. The test starts idle again.
 - Use larger spacing and a stronger title treatment while keeping the calm low-chroma personality.
 - The scene stage stays pinned above the pages: one drawn scene for each step, with the ghost and the tombstone of the app icon. Each scene shows the choice of its step, and the connection test and its result play on the last two. The scene follows the pager position. The stage is decoration with no semantics, and with motion off each scene is one still frame.

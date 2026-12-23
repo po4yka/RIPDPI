@@ -67,6 +67,7 @@ import com.poyka.ripdpi.platform.permissions.PermissionResult
 import com.poyka.ripdpi.platform.permissions.RuntimePermissionDecision
 import com.poyka.ripdpi.proxyimport.link.ImportPayload
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
+import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.buttons.RipDpiIconButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiTextAction
 import com.poyka.ripdpi.ui.components.foundation.LifecycleEventEffect
@@ -190,6 +191,7 @@ fun OnboardingRoute(
                 onModeSelected = remember(viewModel) { viewModel::selectMode },
                 onPersonaSelected = remember(viewModel) { viewModel::selectPersona },
                 onRunValidation = remember(viewModel) { viewModel::runValidation },
+                onCancelValidation = remember(viewModel) { viewModel::cancelValidation },
                 onFinishKeepRunning = remember(viewModel) { viewModel::finishKeepingRunning },
                 onAcceptSuggestedMode = remember(viewModel) { viewModel::acceptSuggestedMode },
                 onChangeDns = onOpenAdvancedDns,
@@ -256,6 +258,7 @@ internal data class OnboardingScreenActions(
     val onModeSelected: (Mode) -> Unit = {},
     val onPersonaSelected: (String) -> Unit = {},
     val onRunValidation: () -> Unit = {},
+    val onCancelValidation: () -> Unit = {},
     val onFinishKeepRunning: () -> Unit = {},
     val onAcceptSuggestedMode: () -> Unit = {},
     val onChangeDns: () -> Unit = {},
@@ -303,8 +306,8 @@ private fun OnboardingScreenContent(
     OnboardingResultHaptic(validationState)
 
     BackHandler(enabled = settledPage > 0) {
-        // Keep the validation screen in place during its test and over the running tunnel it leaves behind.
-        if (!validationBusy && !validationSucceeded) {
+        // During the test Back cancels it. Over the running tunnel of a passed test the screen stays in place.
+        if (!validationSucceeded) {
             actions.onBack()
         }
     }
@@ -333,7 +336,6 @@ private fun OnboardingScreenContent(
             // 1) TOP BAR — status inset; inner-step Back and the step's optional text action.
             OnboardingTopBar(
                 skipVisible = skipVisible,
-                backEnabled = !validationBusy,
                 skipTestVisible = skipTestVisible,
                 finishDisconnectedVisible = validationSucceeded,
                 // Skip setup and Skip test show the completion step, which completes onboarding.
@@ -371,6 +373,7 @@ private fun OnboardingScreenContent(
                 validationState = validationState,
                 onContinue = actions.onContinue,
                 onRunValidation = actions.onRunValidation,
+                onCancelValidation = actions.onCancelValidation,
                 onFinishKeepRunning = actions.onFinishKeepRunning,
                 onFinish = actions.onFinish,
             )
@@ -566,7 +569,6 @@ private fun OnboardingPagerContent(
 @Composable
 private fun OnboardingTopBar(
     skipVisible: Boolean,
-    backEnabled: Boolean,
     skipTestVisible: Boolean,
     finishDisconnectedVisible: Boolean,
     onFinish: () -> Unit,
@@ -586,7 +588,6 @@ private fun OnboardingTopBar(
                 contentDescription = stringResource(R.string.navigation_back),
                 onClick = onBack,
                 modifier = Modifier.ripDpiTestTag(RipDpiTestTags.OnboardingBack),
-                enabled = backEnabled,
             )
         }
     }
@@ -707,6 +708,7 @@ private fun OnboardingBottomBar(
     validationState: OnboardingValidationState,
     onContinue: () -> Unit,
     onRunValidation: () -> Unit,
+    onCancelValidation: () -> Unit,
     onFinishKeepRunning: () -> Unit,
     onFinish: () -> Unit,
     modifier: Modifier = Modifier,
@@ -744,6 +746,7 @@ private fun OnboardingBottomBar(
             validationState = validationState,
             onContinue = onContinue,
             onRunValidation = onRunValidation,
+            onCancelValidation = onCancelValidation,
             onFinishKeepRunning = onFinishKeepRunning,
             onFinish = onFinish,
             modifier =
@@ -756,7 +759,7 @@ private fun OnboardingBottomBar(
 
 /**
  * State-driven footer primary CTA. Identical full-width pattern across all pages.
- * On the ConnectionTest page it is driven by [validationState] (Start test / Testing… disabled / Done / Retry).
+ * On the ConnectionTest page it is driven by [validationState] (Start test / Cancel / Done / Retry).
  * On the completion page it completes onboarding: it keeps a passed test running, and otherwise stops the test
  * runtime. On every other page it is the page's Continue action.
  */
@@ -768,6 +771,7 @@ private fun OnboardingFooterCta(
     validationState: OnboardingValidationState,
     onContinue: () -> Unit,
     onRunValidation: () -> Unit,
+    onCancelValidation: () -> Unit,
     onFinishKeepRunning: () -> Unit,
     onFinish: () -> Unit,
     modifier: Modifier = Modifier,
@@ -818,11 +822,10 @@ private fun OnboardingFooterCta(
         is OnboardingValidationState.RunningTrafficCheck,
         -> {
             RipDpiButton(
-                text = stringResource(R.string.onboarding_test_running_cta),
-                onClick = {},
-                enabled = false,
-                loading = true,
-                modifier = modifier,
+                text = stringResource(R.string.config_cancel),
+                onClick = onCancelValidation,
+                variant = RipDpiButtonVariant.Outline,
+                modifier = modifier.ripDpiTestTag(RipDpiTestTags.OnboardingCancelTest),
             )
         }
 

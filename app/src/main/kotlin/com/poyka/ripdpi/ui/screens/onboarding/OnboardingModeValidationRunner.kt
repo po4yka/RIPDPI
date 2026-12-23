@@ -111,12 +111,15 @@ class DefaultOnboardingModeValidationRunner
     ) : OnboardingModeValidationRunner {
         private var ownedValidationReceipt: com.poyka.ripdpi.data.runtime.state.RuntimeActivationReceipt? = null
         private var ownedValidationMode: Mode? = null
+        private var latestRun = 0
+        private var haltPending = false
 
         override suspend fun validate(
             mode: Mode,
             onProgress: (OnboardingValidationState) -> Unit,
-        ): OnboardingValidationResult =
-            try {
+        ): OnboardingValidationResult {
+            val run = ++latestRun
+            return try {
                 ensureSelectedModeRunning(mode = mode, onProgress = onProgress)
                 val route = probeRoute(mode)
                 onProgress(OnboardingValidationState.CheckingDns(mode))
@@ -137,7 +140,7 @@ class DefaultOnboardingModeValidationRunner
                 )
             } catch (e: OnboardingProbeException) {
                 Logger.w(e, tag = LogTags.UI) { "Onboarding validation ${e.step} probe failed for $mode" }
-                stopActiveValidation()
+                stopUnlessNewerRun(run)
                 OnboardingValidationResult.Failed(
                     reason = e.reasonMessage,
                     recoveryKind = OnboardingValidationRecoveryKind.RETRY,
@@ -148,18 +151,18 @@ class DefaultOnboardingModeValidationRunner
                 )
             } catch (e: TimeoutCancellationException) {
                 Logger.w(e, tag = LogTags.UI) { "Onboarding validation timed out for $mode" }
-                stopActiveValidation()
+                stopUnlessNewerRun(run)
                 OnboardingValidationResult.Failed(
                     reason = stringResolver.getString(R.string.onboarding_validation_failed_generic),
                     suggestedMode = mode.alternateOrNull(),
                     failedStep = OnboardingValidationStep.Tunnel,
                 )
             } catch (e: CancellationException) {
-                stopActiveValidation()
+                stopUnlessNewerRun(run)
                 throw e
             } catch (e: IOException) {
                 Logger.w(e, tag = LogTags.UI) { "Onboarding validation failed for $mode" }
-                stopActiveValidation()
+                stopUnlessNewerRun(run)
                 OnboardingValidationResult.Failed(
                     reason = e.message ?: stringResolver.getString(R.string.onboarding_validation_failed_generic),
                     suggestedMode = mode.alternateOrNull(),
@@ -167,7 +170,7 @@ class DefaultOnboardingModeValidationRunner
                 )
             } catch (e: ImmediateServiceStartRejected) {
                 Logger.w(tag = LogTags.UI) { "Onboarding validation start rejected for ${e.mode}: ${e.reason}" }
-                stopActiveValidation()
+                stopUnlessNewerRun(run)
                 OnboardingValidationResult.Failed(
                     reason = e.reason.displayMessage(stringResolver),
                     recoveryKind = e.reason.validationRecoveryKind(),
@@ -176,19 +179,24 @@ class DefaultOnboardingModeValidationRunner
                 )
             } catch (e: ServiceStartupRejectedException) {
                 Logger.w(e, tag = LogTags.UI) { "Onboarding validation failed for $mode" }
-                stopActiveValidation()
+                stopUnlessNewerRun(run)
                 OnboardingValidationResult.Failed(
                     reason = stringResolver.getString(e.reason.userMessageRes()),
                     suggestedMode = mode.alternateOrNull(),
                     failedStep = OnboardingValidationStep.Tunnel,
                 )
             }
+        }
+
+        private fun stopUnlessNewerRun(run: Int) {
+            if (run == latestRun) stopActiveValidation()
+        }
 
         override fun stopActiveValidation() {
             if (ownedValidationMode == null) {
                 return
             }
-            ownedValidationReceipt?.let(serviceController::finishOwnedRuntime)
+            haltPending = ownedValidationReceipt?.let(serviceController::finishOwnedRuntime) == true
             ownedValidationReceipt = null
             ownedValidationMode = null
         }
@@ -210,6 +218,11 @@ class DefaultOnboardingModeValidationRunner
             mode: Mode,
             onProgress: (OnboardingValidationState) -> Unit,
         ) {
+            onProgress(OnboardingValidationState.StartingMode(mode))
+            if (haltPending) {
+                haltPending = false
+                awaitHalted()
+            }
             val current = serviceStateStore.status.value
             if (current.first == AppStatus.Running && current.second != mode) {
                 serviceController.stop()
@@ -217,7 +230,6 @@ class DefaultOnboardingModeValidationRunner
                 awaitHalted()
             }
 
-            onProgress(OnboardingValidationState.StartingMode(mode))
             val updated = serviceStateStore.status.value
             if (updated.first != AppStatus.Running || updated.second != mode) {
                 when (

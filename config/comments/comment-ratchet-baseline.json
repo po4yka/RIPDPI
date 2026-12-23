@@ -1,5 +1,5 @@
 {
- "total": 43885,
+ "total": 43884,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 16,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -770,7 +770,7 @@
   "app/src/test/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/tools/tuner/StrategyTunerViewModelTest.kt": 1,
   "app/src/test/kotlin/com/poyka/ripdpi/ui/screens/diagnostics/widgets/ScanRateEstimatorTest.kt": 2,
   "app/src/test/kotlin/com/poyka/ripdpi/ui/screens/onboarding/OnboardingModeValidationRunnerTest.kt": 1,
-  "app/src/test/kotlin/com/poyka/ripdpi/ui/screens/onboarding/OnboardingScreenTest.kt": 13,
+  "app/src/test/kotlin/com/poyka/ripdpi/ui/screens/onboarding/OnboardingScreenTest.kt": 12,
   "app/src/test/kotlin/com/poyka/ripdpi/ui/screens/onboarding/OnboardingViewModelFlowTest.kt": 2,
   "app/src/test/kotlin/com/poyka/ripdpi/ui/screens/onboarding/OnboardingViewModelTest.kt": 11,
   "app/src/test/kotlin/com/poyka/ripdpi/ui/screens/settings/advanced/AdvancedSettingsRouteBinderTest.kt": 3,

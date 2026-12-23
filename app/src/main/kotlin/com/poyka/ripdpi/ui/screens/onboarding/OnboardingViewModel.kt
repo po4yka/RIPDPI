@@ -18,7 +18,9 @@ import com.poyka.ripdpi.ui.feature.onboarding.withValidationState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -91,6 +93,10 @@ class OnboardingViewModel
         /** Back: from the completion step to the step that the user left, otherwise one step back. */
         fun previousPage() {
             val state = _uiState.value
+            if (state.validationState.isBusy) {
+                cancelValidation()
+                return
+            }
             // After a passed test the tunnel runs: going back would leave it up under a mode choice.
             if (state.validationState is OnboardingValidationState.Success) {
                 return
@@ -175,6 +181,14 @@ class OnboardingViewModel
 
                     validateWithPermissions(currentState.selectedMode)
                 }
+        }
+
+        fun cancelValidation() {
+            if (!_uiState.value.validationState.isBusy) {
+                return
+            }
+            invalidateValidation()
+            _uiState.update { it.withValidationState(OnboardingValidationState.Idle) }
         }
 
         private suspend fun validateWithPermissions(mode: Mode) {
@@ -281,12 +295,13 @@ class OnboardingViewModel
                 validationCoordinator.validate(mode = mode) { progress ->
                     _uiState.update { it.withValidationState(progress) }
                 }
-            // The service is the authoritative consent gate: it can reject a VPN start for missing
-            // consent even when the advisory pre-check (OnboardingPermissionCoordinator.nextValidationPrompt)
-            // reported consent granted, because VpnService.prepare() can disagree across calls. When that
-            // happens, launch the system consent dialog off the rejection instead of dead-ending on the
-            // "Grant VPN permission" failure state. One-shot per attempt (guarded by vpnConsentRetryUsed)
-            // so a re-rejection after the user grants falls through to the failure state rather than looping.
+            // A blocked probe can end after Cancel with an error instead of the cancellation.
+            currentCoroutineContext().ensureActive()
+            // The service is the authoritative consent gate: it can reject a VPN start for missing consent even when
+            // the advisory pre-check (OnboardingPermissionCoordinator.nextValidationPrompt) reported consent granted,
+            // because VpnService.prepare() can disagree across calls. When that happens, launch the system consent
+            // dialog off the rejection instead of dead-ending on the "Grant VPN permission" failure state. One-shot per
+            // attempt (vpnConsentRetryUsed), so a re-rejection after a grant falls through to the failure state.
             val failed = validationState as? OnboardingValidationState.Failed
             val rejectedForConsent =
                 mode == Mode.VPN &&

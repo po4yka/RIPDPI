@@ -3593,7 +3593,6 @@ app:onboarding_test_row_state_active
 app:onboarding_test_row_state_done
 app:onboarding_test_row_state_failed
 app:onboarding_test_row_state_pending
-app:onboarding_test_running_cta
 app:onboarding_test_start
 app:onboarding_test_state_permission
 app:onboarding_test_step_connectivity

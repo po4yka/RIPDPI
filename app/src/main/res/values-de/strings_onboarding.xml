@@ -84,7 +84,6 @@
     <string name="onboarding_test_step_dns">DNS-Auflösung prüfen</string>
     <string name="onboarding_test_step_connectivity">Internetverbindung überprüfen</string>
     <string name="onboarding_test_start">Test starten</string>
-    <string name="onboarding_test_running_cta">Wird getestet …</string>
     <string name="onboarding_test_retry">Erneut versuchen</string>
     <string name="onboarding_test_grant_permission">VPN-Berechtigung erteilen</string>
     <string name="onboarding_test_use_proxy">Stattdessen Proxy-Modus verwenden</string>

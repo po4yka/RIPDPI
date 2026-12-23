@@ -14,7 +14,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -44,6 +43,7 @@ import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -143,11 +143,12 @@ class OnboardingScreenTest {
     }
 
     @Test
-    fun `busy validation disables visible back and consumes system back`() {
+    fun `busy validation keeps back and cancel usable without leaving onboarding`() {
         var validationState by mutableStateOf<OnboardingValidationState>(
             OnboardingValidationState.RequestingNotifications,
         )
-        var navigatedBack = false
+        var backCount = 0
+        var cancelCount = 0
         var exitedOnboarding = false
         lateinit var backDispatcher: OnBackPressedDispatcher
         composeRule.setContent {
@@ -160,7 +161,7 @@ class OnboardingScreenTest {
                             currentPage = OnboardingTestPageIndex,
                             validationState = validationState,
                         ),
-                    actions = OnboardingScreenActions(onBack = { navigatedBack = true }),
+                    actions = OnboardingScreenActions(onBack = { backCount++ }, onCancelValidation = { cancelCount++ }),
                 )
             }
         }
@@ -171,11 +172,13 @@ class OnboardingScreenTest {
             OnboardingValidationState.StartingMode(Mode.VPN),
             OnboardingValidationState.CheckingDns(Mode.VPN),
             OnboardingValidationState.RunningTrafficCheck(Mode.VPN),
-        ).forEach { busyState ->
+        ).forEachIndexed { index, busyState ->
             composeRule.runOnIdle { validationState = busyState }
-            composeRule.onNodeWithTag(RipDpiTestTags.OnboardingBack).assertIsNotEnabled()
+            composeRule.onNodeWithTag(RipDpiTestTags.OnboardingBack).performClick()
             composeRule.runOnIdle { backDispatcher.onBackPressed() }
-            assertFalse(navigatedBack)
+            composeRule.onNodeWithTag(RipDpiTestTags.OnboardingCancelTest).performClick()
+            assertEquals(2 * (index + 1), backCount)
+            assertEquals(index + 1, cancelCount)
             assertFalse(exitedOnboarding)
         }
     }
@@ -381,8 +384,7 @@ class OnboardingScreenTest {
             ),
         )
 
-        // Busy footer CTA carries no actionable tag and shows the testing label.
-        composeRule.onNodeWithText("Testing…").assertExists()
+        composeRule.onNodeWithTag(RipDpiTestTags.OnboardingCancelTest).assertTextEquals("Cancel")
         composeRule.onNodeWithContentDescription("Step 8 of 9").assertExists()
         composeRule.onAllNodesWithTag(RipDpiTestTags.OnboardingSkipTest).assertCountEquals(0)
         composeRule.onAllNodesWithTag(RipDpiTestTags.OnboardingValidateAction).assertCountEquals(0)
