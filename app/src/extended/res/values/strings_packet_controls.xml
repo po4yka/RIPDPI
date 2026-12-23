@@ -15,7 +15,7 @@ fake_burst 3</string>
     <string name="ripdpi_hostfake_restart_title">Restart to apply hostfake</string>
     <string name="ripdpi_hostfake_restart_body">Hostfake is configured in settings, but the running RIPDPI session started before this chain change.</string>
     <string name="ripdpi_hostfake_protocols_off_title">HTTP and HTTPS are off</string>
-    <string name="ripdpi_hostfake_protocols_off_body">Enable HTTP or HTTPS bypass strategy if you want hostfake to target Host or SNI fields.</string>
+    <string name="ripdpi_hostfake_protocols_off_body">Enable the HTTP or HTTPS bypass strategy if you want hostfake to target Host or SNI fields.</string>
     <string name="ripdpi_hostfake_cli_title">Controlled by command line</string>
     <string name="ripdpi_hostfake_cli_body">Visual hostfake guidance stays visible here, but the active chain comes from raw RIPDPI arguments while command line settings are enabled.</string>
     <string name="ripdpi_hostfake_summary_label_profile">Chain profile</string>

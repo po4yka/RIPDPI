@@ -231,7 +231,7 @@ class RelayFieldsTest {
                 "Paste an obfs4 bridge line. Tor bootstraps only through this pluggable transport, " +
                     "never a direct connection.",
             ).assertExists()
-        composeRule.onNodeWithText("Tor is slower and anonymized differently").assertExists()
+        composeRule.onNodeWithText("Tor is slower and anonymizes traffic differently").assertExists()
         composeRule
             .onNodeWithText(
                 "Traffic is relayed through the volunteer Tor network, so expect higher latency than a direct relay. " +

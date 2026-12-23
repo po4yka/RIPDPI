@@ -25,7 +25,7 @@
     <string name="network_strategy_memory_helper">Only validated network matches auto-apply. Raw SSID, BSSID, and carrier identifiers stay out of storage.</string>
     <string name="network_strategy_memory_inspect_title">Remembered networks</string>
     <string name="network_strategy_memory_inspect_body">Review and remove the per-network policies stored on this device.</string>
-    <string name="block_signal_http_blockpage">HTTP blockpage</string>
+    <string name="block_signal_http_blockpage">HTTP block page</string>
     <string name="block_signal_http_redirect">Blocking redirect</string>
     <string name="block_signal_tls_alert">TLS alert</string>
     <string name="block_signal_silent_drop">Silent drop</string>
@@ -225,7 +225,7 @@
     <string name="vpn_replay_history_verdict_failure">Failure</string>
     <string name="vpn_replay_history_verdict_cancelled">Cancelled</string>
     <string name="vpn_quality_strip_warning_title">Connected · quality degraded</string>
-    <string name="vpn_quality_strip_critical_title">Connected · degraded heavily</string>
+    <string name="vpn_quality_strip_critical_title">Connected · quality heavily degraded</string>
     <string name="vpn_quality_strip_nominal_title">Connected · quality nominal</string>
     <string name="vpn_quality_strip_body_nominal">Tunnel is up and indicators are within their normal range.</string>
     <string name="vpn_quality_strip_body_warning">Tunnel is up but performance has dropped. Indicators are outside their normal range.</string>

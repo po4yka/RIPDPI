@@ -256,7 +256,7 @@ class StatusModeCardUiStateTest {
                     ),
             ).single { it.mode == StatusMode.Diagnostic }
 
-        assertEquals("Network changed - rerun scan", diagnostic.statusLine)
+        assertEquals("Network changed — rerun scan", diagnostic.statusLine)
     }
 
     @Test

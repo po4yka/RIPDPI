@@ -168,7 +168,7 @@ class AdvancedSettingsSectionsTest {
         val input = composeRule.onNodeWithTag(RipDpiTestTags.advancedInput(AdvancedTextSetting.CommandLineArgs))
         input.performTextReplacement(shadowed)
         composeRule.mainClock.advanceTimeBy(500)
-        val warning = "Group 2 matches all traffic. Unreachable groups — 3."
+        val warning = "Group 2 matches all traffic. Unreachable groups: 3."
         val isPlay = BuildConfig.DISTRIBUTION_CHANNEL == "play"
         val notice = if (isPlay) "Config did not validate" else warning
         composeRule.waitUntil { composeRule.onAllNodesWithText(notice).fetchSemanticsNodes().isNotEmpty() }

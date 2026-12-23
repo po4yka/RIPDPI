@@ -236,7 +236,7 @@ class ModeEditorScreenTest {
         composeRule.onNodeWithTag(RipDpiTestTags.ModeEditorAdvanced).performScrollTo().performClick()
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithText("CLI overrides bypass strategy").assertExists()
+        composeRule.onNodeWithText("Command line overrides the bypass strategy").assertExists()
         composeRule.onNodeWithTag(RipDpiTestTags.ModeEditorChainVisual).assertIsNotEnabled()
         composeRule.onNodeWithTag(RipDpiTestTags.ModeEditorChainRawToggle, useUnmergedTree = true).assertIsNotEnabled()
         composeRule.onNodeWithTag(RipDpiTestTags.ModeEditorChainDsl, useUnmergedTree = true).assertDoesNotExist()

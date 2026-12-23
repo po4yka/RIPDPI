@@ -10,7 +10,7 @@
     <string name="dns_protocol_doh" translatable="false">DoH</string>
     <string name="dns_protocol_dot" translatable="false">DoT</string>
     <string name="dns_protocol_dnscrypt">DNSCrypt</string>
-    <string name="dns_protocol_doh_body">Best default workflow. Built-in Cloudflare, Google, Quad9, and AdGuard profiles are ready to use.</string>
+    <string name="dns_protocol_doh_body">Best default choice. Built-in Cloudflare, Google, Quad9, and AdGuard profiles are ready to use.</string>
     <string name="dns_protocol_dot_body">DNS-over-TLS on port 853. Good when you control the hostname and TLS server name.</string>
     <string name="dns_protocol_dnscrypt_body">DNSCrypt with provider-name and public-key validation. Use this for custom resolvers only.</string>
     <string name="dns_protocol_builtin_and_custom">Built-in + custom</string>

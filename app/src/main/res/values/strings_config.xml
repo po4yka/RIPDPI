@@ -55,8 +55,8 @@
     <string name="config_placeholder_proxy_ip">127.0.0.1</string>
     <string name="config_placeholder_proxy_port">1080</string>
     <string name="config_placeholder_default_ttl">8</string>
-    <string name="config_profiles_unreachable">Group %1$d matches all traffic. Unreachable groups — %2$s.</string>
-    <string name="config_profiles_skipped_initially">When the configured order is used, group %1$d matches all traffic. Groups skipped during initial selection — %2$s.</string>
+    <string name="config_profiles_unreachable">Group %1$d matches all traffic. Unreachable groups: %2$s.</string>
+    <string name="config_profiles_skipped_initially">When the configured order is used, group %1$d matches all traffic. Groups skipped during initial selection: %2$s.</string>
     <string name="config_placeholder_command_line">--fake --split 2</string>
     <string name="config_editor_title">Edit preset</string>
     <string name="config_editor_body">Editing %1$s. Changes are saved on this device when you tap Save.</string>
@@ -117,9 +117,9 @@
     <string name="config_relay_naive_path_helper">Leave blank for the default CONNECT endpoint, or use an absolute path such as /proxy.</string>
     <string name="config_relay_naive_path_pin_notice">This path is not sent without a certificate pin. Set a pin below to use the path.</string>
     <string name="config_relay_naive_check">Test connection</string>
-    <string name="config_relay_naive_check_running">Testing the connection to the NaïveProxy server…</string>
+    <string name="config_relay_naive_check_running">Testing the connection to the NaiveProxy server…</string>
     <string name="config_relay_naive_check_ok">The server answered and did not reject the credentials.</string>
-    <string name="config_relay_naive_check_auth">The server rejected the user name or password.</string>
+    <string name="config_relay_naive_check_auth">The server rejected the username or password.</string>
     <string name="config_relay_naive_check_tls">The TLS handshake failed. Check the server name, the certificate or the pin.</string>
     <string name="config_relay_naive_check_dns">The app cannot find the address of the server name.</string>
     <string name="config_relay_naive_check_connect">The server could not be reached. Check the address and the port.</string>
@@ -181,7 +181,7 @@
     <string name="config_buffer_helper">Socket buffer size in bytes.</string>
     <string name="config_default_ttl_helper">Leave empty to use the engine default.</string>
     <string name="config_chain_summary_label">Bypass strategy: %1$s</string>
-    <string name="config_chain_cli_override_note">CLI overrides bypass strategy</string>
+    <string name="config_chain_cli_override_note">Command line overrides the bypass strategy</string>
     <string name="config_chain_editor_label">Bypass strategy</string>
     <string name="config_chain_editor_helper_brief">Use [tcp] and [udp] sections with numeric or semantic offset markers.</string>
     <string name="config_split_marker_helper">Manual markers accept offsets like 1, host, method+2, midsld-1, or host+1. Use the adaptive preset selector or the raw chain DSL for auto(\u2026).</string>
@@ -201,7 +201,7 @@
     <string name="ripdpi_tls_prelude_cli_title">Controlled by command line</string>
     <string name="ripdpi_tls_prelude_cli_body">Visual TLS record fragmentation controls are paused while raw RIPDPI arguments are enabled. Use command line chain flags for the next start.</string>
     <string name="ripdpi_tls_prelude_https_disabled_title">HTTPS bypass strategy is off</string>
-    <string name="ripdpi_tls_prelude_https_disabled_body">A TLS prelude step is saved, but RIPDPI will ignore it until HTTPS bypass strategy is enabled again.</string>
+    <string name="ripdpi_tls_prelude_https_disabled_body">A TLS prelude step is saved, but RIPDPI will ignore it until the HTTPS bypass strategy is enabled again.</string>
     <string name="ripdpi_tls_prelude_stacked_title">Stacked TLS preludes detected</string>
     <string name="ripdpi_tls_prelude_stacked_body">The current chain starts with multiple tlsrec or tlsrandrec steps. This visual editor shows the first step and will collapse the stack into one saved profile when you edit it.</string>
     <string name="ripdpi_tls_prelude_off_title">TLS record fragmentation is off</string>
@@ -224,7 +224,7 @@
     <string name="ripdpi_tls_prelude_summary_layout_single">One split point. Emits a prefix record and one tail record.</string>
     <string name="ripdpi_tls_prelude_summary_layout_random">Tail records: %1$d · %2$d to %3$d bytes each</string>
     <string name="ripdpi_tls_prelude_scope_cli">Defined by the current raw RIPDPI command line profile.</string>
-    <string name="ripdpi_tls_prelude_scope_https_disabled">Enable HTTPS bypass strategy before this profile can run.</string>
+    <string name="ripdpi_tls_prelude_scope_https_disabled">Enable the HTTPS bypass strategy before this profile can run.</string>
     <string name="ripdpi_tls_prelude_scope_stacked">Visual edits replace the current TLS prelude stack with one selected mode.</string>
     <string name="ripdpi_tls_prelude_scope_active">Applies before TCP send steps on matching HTTPS ClientHello traffic.</string>
     <string name="ripdpi_tls_prelude_badge_https_only">HTTPS only</string>
@@ -314,7 +314,7 @@
     <string name="ws_tunnel_mode_always">Always (try first)</string>
     <string name="ws_tunnel_mode_fallback">Fallback (last resort)</string>
     <string name="ws_tunnel_allow_insecure_sni_label">Allow insecure SNI (disables TLS verification)</string>
-    <string name="ws_tunnel_allow_insecure_sni_helper">Honours the WS tunnel fake-SNI cover even though it disables TLS certificate verification for the tunnel. Only enable this with a trusted operator configuration.</string>
+    <string name="ws_tunnel_allow_insecure_sni_helper">Honors the WS tunnel fake-SNI cover even though it disables TLS certificate verification for the tunnel. Only enable this with a trusted operator configuration.</string>
     <string name="host_autolearn_cli_status_title">Controlled by command line</string>
     <string name="host_autolearn_cli_status_body">Visual host learning settings are paused while raw RIPDPI arguments are enabled. Use --host-autolearn, --host-autolearn-penalty-ttl, --host-autolearn-max-hosts, and optional --host-autolearn-file in command line settings.</string>
     <string name="host_autolearn_cli_live_status_body">This session is learning hosts through command line flags. Edit raw RIPDPI arguments to change the next start.</string>
@@ -351,9 +351,9 @@
     <string name="activation_window_cli_title">Controlled by command line</string>
     <string name="activation_window_cli_body">Visual activation-window controls are paused while raw RIPDPI arguments are enabled. Use --round, --payload-size-range, and --stream-byte-range in command line settings for the next start.</string>
     <string name="activation_window_group_off_title">Bypass strategy group is off</string>
-    <string name="activation_window_group_off_body">No active bypass strategy is using the group activation window right now. You can still preconfigure it for the next time group-wide bypass strategy is enabled.</string>
+    <string name="activation_window_group_off_body">No active bypass strategy is using the group activation window right now. You can still preconfigure it for the next time the group-wide bypass strategy is enabled.</string>
     <string name="activation_window_group_disabled_title">Saved, but the group is off</string>
-    <string name="activation_window_group_disabled_body">A custom activation window is saved, but no active bypass strategy group is using it until group-wide bypass strategy is turned back on.</string>
+    <string name="activation_window_group_disabled_body">A custom activation window is saved, but no active bypass strategy group is using it until the group-wide bypass strategy is turned back on.</string>
     <string name="activation_window_restart_title">Applies on next start</string>
     <string name="activation_window_restart_body">The running RIPDPI session keeps its current group gating. Restart RIPDPI to apply this saved activation window.</string>
     <string name="activation_window_custom_title">Custom window saved</string>
@@ -362,9 +362,9 @@
     <string name="activation_window_step_only_body">The group itself stays always-on, but some TCP or UDP steps still carry when_round, when_size, or when_stream filters inside the chain DSL.</string>
     <string name="activation_window_default_title">Always active</string>
     <string name="activation_window_default_body">The active bypass strategy group can run on every outbound chunk unless a step-level DSL filter narrows it further.</string>
-    <string name="activation_window_scope_cli">Command line settings decide which outbound chunks are eligible for group-wide bypass strategy.</string>
+    <string name="activation_window_scope_cli">Command line settings decide which outbound chunks are eligible for the group-wide bypass strategy.</string>
     <string name="activation_window_scope_inactive">No active bypass strategy group is currently consuming this gate.</string>
-    <string name="activation_window_scope_filtered">Only outbound chunks inside the saved ranges can use group-wide bypass strategy, fake transport, TLS prelude, and UDP fake bursts.</string>
+    <string name="activation_window_scope_filtered">Only outbound chunks inside the saved ranges can use the group-wide bypass strategy, fake transport, TLS prelude, and UDP fake bursts.</string>
     <string name="activation_window_scope_open">Every outbound chunk can use the active bypass strategy group.</string>
     <string name="activation_window_step_filters_none">No step-local when_round, when_size, or when_stream rules are saved in the chain DSL.</string>
     <string name="activation_window_badge_default">Default</string>
@@ -416,7 +416,7 @@
     <string name="adaptive_split_hostfake_title">Chain-owned boundary</string>
     <string name="adaptive_split_hostfake_body">The current first TCP send step is hostfake, which keeps its own explicit marker. Use the chain DSL when you want to adjust that boundary.</string>
     <string name="adaptive_split_saved_title">Adaptive split saved</string>
-    <string name="adaptive_split_saved_body">An adaptive marker is saved for the primary split step, but no active TCP send step is using it until bypass strategy is enabled again.</string>
+    <string name="adaptive_split_saved_body">An adaptive marker is saved for the primary split step, but no active TCP send step is using it until the bypass strategy is enabled again.</string>
     <string name="adaptive_split_off_title">Manual split placement</string>
     <string name="adaptive_split_off_body">The current primary TCP send step uses an explicit marker instead of adaptive placement.</string>
     <string name="adaptive_split_restart_title">Restart to apply adaptive split</string>
@@ -485,7 +485,7 @@
     <string name="quic_fake_profile_cli_title">Controlled by command line</string>
     <string name="quic_fake_profile_cli_body">Visual QUIC fake payload settings are paused while raw RIPDPI arguments are enabled. Use --fake-quic-profile and --fake-quic-host in command line settings for the next start.</string>
     <string name="quic_fake_profile_udp_disabled_title">UDP bypass strategy is off</string>
-    <string name="quic_fake_profile_udp_disabled_body">Enable UDP bypass strategy if you want RIPDPI to emit fake QUIC Initial packets during fake_burst steps.</string>
+    <string name="quic_fake_profile_udp_disabled_body">Enable the UDP bypass strategy if you want RIPDPI to emit fake QUIC Initial packets during fake_burst steps.</string>
     <string name="quic_fake_profile_off_title">QUIC fake payloads are off</string>
     <string name="quic_fake_profile_off_body">RIPDPI will keep using the current raw UDP fake payload path even when fake_burst is configured.</string>
     <string name="quic_fake_profile_saved_title">Profile saved for UDP fake bursts</string>
@@ -508,7 +508,7 @@
     <string name="quic_fake_profile_badge_compat_blob">620-byte compatibility blob</string>
     <string name="quic_fake_profile_badge_host_builtin">Built-in host</string>
     <string name="quic_fake_profile_badge_host_custom">Custom host override</string>
-    <string name="quic_fake_profile_scope_udp_disabled">UDP bypass strategy is disabled.</string>
+    <string name="quic_fake_profile_scope_udp_disabled">The UDP bypass strategy is disabled.</string>
     <string name="quic_fake_profile_scope_needs_burst">Applies only when the UDP chain includes fake_burst.</string>
     <string name="quic_fake_profile_scope_active">Applies to UDP fake_burst on QUIC Initial traffic only.</string>
     <string name="quic_fake_profile_burst_missing">No fake_burst step is configured in the UDP chain yet.</string>
@@ -525,7 +525,7 @@
     <string name="fake_payload_library_cli_title">Controlled by command line</string>
     <string name="fake_payload_library_cli_body">Visual fake payload presets are paused while raw RIPDPI arguments are enabled. Command line flags or --fake-data will decide the effective payloads on the next start.</string>
     <string name="fake_payload_library_protocols_disabled_title">Protocols are off</string>
-    <string name="fake_payload_library_protocols_disabled_body">HTTP, HTTPS, and UDP bypass strategy are all disabled, so these presets are currently idle.</string>
+    <string name="fake_payload_library_protocols_disabled_body">The HTTP, HTTPS, and UDP bypass strategies are all disabled, so these presets are currently idle.</string>
     <string name="fake_payload_library_restart_title">Restart to apply fake payload presets</string>
     <string name="fake_payload_library_restart_body">RIPDPI is running with an earlier payload library state. Restart to apply the selected HTTP, TLS, and UDP fake payload presets.</string>
     <string name="fake_payload_library_custom_title">Custom fake payload presets ready</string>
@@ -570,17 +570,17 @@
     <string name="fake_payload_badge_burst_ready">%1$d fake_burst</string>
     <string name="fake_payload_badge_burst_needed">Needs fake_burst</string>
     <string name="fake_payload_badge_quic_separate">QUIC profile separate</string>
-    <string name="http_fake_profile_scope_off">HTTP bypass strategy is disabled, so this profile is currently idle.</string>
+    <string name="http_fake_profile_scope_off">The HTTP bypass strategy is disabled, so this profile is currently idle.</string>
     <string name="http_fake_profile_scope_live">Used for full fake HTTP packets on the current chain.</string>
     <string name="http_fake_profile_scope_hostfake">Current HTTP traffic uses hostfake chunks instead of a full fake payload.</string>
     <string name="http_fake_profile_scope_ready">Ready when the TCP chain adds a full fake step for HTTP traffic.</string>
     <string name="http_fake_profile_interaction">Parser-only, split, disorder, and hostfake steps do not consume this full HTTP payload profile.</string>
-    <string name="tls_fake_profile_scope_off">HTTPS bypass strategy is disabled, so this base ClientHello stays idle.</string>
+    <string name="tls_fake_profile_scope_off">The HTTPS bypass strategy is disabled, so this base ClientHello stays idle.</string>
     <string name="tls_fake_profile_scope_live">Used for fake HTTPS ClientHello packets on the current chain.</string>
     <string name="tls_fake_profile_scope_hostfake">Current HTTPS traffic uses hostfake chunks instead of a full fake ClientHello.</string>
     <string name="tls_fake_profile_scope_ready">Ready when the TCP chain adds a full fake HTTPS step.</string>
     <string name="tls_fake_profile_interaction">Fake TLS SNI, randomization, Session ID duplication, padding, and size tuning layer on top of this base profile.</string>
-    <string name="udp_fake_profile_scope_off">UDP bypass strategy is disabled, so this generic fake payload is currently idle.</string>
+    <string name="udp_fake_profile_scope_off">The UDP bypass strategy is disabled, so this generic fake payload is currently idle.</string>
     <string name="udp_fake_profile_scope_ready">Ready when the UDP chain adds fake_burst for generic UDP traffic.</string>
     <string name="udp_fake_profile_interaction">QUIC Initial payloads stay in the separate QUIC fake profile section below.</string>
     <string name="udp_fake_profile_interaction_quic_override">QUIC Initial traffic uses the QUIC fake profile below, while this profile covers the remaining generic UDP fake_burst traffic.</string>
@@ -624,7 +624,7 @@
     <string name="ripdpi_fake_approx_restart_title">Restart to apply fake approximations</string>
     <string name="ripdpi_fake_approx_restart_body">The running RIPDPI session started before this chain change, so fakedsplit and fakeddisorder will not apply until RIPDPI reconnects or restarts.</string>
     <string name="ripdpi_fake_approx_protocols_off_title">HTTP and HTTPS are off</string>
-    <string name="ripdpi_fake_approx_protocols_off_body">Enable HTTP or HTTPS bypass strategy if you want fakedsplit or fakeddisorder around request or ClientHello regions.</string>
+    <string name="ripdpi_fake_approx_protocols_off_body">Enable the HTTP or HTTPS bypass strategy if you want fakedsplit or fakeddisorder around request or ClientHello regions.</string>
     <string name="ripdpi_fake_approx_cli_title">Controlled by command line</string>
     <string name="ripdpi_fake_approx_cli_body">Visual fake-approximation guidance stays visible here, but the active chain comes from raw RIPDPI arguments while command line settings are enabled.</string>
     <string name="ripdpi_fake_approx_summary_label_profile">Chain profile</string>
@@ -810,7 +810,7 @@ fakeddisorder endhost</string>
     <string name="ripdpi_fake_tls_cli_status_title">Controlled by command line</string>
     <string name="ripdpi_fake_tls_cli_status_body">Visual fake TLS controls are paused while raw RIPDPI arguments are enabled. Use --fake-tls-mod, --fake-sni, and the rest of your command line profile for the next start.</string>
     <string name="ripdpi_fake_tls_https_disabled_title">HTTPS bypass strategy is off</string>
-    <string name="ripdpi_fake_tls_https_disabled_body">The fake TLS profile is stored on this device, but RIPDPI will ignore it until HTTPS bypass strategy is enabled again.</string>
+    <string name="ripdpi_fake_tls_https_disabled_body">The fake TLS profile is stored on this device, but RIPDPI will ignore it until the HTTPS bypass strategy is enabled again.</string>
     <string name="ripdpi_fake_tls_saved_title">Profile saved but inactive</string>
     <string name="ripdpi_fake_tls_saved_body">A custom fake TLS profile is ready, but the current TCP chain does not include a fake step that can send a fake ClientHello.</string>
     <string name="ripdpi_fake_tls_waiting_title">Available for HTTPS fake steps</string>
@@ -836,7 +836,7 @@ fakeddisorder endhost</string>
     <string name="ripdpi_fake_tls_summary_size_exact">Exactly %1$d bytes</string>
     <string name="ripdpi_fake_tls_summary_size_minus">Input minus %1$d bytes</string>
     <string name="ripdpi_fake_tls_scope_cli">Defined by the current raw RIPDPI command line profile.</string>
-    <string name="ripdpi_fake_tls_scope_https_disabled">Enable HTTPS bypass strategy before this profile can run.</string>
+    <string name="ripdpi_fake_tls_scope_https_disabled">Enable the HTTPS bypass strategy before this profile can run.</string>
     <string name="ripdpi_fake_tls_scope_needs_fake">Requires a fake TCP step in the bypass strategy.</string>
     <string name="ripdpi_fake_tls_scope_applies">Used for HTTPS fake packets when the current visual strategy emits them.</string>
     <string name="ripdpi_fake_tls_scope_restart">Used for HTTPS fake packets after RIPDPI reconnects or restarts.</string>
@@ -854,9 +854,9 @@ fakeddisorder endhost</string>
     <string name="ripdpi_http_parser_cli_title">Controlled by command line</string>
     <string name="ripdpi_http_parser_cli_body">Visual HTTP parser-evasion controls are paused while raw RIPDPI arguments are enabled. Command line flags decide the active parser mutations on the next start.</string>
     <string name="ripdpi_http_parser_http_off_title">HTTP bypass strategy is off</string>
-    <string name="ripdpi_http_parser_http_off_body">HTTP bypass strategy is not active right now, so these parser tweaks are saved for later and do not affect current traffic.</string>
+    <string name="ripdpi_http_parser_http_off_body">The HTTP bypass strategy is not active right now, so these parser tweaks are saved for later and do not affect current traffic.</string>
     <string name="ripdpi_http_parser_saved_title">Saved for later</string>
-    <string name="ripdpi_http_parser_saved_body">Custom HTTP parser evasions are saved, but they stay idle until HTTP bypass strategy is turned back on.</string>
+    <string name="ripdpi_http_parser_saved_body">Custom HTTP parser evasions are saved, but they stay idle until the HTTP bypass strategy is turned back on.</string>
     <string name="ripdpi_http_parser_restart_title">Restart to apply parser evasions</string>
     <string name="ripdpi_http_parser_restart_body">The running RIPDPI session started before this HTTP parser change. Restart or reconnect to apply the saved parser evasions.</string>
     <string name="ripdpi_http_parser_aggressive_title">Aggressive parser evasions ready</string>
@@ -942,7 +942,7 @@ Source: %2$s</string>
     <string name="host_pack_bundled_status_body">RIPDPI is using the curated host-pack snapshot shipped with the app. Refresh downloads the latest geosite.dat, verifies its SHA-256 checksum, and only then replaces the on-device cache.</string>
     <string name="host_pack_degraded_status_title">Cached snapshot was discarded</string>
     <string name="host_pack_degraded_status_body_unreadable">RIPDPI could not read the cached curated host-pack snapshot on this device, so it fell back to the bundled snapshot shipped with the app.</string>
-    <string name="host_pack_degraded_status_body_incompatible">RIPDPI could not use the cached control-plane snapshot on this device, so it fell back to the bundled snapshot shipped with the app.</string>
+    <string name="host_pack_degraded_status_body_incompatible">RIPDPI could not use the cached curated host-pack snapshot on this device, so it fell back to the bundled snapshot shipped with the app.</string>
     <string name="host_pack_verification_failed_status_title">Last refresh failed verification</string>
     <string name="host_pack_verification_failed_status_body">The most recent host-pack refresh was rejected during checksum verification. RIPDPI kept the current on-device snapshot.</string>
     <string name="host_pack_invalid_snapshot_status_title">Last refresh produced an invalid snapshot</string>
@@ -1030,7 +1030,7 @@ Source: %2$s</string>
     <string name="fake_order_card_runtime_custom">Custom ordering</string>
     <string name="fake_order_card_order_title">Emission order</string>
     <string name="fake_order_card_order_body">Choose how fake and genuine spans are interleaved for this send step.</string>
-    <string name="fake_order_card_hostfake_order_locked">Non-default hostfake ordering requires a midhost split marker. Add `midhost=` in the chain DSL to unlock altorder changes.</string>
+    <string name="fake_order_card_hostfake_order_locked">Non-default hostfake ordering requires a midhost split marker. Add midhost= in the chain DSL to unlock altorder changes.</string>
     <string name="fake_order_card_seqmode_title">Fake sequence mode</string>
     <string name="fake_order_card_seqmode_body">Duplicate reuses the original stream sequence. Sequential advances later fake packets in emission order.</string>
     <string name="tcp_flag_fake_set_title">Fake packet: set flags</string>
@@ -1428,12 +1428,12 @@ Source: %2$s</string>
     <string name="ws_tunnel_worker_transport_edit">Replace</string>
     <string name="ws_tunnel_worker_transport_clear">Disable</string>
     <string name="ws_tunnel_worker_transport_dialog_title">Worker transport</string>
-    <string name="ws_tunnel_worker_transport_dialog_message">The bearer is stored in Android Keystore and is never added to settings or backups.</string>
+    <string name="ws_tunnel_worker_transport_dialog_message">The bearer token is stored in Android Keystore and is never added to settings or backups.</string>
     <string name="ws_tunnel_worker_transport_url_label">Worker URL</string>
     <string name="ws_tunnel_worker_transport_ref_label">Credential reference</string>
     <string name="ws_tunnel_worker_transport_bearer_label">Bearer token</string>
     <string name="ws_tunnel_worker_save_failed_title">Worker transport not saved</string>
-    <string name="ws_tunnel_worker_save_failed_message">Check the URL, credential reference, and bearer, then try again.</string>
+    <string name="ws_tunnel_worker_save_failed_message">Check the URL, credential reference, and bearer token, then try again.</string>
     <string name="ws_tunnel_worker_clear_failed_title">Worker transport not disabled</string>
     <string name="ws_tunnel_worker_clear_failed_message">The saved Worker configuration could not be removed. Try again.</string>
     <string name="config_xray_import_title">Advanced VPN profile</string>
@@ -1455,11 +1455,11 @@ Source: %2$s</string>
     <string name="server_action_name_taken">Another server has this name.</string>
     <string name="server_action_failed">Could not save the change. Try again.</string>
     <string name="profile_lookup_title">Which group matches this address?</string>
-    <string name="profile_lookup_host">Host name</string>
+    <string name="profile_lookup_host">Hostname</string>
     <string name="profile_lookup_ip">IP address</string>
     <string name="profile_lookup_group">Group %1$d</string>
     <string name="profile_lookup_excluded_group">Group %1$d excluded</string>
-    <string name="profile_lookup_exact">Exact host name</string>
+    <string name="profile_lookup_exact">Exact hostname</string>
     <string name="profile_lookup_domain">Domain or subdomain</string>
     <string name="profile_lookup_subnet">IP subnet</string>
     <string name="profile_lookup_default">Default group</string>
@@ -1470,7 +1470,7 @@ Source: %2$s</string>
     <string name="profile_lookup_geo_unavailable">The local geographic data required by this rule is unavailable.</string>
     <string name="profile_lookup_geosite">Domain list</string>
     <string name="profile_lookup_geoip">IP address list</string>
-    <string name="profile_lookup_invalid_target">Enter a valid host name or IP address and a port from 1 to 65535.</string>
+    <string name="profile_lookup_invalid_target">Enter a valid hostname or IP address and a port from 1 to 65535.</string>
     <string name="profile_lookup_invalid_config">The current profile configuration is invalid.</string>
     <string name="profile_lookup_unavailable">Profile lookup is unavailable.</string>
     <string name="config_relay_server_pin_helper">SHA-256 of the server certificate, in hex.</string>

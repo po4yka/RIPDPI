@@ -65,7 +65,7 @@
     <string name="settings_exclude_russian_apps_title">Exclude Russian apps</string>
     <string name="settings_exclude_russian_apps_body">Banking, delivery, and government apps bypass the VPN to avoid detection issues.</string>
     <string name="settings_full_tunnel_title">Full tunnel mode</string>
-    <string name="settings_full_tunnel_body">Route all traffic through VPN with no app exclusions. Prevents spyware modules from sending traffic directly, but Russian apps may detect the VPN.</string>
+    <string name="settings_full_tunnel_body">Route all traffic through the VPN with no app exclusions. Prevents spyware modules from sending traffic directly, but Russian apps may detect the VPN.</string>
     <string name="settings_full_tunnel_helper">When enabled, all traffic goes through the tunnel. Per-app exclusions are disabled in this mode.</string>
     <string name="settings_vpn_flag_warning_title">VPN flag is visible</string>
     <string name="settings_vpn_flag_warning_body">Apps in all Android profiles (including Work Profile and Knox) can detect that a VPN is active. For full isolation, use a separate device for Russian apps.</string>
@@ -219,7 +219,7 @@
     </plurals>
     <!-- Clipboard import -->
     <string name="import_clipboard_action">Import from clipboard</string>
-    <string name="import_clipboard_unknown_title">Clipboard not a proxy link</string>
+    <string name="import_clipboard_unknown_title">Clipboard is not a proxy link</string>
     <string name="import_clipboard_unknown_with_scheme">The clipboard holds a \"%1$s\" link, which is not a supported proxy link.</string>
     <string name="import_clipboard_unknown_no_scheme">The clipboard does not hold a supported proxy link.</string>
     <string name="import_clipboard_empty_title">Clipboard is empty</string>
@@ -300,8 +300,8 @@
     <string name="support_settings_change_summary">%1$s to %2$s</string>
     <string name="support_settings_no_changes">No setting changes were found.</string>
     <string name="support_settings_apply_action">Apply changes</string>
-    <string name="support_settings_restart_ask">Restart may be needed after applying.</string>
-    <string name="support_settings_restart_required">Restart is required after applying.</string>
+    <string name="support_settings_restart_ask">A restart may be needed after applying.</string>
+    <string name="support_settings_restart_required">A restart is required after applying.</string>
     <string name="support_settings_restart_never">No restart is expected.</string>
     <string name="backup_encryption_create_title">Encrypt full backup</string>
     <string name="backup_encryption_create_body">Create a passphrase with at least 8 characters. You will need it to restore this backup on any device.</string>

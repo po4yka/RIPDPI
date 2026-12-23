@@ -59,7 +59,7 @@ class DiagnosticsDpiSuiteUiMapperTest {
 
         assertEquals(DiagnosticsTone.Warning, row.tone)
         assertTrue(row.detail.contains("DoQ checks 1/2"))
-        assertEquals("doq integrity divergent", row.detailRows.single().label)
+        assertEquals("DoQ integrity divergent", row.detailRows.single().label)
         assertEquals("1", row.detailRows.single().detail)
     }
 

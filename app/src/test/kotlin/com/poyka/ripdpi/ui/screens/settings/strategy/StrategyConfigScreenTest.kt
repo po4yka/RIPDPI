@@ -80,7 +80,7 @@ class StrategyConfigScreenTest {
             composeRule.onNodeWithContentDescription("Next steps").assertDoesNotExist()
             return
         }
-        composeRule.onNodeWithText("Open this nfqws2 profile in the command-line editor.").assertExists()
+        composeRule.onNodeWithText("Open this nfqws2 profile in the command line editor.").assertExists()
         composeRule.onNodeWithText("Step 1 · operation1").assertExists()
         composeRule.onNodeWithText("Step 6 · operation6").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Next steps").performScrollTo().performClick()

@@ -61,7 +61,7 @@
     <string name="diagnostics_hidden_probe_dismiss_action">Dismiss</string>
     <string name="diagnostics_hidden_probe_wait_queued_format">%1$s will start after background automatic probing finishes.</string>
     <string name="diagnostics_hidden_probe_takeover_failed">Couldn’t take over background automatic probing. Try again.</string>
-    <string name="diagnostics_hidden_probe_canceled_summary">Background automatic probing canceled to start manual diagnostics</string>
+    <string name="diagnostics_hidden_probe_canceled_summary">Background automatic probing cancelled to start manual diagnostics</string>
     <string name="diagnostics_sensitive_profile_consent_title">Review sensitive diagnostics</string>
     <string name="diagnostics_sensitive_profile_consent_body_format">%1$s includes sensitive checks for this region. Confirm before RIPDPI runs it.</string>
     <string name="diagnostics_sensitive_profile_consent_confirm">Run sensitive diagnostics</string>
@@ -108,7 +108,7 @@
     <string name="diagnostics_remediation_review_step_open_history">Open History.</string>
     <string name="diagnostics_remediation_review_step_compare_results">Review the latest full-audit findings and candidate outcomes.</string>
     <string name="diagnostics_remediation_review_step_rerun">Run a new full audit if the current network still needs work.</string>
-    <string name="diagnostics_remediation_open_dns_settings_action">Open DNS Settings</string>
+    <string name="diagnostics_remediation_open_dns_settings_action">Open DNS settings</string>
     <string name="diagnostics_remediation_open_history_action">Open history</string>
     <string name="diagnostics_remediation_owned_stack_title">Open the authority in RIPDPI browser</string>
     <string name="diagnostics_remediation_owned_stack_summary">Diagnostics found this authority works only through RIPDPI’s owned request stack.</string>
@@ -254,7 +254,7 @@
     <string name="diagnostics_events_search_placeholder">Search events</string>
     <string name="diagnostics_history_background_probe_badge">Background automatic probing</string>
     <string name="diagnostics_open_history_action">Open history</string>
-    <string name="diagnostics_overview_automatic_probe_title">Hidden automatic probing finished</string>
+    <string name="diagnostics_overview_automatic_probe_title">Background automatic probing finished</string>
     <string name="diagnostics_overview_automatic_probe_detail_format">Completed %1$s</string>
     <string name="diagnostics_overview_automatic_probe_detail_handover_format">Completed %1$s • %2$s</string>
     <string name="diagnostics_overview_run_scan_action">Check network</string>
@@ -302,7 +302,7 @@
     <string name="blockcheck_layer_sni_reset">SNI-based reset</string>
     <string name="blockcheck_layer_ip_block">IP path block</string>
     <string name="blockcheck_layer_tls_handshake">TLS handshake interference</string>
-    <string name="blockcheck_layer_http_blockpage">HTTP blockpage</string>
+    <string name="blockcheck_layer_http_blockpage">HTTP block page</string>
     <string name="blockcheck_layer_unknown">unknown layer</string>
     <string name="blockcheck_bypass_encrypted_dns">encrypted DNS</string>
     <string name="blockcheck_bypass_tls_record_split">TLS record split</string>
@@ -590,13 +590,13 @@
     <string name="detection_resistance_evolution_epsilon_title">Exploration epsilon</string>
     <string name="detection_resistance_evolution_epsilon_body">Chance from 0.0 to 1.0 that the runtime explores instead of reusing the current best hint.</string>
     <string name="detection_resistance_evolution_experiment_ttl_title">Experiment window (ms)</string>
-    <string name="detection_resistance_evolution_experiment_ttl_body">How long (milliseconds) a single strategy experiment lives before being evaluated. Default: 30 000.</string>
+    <string name="detection_resistance_evolution_experiment_ttl_body">How long (milliseconds) a single strategy experiment lives before being evaluated. Default: 30,000.</string>
     <string name="detection_resistance_evolution_decay_half_life_title">Stat decay half-life (ms)</string>
-    <string name="detection_resistance_evolution_decay_half_life_body">Half-life for exponential decay of per-combo statistics. Longer values make the evolver forget slower. Default: 3 600 000.</string>
+    <string name="detection_resistance_evolution_decay_half_life_body">Half-life for exponential decay of per-combo statistics. Longer values make the evolver forget more slowly. Default: 3,600,000.</string>
     <string name="detection_resistance_evolution_cooldown_failures_title">Cooldown failure threshold</string>
     <string name="detection_resistance_evolution_cooldown_failures_body">Number of consecutive failures before a combo is put in cooldown. Default: 3.</string>
     <string name="detection_resistance_evolution_cooldown_ms_title">Cooldown duration (ms)</string>
-    <string name="detection_resistance_evolution_cooldown_ms_body">How long (milliseconds) a failing combo is skipped while in cooldown. Default: 300 000.</string>
+    <string name="detection_resistance_evolution_cooldown_ms_body">How long (milliseconds) a failing combo is skipped while in cooldown. Default: 300,000.</string>
     <string name="detection_resistance_quic_low_port_title">Bind QUIC to low ports</string>
     <string name="detection_resistance_quic_low_port_body">Makes UDP source ports look closer to common system services when QUIC Initial evasion is active.</string>
     <string name="detection_resistance_quic_migrate_title">Rebind QUIC UDP path after handshake</string>
@@ -869,7 +869,7 @@
     <string name="diagnostics_pt_label_obfs4">obfs4 bridge · TCP</string>
     <string name="diagnostics_pt_label_snowflake">Snowflake broker · POST</string>
     <string name="diagnostics_pt_no_detail">no detail</string>
-    <string name="diagnostics_pt_privacy_disabled">Privacy Mode is enabled. Disable Privacy Mode to run PT endpoint reachability checks.</string>
+    <string name="diagnostics_pt_privacy_disabled">Privacy mode is enabled. Disable Privacy mode to run PT endpoint reachability checks.</string>
     <string name="diagnostics_pt_reachability_run">Run PT reachability</string>
     <string name="diagnostics_pt_reachability_title">Pluggable transport reachability</string>
     <string name="diagnostics_pt_running">Checking PT endpoint reachability...</string>
@@ -905,7 +905,7 @@
     <string name="diagnostics_rkn_run">Run RKN diagnosis</string>
     <string name="diagnostics_rkn_running">Running RKN control and blacklist probes...</string>
     <string name="diagnostics_rkn_self_info_network_context">Network context</string>
-    <string name="diagnostics_rkn_self_info_privacy_suppressed">Privacy Mode is on; ipinfo.io/ifconfig.co context is suppressed.</string>
+    <string name="diagnostics_rkn_self_info_privacy_suppressed">Privacy mode is on; ipinfo.io/ifconfig.co context is suppressed.</string>
     <string name="diagnostics_rkn_self_info_subtitle">Uses ipinfo.io with ifconfig.co fallback; disabled by default.</string>
     <string name="diagnostics_rkn_unknown_isp">Unknown ISP</string>
     <string name="diagnostics_scan_dns_baseline_clean">DNS: Clean</string>
@@ -1199,7 +1199,7 @@
     <string name="diagnostics_guided_review_recommendation">Review recommendation</string>
     <string name="diagnostics_guided_recheck">Check this network again</string>
     <string name="diagnostics_guided_verify_title">Start VPN and check access?</string>
-    <string name="diagnostics_guided_verify_body">VPN starts with your current settings, then a short check measures access through VPN. Network access can pause while VPN starts.</string>
+    <string name="diagnostics_guided_verify_body">The VPN starts with your current settings, then a short check measures access through the VPN. Network access can pause while the VPN starts.</string>
     <string name="diagnostics_guided_verify_confirm">Start and check</string>
     <string name="diagnostics_in_path_runtime_absent">No active connection is available. Check the service status before scanning.</string>
     <string name="diagnostics_in_path_lease_unpublished">The active VPN has no diagnostics route available. Check the connection configuration.</string>
@@ -1575,11 +1575,11 @@
     <string name="diagnostics_rkn_verdict_uncertain_format">%1$s?</string>
     <string name="diagnostics_compression_bytes_format">%1$s B compressed · %2$s B decoded</string>
     <string name="diagnostics_subnet_sample_evidence">IPs sampled %1$d · TCP connected %2$d\nHTTPS responses %3$d · HTTP 2xx %4$d · TLS failures %5$d</string>
-    <string name="diagnostics_doq_ok">doq ok</string>
-    <string name="diagnostics_doq_timeout">doq timeout</string>
+    <string name="diagnostics_doq_ok">DoQ ok</string>
+    <string name="diagnostics_doq_timeout">DoQ timeout</string>
     <string name="diagnostics_doq_exchange_failed">DoQ exchange failed</string>
     <string name="diagnostics_doq_tls_failed">DoQ TLS failed</string>
-    <string name="diagnostics_doq_integrity_divergent">doq integrity divergent</string>
+    <string name="diagnostics_doq_integrity_divergent">DoQ integrity divergent</string>
     <string name="diagnostics_bootstrap_ok">ok</string>
     <string name="diagnostics_bootstrap_mixed">Mixed address results</string>
     <string name="diagnostics_bootstrap_spoofed">spoofed</string>
@@ -1591,8 +1591,8 @@
     <string name="diagnostics_sni_metric_asns">ASNs</string>
     <string name="diagnostics_sni_metric_tried">tried</string>
     <string name="diagnostics_sni_row_tried">%1$s · %2$s · tried %3$s</string>
-    <string name="diagnostics_snapshot_pre_scan">Pre scan</string>
-    <string name="diagnostics_snapshot_post_scan">Post scan</string>
+    <string name="diagnostics_snapshot_pre_scan">Pre-scan</string>
+    <string name="diagnostics_snapshot_post_scan">Post-scan</string>
     <string name="diagnostics_snapshot_connection_sample">Connection sample</string>
     <string name="diagnostics_snapshot_failure">Failure</string>
     <plurals name="diagnostics_sni_complete">
