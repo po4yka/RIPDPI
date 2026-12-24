@@ -107,6 +107,7 @@ class LearnedHostBridgeInstrumentedTest {
             awaitUntil {
                 runCatching { Socket().use { it.connect(InetSocketAddress("127.0.0.1", port), 200) } }.isSuccess
             }
+            proxy.awaitReady(timeoutMillis = 5_000)
             proxy.updateNetworkSnapshot(NativeNetworkSnapshot(transport = "wifi", validated = true))
             check()
         } finally {
