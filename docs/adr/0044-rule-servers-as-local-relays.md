@@ -32,6 +32,13 @@ The relay instance continues to listen when its server does not respond,
 so traffic continues when the server responds again. When the instance
 itself stops, its rules block until the next connection.
 
+Without a relay instance, its loopback port is free, and a different app
+could listen on it. The service thus takes the port at once and closes each
+connection to it. If a different app already has the port, the session stops
+with an error. The service keeps the port until the proxy stops. The time
+between the stop of the instance and the bind is very short, but it is not
+zero.
+
 DNS queries for a domain in such a rule go through the main route. The
 packet strategies of the proxy do not apply to the connection between the
 proxy and the relay instance.
@@ -45,8 +52,8 @@ the proxy opens the connection again before it sends data.
 A domain rule cannot match a connection that never shows its domain.
 This includes a QUIC connection that continues after its UDP association
 closed, and a divided ClientHello that the proxy cannot read or whose
-second part comes too late. If two QUIC connections use one UDP port and one address, the
-proxy handles them as one flow. The first part of a divided ClientHello of
+second part comes too late. If two QUIC connections use one UDP port and
+one address, the proxy handles them as one flow. The first part of a divided ClientHello of
 the second connection can then use the route of the first connection.
 An active flow does not move from a rule server to a different route.
 

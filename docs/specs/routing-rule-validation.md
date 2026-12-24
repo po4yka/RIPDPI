@@ -99,6 +99,17 @@ The editor MUST offer the servers that the built-in relay engine runs. It MUST N
 - **THEN** a rule for a domain does not match, because the packets contain no name
 - **AND** a rule for an app, an address, or a port matches the packets
 
+#### Scenario: Server instance stops
+
+- **WHEN** the local relay instance of a rule server stops during a session
+- **THEN** the service takes its port and closes each connection to it
+- **AND** the session fails if a different app already has the port. If the user blocks traffic on engine failure, traffic stays blocked
+
+#### Scenario: Local network permission
+
+- **WHEN** the user revokes the local network permission, and a rule server is on the local network
+- **THEN** the session stops
+
 #### Scenario: DNS server of AmneziaWG
 
 - **WHEN** AmneziaWG is the main route, and a rule with a server matches a DNS query to a DNS server of the tunnel

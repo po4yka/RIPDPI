@@ -81,6 +81,7 @@ internal class SharedProxyRuntimeStack(
         onWarpExit: suspend (SupervisorExitCause) -> Unit,
         onAwgExit: suspend (SupervisorExitCause) -> Unit,
         onProxyExit: suspend (SupervisorExitCause) -> Unit,
+        onRuleServerPortLost: () -> Unit,
         initialRelayRacePlan: InitialRelayRacePlan? = null,
         onInitialRelayRaceState: (InitialTransportRaceSnapshot) -> Unit = {},
         onInitialRelaySelected: (InitialRelayRaceResult) -> Unit = {},
@@ -159,7 +160,8 @@ internal class SharedProxyRuntimeStack(
         }
 
         val consumed = consumedUpstreams(awgRequest != null, effectivePreferences, proxyPreferences)
-        return proxyRuntimeSupervisor.start(withRuleServers(effectivePreferences, relayInputs), onProxyExit).copy(
+        val finalPreferences = withRuleServers(effectivePreferences, relayInputs, onRuleServerPortLost)
+        return proxyRuntimeSupervisor.start(finalPreferences, onProxyExit).copy(
             consumedUpstreams = consumed,
             requestedWarpPatch =
                 if (awgRequest == null && proxyPreferences.warpConfigOrNull() != null) {
@@ -173,8 +175,10 @@ internal class SharedProxyRuntimeStack(
     private suspend fun withRuleServers(
         preferences: RipDpiProxyPreferences,
         inputs: RelayResolutionInputs,
+        onPortLost: () -> Unit,
     ): RipDpiProxyPreferences {
-        val servers = ruleServerRelays?.start(preferences.ruleUpstreamIds(), inputs) ?: return preferences
+        val servers =
+            ruleServerRelays?.start(preferences.ruleUpstreamIds(), inputs, onPortLost) ?: return preferences
         return preferences.withRuleUpstreams(servers)
     }
 
@@ -313,7 +317,7 @@ internal class SharedProxyRuntimeStack(
                 warpRuntimeSupervisor::stop,
                 amneziaWgRuntimeSupervisor::stop,
                 upstreamRelaySupervisor::stop,
-                { ruleServerRelays?.stop() },
+                { if (proxyRuntimeSupervisor.runtime == null) ruleServerRelays?.stop() },
             )
         for (stopAction in stopActions) {
             runCatching { stopAction() }

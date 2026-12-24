@@ -148,6 +148,7 @@ class SharedProxyRuntimeStackResolvedRelayTest {
                 onWarpExit = {},
                 onAwgExit = {},
                 onProxyExit = {},
+                onRuleServerPortLost = {},
             )
             val actual = requireNotNull(fixture.proxyFactory.lastRuntime.lastPreferences)
             assertTrue(
@@ -271,6 +272,7 @@ class SharedProxyRuntimeStackResolvedRelayTest {
             onWarpExit = {},
             onAwgExit = {},
             onProxyExit = {},
+            onRuleServerPortLost = {},
         )
 
     private suspend fun savedHysteriaResolver(udpEnabled: Boolean): UpstreamRelayRuntimeConfigResolver {

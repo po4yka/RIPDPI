@@ -897,6 +897,7 @@ internal class TestRelayRuntime(
     var stopFailure: Throwable? = null
     var keepRunningOnStop: Boolean = false
     var telemetryFailure: Throwable? = null
+    var beforeTelemetry: () -> Unit = {}
     var telemetry: NativeRuntimeSnapshot =
         NativeRuntimeSnapshot(
             source = "relay",
@@ -935,6 +936,7 @@ internal class TestRelayRuntime(
     }
 
     override suspend fun pollTelemetry(): NativeRuntimeSnapshot {
+        beforeTelemetry()
         telemetryFailure?.let { throw it }
         return telemetry
     }

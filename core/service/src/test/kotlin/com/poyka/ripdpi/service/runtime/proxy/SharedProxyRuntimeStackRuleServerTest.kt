@@ -32,12 +32,17 @@ import com.poyka.ripdpi.service.testsupport.testRelayResolutionInputs
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
 
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class SharedProxyRuntimeStackRuleServerTest {
@@ -96,6 +101,7 @@ internal class SharedProxyRuntimeStackRuleServerTest {
                 onWarpExit = {},
                 onAwgExit = {},
                 onProxyExit = {},
+                onRuleServerPortLost = {},
             )
 
             val started = proxyFactory.lastRuntime.lastPreferences as RipDpiProxyUIPreferences
@@ -122,9 +128,116 @@ internal class SharedProxyRuntimeStackRuleServerTest {
                 }
             val servers = RuleServerRelays(profiles) { error("No server can start") }
 
-            assertTrue(servers.start(setOf(ruleTargetId("good")), testRelayResolutionInputs()).isEmpty())
+            assertTrue(servers.start(setOf(ruleTargetId("good")), testRelayResolutionInputs()) {}.isEmpty())
             assertFalse(servers.hasOwnedRuntime)
         }
+
+    @Test
+    fun `the port of a stopped rule server stays closed to other apps until the session ends`() =
+        runTest {
+            val loopback = InetAddress.getByName("127.0.0.1")
+            val port = ServerSocket(0, 1, loopback).use { it.localPort }
+            val relay = relayListeningOn(port)
+            var lost = 0
+            val servers = ruleServers(relay)
+            assertEquals(1, servers.startGood { lost += 1 }.size)
+
+            relay.complete(139)
+            runCurrent()
+
+            assertEquals(0, lost)
+            Socket(loopback, port).use { client ->
+                client.soTimeout = 5_000
+                assertEquals(-1, client.getInputStream().read())
+            }
+            servers.stop()
+            ServerSocket(port, 1, loopback).close()
+        }
+
+    @Test
+    fun `a rule server port that another app took is reported`() =
+        runTest {
+            ServerSocket(0, 1, InetAddress.getByName("127.0.0.1")).use { other ->
+                val relay = relayListeningOn(other.localPort)
+                var lost = 0
+                val servers = ruleServers(relay)
+                assertEquals(1, servers.startGood { lost += 1 }.size)
+
+                relay.complete(139)
+                runCurrent()
+
+                assertEquals(1, lost)
+                servers.stop()
+            }
+        }
+
+    @Test
+    fun `a rule server that stops during the start is not given to the proxy`() =
+        runTest {
+            val relay = relayListeningOn(1080)
+            relay.beforeTelemetry = {
+                relay.complete(139)
+                testScheduler.runCurrent()
+            }
+
+            val servers = ruleServers(relay)
+
+            assertTrue(servers.startGood { error("The port was not in use") }.isEmpty())
+            assertTrue(servers.hasOwnedRuntime)
+        }
+
+    @Test
+    fun `ports stay held while the proxy did not stop`() =
+        runTest {
+            val loopback = InetAddress.getByName("127.0.0.1")
+            val port = ServerSocket(0, 1, loopback).use { it.localPort }
+            val relay = relayListeningOn(port)
+            val proxyFactory = TestRipDpiProxyFactory()
+            val servers = ruleServers(relay)
+            val stack = createStack(proxyFactory, servers)
+            stack.start(
+                requestedSelection = RuntimeConfigurationSelection("native"),
+                relayInputs = testRelayResolutionInputs(),
+                requestedWarpReference = null,
+                proxyPreferences = RipDpiProxyUIPreferences(),
+                onRelayExit = {},
+                onWarpExit = {},
+                onAwgExit = {},
+                onProxyExit = {},
+                onRuleServerPortLost = {},
+            )
+            assertEquals(1, servers.startGood().size)
+            relay.complete(139)
+            runCurrent()
+            proxyFactory.lastRuntime.keepRunningOnStop = true
+
+            assertTrue(runCatching { stack.stop(skipRuntimeShutdown = false) }.isFailure)
+            assertThrows(IOException::class.java) { ServerSocket(port, 1, loopback) }
+
+            proxyFactory.lastRuntime.keepRunningOnStop = false
+            stack.stop(skipRuntimeShutdown = false)
+            ServerSocket(port, 1, loopback).close()
+        }
+
+    private fun relayListeningOn(port: Int) =
+        TestRelayRuntime().apply { telemetry = telemetry.copy(listenerAddress = "127.0.0.1:$port") }
+
+    private suspend fun RuleServerRelays.startGood(onPortLost: () -> Unit = {}) =
+        start(setOf(ruleTargetId("good")), testRelayResolutionInputs(), onPortLost)
+
+    private suspend fun TestScope.ruleServers(relay: TestRelayRuntime): RuleServerRelays {
+        val profiles = TestRelayProfileStore()
+        profiles.save(RelayProfileRecord(id = "good", kind = RelayKindTrojan))
+        return RuleServerRelays(profiles) {
+            UpstreamRelaySupervisor(
+                scope = backgroundScope,
+                dispatcher = StandardTestDispatcher(testScheduler),
+                relayFactory = TestRipDpiRelayFactory { relay },
+                naiveProxyRuntimeFactory = TestNaiveProxyRuntimeFactory(),
+                runtimeConfigResolver = TestUpstreamRelayRuntimeConfigResolver(),
+            )
+        }
+    }
 
     private fun TestScope.createStack(
         proxyFactory: TestRipDpiProxyFactory,
