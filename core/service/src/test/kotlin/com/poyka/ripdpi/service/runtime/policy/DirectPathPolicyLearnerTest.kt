@@ -262,7 +262,13 @@ class DirectPathPolicyLearnerTest {
             val ipSetDigest = "deadbeef"
 
             learner.consumeSignal(tupleAuthority, ipSetDigest, DirectPathLearningEvent.NO_TCP_FALLBACK_DETECTED, 100L)
-            learner.consumeSignal(tupleAuthority, ipSetDigest, DirectPathLearningEvent.QUIC_BLOCKED_TCP_OK, 200L)
+            learner.consumeSignal(
+                tupleAuthority,
+                ipSetDigest,
+                DirectPathLearningEvent.QUIC_BLOCKED_TCP_OK,
+                200L,
+                appScope = "scope-of-a-shared-uid",
+            )
 
             var record = store.directPathCapabilitiesForFingerprint(fingerprint.scopeKey()).single()
             var envelope = record.effectiveTransportPolicyEnvelope()

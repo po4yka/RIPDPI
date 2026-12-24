@@ -14,6 +14,7 @@ import com.poyka.ripdpi.data.rules.RuleEntity
 import com.poyka.ripdpi.data.rules.RuleRepository
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.service.routing.app.InstalledPackagesProvider
+import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicyField
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
@@ -76,7 +77,6 @@ class RuleEditorViewModelTest {
         runTest {
             val rejected =
                 listOf(
-                    RuleEntity(id = 3L, domains = "a.example", packages = setOf("com.example.app")),
                     RuleEntity(id = 3L, domains = "a.example", processName = "app"),
                     RuleEntity(id = 3L, domains = "a.example", sourcePorts = "1024"),
                     RuleEntity(id = 3L, domains = "a.example", outboundTag = OutboundTag.Profile(9L)),
@@ -103,6 +103,18 @@ class RuleEditorViewModelTest {
                 assertFalse(dao.rules.single().enabled)
             }
         }
+
+    @Test
+    fun `app rule can be applied from Android 10`() {
+        assertNull(RuleEntity(id = 3L, packages = setOf("com.example.app")).applyError())
+    }
+
+    @Test
+    @Config(sdk = [28])
+    fun `app rule names the app selection below Android 10`() {
+        val error = RuleEntity(id = 3L, packages = setOf("com.example.app")).applyError()
+        assertEquals(DestinationRoutingPolicyField.PACKAGES, error?.field)
+    }
 
     @Test
     fun `picker keeps a stored app that is not installed`() {

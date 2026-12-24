@@ -13,6 +13,7 @@ import com.poyka.ripdpi.service.session.ProxySessionSecretResolver
 internal class RequestedRuntimePolicy(
     val preferences: RipDpiProxyPreferences,
     val destinationDigest: String,
+    val hasAppRules: Boolean,
 )
 
 internal class RequestedRuntimePolicyCapture(
@@ -53,6 +54,10 @@ internal class RequestedRuntimePolicyCapture(
                     workerBearer = secrets.currentBearer(settings),
                 )
             }
-        return RequestedRuntimePolicy(preferences, destination.canonicalDigest)
+        return RequestedRuntimePolicy(
+            preferences,
+            destination.canonicalDigest,
+            destination.rules.any { it.appTags.isNotEmpty() },
+        )
     }
 }

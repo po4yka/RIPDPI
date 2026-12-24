@@ -12,6 +12,7 @@ import com.poyka.ripdpi.data.rules.DomainBypassList
 import com.poyka.ripdpi.data.rules.OutboundTag
 import com.poyka.ripdpi.data.rules.RuleEntity
 import com.poyka.ripdpi.data.rules.RuleNetwork
+import com.poyka.ripdpi.service.routing.attribution.AppScopes
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.assertEquals
@@ -128,6 +129,25 @@ class DestinationRoutingPolicyCompilerTest {
             val result = DestinationRoutingPolicyCompiler.compile(listOf(candidate))
             assertTrue("rule ${candidate.id} must reject", result is DestinationRoutingPolicyCompileResult.Failure)
         }
+    }
+
+    @Test
+    fun `app rules carry tags and need no destination`() {
+        val rule = rule(id = 1, packages = setOf("com.example.b", "com.example.a"), action = OutboundTag.Block)
+
+        val result = DestinationRoutingPolicyCompiler.compile(listOf(rule), AppScopes::tag)
+
+        assertTrue(result.toString(), result is DestinationRoutingPolicyCompileResult.Success)
+        val policy = (result as DestinationRoutingPolicyCompileResult.Success).policy
+        assertEquals(
+            setOf(AppScopes.tag("com.example.a"), AppScopes.tag("com.example.b")),
+            policy.rules
+                .single()
+                .appTags
+                .toSet(),
+        )
+        val wire = RipDpiProxyUIPreferences(destinationRouting = policy).toNativeConfigJson()
+        assertTrue(!wire.contains("com.example"))
     }
 
     @Test

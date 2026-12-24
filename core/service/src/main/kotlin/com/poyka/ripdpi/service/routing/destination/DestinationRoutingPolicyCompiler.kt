@@ -26,9 +26,12 @@ object DestinationRoutingPolicyCompiler {
     const val MAX_RAW_ENTRY_LENGTH: Int = 512
     const val MAX_CANONICAL_LENGTH: Int = 65_536
 
-    fun compile(rules: List<RuleEntity>): DestinationRoutingPolicyCompileResult =
+    fun compile(
+        rules: List<RuleEntity>,
+        appTag: (String) -> String? = { null },
+    ): DestinationRoutingPolicyCompileResult =
         try {
-            DestinationRoutingPolicyCompileResult.Success(SnapshotCompiler(rules).compile())
+            DestinationRoutingPolicyCompileResult.Success(SnapshotCompiler(rules, appTag).compile())
         } catch (rejection: SnapshotRejectedException) {
             DestinationRoutingPolicyCompileResult.Failure(rejection.compileError)
         }
@@ -36,6 +39,7 @@ object DestinationRoutingPolicyCompiler {
 
 private class SnapshotCompiler(
     rules: List<RuleEntity>,
+    private val appTag: (String) -> String?,
 ) {
     private val enabledRules = rules.filter(RuleEntity::enabled).sortedBy(RuleEntity::userOrder)
     private var totalMatchers = 0
@@ -83,15 +87,43 @@ private class SnapshotCompiler(
             compileLines(rule, DestinationRoutingPolicyField.IP_CIDRS, rule.ipCidrs, DestinationMatcherParser::ip)
         val ports =
             compileLines(rule, DestinationRoutingPolicyField.PORTS, rule.ports, DestinationMatcherParser::port)
-        val matcherCount = domains.size + ipRanges.size + ports.size
-        validateSnapshotBounds(rule, matcherCount, domains, ipRanges, ports)
+        val appTags = compilePackages(rule)
+        val matcherCount = domains.size + ipRanges.size + ports.size + appTags.size
+        val valueLength =
+            domains.sumOf { it.value.length } +
+                ipRanges.sumOf { it.value.length } +
+                ports.sumOf { it.start.toString().length + it.endInclusive.toString().length } +
+                appTags.sumOf(String::length)
+        validateSnapshotBounds(rule, matcherCount, valueLength)
         return DestinationRoutingRule(
             action = rule.outboundTag.toDestinationAction(),
             network = rule.network.toDestinationNetwork(),
             domains = domains,
             ipRanges = ipRanges,
             destinationPorts = ports,
+            appTags = appTags,
         )
+    }
+
+    private fun compilePackages(rule: RuleEntity): List<String> {
+        if (rule.packages.size > DestinationRoutingPolicyCompiler.MAX_ENTRIES_PER_FIELD) {
+            reject(
+                rule,
+                DestinationRoutingPolicyField.PACKAGES,
+                DestinationRoutingPolicyErrorCode.TOO_MANY_FIELD_ENTRIES,
+                "PACKAGES entry count exceeds " + DestinationRoutingPolicyCompiler.MAX_ENTRIES_PER_FIELD,
+            )
+        }
+        return rule.packages
+            .map { packageName ->
+                appTag(packageName) ?: reject(
+                    rule,
+                    DestinationRoutingPolicyField.PACKAGES,
+                    DestinationRoutingPolicyErrorCode.UNSUPPORTED_MATCHER,
+                    "This device cannot identify the app of a connection",
+                )
+            }.distinct()
+            .sorted()
     }
 
     private fun validateSupportedSemantics(rule: RuleEntity) {
@@ -102,13 +134,6 @@ private class SnapshotCompiler(
                         DestinationRoutingPolicyField.OUTBOUND,
                         DestinationRoutingPolicyErrorCode.UNSUPPORTED_OUTBOUND,
                         "Profile and group outbounds are not supported by destination routing",
-                    )
-                }
-
-                rule.packages.isNotEmpty() -> {
-                    UnsupportedField(
-                        DestinationRoutingPolicyField.PACKAGES,
-                        message = "Package matchers are not supported by destination routing",
                     )
                 }
 
@@ -138,9 +163,7 @@ private class SnapshotCompiler(
     private fun validateSnapshotBounds(
         rule: RuleEntity,
         matcherCount: Int,
-        domains: List<DestinationDomainMatcher>,
-        ipRanges: List<DestinationIpMatcher>,
-        ports: List<DestinationPortRange>,
+        valueLength: Int,
     ) {
         if (matcherCount == 0) {
             reject(
@@ -157,11 +180,7 @@ private class SnapshotCompiler(
                 message = "Snapshot matcher count exceeds ${DestinationRoutingPolicyCompiler.MAX_TOTAL_MATCHERS}",
             )
         }
-        canonicalLength +=
-            domains.sumOf { it.value.length } +
-            ipRanges.sumOf { it.value.length } +
-            ports.sumOf { it.start.toString().length + it.endInclusive.toString().length } +
-            matcherCount
+        canonicalLength += valueLength + matcherCount
         if (canonicalLength > DestinationRoutingPolicyCompiler.MAX_CANONICAL_LENGTH) {
             reject(
                 rule = rule,
@@ -337,6 +356,7 @@ private object DestinationRoutingPolicyDigest {
             rule.destinationPorts
                 .sortedWith(compareBy(DestinationPortRange::start, DestinationPortRange::endInclusive))
                 .forEach { digest.put("p:${it.start}:${it.endInclusive}") }
+            rule.appTags.sorted().forEach { digest.put("a:$it") }
             digest.update(ENTRY_SEPARATOR)
         }
         return digest.digest().joinToString("") { "%02x".format(Locale.ROOT, it.toUByte().toInt()) }

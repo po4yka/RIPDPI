@@ -260,7 +260,7 @@ internal class DirectPathPolicyLearner
             val suppressedByNoTcpFallback =
                 signal.event == DirectPathLearningEvent.QUIC_BLOCKED_TCP_OK &&
                     (
-                        (signal.appScope == null && current?.reasonCode == DirectModeReasonCode.NO_TCP_FALLBACK) ||
+                        (isUnattributed(signal) && current?.reasonCode == DirectModeReasonCode.NO_TCP_FALLBACK) ||
                             shouldSkipSoftDisableForApp(signal)
                     )
             return if (suppressedByNoTcpFallback) {
@@ -280,6 +280,9 @@ internal class DirectPathPolicyLearner
                 )
             }
         }
+
+        private fun isUnattributed(signal: DirectPathLearningSignal): Boolean =
+            signal.appScope?.let(flowAppAttributionStore::lookup) == null
 
         /**
          * Record an attributed NO_TCP_FALLBACK observation so the same app is

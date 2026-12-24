@@ -166,7 +166,7 @@ class RipDpiVpnServiceConfigTest {
     }
 
     @Test
-    fun buildTun2SocksConfigCarriesNativeUidIcmpOptIn() {
+    fun buildTun2SocksConfigCarriesNativeUidOptIns() {
         val config =
             buildVpnTun2SocksConfig(
                 dnsPlan = vpnTunnelDnsPlan(plainDns("1.1.1.1"), forceTunnelDns = false),
@@ -175,9 +175,11 @@ class RipDpiVpnServiceConfigTest {
                 ipv6Enabled = false,
                 uidPolicy = NativeUidPolicy("allowlist", listOf(10123)),
                 uidPolicyAllowIcmp = true,
+                awaitFlowOwner = true,
             )
 
         assertTrue(config.uidPolicyAllowIcmp)
+        assertTrue(config.awaitFlowOwner)
     }
 
     @Test

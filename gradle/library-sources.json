@@ -1,10 +1,10 @@
 {
   "android": {
-    "commit": "9ea7b88c3640c8bd8466a56193aca1a6b06f0377",
-    "version": "0.3.0"
+    "commit": "23537a2f354775ecf9c5b47907ee9735c91cab20",
+    "version": "0.4.0"
   },
   "network": {
-    "commit": "d071e45da7ca544dd2be756427d6237771957701",
-    "version": "0.3.2"
+    "commit": "cee24788d7fc255face47902e07982475e27cee8",
+    "version": "0.4.1"
   }
 }

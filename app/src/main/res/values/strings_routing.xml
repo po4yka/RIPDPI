@@ -75,6 +75,7 @@
     <string name="rule_editor_network_both">TCP and UDP</string>
     <string name="rule_editor_process_label">Process name</string>
     <string name="rule_editor_apps_selected">Apps: %1$d selected</string>
+    <string name="rule_editor_apps_helper">Apps are matched only in VPN mode.</string>
     <string name="rule_editor_outbound_label">Outbound</string>
     <string name="rule_editor_outbound_proxy">Proxy</string>
     <string name="rule_editor_outbound_bypass">Bypass (direct)</string>
@@ -82,10 +83,11 @@
     <string name="rule_editor_save">Save</string>
     <string name="rule_editor_cancel">Cancel</string>
     <string name="rule_editor_empty_error_title">Rule is empty</string>
-    <string name="rule_editor_empty_error_body">Add at least one domain, IP, or port before saving.</string>
+    <string name="rule_editor_empty_error_body">Add at least one domain, IP, port, or app before saving.</string>
     <string name="rule_error_title">This rule cannot be applied</string>
     <string name="rule_error_line">%1$s: line %2$d is not valid.</string>
-    <string name="rule_error_unsupported">Rules cannot match source ports, process names, or apps. Clear these fields. To choose apps, use split tunneling.</string>
+    <string name="rule_error_unsupported">Rules cannot match source ports or process names. Clear these fields.</string>
+    <string name="rule_error_apps">App rules need Android 10 or later. Clear the app selection.</string>
     <string name="rule_error_server">A rule cannot send traffic to a specific server or group. Choose another outbound.</string>
     <string name="rule_error_too_many">This rule has too many entries.</string>
     <string name="routes_rule_blocks_start">This rule stops the connection from starting. Edit it or turn it off.</string>

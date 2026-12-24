@@ -346,6 +346,7 @@ internal class VpnTunnelRuntime(
                     tunnelNetworkParameters.tunnelMtu,
                     logContext,
                     uidPolicy,
+                    configurationInput.awaitFlowOwner,
                 )
             val (tunnelSession, lifecycleGeneration) =
                 establishRouteObservedTunnel(

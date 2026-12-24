@@ -4325,6 +4325,7 @@ app:routing_protection_suggestion_line
 app:routing_protection_summary_body
 app:routing_protection_summary_title
 app:routing_protection_transport_vpn_disclosure
+app:rule_editor_apps_helper
 app:rule_editor_apps_selected
 app:rule_editor_cancel
 app:rule_editor_delete
@@ -4347,6 +4348,7 @@ app:rule_editor_ports_label
 app:rule_editor_process_label
 app:rule_editor_save
 app:rule_editor_source_ports_label
+app:rule_error_apps
 app:rule_error_line
 app:rule_error_server
 app:rule_error_title
