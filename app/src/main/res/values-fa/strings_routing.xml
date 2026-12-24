@@ -83,7 +83,7 @@
     <string name="rule_error_line">%1$s: خط %2$d معتبر نیست.</string>
     <string name="rule_error_unsupported">قانون‌ها نمی‌توانند پورت مبدأ یا نام فرایند را تطبیق دهند. این فیلدها را پاک کنید.</string>
     <string name="rule_error_apps">قانون‌های برنامه به Android 10 یا جدیدتر نیاز دارند. انتخاب برنامه‌ها را پاک کنید.</string>
-    <string name="rule_error_server">قانون نمی‌تواند ترافیک را به یک سرور یا گروه مشخص بفرستد. خروجی دیگری انتخاب کنید.</string>
+    <string name="rule_error_server">قانون نمی‌تواند ترافیک را به یک گروه سرور بفرستد. خروجی دیگری انتخاب کنید.</string>
     <string name="rule_error_too_many">این قانون ورودی‌های بیش از حد دارد.</string>
     <string name="routes_rule_blocks_start">این قانون مانع شروع اتصال می‌شود. آن را ویرایش یا خاموش کنید.</string>
     <string name="routes_bypass_list_blocks_start">این فهرست ورودی‌هایی دارد که مانع شروع اتصال می‌شوند. فهرست را باز کنید و آن‌ها را حذف کنید.</string>

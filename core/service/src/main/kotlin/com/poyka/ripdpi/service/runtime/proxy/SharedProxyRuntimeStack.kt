@@ -8,9 +8,11 @@ import com.poyka.ripdpi.core.awgConfigOrNull
 import com.poyka.ripdpi.core.isUdpAssociateEnabled
 import com.poyka.ripdpi.core.localSocksCredentialsOrNull
 import com.poyka.ripdpi.core.relayConfigOrNull
+import com.poyka.ripdpi.core.ruleUpstreamIds
 import com.poyka.ripdpi.core.warpConfigOrNull
 import com.poyka.ripdpi.core.withAwgEgressPort
 import com.poyka.ripdpi.core.withRelayRuntimeSelection
+import com.poyka.ripdpi.core.withRuleUpstreams
 import com.poyka.ripdpi.core.withUdpAssociateEnabled
 import com.poyka.ripdpi.core.withWarpSocksAuth
 import com.poyka.ripdpi.core.withoutAwgDnsServers
@@ -26,6 +28,7 @@ import com.poyka.ripdpi.service.relay.model.EgressRequirements
 import com.poyka.ripdpi.service.relay.model.InitialRelayRaceResult
 import com.poyka.ripdpi.service.relay.supervisor.InitialRelayRacePlan
 import com.poyka.ripdpi.service.relay.supervisor.PromotedRelayRuntime
+import com.poyka.ripdpi.service.relay.supervisor.RuleServerRelays
 import com.poyka.ripdpi.service.relay.supervisor.StartedRelayRuntime
 import com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisor
 import com.poyka.ripdpi.service.runtime.activation.AwgEgressReadinessVerifier
@@ -46,6 +49,7 @@ internal class SharedProxyRuntimeStack(
     private val warpRuntimeSupervisor: WarpRuntimeSupervisor,
     private val amneziaWgRuntimeSupervisor: AmneziaWgRuntimeSupervisor,
     private val proxyRuntimeSupervisor: ProxyRuntimeSupervisor,
+    private val ruleServerRelays: RuleServerRelays? = null,
     private val awgEgressReadinessVerifier: AwgEgressReadinessVerifier =
         AwgEgressReadinessVerifier(amneziaWgRuntimeSupervisor),
     // Clears the sticky "foreign relay failed" signal. Invoked on every relay (re)start
@@ -64,6 +68,7 @@ internal class SharedProxyRuntimeStack(
         get() =
             proxyRuntimeSupervisor.runtime != null ||
                 upstreamRelaySupervisor.hasOwnedRuntime ||
+                ruleServerRelays?.hasOwnedRuntime == true ||
                 warpRuntimeSupervisor.runtime != null ||
                 amneziaWgRuntimeSupervisor.runtime != null
 
@@ -154,7 +159,7 @@ internal class SharedProxyRuntimeStack(
         }
 
         val consumed = consumedUpstreams(awgRequest != null, effectivePreferences, proxyPreferences)
-        return proxyRuntimeSupervisor.start(effectivePreferences, onProxyExit).copy(
+        return proxyRuntimeSupervisor.start(withRuleServers(effectivePreferences, relayInputs), onProxyExit).copy(
             consumedUpstreams = consumed,
             requestedWarpPatch =
                 if (awgRequest == null && proxyPreferences.warpConfigOrNull() != null) {
@@ -163,6 +168,14 @@ internal class SharedProxyRuntimeStack(
                     null
                 },
         )
+    }
+
+    private suspend fun withRuleServers(
+        preferences: RipDpiProxyPreferences,
+        inputs: RelayResolutionInputs,
+    ): RipDpiProxyPreferences {
+        val servers = ruleServerRelays?.start(preferences.ruleUpstreamIds(), inputs) ?: return preferences
+        return preferences.withRuleUpstreams(servers)
     }
 
     private suspend fun startWarp(
@@ -300,6 +313,7 @@ internal class SharedProxyRuntimeStack(
                 warpRuntimeSupervisor::stop,
                 amneziaWgRuntimeSupervisor::stop,
                 upstreamRelaySupervisor::stop,
+                { ruleServerRelays?.stop() },
             )
         for (stopAction in stopActions) {
             runCatching { stopAction() }
@@ -322,6 +336,7 @@ internal class SharedProxyRuntimeStack(
     fun detachCompletedRuntimes() {
         clearForeignRelayFailed()
         upstreamRelaySupervisor.detachCompleted()
+        ruleServerRelays?.detachCompleted()
         warpRuntimeSupervisor.detachCompleted()
         amneziaWgRuntimeSupervisor.detachCompleted()
         proxyRuntimeSupervisor.detachCompleted()

@@ -115,10 +115,32 @@ class DestinationRoutingPolicyCompilerTest {
     }
 
     @Test
+    fun `a server rule carries its server into the digest that native code computes`() {
+        val server = 9_007_199_254_740_993
+        val rule =
+            rule(id = 1, ports = "443", action = OutboundTag.Profile(server), network = RuleNetwork.BOTH)
+        val policy = compileSuccess(listOf(rule))
+
+        assertEquals(DestinationRoutingAction.UPSTREAM, policy.rules.single().action)
+        assertEquals(setOf(server), policy.upstreamIds)
+        assertEquals("b320fecbd0130fee64feeb34c5591906fa1b4859a8dca39fcb4dc9f0d5664a43", policy.canonicalDigest)
+    }
+
+    @Test
+    fun `rejects rules with more than eight servers`() {
+        val rules =
+            (1..9).map {
+                rule(id = it.toLong(), order = it, ports = "443", action = OutboundTag.Profile(it.toLong()))
+            }
+
+        assertEquals(8, compileSuccess(rules.take(8)).upstreamIds.size)
+        assertFailureCode(rules, DestinationRoutingPolicyErrorCode.TOO_MANY_SERVERS)
+    }
+
+    @Test
     fun `rejects unsupported semantics atomically`() {
         val unsupported =
             listOf(
-                rule(id = 1, domains = "example.com", action = OutboundTag.Profile(7)),
                 rule(id = 2, domains = "example.com", action = OutboundTag.Group(8)),
                 rule(id = 3, domains = "example.com", packages = setOf("com.example")),
                 rule(id = 4, domains = "example.com", processName = "browser"),

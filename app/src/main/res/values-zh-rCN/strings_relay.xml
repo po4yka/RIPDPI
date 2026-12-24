@@ -209,7 +209,7 @@
     <string name="ssh_reveal_secret_action">显示</string>
     <string name="ssh_save_action">保存</string>
     <string name="outbound_group_fallback">分组 #%1$d</string>
-    <string name="outbound_profile_fallback">服务器 #%1$d</string>
+    <string name="outbound_profile_fallback">已删除的服务器</string>
     <string name="xray_capability_vpn_privacy_title">VPN 隐私</string>
     <string name="xray_capability_vpn_privacy_desc">将设备的所有流量通过受保护的隧道传输。</string>
     <string name="xray_capability_relay_title">中继</string>

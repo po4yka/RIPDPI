@@ -158,7 +158,7 @@ internal class UpstreamRelaySupervisor(
         requirements: EgressRequirements,
         config: RipDpiRelayConfig,
         inputs: RelayResolutionInputs,
-        expectedSelection: RuntimeConfigurationSelection,
+        expectedSelection: RuntimeConfigurationSelection?,
         onUnexpectedExit: suspend (SupervisorExitCause) -> Unit,
         verifyEgress: Boolean = false,
     ): StartedRelayRuntime {
@@ -168,7 +168,7 @@ internal class UpstreamRelaySupervisor(
                 config = config,
                 inputs = inputs,
                 expectedSelection = expectedSelection,
-                localPortOverride = null,
+                localPortOverride = EphemeralPort.takeIf { expectedSelection == null },
                 requirements = requirements,
                 onUnexpectedExit = onUnexpectedExit,
                 verifyEgress = verifyEgress,
@@ -216,7 +216,7 @@ internal class UpstreamRelaySupervisor(
     private suspend fun startSlot(
         config: RipDpiRelayConfig,
         inputs: RelayResolutionInputs,
-        expectedSelection: RuntimeConfigurationSelection,
+        expectedSelection: RuntimeConfigurationSelection?,
         localPortOverride: Int?,
         requirements: EgressRequirements,
         onUnexpectedExit: suspend (SupervisorExitCause) -> Unit,

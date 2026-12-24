@@ -103,7 +103,7 @@
     <string name="rule_error_line">%1$s: السطر %2$d غير صالح.</string>
     <string name="rule_error_unsupported">لا يمكن للقواعد مطابقة منافذ المصدر أو أسماء العمليات. امسح هذه الحقول.</string>
     <string name="rule_error_apps">تتطلب قواعد التطبيقات Android 10 أو أحدث. ألغِ تحديد التطبيقات.</string>
-    <string name="rule_error_server">لا يمكن للقاعدة إرسال حركة البيانات إلى خادم أو مجموعة محددة. اختر اتجاهاً صادراً آخر.</string>
+    <string name="rule_error_server">لا يمكن للقاعدة إرسال حركة البيانات إلى مجموعة خوادم. اختر اتجاهاً صادراً آخر.</string>
     <string name="rule_error_too_many">تحتوي هذه القاعدة على عدد كبير جداً من الإدخالات.</string>
     <string name="routes_rule_blocks_start">تمنع هذه القاعدة بدء الاتصال. عدّلها أو أوقفها.</string>
     <string name="routes_bypass_list_blocks_start">تحتوي هذه القائمة على إدخالات تمنع بدء الاتصال. افتح القائمة واحذفها.</string>

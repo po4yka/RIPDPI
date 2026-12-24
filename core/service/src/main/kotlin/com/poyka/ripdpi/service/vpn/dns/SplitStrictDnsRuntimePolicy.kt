@@ -75,7 +75,7 @@ class ValidatedSplitStrictDnsPolicy private constructor(
             proxyDecision("mixed_route_constraints")
         } else {
             when (rule.action) {
-                DestinationRoutingAction.TUNNELED -> proxyDecision()
+                DestinationRoutingAction.TUNNELED, DestinationRoutingAction.UPSTREAM -> proxyDecision()
                 DestinationRoutingAction.BLOCK -> SplitStrictDnsDecision(DnsResolverPlane.BLOCK)
                 DestinationRoutingAction.DIRECT -> directDecision()
             }

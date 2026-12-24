@@ -133,7 +133,11 @@ private fun ValidatedSplitStrictDnsPolicy.toNativeSplitDnsPolicy(geositeDbPath: 
         coverageReason = policyCoverageReason,
     )
 
-private fun DestinationRoutingAction.wireName(): String = name.lowercase(Locale.ROOT)
+private fun DestinationRoutingAction.wireName(): String =
+    when (this) {
+        DestinationRoutingAction.UPSTREAM -> DestinationRoutingAction.TUNNELED
+        else -> this
+    }.name.lowercase(Locale.ROOT)
 
 private fun DestinationRoutingNetwork.wireName(): String = name.lowercase(Locale.ROOT)
 

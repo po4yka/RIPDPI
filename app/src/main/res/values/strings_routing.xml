@@ -88,7 +88,7 @@
     <string name="rule_error_line">%1$s: line %2$d is not valid.</string>
     <string name="rule_error_unsupported">Rules cannot match source ports or process names. Clear these fields.</string>
     <string name="rule_error_apps">App rules need Android 10 or later. Clear the app selection.</string>
-    <string name="rule_error_server">A rule cannot send traffic to a specific server or group. Choose another outbound.</string>
+    <string name="rule_error_server">A rule cannot send traffic to a server group. Choose another outbound.</string>
     <string name="rule_error_too_many">This rule has too many entries.</string>
     <string name="routes_rule_blocks_start">This rule stops the connection from starting. Edit it or turn it off.</string>
     <string name="routes_bypass_list_blocks_start">This list has entries that stop the connection from starting. Open the list and remove them.</string>

@@ -188,7 +188,7 @@ class RuntimeExitCleanupTest {
                         override suspend fun resolve(
                             config: RipDpiRelayConfig,
                             inputs: RelayResolutionInputs,
-                            expectedSelection: RuntimeConfigurationSelection,
+                            expectedSelection: RuntimeConfigurationSelection?,
                         ) = sampleResolvedRelayConfig(config.kind, config.profileId)
                     },
             )

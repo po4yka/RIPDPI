@@ -723,7 +723,7 @@ class UpstreamRelaySupervisorTest {
                     override suspend fun resolve(
                         config: RipDpiRelayConfig,
                         inputs: RelayResolutionInputs,
-                        expectedSelection: com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection,
+                        expectedSelection: com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection?,
                     ) = sampleResolvedRelayConfig(kind = config.kind, profileId = config.profileId).copy(
                         udpEnabled = config.kind == RelayKindHysteria2,
                     )

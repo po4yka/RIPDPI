@@ -207,7 +207,7 @@
     <string name="ssh_reveal_secret_action">Показать</string>
     <string name="ssh_save_action">Сохранить</string>
     <string name="outbound_group_fallback">Группа №%1$d</string>
-    <string name="outbound_profile_fallback">Сервер №%1$d</string>
+    <string name="outbound_profile_fallback">Удалённый сервер</string>
     <string name="xray_capability_vpn_privacy_title">Приватность VPN</string>
     <string name="xray_capability_vpn_privacy_desc">Пропускает весь трафик устройства через защищённый туннель.</string>
     <string name="xray_capability_relay_title">Реле</string>

@@ -100,17 +100,17 @@ internal class DefaultUpstreamRelayRuntimeConfigResolver
         override suspend fun resolve(
             config: RipDpiRelayConfig,
             inputs: RelayResolutionInputs,
-            expectedSelection: RuntimeConfigurationSelection,
+            expectedSelection: RuntimeConfigurationSelection?,
         ): ResolvedRipDpiRelayConfig {
-            val selected = selectorRelayRuntimeProfileResolver.resolve()
+            val selected = expectedSelection?.let { selectorRelayRuntimeProfileResolver.resolve() }
             val matches =
-                if (expectedSelection.selectorGroupId != null) {
+                if (expectedSelection?.selectorGroupId != null) {
                     selected != null && selected.groupId == expectedSelection.selectorGroupId &&
                         selected.memberId == expectedSelection.selectorMemberId &&
                         selected.profile.id == expectedSelection.profileId &&
                         selected.profile.kind == expectedSelection.relayKind
                 } else {
-                    selected == null && expectedSelection.selectorMemberId == null
+                    selected == null && expectedSelection?.selectorMemberId == null
                 }
             if (!matches) {
                 throw ServiceStartupRejectedException(

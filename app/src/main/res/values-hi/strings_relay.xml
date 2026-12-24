@@ -252,7 +252,7 @@
     <string name="ssh_reveal_secret_action">दिखाएँ</string>
     <string name="ssh_save_action">सहेजें</string>
     <string name="outbound_group_fallback">समूह #%1$d</string>
-    <string name="outbound_profile_fallback">सर्वर #%1$d</string>
+    <string name="outbound_profile_fallback">हटाया गया सर्वर</string>
     <string name="xray_capability_vpn_privacy_title">VPN गोपनीयता</string>
     <string name="xray_capability_vpn_privacy_desc">डिवाइस का सारा ट्रैफ़िक सुरक्षित टनल से भेजता है।</string>
     <string name="xray_capability_relay_title">रिले</string>

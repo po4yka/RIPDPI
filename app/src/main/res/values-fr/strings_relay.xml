@@ -209,7 +209,7 @@
     <string name="ssh_reveal_secret_action">Afficher</string>
     <string name="ssh_save_action">Enregistrer</string>
     <string name="outbound_group_fallback">Groupe nº %1$d</string>
-    <string name="outbound_profile_fallback">Serveur nº %1$d</string>
+    <string name="outbound_profile_fallback">Serveur supprimé</string>
     <string name="xray_capability_vpn_privacy_title">Confidentialité VPN</string>
     <string name="xray_capability_vpn_privacy_desc">Achemine tout le trafic de l\'appareil par le tunnel protégé.</string>
     <string name="xray_capability_relay_title">Relais</string>

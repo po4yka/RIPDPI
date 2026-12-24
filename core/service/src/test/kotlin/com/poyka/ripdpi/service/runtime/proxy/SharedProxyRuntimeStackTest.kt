@@ -564,7 +564,7 @@ class SharedProxyRuntimeStackTest {
                         override suspend fun resolve(
                             config: RipDpiRelayConfig,
                             inputs: RelayResolutionInputs,
-                            expectedSelection: com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection,
+                            expectedSelection: com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection?,
                         ) = sampleResolvedRelayConfig(config.kind, config.profileId).copy(
                             udpEnabled = config.kind == RelayKindHysteria2,
                         )

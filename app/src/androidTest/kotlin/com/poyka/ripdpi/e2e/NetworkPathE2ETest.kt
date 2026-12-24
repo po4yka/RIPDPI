@@ -14,10 +14,16 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import com.poyka.ripdpi.BuildConfig
 import com.poyka.ripdpi.data.AppSettingsRepository
+import com.poyka.ripdpi.data.RelayCredentialRecord
+import com.poyka.ripdpi.data.RelayCredentialStore
+import com.poyka.ripdpi.data.RelayKindShadowsocks
+import com.poyka.ripdpi.data.RelayProfileRecord
+import com.poyka.ripdpi.data.RelayProfileStore
 import com.poyka.ripdpi.data.ServiceStateStore
 import com.poyka.ripdpi.data.rules.OutboundTag
 import com.poyka.ripdpi.data.rules.RuleEntity
 import com.poyka.ripdpi.data.rules.RuleRepository
+import com.poyka.ripdpi.data.rules.ruleTargetId
 import com.poyka.ripdpi.data.status.AppStatus
 import com.poyka.ripdpi.data.status.Mode
 import com.poyka.ripdpi.data.strategy.setStrategyChains
@@ -25,9 +31,11 @@ import com.poyka.ripdpi.debug.PacketSmokeMapDnsAddress
 import com.poyka.ripdpi.debug.PacketSmokeMapDnsPort
 import com.poyka.ripdpi.e2e.acceptance.writeLocalAcceptanceReceipts
 import com.poyka.ripdpi.e2e.network.PhysicalSoBindQualification
+import com.poyka.ripdpi.e2e.network.RuleServerPeer
 import com.poyka.ripdpi.e2e.network.TestSocketBinder
 import com.poyka.ripdpi.e2e.network.observePhysicalSoBindDenial
 import com.poyka.ripdpi.e2e.network.physicalSoBindQualificationJson
+import com.poyka.ripdpi.integration.FixturePassword
 import com.poyka.ripdpi.proto.AppSettings
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceController
 import com.poyka.ripdpi.service.lifecycle.controller.ServiceStartResult
@@ -115,6 +123,12 @@ class NetworkPathE2ETest {
 
     @Inject
     lateinit var ruleRepository: RuleRepository
+
+    @Inject
+    lateinit var relayProfileStore: RelayProfileStore
+
+    @Inject
+    lateinit var relayCredentialStore: RelayCredentialStore
 
     private val appContext: Context
         get() = ApplicationProvider.getApplicationContext()
@@ -298,11 +312,11 @@ class NetworkPathE2ETest {
         ensureVpnConsentGranted(appContext)
         val probePackage = InstrumentationRegistry.getInstrumentation().context.packageName
 
-        val otherAppBlocked = tcpRoundTripWithBlockedApp("com.android.shell", "other-app")
+        val otherAppBlocked = tcpRoundTripWithAppRule("com.android.shell", "other-app")
         assertTrue("Expected traffic, got: $otherAppBlocked", otherAppBlocked.contains("GET /other-app HTTP/1.1"))
         assertTrue(fixtureReceived("other-app"))
 
-        val probeAppBlocked = tcpRoundTripWithBlockedApp(probePackage, "selected-app")
+        val probeAppBlocked = tcpRoundTripWithAppRule(probePackage, "selected-app")
         assertEquals("", probeAppBlocked)
         assertFalse("Blocked traffic reached the fixture", fixtureReceived("selected-app"))
     }
@@ -312,23 +326,92 @@ class NetworkPathE2ETest {
             it.matchesEcho("tcp_echo", "tcp", fixture.tcpEchoPort, httpEchoPayload(token).size)
         }
 
-    private fun tcpRoundTripWithBlockedApp(
+    @Test
+    fun ruleServerCarriesOnlyItsTrafficAndBlocksWhenItStops() {
+        assumeEmulatorLocalVpnFixture()
+        assumeTrue("App rules need Android 10", Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+        ensureVpnConsentGranted(appContext)
+        val probePackage = InstrumentationRegistry.getInstrumentation().context.packageName
+        val profileId = "rule-server-e2e"
+        val outbound = OutboundTag.Profile(ruleTargetId(profileId))
+        val peer = RuleServerPeer("served-by-rule-server")
+        runBlocking {
+            relayProfileStore.save(
+                RelayProfileRecord(
+                    id = profileId,
+                    kind = RelayKindShadowsocks,
+                    server = "127.0.0.1",
+                    serverPort = peer.port,
+                    udpEnabled = false,
+                ),
+            )
+            relayCredentialStore.save(
+                RelayCredentialRecord(
+                    profileId = profileId,
+                    shadowsocksMethod = "aes-256-gcm",
+                    shadowsocksPassword = FixturePassword,
+                ),
+            )
+        }
+        try {
+            withAppRule("com.android.shell", outbound) {
+                val otherApp = servedRoundTrip("main-route")
+                assertTrue("Expected the main route, got: $otherApp", otherApp.contains("GET /main-route HTTP/1.1"))
+            }
+            assertTrue(peer.requests.isEmpty())
+
+            withAppRule(probePackage, outbound) {
+                assertEquals("served-by-rule-server", servedRoundTrip("rule-server"))
+                peer.close()
+                repeat(3) { assertEquals("", httpRoundTrip("server-is-down")) }
+                RuleServerPeer("served-again", peer.port).use {
+                    assertEquals("served-again", servedRoundTrip("server-is-back"))
+                }
+            }
+            for (token in listOf("rule-server", "server-is-down", "server-is-back")) {
+                assertFalse("Rule traffic used the main route: $token", fixtureReceived(token))
+            }
+        } finally {
+            peer.close()
+            runBlocking {
+                relayProfileStore.clear(profileId)
+                relayCredentialStore.clear(profileId)
+            }
+        }
+    }
+
+    private fun httpRoundTrip(token: String): String =
+        vpnTcpRoundTrip(fixture.androidHost, fixture.tcpEchoPort, httpEchoPayloadText(token))
+
+    private fun servedRoundTrip(token: String): String =
+        generateSequence { httpRoundTrip(token) }
+            .take(3)
+            .firstOrNull(String::isNotEmpty)
+            .orEmpty()
+
+    private fun tcpRoundTripWithAppRule(
         packageName: String,
         token: String,
-    ): String {
+    ): String = withAppRule(packageName, OutboundTag.Block) { httpRoundTrip(token) }
+
+    private fun <T> withAppRule(
+        packageName: String,
+        outbound: OutboundTag,
+        block: () -> T,
+    ): T {
         val firstOrder = runBlocking { ruleRepository.allRules().first().minOfOrNull { it.userOrder } ?: 0 } - 1
         val rule =
             RuleEntity(
-                name = token,
+                name = "e2e",
                 userOrder = firstOrder,
                 packages = setOf(packageName),
-                outboundTag = OutboundTag.Block,
+                outboundTag = outbound,
             )
         val id = runBlocking { ruleRepository.insert(rule) }
         try {
             startService(RipDpiVpnService::class.java)
             awaitServiceStatus(serviceStateStore, AppStatus.Running, Mode.VPN, fixtureClient)
-            val response = vpnTcpRoundTrip(fixture.androidHost, fixture.tcpEchoPort, httpEchoPayloadText(token))
+            val response = block()
             stopService(RipDpiVpnService::class.java)
             awaitServiceStatus(serviceStateStore, AppStatus.Halted, Mode.VPN, fixtureClient)
             return response

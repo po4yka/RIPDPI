@@ -392,7 +392,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.outboundSection(
             RipDpiDropdown(
                 options =
                     state.outboundTargets
-                        .filter { it.tag == state.outboundTag || it.tag.isRoutable() }
                         .map { RipDpiDropdownOption(it.tag, it.label) }
                         .toImmutableList(),
                 selectedValue = state.outboundTag,
@@ -403,8 +402,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.outboundSection(
         }
     }
 }
-
-private fun OutboundTag.isRoutable(): Boolean = this !is OutboundTag.Profile && this !is OutboundTag.Group
 
 private fun androidx.compose.foundation.lazy.LazyListScope.cancelSection(onBack: () -> Unit) {
     item(key = "rule_editor_actions") {

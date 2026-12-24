@@ -6,6 +6,7 @@ import com.poyka.ripdpi.service.policy.applied.RuntimeStartEvidence
 import com.poyka.ripdpi.service.policy.applied.toRuntimeStartEvidence
 import com.poyka.ripdpi.service.provider.awg.AmneziaWgRuntimeSupervisor
 import com.poyka.ripdpi.service.provider.warp.WarpRuntimeSupervisor
+import com.poyka.ripdpi.service.relay.supervisor.RuleServerRelays
 import com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisor
 import com.poyka.ripdpi.service.runtime.coordinator.buildLogContext
 import com.poyka.ripdpi.service.runtime.coordinator.withLogContext
@@ -21,6 +22,7 @@ internal class ProxyRuntimeSupervisorBundle
         val warpRuntimeSupervisor: WarpRuntimeSupervisor,
         val amneziaWgRuntimeSupervisor: AmneziaWgRuntimeSupervisor,
         val proxyRuntimeSupervisor: ProxyRuntimeSupervisor,
+        private val ruleServerRelays: RuleServerRelays?,
     ) {
         fun createStack(statusReporter: ServiceStatusReporter) =
             SharedProxyRuntimeStack(
@@ -28,6 +30,7 @@ internal class ProxyRuntimeSupervisorBundle
                 warpRuntimeSupervisor = warpRuntimeSupervisor,
                 amneziaWgRuntimeSupervisor = amneziaWgRuntimeSupervisor,
                 proxyRuntimeSupervisor = proxyRuntimeSupervisor,
+                ruleServerRelays = ruleServerRelays,
                 clearForeignRelayFailed = statusReporter::clearForeignRelayFailed,
             )
 

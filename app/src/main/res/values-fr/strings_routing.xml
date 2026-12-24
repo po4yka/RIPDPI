@@ -83,7 +83,7 @@
     <string name="rule_error_line">%1$s : la ligne %2$d n\'est pas valide.</string>
     <string name="rule_error_unsupported">Les règles ne peuvent pas utiliser les ports source ni les noms de processus. Videz ces champs.</string>
     <string name="rule_error_apps">Les règles d\'application nécessitent Android 10 ou version ultérieure. Retirez la sélection d\'applications.</string>
-    <string name="rule_error_server">Une règle ne peut pas envoyer le trafic vers un serveur ou un groupe précis. Choisissez une autre sortie.</string>
+    <string name="rule_error_server">Une règle ne peut pas envoyer le trafic vers un groupe de serveurs. Choisissez une autre sortie.</string>
     <string name="rule_error_too_many">Cette règle contient trop d\'entrées.</string>
     <string name="routes_rule_blocks_start">Cette règle empêche le démarrage de la connexion. Modifiez-la ou désactivez-la.</string>
     <string name="routes_bypass_list_blocks_start">Cette liste contient des entrées qui empêchent le démarrage de la connexion. Ouvrez la liste et supprimez-les.</string>

@@ -189,5 +189,6 @@ class ProxyServiceLocalNetworkRevocationTest {
                     ripDpiProxyFactory = TestRipDpiProxyFactory(),
                     networkSnapshotProvider = TestNativeNetworkSnapshotProvider(),
                 ),
+            ruleServerRelays = null,
         )
 }
