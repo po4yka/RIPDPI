@@ -24,6 +24,10 @@ internal class ProxyRuntimeSupervisorBundle
         val proxyRuntimeSupervisor: ProxyRuntimeSupervisor,
         private val ruleServerRelays: RuleServerRelays?,
     ) {
+        val localNetworkDependent: Boolean
+            get() =
+                upstreamRelaySupervisor.localNetworkDependent || ruleServerRelays?.localNetworkDependent == true
+
         fun createStack(statusReporter: ServiceStatusReporter) =
             SharedProxyRuntimeStack(
                 upstreamRelaySupervisor = upstreamRelaySupervisor,
@@ -65,6 +69,7 @@ internal class ProxyRuntimeSupervisorBundle
                     onWarpExit = exits::handleWarpExit,
                     onAwgExit = exits::handleAwgExit,
                     onProxyExit = exits::handleProxyExit,
+                    onRuleServerPortLost = exits::handleRuleServerPortLost,
                 )
             return startResult.toRuntimeStartEvidence()
         }

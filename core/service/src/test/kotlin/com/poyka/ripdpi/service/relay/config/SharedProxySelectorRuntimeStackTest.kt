@@ -72,6 +72,7 @@ class SharedProxySelectorRuntimeStackTest {
                     onWarpExit = {},
                     onAwgExit = {},
                     onProxyExit = {},
+                    onRuleServerPortLost = {},
                 )
             assertEquals(1, fixture.relayFactory.runtimes.size)
             val proof = checkNotNull(result.consumedUpstreams.single().measuredInputProof)
@@ -112,6 +113,7 @@ class SharedProxySelectorRuntimeStackTest {
                         onWarpExit = {},
                         onAwgExit = {},
                         onProxyExit = {},
+                        onRuleServerPortLost = {},
                     )
                 }.exceptionOrNull()
             assertTrue(stale is com.poyka.ripdpi.data.status.ServiceStartupRejectedException)

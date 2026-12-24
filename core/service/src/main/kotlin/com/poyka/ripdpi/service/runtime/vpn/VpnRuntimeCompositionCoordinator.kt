@@ -318,6 +318,7 @@ internal class VpnRuntimeCompositionCoordinator(
                 onWarpExit = exits::handleWarpExit,
                 onAwgExit = exits::handleAwgExit,
                 onProxyExit = exits::handleProxyExit,
+                onRuleServerPortLost = exits::handleRuleServerPortLost,
                 initialRelayRacePlan = racePlan,
                 onInitialRelayRaceState = { state -> initialRelayRacePolicy?.onStateChanged(state) },
                 onInitialRelaySelected = { result -> initialRelayRacePolicy?.onSelected(result) },

@@ -80,6 +80,7 @@ class SharedProxyRuntimeStackTest {
                         onWarpExit = {},
                         onAwgExit = {},
                         onProxyExit = {},
+                        onRuleServerPortLost = {},
                         initialRelayRacePlan = awgPlan(),
                         onInitialRelayRaceState = { states += it.state },
                     )
@@ -123,6 +124,7 @@ class SharedProxyRuntimeStackTest {
                 onWarpExit = {},
                 onAwgExit = {},
                 onProxyExit = {},
+                onRuleServerPortLost = {},
                 initialRelayRacePlan = awgPlan(),
                 onInitialRelaySelected = {
                     selected += it
@@ -172,6 +174,7 @@ class SharedProxyRuntimeStackTest {
                     onWarpExit = {},
                     onAwgExit = {},
                     onProxyExit = {},
+                    onRuleServerPortLost = {},
                 )
 
             assertEquals(LocalProxyEndpoint("127.0.0.1", 18_081), result.endpoint)
@@ -198,6 +201,7 @@ class SharedProxyRuntimeStackTest {
                 onWarpExit = {},
                 onAwgExit = {},
                 onProxyExit = {},
+                onRuleServerPortLost = {},
                 initialRelayRacePlan = racePlan(),
                 onInitialRelaySelected = selected::add,
             )
@@ -267,6 +271,7 @@ class SharedProxyRuntimeStackTest {
                 onWarpExit = {},
                 onAwgExit = {},
                 onProxyExit = {},
+                onRuleServerPortLost = {},
                 initialRelayRacePlan = plan,
             )
 
@@ -332,6 +337,7 @@ class SharedProxyRuntimeStackTest {
                 onWarpExit = {},
                 onAwgExit = {},
                 onProxyExit = {},
+                onRuleServerPortLost = {},
                 initialRelayRacePlan = plan,
             )
 
@@ -364,6 +370,7 @@ class SharedProxyRuntimeStackTest {
                         onWarpExit = {},
                         onAwgExit = {},
                         onProxyExit = {},
+                        onRuleServerPortLost = {},
                         initialRelayRacePlan = racePlan(),
                         onInitialRelaySelected = selected::add,
                     )
@@ -412,6 +419,7 @@ class SharedProxyRuntimeStackTest {
                 onWarpExit = {},
                 onAwgExit = {},
                 onProxyExit = {},
+                onRuleServerPortLost = {},
                 initialRelayRacePlan = plan,
                 onInitialRelaySelected = selected::add,
             )
@@ -452,6 +460,7 @@ class SharedProxyRuntimeStackTest {
                         onWarpExit = {},
                         onAwgExit = {},
                         onProxyExit = {},
+                        onRuleServerPortLost = {},
                     )
                 }.exceptionOrNull()
 
@@ -477,6 +486,7 @@ class SharedProxyRuntimeStackTest {
                 onWarpExit = {},
                 onAwgExit = {},
                 onProxyExit = {},
+                onRuleServerPortLost = {},
                 initialRelayRacePlan = racePlan(),
             )
             fixture.proxyFactory.lastRuntime.stopFailure = IllegalStateException("proxy stop failed")
@@ -505,6 +515,7 @@ class SharedProxyRuntimeStackTest {
                 onWarpExit = {},
                 onAwgExit = {},
                 onProxyExit = {},
+                onRuleServerPortLost = {},
                 initialRelayRacePlan = racePlan(),
             )
             fixture.proxyFactory.lastRuntime.stopFailure = IllegalStateException("proxy stop failed")
@@ -686,23 +697,6 @@ class SharedProxyRuntimeStackTest {
             healthScope = TestHealthScope,
         )
 
-    private fun testProbePlan(
-        targetUrl: String,
-        requirements: EgressRequirements,
-    ): RelayProbePlan =
-        RelayProbePlan(
-            targetUrl = targetUrl,
-            targetCategory = RelayTargetCategory.ApplicationHttp,
-            requirements = requirements,
-        )
-
-    private data class Fixture(
-        val stack: SharedProxyRuntimeStack,
-        val proxyFactory: TestRipDpiProxyFactory,
-        val relayFactory: TestRipDpiRelayFactory,
-        val awgFactory: TestRipDpiAmneziaWgFactory,
-    )
-
     private companion object {
         const val RealityProfileId = "remembered-reality"
         const val HysteriaProfileId = "race-hysteria"
@@ -714,3 +708,20 @@ class SharedProxyRuntimeStackTest {
         const val AwgProfileId = "simple-seed-awg"
     }
 }
+
+private data class Fixture(
+    val stack: SharedProxyRuntimeStack,
+    val proxyFactory: TestRipDpiProxyFactory,
+    val relayFactory: TestRipDpiRelayFactory,
+    val awgFactory: TestRipDpiAmneziaWgFactory,
+)
+
+private fun testProbePlan(
+    targetUrl: String,
+    requirements: EgressRequirements,
+): RelayProbePlan =
+    RelayProbePlan(
+        targetUrl = targetUrl,
+        targetCategory = RelayTargetCategory.ApplicationHttp,
+        requirements = requirements,
+    )

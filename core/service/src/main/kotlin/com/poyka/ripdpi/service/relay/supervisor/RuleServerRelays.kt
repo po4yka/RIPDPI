@@ -23,21 +23,37 @@ internal class RuleServerRelays(
 ) {
     private var supervisors: List<UpstreamRelaySupervisor> = emptyList()
 
+    private var ports = RuleServerPorts()
+
+    val localNetworkDependent: Boolean
+        get() = supervisors.any(UpstreamRelaySupervisor::localNetworkDependent)
+
     val hasOwnedRuntime: Boolean
         get() = supervisors.any(UpstreamRelaySupervisor::hasOwnedRuntime)
 
     suspend fun start(
         ids: Set<Long>,
         inputs: RelayResolutionInputs,
+        onPortLost: () -> Unit,
     ): List<DestinationRoutingUpstream> {
         check(!hasOwnedRuntime) { "Rule servers are already active" }
         if (ids.isEmpty()) return emptyList()
         val servers = storedProfiles().filter { ruleTargetId(it.id) in ids && it.canServeRules() }
         val pairs = servers.map { it to createSupervisor() }
         supervisors = pairs.map { it.second }
-        return coroutineScope {
-            pairs.map { (profile, supervisor) -> async { supervisor.startServer(profile, inputs) } }.awaitAll()
-        }.filterNotNull()
+        val sessionPorts = RuleServerPorts().also { ports = it }
+        val started =
+            coroutineScope {
+                pairs
+                    .map { (profile, supervisor) ->
+                        async {
+                            supervisor.startServer(profile, inputs) {
+                                if (!sessionPorts.tryHoldAfterStop(ruleTargetId(profile.id))) onPortLost()
+                            }
+                        }
+                    }.awaitAll()
+            }
+        return sessionPorts.handToProxy(started.filterNotNull())
     }
 
     @Suppress("TooGenericExceptionCaught")
@@ -55,6 +71,7 @@ internal class RuleServerRelays(
     private suspend fun UpstreamRelaySupervisor.startServer(
         profile: RelayProfileRecord,
         inputs: RelayResolutionInputs,
+        onStopped: () -> Unit,
     ): DestinationRoutingUpstream? =
         try {
             val endpoint =
@@ -66,6 +83,7 @@ internal class RuleServerRelays(
                     onUnexpectedExit = { cause ->
                         if (cause !is SupervisorExitCause.ExpectedStop) {
                             Logger.w { "A rule server stopped; its rules stay blocked" }
+                            onStopped()
                         }
                     },
                 ).endpoint
@@ -83,6 +101,7 @@ internal class RuleServerRelays(
         }
 
     suspend fun stop() {
+        ports.release()
         val failures =
             coroutineScope {
                 supervisors.map { async { runCatching { it.stop() }.exceptionOrNull() } }.awaitAll()

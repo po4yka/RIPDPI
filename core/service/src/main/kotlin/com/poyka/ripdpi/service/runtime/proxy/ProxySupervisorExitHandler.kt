@@ -88,6 +88,11 @@ internal class ProxySupervisorExitHandler(
         failAndStop(failureReason)
     }
 
+    fun handleRuleServerPortLost() {
+        Logger.e(tag = LogTags.SERVICE) { "Another app took the port of a stopped rule server" }
+        failAndStop(FailureReason.NativeError("The port of a rule server is not available"))
+    }
+
     suspend fun handleRelayExit(cause: SupervisorExitCause) {
         if (cause is SupervisorExitCause.ExpectedStop) {
             return

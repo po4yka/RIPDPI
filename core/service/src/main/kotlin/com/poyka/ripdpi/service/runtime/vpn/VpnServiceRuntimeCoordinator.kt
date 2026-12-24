@@ -101,7 +101,7 @@ internal class VpnServiceRuntimeCoordinator(
         VpnPermissionRevocationHandler(
             isLocalNetworkDependent = {
                 runtimeSession?.localNetworkDependent == true ||
-                    services.supervisors.upstreamRelaySupervisor.localNetworkDependent
+                    services.supervisors.localNetworkDependent
             },
             failAndStop = ::failAndStopFromCallback,
         )

@@ -392,7 +392,7 @@ internal class ProxyServiceRuntimeCoordinator(
 
             PermissionChangeEvent.KIND_LOCAL_NETWORK -> {
                 if (runtimeSession?.localNetworkDependent == true ||
-                    supervisors.upstreamRelaySupervisor.localNetworkDependent
+                    supervisors.localNetworkDependent
                 ) {
                     Logger.e(
                         tag = LogTags.SERVICE,
