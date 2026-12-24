@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.service.runtime.wiring
 
+import com.poyka.ripdpi.data.RelayProfileStore
 import com.poyka.ripdpi.data.network.NativeNetworkSnapshotProvider
 import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.service.provider.awg.AmneziaWgRuntimeSupervisor
@@ -7,6 +8,7 @@ import com.poyka.ripdpi.service.provider.awg.AmneziaWgRuntimeSupervisorFactory
 import com.poyka.ripdpi.service.provider.warp.WarpRuntimeSupervisor
 import com.poyka.ripdpi.service.provider.warp.WarpRuntimeSupervisorFactory
 import com.poyka.ripdpi.service.relay.config.RelayRuntimeNetworkMode
+import com.poyka.ripdpi.service.relay.supervisor.RuleServerRelays
 import com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisor
 import com.poyka.ripdpi.service.relay.supervisor.UpstreamRelaySupervisorFactory
 import com.poyka.ripdpi.service.runtime.proxy.ProxyRuntimeSupervisor
@@ -37,6 +39,18 @@ internal object ProxySupervisorModule {
             dispatcher = dispatchers.io,
             networkMode = RelayRuntimeNetworkMode.Proxy,
         )
+
+    @Provides
+    @ServiceSessionScope
+    fun provideRuleServerRelays(
+        host: ServiceCoordinatorHost,
+        factory: UpstreamRelaySupervisorFactory,
+        profileStore: RelayProfileStore,
+        dispatchers: AppCoroutineDispatchers,
+    ): RuleServerRelays =
+        RuleServerRelays(profileStore) {
+            factory.create(host.serviceScope, dispatchers.io, RelayRuntimeNetworkMode.Proxy)
+        }
 
     @Provides
     @ServiceSessionScope
@@ -90,6 +104,18 @@ internal object VpnSupervisorModule {
             dispatcher = dispatchers.io,
             networkMode = RelayRuntimeNetworkMode.Vpn,
         )
+
+    @Provides
+    @ServiceSessionScope
+    fun provideVpnRuleServerRelays(
+        host: VpnCoordinatorHost,
+        factory: UpstreamRelaySupervisorFactory,
+        profileStore: RelayProfileStore,
+        dispatchers: AppCoroutineDispatchers,
+    ): RuleServerRelays =
+        RuleServerRelays(profileStore) {
+            factory.create(host.serviceScope, dispatchers.io, RelayRuntimeNetworkMode.Vpn)
+        }
 
     @Provides
     @ServiceSessionScope

@@ -211,7 +211,7 @@
     <string name="ssh_reveal_secret_action">Reveal</string>
     <string name="ssh_save_action">Save</string>
     <string name="outbound_group_fallback">Group #%1$d</string>
-    <string name="outbound_profile_fallback">Server #%1$d</string>
+    <string name="outbound_profile_fallback">Deleted server</string>
     <string name="xray_capability_vpn_privacy_title">VPN privacy</string>
     <string name="xray_capability_vpn_privacy_desc">Carries all device traffic through the protected tunnel.</string>
     <string name="xray_capability_relay_title">Relay</string>

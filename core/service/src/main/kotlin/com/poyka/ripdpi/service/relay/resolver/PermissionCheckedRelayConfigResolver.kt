@@ -34,13 +34,13 @@ internal class PermissionCheckedRelayConfigResolver
         override suspend fun resolve(
             config: RipDpiRelayConfig,
             inputs: RelayResolutionInputs,
-            expectedSelection: RuntimeConfigurationSelection,
+            expectedSelection: RuntimeConfigurationSelection?,
         ): ResolvedRipDpiRelayConfig = resolveWithLocalNetworkDependency(config, inputs, expectedSelection).config
 
         override suspend fun resolveWithLocalNetworkDependency(
             config: RipDpiRelayConfig,
             inputs: RelayResolutionInputs,
-            expectedSelection: RuntimeConfigurationSelection,
+            expectedSelection: RuntimeConfigurationSelection?,
         ): LocalNetworkAwareRelayConfigResolution {
             val resolved = delegate.resolve(config, inputs, expectedSelection)
             return LocalNetworkAwareRelayConfigResolution(

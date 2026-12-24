@@ -1057,7 +1057,7 @@ internal class TestUpstreamRelayRuntimeConfigResolver(
     override suspend fun resolve(
         config: RipDpiRelayConfig,
         inputs: RelayResolutionInputs,
-        expectedSelection: com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection,
+        expectedSelection: com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection?,
     ): ResolvedRipDpiRelayConfig {
         requests += config to inputs.quic
         failure?.let { throw it }
@@ -1067,7 +1067,7 @@ internal class TestUpstreamRelayRuntimeConfigResolver(
     override suspend fun resolveWithLocalNetworkDependency(
         config: RipDpiRelayConfig,
         inputs: RelayResolutionInputs,
-        expectedSelection: com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection,
+        expectedSelection: com.poyka.ripdpi.data.runtime.state.RuntimeConfigurationSelection?,
     ): LocalNetworkAwareRelayConfigResolution =
         LocalNetworkAwareRelayConfigResolution(
             config = resolve(config, inputs, expectedSelection),

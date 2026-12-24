@@ -1,5 +1,5 @@
 {
- "total": 43884,
+ "total": 43858,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 16,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -516,7 +516,7 @@
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/providers/AssetProviderViewModel.kt": 3,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/routes/AppPickerSheet.kt": 6,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/routes/InstalledAppCatalog.kt": 9,
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/routes/OutboundTargetProvider.kt": 38,
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/routes/OutboundTargetProvider.kt": 12,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/routes/RoutesScreen.kt": 5,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/routes/RoutesViewModel.kt": 22,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/routes/RuleEditorScreen.kt": 6,

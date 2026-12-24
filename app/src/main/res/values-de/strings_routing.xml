@@ -83,7 +83,7 @@
     <string name="rule_error_line">%1$s: Zeile %2$d ist ungültig.</string>
     <string name="rule_error_unsupported">Regeln können keine Quellports oder Prozessnamen abgleichen. Leeren Sie diese Felder.</string>
     <string name="rule_error_apps">App-Regeln erfordern Android 10 oder neuer. Heben Sie die App-Auswahl auf.</string>
-    <string name="rule_error_server">Eine Regel kann Datenverkehr nicht an einen bestimmten Server oder eine Gruppe senden. Wählen Sie einen anderen Ausgang.</string>
+    <string name="rule_error_server">Eine Regel kann Datenverkehr nicht an eine Servergruppe senden. Wählen Sie einen anderen Ausgang.</string>
     <string name="rule_error_too_many">Diese Regel hat zu viele Einträge.</string>
     <string name="routes_rule_blocks_start">Diese Regel verhindert den Verbindungsstart. Bearbeiten oder deaktivieren Sie sie.</string>
     <string name="routes_bypass_list_blocks_start">Diese Liste enthält Einträge, die den Verbindungsstart verhindern. Öffnen Sie die Liste und entfernen Sie sie.</string>

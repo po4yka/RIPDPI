@@ -47,6 +47,7 @@ This directory indexes protocol and architecture decisions that should be treate
 | [ADR 0041: the Snell relay backend is behind a cargo feature](0041-snell-relay-cargo-feature.md) | Accepted | 2026-12-19 | `ripdpi-relay-tls-transports`, `ripdpi-relay-core`, and `ripdpi-relay-session` link `ripdpi-snell` (GPL-3.0-or-later) only with their `snell` feature; `ripdpi-relay-android` enables it; the `ios-check` gate fails when an iOS crate reaches it. |
 | [ADR 0042: separate Apple adapters and shared FFI support](0042-apple-ffi-groups.md) | Accepted | 2026-12-20 | The iOS library and JNI adapters share FFI support. The workspace keeps platform dependencies separate. |
 | [ADR 0043: match app routing rules by a tag inside the app scope](0043-app-tags-in-routing-rules.md) | Accepted | 2026-12-23 | App rules match a stable tag in the session scope. An unknown owner fails closed. |
+| [ADR 0044: run one local relay for each server that a rule uses](0044-rule-servers-as-local-relays.md) | Accepted | 2026-12-24 | A rule server runs beside the main server, and its rule blocks when the server is not available. |
 
 ## Cross-Link Rules
 

@@ -19,7 +19,7 @@ internal interface UpstreamRelayRuntimeConfigResolver {
     suspend fun resolve(
         config: RipDpiRelayConfig,
         inputs: RelayResolutionInputs,
-        expectedSelection: RuntimeConfigurationSelection,
+        expectedSelection: RuntimeConfigurationSelection?,
     ): ResolvedRipDpiRelayConfig
 }
 
@@ -32,7 +32,7 @@ internal interface LocalNetworkAwareRelayRuntimeConfigResolver {
     suspend fun resolveWithLocalNetworkDependency(
         config: RipDpiRelayConfig,
         inputs: RelayResolutionInputs,
-        expectedSelection: RuntimeConfigurationSelection,
+        expectedSelection: RuntimeConfigurationSelection?,
     ): LocalNetworkAwareRelayConfigResolution
 }
 

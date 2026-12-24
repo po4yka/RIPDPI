@@ -147,6 +147,7 @@ class ServiceSessionModuleTest {
                     warpRuntimeSupervisor = warpRuntimeSupervisor,
                     amneziaWgRuntimeSupervisor = amneziaWgRuntimeSupervisor,
                     proxyRuntimeSupervisor = proxyRuntimeSupervisor,
+                    ruleServerRelays = null,
                 )
             val coordinator =
                 ProxyServiceSessionModule.provideProxyCoordinator(
@@ -316,6 +317,7 @@ class ServiceSessionModuleTest {
                                             dispatchers,
                                         ),
                                     proxyRuntimeSupervisor = proxyRuntimeSupervisor,
+                                    ruleServerRelays = null,
                                 ),
                             configurationLifecycle =
                                 RuntimeConfigurationLifecycle(

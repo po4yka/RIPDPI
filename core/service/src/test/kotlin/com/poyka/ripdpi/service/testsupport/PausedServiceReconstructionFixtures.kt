@@ -132,6 +132,7 @@ internal fun pausedProxyCoordinator(
                 ripDpiProxyFactory = TestRipDpiProxyFactory(),
                 networkSnapshotProvider = TestNativeNetworkSnapshotProvider(),
             ),
+            ruleServerRelays = null,
         )
     return ProxyServiceRuntimeCoordinator(
         host = service,

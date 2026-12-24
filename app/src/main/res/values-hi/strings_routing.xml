@@ -83,7 +83,7 @@
     <string name="rule_error_line">%1$s: पंक्ति %2$d मान्य नहीं है।</string>
     <string name="rule_error_unsupported">नियम स्रोत पोर्ट या प्रोसेस नाम से मिलान नहीं कर सकते। इन फ़ील्ड को खाली करें।</string>
     <string name="rule_error_apps">ऐप नियमों के लिए Android 10 या नया संस्करण ज़रूरी है। ऐप चयन हटाएँ।</string>
-    <string name="rule_error_server">नियम ट्रैफ़िक को किसी खास सर्वर या समूह पर नहीं भेज सकता। कोई दूसरा आउटबाउंड चुनें।</string>
+    <string name="rule_error_server">नियम ट्रैफ़िक को किसी सर्वर समूह पर नहीं भेज सकता। कोई दूसरा आउटबाउंड चुनें।</string>
     <string name="rule_error_too_many">इस नियम में बहुत अधिक प्रविष्टियाँ हैं।</string>
     <string name="routes_rule_blocks_start">यह नियम कनेक्शन को शुरू होने से रोकता है। इसे संपादित करें या बंद करें।</string>
     <string name="routes_bypass_list_blocks_start">इस सूची में ऐसी प्रविष्टियाँ हैं जो कनेक्शन को शुरू होने से रोकती हैं। सूची खोलें और उन्हें हटाएँ।</string>

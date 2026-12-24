@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The native engine routes by destination and, in VPN mode, by app. One enabled rule that it cannot apply makes the whole policy unavailable, and the connection does not start. The app finds such a rule before the start.
+The native engine routes by destination and, in VPN mode, by app. A rule can send traffic to a specific server. One enabled rule that it cannot apply makes the whole policy unavailable, and the connection does not start. The app finds such a rule before the start.
 
 ## Requirements
 
@@ -18,7 +18,7 @@ The rule editor MUST use `DestinationRoutingPolicyCompiler` to check an enabled 
 
 ### Requirement: REQ-RULE-UNSUPPORTED — Do not offer unsupported choices
 
-The editor MUST NOT offer source ports, process names, or a specific server or group in a rule that does not contain them. Below Android 10, the editor MUST NOT offer apps in such a rule. When a stored rule contains one, the editor MUST show it so that the user can clear it.
+The editor MUST NOT offer source ports, process names, or a server group in a rule that does not contain them. Below Android 10, the editor MUST NOT offer apps in such a rule. When a stored rule contains one, the editor MUST show it so that the user can clear it.
 
 #### Scenario: Stored rule with an app below Android 10
 
@@ -54,6 +54,61 @@ In VPN mode, a rule with apps MUST match only connections that one of these apps
 
 - **WHEN** a custom strategy sends a packet itself, before the connection reaches the proxy
 - **THEN** routing rules do not apply to that packet
+
+### Requirement: REQ-RULE-SERVER — Send traffic of a rule to its server
+
+The editor MUST offer the servers that the built-in relay engine runs. It MUST NOT offer NaiveProxy, Tor, Google Apps Script, Snowflake, WebTunnel, obfs4, or a published Cloudflare tunnel. Traffic that matches a rule with a server MUST use that server or be blocked. It MUST NOT use a different route. Enabled rules can use a maximum of 8 servers.
+
+#### Scenario: Server for one domain
+
+- **WHEN** an enabled rule sends a domain to a server that is not the main server
+- **THEN** connections to the domain use that server
+- **AND** other connections use the main route
+
+#### Scenario: Server is not available
+
+- **WHEN** the server of a rule was deleted, did not start, or does not respond
+- **THEN** traffic of the rule is blocked
+- **AND** the session and other rules continue
+
+#### Scenario: Server without UDP
+
+- **WHEN** a rule for UDP uses a server that does not relay UDP
+- **THEN** the UDP traffic of the rule is blocked
+
+#### Scenario: Uncertain match
+
+- **WHEN** Android does not identify the app of a connection, or the engine cannot decide if the rule matches
+- **THEN** a rule with a server blocks the connection
+
+#### Scenario: Host appears after the first packets
+
+- **WHEN** a rule matches a domain, and the first datagram of a QUIC connection contains only a part of the server name
+- **THEN** the proxy holds the datagram until the name is complete
+- **AND** a rebuilt UDP flow or a repeated TCP connect keeps the server of the rule
+
+#### Scenario: Protocol without a client-side name
+
+- **WHEN** a transparent TCP connection contains no server name before the server sends data
+- **THEN** a rule for a domain does not match the connection
+- **AND** a rule for an app, an address, or a port matches it
+
+#### Scenario: QUIC packets without a name
+
+- **WHEN** a UDP port was idle, and its QUIC connection continues after the UDP association closed
+- **THEN** a rule for a domain does not match, because the packets contain no name
+- **AND** a rule for an app, an address, or a port matches the packets
+
+#### Scenario: DNS server of AmneziaWG
+
+- **WHEN** AmneziaWG is the main route, and a rule with a server matches a DNS query to a DNS server of the tunnel
+- **THEN** the query uses the tunnel
+
+#### Scenario: Deleted server in the editor
+
+- **WHEN** the user opens a rule whose server was deleted
+- **THEN** the editor shows that the server was deleted
+- **AND** the user can select a different outbound
 
 ### Requirement: REQ-RULE-LIST — Mark the rule that blocks the start
 

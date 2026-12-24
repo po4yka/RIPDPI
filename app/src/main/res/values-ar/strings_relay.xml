@@ -155,7 +155,7 @@
     <string name="awg_field_public_key">المفتاح العام</string>
     <string name="awg_copy_public_key_action">نسخ المفتاح العام</string>
     <string name="outbound_group_fallback">المجموعة رقم %1$d</string>
-    <string name="outbound_profile_fallback">الخادم رقم %1$d</string>
+    <string name="outbound_profile_fallback">خادم محذوف</string>
     <string name="xray_capability_vpn_privacy_title">خصوصية VPN</string>
     <string name="xray_capability_vpn_privacy_desc">يمرر جميع حركة مرور الجهاز عبر النفق المحمي.</string>
     <string name="xray_capability_relay_title">ترحيل</string>

@@ -209,7 +209,7 @@
     <string name="ssh_reveal_secret_action">نمایش</string>
     <string name="ssh_save_action">ذخیره</string>
     <string name="outbound_group_fallback">گروه #%1$d</string>
-    <string name="outbound_profile_fallback">سرور #%1$d</string>
+    <string name="outbound_profile_fallback">سرور حذف‌شده</string>
     <string name="xray_capability_vpn_privacy_title">حریم خصوصی VPN</string>
     <string name="xray_capability_vpn_privacy_desc">تمام ترافیک دستگاه را از تونل محافظت‌شده عبور می‌دهد.</string>
     <string name="xray_capability_relay_title">رله</string>

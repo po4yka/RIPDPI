@@ -350,6 +350,7 @@ class ProxyServiceAutoApplyLifecycleTest {
                                 ripDpiProxyFactory = factory,
                                 networkSnapshotProvider = TestNativeNetworkSnapshotProvider(),
                             ),
+                        ruleServerRelays = null,
                     ),
                 autolearnActivationReceiptPublisher = testAutolearnActivationReceiptPublisher(),
                 statusReporter =

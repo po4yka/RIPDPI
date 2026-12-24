@@ -6,12 +6,15 @@ import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.data.ProxyGroup
 import com.poyka.ripdpi.data.ProxyGroupRepository
+import com.poyka.ripdpi.data.RelayKindNaiveProxy
+import com.poyka.ripdpi.data.RelayKindTrojan
 import com.poyka.ripdpi.data.RelayProfileRecord
 import com.poyka.ripdpi.data.RelayProfileStore
 import com.poyka.ripdpi.data.rules.OutboundTag
 import com.poyka.ripdpi.data.rules.RuleDao
 import com.poyka.ripdpi.data.rules.RuleEntity
 import com.poyka.ripdpi.data.rules.RuleRepository
+import com.poyka.ripdpi.data.rules.ruleTargetId
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.service.routing.app.InstalledPackagesProvider
 import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicyField
@@ -79,7 +82,7 @@ class RuleEditorViewModelTest {
                 listOf(
                     RuleEntity(id = 3L, domains = "a.example", processName = "app"),
                     RuleEntity(id = 3L, domains = "a.example", sourcePorts = "1024"),
-                    RuleEntity(id = 3L, domains = "a.example", outboundTag = OutboundTag.Profile(9L)),
+                    RuleEntity(id = 3L, domains = "a.example", outboundTag = OutboundTag.Group(9L)),
                     RuleEntity(id = 3L, domains = "domain_regex:^a$"),
                     RuleEntity(id = 3L, ipCidrs = "10.0.0.0/99"),
                     RuleEntity(id = 3L, ports = "70000"),
@@ -230,6 +233,26 @@ class RuleEditorViewModelTest {
             assertFalse(viewModel.uiState.value.saving)
             assertNull(viewModel.uiState.value.failure)
             assertEquals(0, dao.insertCalls)
+        }
+
+    @Test
+    fun `offers only servers that can run beside the main one and keeps a deleted server visible`() =
+        runTest {
+            val relays =
+                object : RelayProfileStore by FakeRelayProfileStore() {
+                    override suspend fun list(): List<RelayProfileRecord> =
+                        listOf(
+                            RelayProfileRecord(id = "trojan", kind = RelayKindTrojan),
+                            RelayProfileRecord(id = "naive", kind = RelayKindNaiveProxy),
+                        )
+                }
+            val deleted = OutboundTag.Profile(9L)
+            val builtIn = listOf(OutboundTag.Proxy, OutboundTag.Bypass, OutboundTag.Block)
+            val server = OutboundTag.Profile(ruleTargetId("trojan"))
+            val catalog = catalog(FakeProxyGroupRepository(), relays)
+
+            assertEquals(builtIn + server, catalog.targets(server).map { it.tag })
+            assertEquals(builtIn + server + deleted, catalog.targets(deleted).map { it.tag })
         }
 
     @Test

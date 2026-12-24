@@ -874,6 +874,7 @@ private fun TestScope.buildProxySupervisorBundle(
                 ripDpiProxyFactory = factory,
                 networkSnapshotProvider = TestNativeNetworkSnapshotProvider(),
             ),
+        ruleServerRelays = null,
     )
 
 private class DelayedStopProxyRuntime(
@@ -1023,6 +1024,7 @@ private fun TestScope.buildStaleReplacementCoordinator(
                                     NativeNetworkSnapshot(transport = "wifi")
                             },
                     ),
+                ruleServerRelays = null,
             ),
         autolearnActivationReceiptPublisher = testAutolearnActivationReceiptPublisher(),
         statusReporter = proxyStatusReporter(store, TestNetworkFingerprintProvider(initialFingerprint)),

@@ -2915,6 +2915,7 @@ class VpnServiceRuntimeCoordinatorTest {
                                     ripDpiProxyFactory = proxyFactory,
                                     networkSnapshotProvider = TestNativeNetworkSnapshotProvider(),
                                 ),
+                            ruleServerRelays = null,
                         ),
                     autolearnActivationReceiptPublisher = testAutolearnActivationReceiptPublisher(),
                     statusReporter =
@@ -3041,6 +3042,7 @@ class VpnServiceRuntimeCoordinatorTest {
                                 DestinationRoutingAction.TUNNELED -> OutboundTag.Proxy
                                 DestinationRoutingAction.DIRECT -> OutboundTag.Bypass
                                 DestinationRoutingAction.BLOCK -> OutboundTag.Block
+                                DestinationRoutingAction.UPSTREAM -> OutboundTag.Profile(1)
                             },
                     ),
                 ),
@@ -3571,6 +3573,7 @@ class VpnServiceRuntimeCoordinatorTest {
                                         ripDpiProxyFactory = factory,
                                         networkSnapshotProvider = TestNativeNetworkSnapshotProvider(),
                                     ),
+                                ruleServerRelays = null,
                             ),
                         autolearnActivationReceiptPublisher =
                             testAutolearnActivationReceiptPublisher(

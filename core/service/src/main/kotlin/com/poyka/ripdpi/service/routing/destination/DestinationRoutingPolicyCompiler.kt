@@ -11,6 +11,7 @@ import com.poyka.ripdpi.core.routing.DestinationRoutingPolicy
 import com.poyka.ripdpi.core.routing.DestinationRoutingRule
 import com.poyka.ripdpi.data.network.NumericIp
 import com.poyka.ripdpi.data.rules.DomainBypassList
+import com.poyka.ripdpi.data.rules.MaxRuleServers
 import com.poyka.ripdpi.data.rules.OutboundTag
 import com.poyka.ripdpi.data.rules.RuleEntity
 import com.poyka.ripdpi.data.rules.RuleNetwork
@@ -56,6 +57,12 @@ private class SnapshotCompiler(
             )
         }
         val rules = enabledRules.map(::compileRule)
+        if (rules.mapNotNull(DestinationRoutingRule::upstreamId).distinct().size > MaxRuleServers) {
+            reject(
+                code = DestinationRoutingPolicyErrorCode.TOO_MANY_SERVERS,
+                message = "Enabled rules use more than $MaxRuleServers servers",
+            )
+        }
         return DestinationRoutingPolicy(
             rules = rules,
             canonicalDigest = if (rules.isEmpty()) EmptyPolicyDigest else DestinationRoutingPolicyDigest.compute(rules),
@@ -102,6 +109,7 @@ private class SnapshotCompiler(
             ipRanges = ipRanges,
             destinationPorts = ports,
             appTags = appTags,
+            upstreamId = (rule.outboundTag as? OutboundTag.Profile)?.profileId,
         )
     }
 
@@ -129,11 +137,11 @@ private class SnapshotCompiler(
     private fun validateSupportedSemantics(rule: RuleEntity) {
         val unsupported =
             when {
-                rule.outboundTag is OutboundTag.Profile || rule.outboundTag is OutboundTag.Group -> {
+                rule.outboundTag is OutboundTag.Group -> {
                     UnsupportedField(
                         DestinationRoutingPolicyField.OUTBOUND,
                         DestinationRoutingPolicyErrorCode.UNSUPPORTED_OUTBOUND,
-                        "Profile and group outbounds are not supported by destination routing",
+                        "Group outbounds are not supported by destination routing",
                     )
                 }
 
@@ -357,6 +365,7 @@ private object DestinationRoutingPolicyDigest {
                 .sortedWith(compareBy(DestinationPortRange::start, DestinationPortRange::endInclusive))
                 .forEach { digest.put("p:${it.start}:${it.endInclusive}") }
             rule.appTags.sorted().forEach { digest.put("a:$it") }
+            rule.upstreamId?.let { digest.put("u:$it") }
             digest.update(ENTRY_SEPARATOR)
         }
         return digest.digest().joinToString("") { "%02x".format(Locale.ROOT, it.toUByte().toInt()) }
@@ -390,14 +399,10 @@ private object DestinationRoutingPolicyDigest {
 private fun OutboundTag.toDestinationAction(): DestinationRoutingAction =
     when (this) {
         OutboundTag.Proxy -> DestinationRoutingAction.TUNNELED
-
         OutboundTag.Bypass -> DestinationRoutingAction.DIRECT
-
         OutboundTag.Block -> DestinationRoutingAction.BLOCK
-
-        is OutboundTag.Profile,
-        is OutboundTag.Group,
-        -> error("unsupported outbound should have been rejected")
+        is OutboundTag.Profile -> DestinationRoutingAction.UPSTREAM
+        is OutboundTag.Group -> error("unsupported outbound should have been rejected")
     }
 
 private fun RuleNetwork.toDestinationNetwork(): DestinationRoutingNetwork =
@@ -468,6 +473,7 @@ enum class DestinationRoutingPolicyField {
 
 enum class DestinationRoutingPolicyErrorCode {
     TOO_MANY_RULES,
+    TOO_MANY_SERVERS,
     TOO_MANY_FIELD_ENTRIES,
     TOO_MANY_MATCHERS,
     CANONICAL_SIZE_EXCEEDED,

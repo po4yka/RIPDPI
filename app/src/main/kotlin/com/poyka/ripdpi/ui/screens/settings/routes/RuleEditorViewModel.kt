@@ -136,12 +136,12 @@ class RuleEditorViewModel
             loadJob =
                 viewModelScope.launch {
                     try {
-                        val targets = outboundTargetCatalog.targets()
                         val apps = installedAppCatalog.installedApps()
                         // RuleRepository exposes reads only as Flows; take the first emission for the
                         // edit-existing case. A new rule (ruleId == 0L) starts from the blank default state.
                         val allRules = ruleRepository.allRules().first()
                         val loadedRule = if (ruleId != 0L) allRules.firstOrNull { it.id == ruleId } else null
+                        val targets = outboundTargetCatalog.targets(loadedRule?.outboundTag)
                         // New rules append to the end of the order so first-match-wins stays predictable.
                         val nextOrder = (allRules.maxOfOrNull { it.userOrder } ?: -1) + 1
                         state.update { current ->

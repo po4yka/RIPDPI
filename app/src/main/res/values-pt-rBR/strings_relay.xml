@@ -207,7 +207,7 @@
     <string name="ssh_reveal_secret_action">Revelar</string>
     <string name="ssh_save_action">Salvar</string>
     <string name="outbound_group_fallback">Grupo #%1$d</string>
-    <string name="outbound_profile_fallback">Servidor #%1$d</string>
+    <string name="outbound_profile_fallback">Servidor excluído</string>
     <string name="xray_capability_vpn_privacy_title">Privacidade da VPN</string>
     <string name="xray_capability_vpn_privacy_desc">Transporta todo o tráfego do dispositivo pelo túnel protegido.</string>
     <string name="xray_capability_relay_title">Relay</string>
