@@ -5,6 +5,8 @@ import java.net.InetAddress
 import java.net.ServerSocket
 import kotlin.concurrent.thread
 
+private const val LoopbackNetwork: Byte = 127
+
 internal class RuleServerPorts {
     private val stoppedServers = mutableSetOf<Long>()
     private val usedPorts = mutableMapOf<Long, Int>()
@@ -23,7 +25,7 @@ internal class RuleServerPorts {
     }
 
     private fun hold(port: Int): Boolean =
-        runCatching { ServerSocket(port, 0, InetAddress.getByName("127.0.0.1")) }
+        runCatching { ServerSocket(port, 0, InetAddress.getByAddress(byteArrayOf(LoopbackNetwork, 0, 0, 1))) }
             .onSuccess { socket ->
                 heldPorts += socket
                 thread(name = "ripdpi-held-port", isDaemon = true) {
