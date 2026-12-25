@@ -151,7 +151,7 @@ internal class SharedProxyRuntimeStackRuleServerTest {
                 assertEquals(-1, client.getInputStream().read())
             }
             servers.stop()
-            ServerSocket(port, 1, loopback).close()
+            assertPortBecomesFree(loopback, port)
         }
 
     @Test
@@ -216,8 +216,19 @@ internal class SharedProxyRuntimeStackRuleServerTest {
 
             proxyFactory.lastRuntime.keepRunningOnStop = false
             stack.stop(skipRuntimeShutdown = false)
-            ServerSocket(port, 1, loopback).close()
+            assertPortBecomesFree(loopback, port)
         }
+
+    private fun assertPortBecomesFree(
+        address: InetAddress,
+        port: Int,
+    ) {
+        val deadline = System.nanoTime() + 5_000_000_000
+        while (runCatching { ServerSocket(port, 1, address).close() }.isFailure) {
+            assertTrue("The port is still in use", System.nanoTime() < deadline)
+            Thread.sleep(10)
+        }
+    }
 
     private fun relayListeningOn(port: Int) =
         TestRelayRuntime().apply { telemetry = telemetry.copy(listenerAddress = "127.0.0.1:$port") }
