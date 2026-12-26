@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import com.poyka.ripdpi.ui.theme.RipDpiWidthClass
+import com.poyka.ripdpi.ui.theme.SidePaneColumns
 
 // Material 3 list-detail preferred list pane width, kept proportional within this range.
 private val MinListPaneWidth = 360.dp
@@ -80,7 +81,7 @@ fun RipDpiListDetailLayout(
             if (showList) {
                 val listModifier =
                     if (showDetail) {
-                        val span = layout.spanWidth(width, minOf(5, layout.columns))
+                        val span = layout.spanWidth(width, minOf(SidePaneColumns, layout.columns))
                         Modifier.width(span.coerceIn(MinListPaneWidth, MaxListPaneWidth))
                     } else {
                         Modifier.weight(1f)

@@ -40,6 +40,8 @@ import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 
+private const val StackedServerActionsFontScale = 1.3f
+
 /**
  * Subscription-add import-confirmation destination.
  *
@@ -233,7 +235,7 @@ private fun ImportedServerCard(
         }
         val gap = RipDpiThemeTokens.spacing.sm
         if (RipDpiActionLayout.Adaptive.resolvedActionLayout() == RipDpiActionLayout.Stacked ||
-            LocalDensity.current.fontScale >= 1.3f
+            LocalDensity.current.fontScale >= StackedServerActionsFontScale
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(gap)) { actions(Modifier.fillMaxWidth()) }
         } else {
