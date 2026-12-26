@@ -17,12 +17,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.style.CommonStyle
 import androidx.compose.foundation.style.rememberUpdatedStyleState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -109,8 +113,6 @@ private fun AdvisoryCard(
     initiallyExpanded: Boolean = false,
 ) {
     var expanded by rememberSaveable { mutableStateOf(initiallyExpanded) }
-    // A list that is restored open is already there; only a tap reveals it item by item.
-    var revealOnExpand by remember { mutableStateOf(false) }
     val recoveryIndex = advisories.indexOfFirst { it.onClick != null }
     val remaining = advisories.filterIndexed { index, _ -> index != 0 && index != recoveryIndex }
     val cardPadding = RipDpiThemeTokens.layout.cardPadding
@@ -148,6 +150,8 @@ private fun AdvisoryCard(
                     )
                 }
                 if (remaining.isNotEmpty()) {
+                    // A list that is restored open is already there; only a tap reveals it item by item.
+                    var revealOnExpand by remember { mutableStateOf(false) }
                     HorizontalDivider(color = RipDpiThemeTokens.colors.divider)
                     AdvisoryDisclosure(count = remaining.size, expanded = expanded) {
                         expanded = !expanded
@@ -160,19 +164,39 @@ private fun AdvisoryCard(
                         enter = EnterTransition.None,
                         exit = motion.sectionExitTransition(),
                     ) {
-                        Column(
-                            modifier = Modifier.ripDpiTestTag(RipDpiTestTags.StatusSetupHealthDetails),
-                            verticalArrangement = Arrangement.spacedBy(spacing.sm),
-                        ) {
-                            remaining.forEachIndexed { index, advisory ->
-                                StatusStaggeredReveal(index = index, animate = revealOnExpand) { AdvisoryRow(advisory) }
-                            }
-                        }
+                        AdvisoryDetails(remaining, revealOnExpand && expanded)
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun AdvisoryDetails(
+    remaining: List<StatusAdvisory>,
+    reveal: Boolean,
+) {
+    Column(
+        modifier = Modifier.ripDpiTestTag(RipDpiTestTags.StatusSetupHealthDetails),
+        verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.sm),
+    ) {
+        remaining.forEachIndexed { index, advisory ->
+            StatusStaggeredReveal(index = index, animate = reveal) {
+                AdvisoryRow(advisory, modifier = if (index == 0 && reveal) revealModifier() else Modifier)
+            }
+        }
+    }
+}
+
+@Composable
+private fun revealModifier(): Modifier {
+    val requester = remember { BringIntoViewRequester() }
+    var laidOut by remember { mutableStateOf(false) }
+    LaunchedEffect(laidOut) {
+        if (laidOut) requester.bringIntoView()
+    }
+    return Modifier.bringIntoViewRequester(requester).onGloballyPositioned { laidOut = true }
 }
 
 /** The same leading stripe as the measurements card, so a warning looks the same in both. */
@@ -204,6 +228,7 @@ private fun BoxScope.AdvisoryToneStripe(tone: RipDpiMeasurementTone) {
 @Composable
 private fun AdvisoryRow(
     advisory: StatusAdvisory,
+    modifier: Modifier = Modifier,
     testTag: String = advisory.testTag,
 ) {
     val colors = RipDpiThemeTokens.colors
@@ -212,7 +237,7 @@ private fun AdvisoryRow(
     val onClick = advisory.onClick
     Row(
         modifier =
-            Modifier
+            modifier
                 .fillMaxWidth()
                 .ripDpiTestTag(testTag)
                 .semantics(mergeDescendants = true) {}

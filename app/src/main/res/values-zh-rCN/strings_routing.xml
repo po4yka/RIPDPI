@@ -80,6 +80,7 @@
     <string name="rule_error_apps">应用规则需要 Android 10 或更高版本。请清除所选应用。</string>
     <string name="rule_error_server">规则无法将流量发送到服务器组。请选择其他出站方式。</string>
     <string name="rule_error_too_many">此规则的条目过多。</string>
+    <string name="rule_error_too_many_servers">已启用的规则总共最多可使用 8 台服务器。</string>
     <string name="routes_rule_blocks_start">此规则会阻止连接启动。请编辑或关闭它。</string>
     <string name="routes_bypass_list_blocks_start">此列表中有条目会阻止连接启动。请打开列表并删除这些条目。</string>
     <string name="rule_editor_delete">删除规则</string>

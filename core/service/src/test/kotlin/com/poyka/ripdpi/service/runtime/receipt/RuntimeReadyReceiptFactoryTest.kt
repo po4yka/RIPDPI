@@ -51,6 +51,10 @@ class RuntimeReadyReceiptFactoryTest {
             val receipt = factory.build(VpnRuntimeSession("current"), resolution, evidence, 10, attempt(Mode.VPN))
             assertEquals(tunnel.resolverDns.runtimeDnsSummary(), receipt.configuration.dns)
             assertTrue(tunnel.resolverDns.isEncrypted)
+            assertFalse(receipt.configuration.hasDestinationRules)
+            val routed = resolution.copy(destinationRoutingDigest = "a".repeat(64))
+            val updated = factory.build(VpnRuntimeSession("current"), routed, evidence, 11, attempt(Mode.VPN))
+            assertTrue(updated.configuration.hasDestinationRules)
         }
     }
 

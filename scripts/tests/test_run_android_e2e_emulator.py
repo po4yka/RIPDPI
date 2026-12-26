@@ -57,6 +57,11 @@ if count == 1:
       name="environmentSupportsFixtureReachabilityAndVpnConsent" />
 </testsuite>
 """
+elif count > 2:
+    method = next(arg.split("#")[1] for arg in sys.argv if "NetworkPathE2ETest#" in arg)
+    xml = f"""<testsuite tests="1" skipped="0" failures="0" errors="0">
+  <testcase classname="com.poyka.ripdpi.e2e.NetworkPathE2ETest" name="{method}" />
+</testsuite>"""
 else:
     xml = """<?xml version="1.0" encoding="UTF-8"?>
 <testsuite tests="6" skipped="0" failures="0" errors="0">
@@ -106,13 +111,14 @@ class RunAndroidE2eEmulatorTest(unittest.TestCase):
     def tearDown(self) -> None:
         self.temp.cleanup()
 
-    def run_runner(self, **environment: str) -> subprocess.CompletedProcess[str]:
+    def run_runner(self, *args: str, **environment: str) -> subprocess.CompletedProcess[str]:
         env = os.environ.copy()
         env.update({"RUNNER_TEMP": str(self.runner_temp), **environment})
         return subprocess.run(
             [
                 "bash",
                 "scripts/ci/run-android-e2e-emulator.sh",
+                *args,
             ],
             cwd=self.repo,
             capture_output=True,
@@ -133,7 +139,7 @@ class RunAndroidE2eEmulatorTest(unittest.TestCase):
 
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertEqual(
-            (self.runner_temp / "gradle-count").read_text(encoding="utf-8"), "2"
+            (self.runner_temp / "gradle-count").read_text(encoding="utf-8"), "6"
         )
         self.assertIn("validated 1 testcases", completed.stdout)
         self.assertIn("validated 6 testcases", completed.stdout)
@@ -149,7 +155,17 @@ class RunAndroidE2eEmulatorTest(unittest.TestCase):
             .read_text(encoding="utf-8")
             .splitlines()
         ]
-        self.assertEqual(len(invocations), 2)
+        self.assertEqual(len(invocations), 6)
+        self.assertEqual(
+            [next(arg.split("#")[1] for arg in args if "NetworkPathE2ETest#" in arg)
+             for args in invocations[2:]],
+            [
+                "ruleServerCarriesOnlyItsTrafficAndBlocksWhenItStops",
+                "appRuleBlocksOnlyTheSelectedApp",
+                "localAcceptanceTunTcpUdpFaultAndRecovery",
+                "vpnServiceRoutesHostnameTrafficThroughEncryptedDnsWithoutRestartLoop",
+            ],
+        )
         for arguments in invocations:
             self.assertIn("-Pripdpi.nativeAbisOverride=x86_64", arguments)
             self.assertNotIn("-Pripdpi.localNativeAbis=x86_64", arguments)
@@ -158,6 +174,15 @@ class RunAndroidE2eEmulatorTest(unittest.TestCase):
             "-Pandroid.testInstrumentationRunnerArguments.class=com.poyka.ripdpi.jni.StrategyEngineJniInstrumentedTest",
             invocations[1],
         )
+
+    def test_all_targets_use_the_same_native_artifacts(self) -> None:
+        native = "-Pripdpi.prebuiltJniLibsDir=/tmp/native artifacts/jniLibs"
+        completed = self.run_runner(native)
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        calls = (self.runner_temp / "gradle-args.jsonl").read_text().splitlines()
+        self.assertEqual(len(calls), 6)
+        for call in calls:
+            self.assertIn(native, json.loads(call))
 
     def test_runner_rejects_missing_second_run_results(self) -> None:
         completed = self.run_runner(OMIT_SECOND_RESULTS="1")

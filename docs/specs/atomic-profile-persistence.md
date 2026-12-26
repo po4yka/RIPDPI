@@ -70,6 +70,20 @@ loops or captured rollback after-images to simulate atomic persistence.
   profiles in the top-level list. SHARE MUST remove group members and export
   only the permitted profile fields. Restore MUST read both locations.
 
+#### Scenario: A shared backup contains subscription groups and routes
+
+- **WHEN** the user exports a SHARE backup
+- **THEN** the app MUST omit account data, migration keys, server tags, settings
+  and each rule that selects an app or process. It MUST keep other routes.
+- **AND** the app MUST tell the user that group names and routes can remain visible.
+- **AND** the encrypted FULL backup MUST keep the complete subscriptions and rules.
+
+#### Scenario: A route in the archive has an unknown network or outbound
+
+- **WHEN** a rule has an unknown network, an invalid outbound ID or an unknown outbound kind
+- **THEN** preview and restore MUST reject the archive before any store changes.
+- **AND** a valid legacy numeric outbound MUST keep its original meaning.
+
 #### Scenario: The archive contains no usable server
 
 - **WHEN** a SHARE archive lists servers but its groups have no members, or its
@@ -87,6 +101,8 @@ loops or captured rollback after-images to simulate atomic persistence.
 
 - **WHEN** the app restarts after a successful reset
 - **THEN** obsolete preferences cannot restore deleted profiles or credentials.
+- **AND** the strategy editor MUST have no saved drafts from before the reset.
+  The reset MUST preserve unrelated files in the no-backup directory.
 
 ### Requirement: REQ-PERSIST-SECURITY — Secret protection and runtime authority
 

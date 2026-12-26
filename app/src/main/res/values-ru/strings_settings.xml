@@ -248,7 +248,7 @@
     <string name="backup_variant_picker_title">Выберите тип копии</string>
     <string name="backup_variant_picker_body">Выберите, что включить в файл экспорта.</string>
     <string name="backup_variant_share_action">Копия для обмена</string>
-    <string name="backup_variant_share_body">Удаляет пароли и ключи. Безопасно делиться.</string>
+    <string name="backup_variant_share_body">Пароли, ключи и правила для приложений удалены. Названия групп и другие маршруты остаются.</string>
     <string name="backup_variant_full_action">Полная копия с учётными данными</string>
     <string name="backup_variant_full_warning_title">Содержит секреты</string>
     <string name="backup_variant_full_warning_body">Полная копия включает пароли и ключи. Храните файл в тайне.</string>
@@ -271,7 +271,7 @@
     <string name="backup_share_redacted_action">Поделиться очищенной копией</string>
     <string name="backup_share_redacted_subject">Очищенная резервная копия RIPDPI</string>
     <string name="backup_share_reminder_title">Очищено, но не полностью</string>
-    <string name="backup_share_reminder_body">В этой копии удалены пароли и ключи, но остаются ваши группы, маршруты и настройки. Делитесь ею только с теми, кому доверяете.</string>
+    <string name="backup_share_reminder_body">В файле могут быть названия групп, домены и IP-адреса. Делитесь им только с теми, кому доверяете.</string>
     <string name="backup_share_reminder_confirm">Всё равно поделиться</string>
     <string name="backup_share_reminder_cancel">Отмена</string>
     <string name="backup_reset_section">Удаление данных</string>

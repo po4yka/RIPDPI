@@ -176,6 +176,10 @@ class DoqIntegrityAndroidE2ETest {
         assertEquals(context.getString(R.string.diagnostics_doq_timeout), row.verdict)
         assertDohObserved()
         doqPeer()
+        assertTrue(
+            "The fixture must receive the DoQ query and apply its timeout",
+            client.events().any { it.service == "dns_doq" && it.detail == "fault:DnsTimeout" },
+        )
     }
 
     @Test

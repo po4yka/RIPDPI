@@ -58,6 +58,7 @@ internal class RuntimeReadyReceiptFactory(
                     },
                 strategy = effectiveStrategy(resolution, evidence),
                 reason = attempt.reason,
+                hasDestinationRules = resolution.hasDestinationRules,
             )
         val provisioned = captureProvisionedIdentity(requested, evidence, identities)
         val measurementProof =

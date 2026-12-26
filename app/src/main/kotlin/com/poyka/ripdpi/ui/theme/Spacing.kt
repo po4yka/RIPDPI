@@ -36,6 +36,8 @@ data class RipDpiSpacing(
     val screen: Dp = 128.dp,
 )
 
+internal const val SidePaneColumns = 5
+
 @Immutable
 data class RipDpiLayout(
     val widthClass: RipDpiWidthClass,
@@ -69,7 +71,7 @@ data class RipDpiLayout(
         fontScale: Float,
     ): Dp {
         if (contentGrouping != RipDpiContentGrouping.SplitColumns) return 0.dp
-        val supporting = spanWidth(available, 5).coerceAtMost(360.dp)
+        val supporting = spanWidth(available, SidePaneColumns).coerceAtMost(360.dp)
         val scale = fontScale.coerceAtLeast(1f)
         return if (supporting >= 240.dp * scale && available - supporting - gutter >= 320.dp * scale) {
             supporting

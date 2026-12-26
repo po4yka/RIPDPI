@@ -472,6 +472,23 @@ class BackupRestoreUseCaseTest {
         }
 
     @Test
+    fun `invalid route network or outbound rejects the preview and preserves the complete database`() =
+        runTest {
+            seed()
+            val before = snapshot()
+            val route = sampleRule.copy(enabled = true, outboundTag = OutboundTag.Bypass)
+            val backup = BackupImporter.import(document(rules = listOf(route)))
+            val rule = backup.rules.single()
+            val useCase = fixture.backupRestoreUseCase()
+            for (invalid in listOf(rule.copy(network = "UNKNOWN"), rule.copy(outboundTag = "-1:2"))) {
+                val json = BackupSerializer.encodeToString(backup.copy(rules = listOf(invalid)))
+                assertTrue(useCase.preview(json) is BackupPreviewResult.Malformed)
+                assertTrue(useCase.restore(json, all) is RestoreResult.Aborted)
+                assertEquals(before, snapshot())
+            }
+        }
+
+    @Test
     fun `selective restore preserves unchecked categories`() =
         runTest {
             seed()
@@ -544,7 +561,13 @@ class BackupRestoreUseCaseTest {
         runTest {
             val saved = sampleGroup.copy(members = listOf(sampleProfile))
             seed(groups = listOf(saved))
-            val current = document(listOf(saved), listOf(sampleProfile), variant = BackupVariant.SHARE)
+            val current =
+                document(
+                    listOf(saved),
+                    listOf(sampleProfile),
+                    rules = listOf(sampleRule.copy(name = "target-rule", packages = emptySet()), sampleRule),
+                    variant = BackupVariant.SHARE,
+                )
             val withScrubbedLink =
                 BackupSerializer.encodeToString(
                     BackupImporter.import(current).let { share ->

@@ -39,6 +39,20 @@ def ci_job_source(name: str) -> str:
 
 
 class ResolveChangeRoutingTest(unittest.TestCase):
+    def test_network_paths_require_device_evidence(self) -> None:
+        for path in (
+            "native/rust/network", "external/android-libraries", "gradle/library-sources.json",
+            "native/rust/crates/android/ripdpi-tunnel-android/src/lib.rs",
+            "core/service/src/main/kotlin/com/poyka/ripdpi/service/runtime/vpn/Start.kt",
+            "core/data/src/main/kotlin/com/poyka/ripdpi/data/rules/RuleDao.kt",
+            "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/routes/RoutesScreen.kt",
+            "app/src/androidTest/kotlin/com/poyka/ripdpi/e2e/NetworkPathE2ETest.kt",
+        ):
+            with self.subTest(path=path):
+                self.assertEqual("true", routing_outputs([path, "docs/testing.md"])["run_network_e2e"])
+        self.assertEqual("false", routing_outputs(["docs/testing.md"])["run_network_e2e"])
+        self.assertEqual("true", routing_outputs([])["run_network_e2e"])
+
     def test_docs_and_readmes_use_fast_route(self) -> None:
         self.assertTrue(
             is_documentation_only(

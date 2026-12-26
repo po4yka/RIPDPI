@@ -6,10 +6,15 @@ import com.poyka.ripdpi.data.AppSettingsRepository
 import com.poyka.ripdpi.data.ProxyProfile
 import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpoch
 import com.poyka.ripdpi.data.network.DiagnosticsNetworkEpochProvider
+import com.poyka.ripdpi.data.runtime.ApplicationIoScope
 import com.poyka.ripdpi.serialization.RipDpiJson
 import com.poyka.ripdpi.service.relay.health.CandidateRelayMeasurement
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -34,6 +39,7 @@ class FieldReportLedger(
     private val clock: () -> Long,
     private val network: () -> FieldReportNetwork,
     private val networkEpoch: DiagnosticsNetworkEpochProvider,
+    private val ioScope: CoroutineScope = CoroutineScope(Dispatchers.IO),
 ) {
     @Inject
     constructor(
@@ -41,12 +47,14 @@ class FieldReportLedger(
         settings: AppSettingsRepository,
         networkContext: FieldReportNetworkContext,
         networkEpoch: DiagnosticsNetworkEpochProvider,
+        @ApplicationIoScope ioScope: CoroutineScope,
     ) : this(
         File(context.noBackupFilesDir, "field_report_pending.json"),
         { settings.snapshot().fieldReportEnabled },
         System::currentTimeMillis,
         networkContext::current,
         networkEpoch,
+        ioScope,
     )
 
     /** Transient evidence for one probe. Only the existing coarse network label goes into the report. */
@@ -66,6 +74,7 @@ class FieldReportLedger(
     /** The current state once read from [file]; null until the first access. Guarded by [mutex]. */
     private var cached: FieldReportState? = null
     private var flushedAt: Long? = null
+    private var pendingFlush: Job? = null
 
     /** Bumped by every [clear]: a probe counted under an older epoch raced a revocation and is discarded. */
     private val consentEpoch = AtomicLong()
@@ -97,7 +106,19 @@ class FieldReportLedger(
                 val next = current().record(attempt, origin.network, now)
                 if (networkEpoch.capture() != origin.generation || !origin.markRecorded()) return@withContext
                 cached = next
-                if (flushedAt.let { it == null || now - it >= FlushIntervalMillis }) persist(next, now)
+                val remaining = flushedAt?.let { FlushIntervalMillis - (now - it).coerceAtLeast(0) } ?: 0
+                if (remaining <= 0) {
+                    persist(next, now)
+                } else if (pendingFlush == null) {
+                    pendingFlush =
+                        ioScope.launch {
+                            delay(remaining)
+                            mutex.withLock {
+                                pendingFlush = null
+                                persist(current(), clock())
+                            }
+                        }
+                }
             }
         }
     }
@@ -109,6 +130,7 @@ class FieldReportLedger(
                 consentEpoch.incrementAndGet()
                 cached = FieldReportState()
                 // The first count after a new consent writes through, with its own consent check.
+                cancelFlush()
                 flushedAt = null
                 deletePendingFiles()
             }
@@ -159,6 +181,7 @@ class FieldReportLedger(
         now: Long,
     ): Boolean =
         try {
+            cancelFlush()
             if (consent()) {
                 val state = next.pruned(now)
                 write(state)
@@ -175,6 +198,11 @@ class FieldReportLedger(
             log.w { "field report store write failed: ${error.javaClass.simpleName}" }
             false
         }
+
+    private fun cancelFlush() {
+        pendingFlush?.cancel()
+        pendingFlush = null
+    }
 
     private fun deletePendingFiles() {
         for (pending in listOf(file, temporary)) {

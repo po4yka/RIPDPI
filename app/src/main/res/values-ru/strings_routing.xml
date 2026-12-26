@@ -95,6 +95,7 @@
     <string name="rule_error_apps">Правила для приложений требуют Android 10 или новее. Уберите выбор приложений.</string>
     <string name="rule_error_server">Правило не может направлять трафик на группу серверов. Выберите другое значение в поле «Исходящий».</string>
     <string name="rule_error_too_many">В этом правиле слишком много записей.</string>
+    <string name="rule_error_too_many_servers">Во включённых правилах можно использовать не более 8 серверов.</string>
     <string name="routes_rule_blocks_start">Это правило не даёт запустить подключение. Измените или выключите его.</string>
     <string name="routes_bypass_list_blocks_start">В этом списке есть записи, которые не дают запустить подключение. Откройте список и удалите их.</string>
     <string name="rule_editor_delete">Удалить правило</string>

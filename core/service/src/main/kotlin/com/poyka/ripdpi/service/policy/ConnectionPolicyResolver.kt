@@ -32,7 +32,9 @@ internal data class ConnectionPolicyResolution(
     val catalogGeneration: Long,
     val samePhysicalRoute: Boolean = false,
     val physicalRouteSignature: String? = null,
-)
+) {
+    val hasDestinationRules: Boolean get() = destinationRoutingDigest.isNotEmpty()
+}
 
 internal interface ConnectionPolicyResolver {
     suspend fun resolveForPreflight(mode: Mode): ConnectionPolicyResolution = resolve(mode)

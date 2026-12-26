@@ -5,6 +5,9 @@ import com.poyka.ripdpi.data.diagnostics.FieldFailureStage
 import com.poyka.ripdpi.service.platform.network.CandidatePhysicalNetworkObserver
 import com.poyka.ripdpi.service.relay.health.CandidateMeasurementStage
 import com.poyka.ripdpi.service.relay.health.CandidateRelayMeasurement
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -111,6 +114,33 @@ class FieldReportLedgerTest {
             ledger.measureAndCount()
 
             assertEquals(3L, persisted().attempts())
+        }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun `the last count reaches disk without a later probe and revocation cancels the pending write`() =
+        runTest {
+            val file = tempFile()
+            val timer = TestCoroutineScheduler()
+            val timerScope = CoroutineScope(StandardTestDispatcher(timer))
+            val now = { timer.currentTime }
+            val ledger = FieldReportLedger(file, { true }, now, { network }, physical::capture, timerScope)
+
+            fun reopened() = FieldReportLedger(file, { true }, now, { network }, physical::capture)
+
+            ledger.measureAndCount()
+            timer.advanceTimeBy(60_000)
+            ledger.measureAndCount()
+            timer.advanceTimeBy(FlushIntervalMillis - 60_001)
+            assertEquals(1L, reopened().attempts())
+            timer.advanceTimeBy(1)
+            timer.runCurrent()
+            assertEquals(2L, reopened().attempts())
+
+            ledger.measureAndCount()
+            ledger.clear()
+            timer.advanceTimeBy(FlushIntervalMillis + 1)
+            assertFalse(file.exists())
         }
 
     @Test

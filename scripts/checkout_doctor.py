@@ -86,6 +86,14 @@ def inspect_checkout(path: Path) -> dict:
             )
         else:
             report["root"] = str(Path(report["root"]).resolve())
+            root = Path(report["root"])
+            if (root / ".gitmodules").is_file():
+                status = git(root, "submodule", "status")
+                if status.returncode:
+                    raise ValueError("Git submodule status could not be read.")
+                for line in status.stdout.splitlines():
+                    if line.startswith(("+", "-", "U")):
+                        report["issues"].append(f"Check submodule before setup: {line}")
         if not report["head"]:
             report["issues"].append("HEAD has no resolvable commit.")
     except (OSError, subprocess.TimeoutExpired, ValueError) as error:

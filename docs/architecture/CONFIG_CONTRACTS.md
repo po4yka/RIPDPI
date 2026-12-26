@@ -206,7 +206,7 @@ consumed by Rust `serde` — the two serializers must agree on every key.
   `chains`, `fakePackets`, `parserEvasions`, `adaptiveFallback`, `quic`,
   `hosts`, `upstreamRelay`, `warp`, `hostAutolearn`, `wsTunnel`. The legacy
   *flat* UI shape is **explicitly rejected** — `RipDpiProxyJsonCodec` keeps a
-  `legacyFlatUiKeys` set and `validateUiPayloadShape` throws if any appears.
+  `legacyFlatUiKeys` set and `validatePayloadShape` throws if any appears.
 - **`encodeDefaults = true`.** Kotlin writes every field every time, so Rust
   may rely on the field being present — but fields tagged
   `@EncodeDefault(EncodeDefault.Mode.NEVER)` (`nativeLogLevel`,

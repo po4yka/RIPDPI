@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import com.poyka.ripdpi.data.rules.DomainBypassList
 import com.poyka.ripdpi.data.rules.RuleRepository
 import com.poyka.ripdpi.ui.screens.settings.main.launchSettingsWrite
+import com.poyka.ripdpi.ui.screens.settings.routes.applyError
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -72,7 +73,7 @@ class DomainBypassListViewModel
         ) {
             if (!_uiState.value.isDraftInitialized) return
             launchSettingsWrite(onFailure = onFailed) {
-                val result = ruleRepository.saveDomainBypassList(_uiState.value.text)
+                val result = ruleRepository.saveDomainBypassList(_uiState.value.text) { it.applyError() == null }
                 if (result.cleanLines.isNotEmpty() || result.errors.isEmpty()) {
                     onSaved(result.cleanLines.size)
                 }

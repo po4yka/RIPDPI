@@ -198,6 +198,18 @@ def classify_change_paths(paths: list[str]) -> str:
     return route
 
 
+def needs_network_e2e(path: str) -> bool:
+    return path in {
+        "external/android-libraries", "gradle/library-sources.json",
+        "native/rust/network", "scripts/ci/run-android-e2e-emulator.sh",
+    } or path.startswith((
+        "native/rust/crates/", "core/service/src/main/", "core/engine-native/",
+        "app/src/androidTest/kotlin/com/poyka/ripdpi/e2e/",
+        "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/routes/",
+        "core/data/src/main/kotlin/com/poyka/ripdpi/data/rules/",
+    ))
+
+
 def routing_outputs(paths: list[str]) -> dict[str, str]:
     """Map a fail-closed route to the GitHub Actions job switches."""
     route = classify_change_paths(paths)
@@ -227,6 +239,7 @@ def routing_outputs(paths: list[str]) -> dict[str, str]:
         "route": route,
         "docs_only": str(route == ROUTE_DOCUMENTATION).lower(),
         "run_full_ci": str(run_full_ci).lower(),
+        "run_network_e2e": str(not paths or any(map(needs_network_e2e, paths))).lower(),
         "run_android_ci": str(route == ROUTE_ANDROID).lower(),
         "run_rust_native_ci": str(route == ROUTE_RUST_NATIVE).lower(),
         "run_semantic_structure": str(

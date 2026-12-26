@@ -54,6 +54,7 @@ data class RuleEditorUiState(
     val loaded: Boolean = false,
     val saving: Boolean = false,
     val failure: RuleEditorFailure? = null,
+    val saveError: DestinationRoutingPolicyCompileError? = null,
     val loadedRule: RuleEntity? = null,
 ) {
     val dirty: Boolean
@@ -180,25 +181,26 @@ class RuleEditorViewModel
                 }
         }
 
-        fun setName(value: String) = state.update { it.copy(name = value) }
+        fun setName(value: String) = state.update { it.copy(saveError = null, name = value) }
 
-        fun setEnabled(value: Boolean) = state.update { it.copy(enabled = value) }
+        fun setEnabled(value: Boolean) = state.update { it.copy(saveError = null, enabled = value) }
 
-        fun setDomains(value: String) = state.update { it.copy(domains = value) }
+        fun setDomains(value: String) = state.update { it.copy(saveError = null, domains = value) }
 
-        fun setIpCidrs(value: String) = state.update { it.copy(ipCidrs = value) }
+        fun setIpCidrs(value: String) = state.update { it.copy(saveError = null, ipCidrs = value) }
 
-        fun setPorts(value: String) = state.update { it.copy(ports = value) }
+        fun setPorts(value: String) = state.update { it.copy(saveError = null, ports = value) }
 
-        fun setSourcePorts(value: String) = state.update { it.copy(sourcePorts = value) }
+        fun setSourcePorts(value: String) = state.update { it.copy(saveError = null, sourcePorts = value) }
 
-        fun setNetwork(value: RuleNetwork) = state.update { it.copy(network = value) }
+        fun setNetwork(value: RuleNetwork) = state.update { it.copy(saveError = null, network = value) }
 
-        fun setProcessName(value: String) = state.update { it.copy(processName = value) }
+        fun setProcessName(value: String) = state.update { it.copy(saveError = null, processName = value) }
 
-        fun setPackages(value: Set<String>) = state.update { it.copy(packages = value.toImmutableSet()) }
+        fun setPackages(value: Set<String>) =
+            state.update { it.copy(saveError = null, packages = value.toImmutableSet()) }
 
-        fun setOutboundTag(value: OutboundTag) = state.update { it.copy(outboundTag = value) }
+        fun setOutboundTag(value: OutboundTag) = state.update { it.copy(saveError = null, outboundTag = value) }
 
         /**
          * Persists the current form as a routing rule. No-ops when the rule has no matcher fields
@@ -209,7 +211,7 @@ class RuleEditorViewModel
             var snapshot = state.value
             while (true) {
                 if (!snapshot.loaded || snapshot.saving || !snapshot.canApply) return
-                if (state.compareAndSet(snapshot, snapshot.copy(saving = true, failure = null))) break
+                if (state.compareAndSet(snapshot, snapshot.copy(saving = true, failure = null, saveError = null))) break
                 snapshot = state.value
             }
             var started = false
@@ -218,11 +220,10 @@ class RuleEditorViewModel
                     started = true
                     var persisted = false
                     try {
-                        val rule = snapshot.toRule()
-                        if (snapshot.ruleId == 0L) {
-                            ruleRepository.insert(rule)
-                        } else {
-                            ruleRepository.update(rule)
+                        val error = ruleRepository.saveChecked(snapshot.toRule())
+                        if (error != null) {
+                            state.update { it.copy(saveError = error) }
+                            return@launch
                         }
                         persisted = true
                     } catch (cancellation: CancellationException) {

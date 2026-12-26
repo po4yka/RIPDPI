@@ -8,6 +8,7 @@ import com.poyka.ripdpi.data.RelayProfileStore
 import com.poyka.ripdpi.data.rules.RuleEntity
 import com.poyka.ripdpi.data.rules.RuleNetwork
 import com.poyka.ripdpi.data.rules.RuleRepository
+import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicyCompileError
 import com.poyka.ripdpi.ui.screens.settings.main.launchSettingsWrite
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.collections.immutable.ImmutableList
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -64,6 +66,9 @@ class RoutesViewModel
         private val _reorderFailures = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
         val reorderFailures: SharedFlow<Unit> = _reorderFailures.asSharedFlow()
 
+        private val _toggleError = MutableStateFlow<DestinationRoutingPolicyCompileError?>(null)
+        val toggleError = _toggleError.asStateFlow()
+
         val uiState: StateFlow<RoutesUiState> =
             combine(
                 ruleRepository.userRules(),
@@ -102,7 +107,13 @@ class RoutesViewModel
 
         // A failed write leaves the row as the rule flow shows it, so the user sees the action did not apply.
         fun toggleEnabled(rule: RuleEntity) {
-            launchSettingsWrite { ruleRepository.update(rule.copy(enabled = !rule.enabled)) }
+            launchSettingsWrite {
+                _toggleError.value = ruleRepository.saveChecked(rule.copy(enabled = !rule.enabled), toggleOnly = true)
+            }
+        }
+
+        fun clearToggleError() {
+            _toggleError.value = null
         }
 
         fun delete(rule: RuleEntity) {

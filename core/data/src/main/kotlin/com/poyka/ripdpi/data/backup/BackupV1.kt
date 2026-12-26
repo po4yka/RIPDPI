@@ -18,7 +18,6 @@ import com.poyka.ripdpi.data.rules.OutboundTag
 import com.poyka.ripdpi.data.rules.RuleEntity
 import com.poyka.ripdpi.data.rules.RuleNetwork
 import com.poyka.ripdpi.data.rules.RuleTypeConverters
-import com.poyka.ripdpi.data.subscription.delivery.SubscriptionMirrorSet
 import com.poyka.ripdpi.serialization.RipDpiEncodeDefaultsJson
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
@@ -41,9 +40,8 @@ const val OldestSupportedBackupVersion: Int = 1
  * Backup export variant.
  *
  * - [SHARE]: strips every field classified as [Classification.REDACTED] or
- *   [Classification.EXCLUDED] from each profile, strips subscription secrets
- *   (`token` + credentials in the `link`) from each group, and omits app settings;
- *   safe to share publicly.
+ *   [Classification.EXCLUDED] from each profile. It omits subscription secrets,
+ *   app and process rules, and settings. Group names and other routes remain visible.
  * - [FULL]: retains all fields and sets [BackupV1.containsCredentials] = true.
  */
 enum class BackupVariant {
@@ -364,47 +362,27 @@ object BackupAllowlist {
 // Group redaction (SHARE)
 // ---------------------------------------------------------------------------
 
-/**
- * Redacts subscription secrets from a [ProxyGroup] before it enters a
- * publicly-shareable backup ([BackupVariant.SHARE]).
- *
- * A [ProxyGroup] can embed a [Subscription] whose [Subscription.token] is a bearer
- * credential. Any part of [Subscription.link] can also contain a credential,
- * including the path, host, query, or fragment. SHARE removes the complete URL
- * and keeps only the other subscription metadata. FULL exports bypass this redactor.
- */
+/** Only these fields can enter a SHARE backup, even when the subscription format grows. */
 object BackupGroupRedactor {
-    /**
-     * Returns [group] without subscription secrets, members and their health, field-report target, failover controls
-     * or package names.
-     */
-    fun redact(group: ProxyGroup): ProxyGroup {
-        // SHARE backups must not carry the member node list. A selector/subscription
-        // group's [ProxyGroup.members] can embed per-node credentials (e.g. AnyTLS/SSH
-        // passwords). Remove members with the subscription URL so SHARE never
-        // exposes delivery or node credentials. FULL exports keep them verbatim
-        // (they bypass this redactor in [BackupExporter.export]).
-        // Control URLs can also contain arbitrary signed query/path credentials.
-        val base =
-            group.copy(
-                members = emptyList(),
-                packageRoutingRules = emptyList(),
-                failover = null,
-                initialMemberId = null,
-                memberHealth = emptyMap(),
-                fieldReport = null,
-            )
-        val sub = base.subscription ?: return base
-        return base.copy(
+    fun redact(group: ProxyGroup): ProxyGroup =
+        ProxyGroup(
+            id = group.id,
+            name = group.name,
+            type = group.type,
+            order = group.order,
+            isSelector = group.isSelector,
             subscription =
-                sub.copy(
-                    token = "",
-                    link = "",
-                    mirrors = SubscriptionMirrorSet(),
-                    dnsMorph = null,
-                ),
+                group.subscription?.let { sub ->
+                    Subscription(
+                        autoUpdate = sub.autoUpdate,
+                        autoUpdateDelay = sub.autoUpdateDelay,
+                        updateWhenConnectedOnly = sub.updateWhenConnectedOnly,
+                        forceResolve = sub.forceResolve,
+                        deduplication = sub.deduplication,
+                        kind = sub.kind,
+                    )
+                },
         )
-    }
 }
 
 // ---------------------------------------------------------------------------
@@ -419,8 +397,7 @@ private val backupJson =
  *
  * For [BackupVariant.SHARE], each profile's JSON object is stripped of every
  * field classified as [Classification.REDACTED] or [Classification.EXCLUDED], each
- * group's subscription secrets are stripped via [BackupGroupRedactor], and callers
- * must pass a SHARE-safe settings map.
+ * group's subscription secrets are stripped via [BackupGroupRedactor], and settings are omitted.
  * For [BackupVariant.FULL], all fields are kept and [BackupV1.containsCredentials]
  * is set to `true`. Only profiles outside the supplied group members need a top-level copy.
  */
@@ -465,7 +442,11 @@ object BackupExporter {
                 }
             }
         val ruleExports =
-            rules.map { r ->
+            rules.mapNotNull { r ->
+                // Clearing the selectors would make this rule apply to every app on restore.
+                if (variant == BackupVariant.SHARE && (r.packages.isNotEmpty() || r.processName.isNotEmpty())) {
+                    return@mapNotNull null
+                }
                 RuleExport(
                     name = r.name,
                     userOrder = r.userOrder,
@@ -487,8 +468,6 @@ object BackupExporter {
                 // FULL is the encrypted/local export: keep subscription secrets verbatim.
                 BackupVariant.FULL -> groups
 
-                // SHARE is documented "safe to share publicly": strip subscription
-                // token + credential-bearing link, mirroring the profile allowlist.
                 BackupVariant.SHARE -> groups.map { BackupGroupRedactor.redact(it) }
             }
         return BackupV1(
@@ -498,7 +477,7 @@ object BackupExporter {
             profiles = profileObjects,
             groups = groupExports,
             rules = ruleExports,
-            settings = settings,
+            settings = if (variant == BackupVariant.FULL) settings else emptyMap(),
             containsCredentials = variant == BackupVariant.FULL,
             privateData = privateData.takeIf { variant == BackupVariant.FULL },
         )
@@ -541,7 +520,10 @@ object BackupImporter {
                 backupJson.parseToJsonElement(migrateStoredHysteriaPortHopping(it.toString()))
             }
         val migrated = if (migratedGroups == null) raw else JsonObject(raw + ("groups" to migratedGroups))
-        return backupJson.decodeFromJsonElement(migrated)
+        val document = backupJson.decodeFromJsonElement<BackupV1>(migrated)
+        // Preview and restore must reject the same invalid routes before any write.
+        document.rules.forEach { BackupRestoreDecoder.ruleExportToEntity(it) }
+        return document
     }
 }
 
@@ -606,8 +588,7 @@ object BackupRestoreDecoder {
     /**
      * Maps a [RuleExport] back into a [RuleEntity]. The inverse of
      * [BackupExporter]'s `RuleEntity -> RuleExport` projection:
-     * - [RuleExport.network] is the [RuleNetwork] enum name; unknown values fall
-     *   back to [RuleNetwork.BOTH] rather than throwing.
+     * - [RuleExport.network] must be a known [RuleNetwork] enum name.
      * - [RuleExport.outboundTag] is the durable `"sentinel:kind"` encoding produced by
      *   [RuleTypeConverters.fromOutboundTag]; parsed by [parseOutboundTag].
      *
@@ -623,23 +604,20 @@ object BackupRestoreDecoder {
             ipCidrs = export.ipCidrs,
             ports = export.ports,
             sourcePorts = export.sourcePorts,
-            network = parseRuleNetwork(export.network),
+            network = RuleNetwork.valueOf(export.network),
             processName = export.processName,
             packages = export.packages,
             outboundTag = parseOutboundTag(export.outboundTag),
         )
 
-    private fun parseRuleNetwork(value: String): RuleNetwork =
-        runCatching { RuleNetwork.valueOf(value) }.getOrDefault(RuleNetwork.BOTH)
-
-    /**
-     * Parses the durable [RuleExport.outboundTag] encoding (the `"sentinel:kind"` form
-     * written by [RuleTypeConverters.fromOutboundTag]) back into an [OutboundTag] via
-     * the same shared codec Room uses.
-     *
-     * Any unrecognized / malformed value degrades to [OutboundTag.Proxy] (the same
-     * fallback the CASCADE-deletion policy uses) rather than failing the whole restore.
-     */
-    fun parseOutboundTag(value: String): OutboundTag =
-        runCatching { RuleTypeConverters.toOutboundTag(value) }.getOrDefault(OutboundTag.Proxy)
+    /** Accept the Room encoding and legacy numeric tags. Never change a damaged rule to a different route. */
+    fun parseOutboundTag(value: String): OutboundTag {
+        require(value.indexOf(':') == value.lastIndexOf(':'))
+        val tag = RuleTypeConverters.toOutboundTag(value)
+        val canonical = RuleTypeConverters.fromOutboundTag(tag)
+        require(canonical == value || canonical == "$value:0")
+        require(tag !is OutboundTag.Profile || tag.profileId > 0)
+        require(tag !is OutboundTag.Group || tag.groupId > 0)
+        return tag
+    }
 }

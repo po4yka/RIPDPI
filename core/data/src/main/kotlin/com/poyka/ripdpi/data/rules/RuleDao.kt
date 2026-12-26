@@ -15,6 +15,15 @@ abstract class RuleDao {
     @Query("SELECT * FROM routing_rules ORDER BY userOrder ASC")
     abstract fun allRules(): Flow<List<RuleEntity>>
 
+    @Query("SELECT * FROM routing_rules ORDER BY userOrder ASC")
+    abstract suspend fun currentRules(): List<RuleEntity>
+
+    @Transaction
+    open suspend fun editRule(edit: (List<RuleEntity>) -> RuleEntity?) {
+        val rule = edit(currentRules()) ?: return
+        if (rule.id == 0L) insert(rule) else update(rule)
+    }
+
     /** Returns only enabled rules ordered by [RuleEntity.userOrder]. Emits on every change. */
     @Query("SELECT * FROM routing_rules WHERE enabled = 1 ORDER BY userOrder ASC")
     abstract fun enabledRules(): Flow<List<RuleEntity>>

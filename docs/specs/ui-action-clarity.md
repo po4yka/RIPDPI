@@ -15,6 +15,12 @@ The Home advisory card MUST expose its first available recovery action in the ex
 - **WHEN** the highest-priority warning has no action and another warning has a recovery action
 - **THEN** both the priority warning and the first available recovery are visible without expansion, and the remaining count excludes both
 
+#### Scenario: Reveal warnings below the fold
+
+- **WHEN** the user expands the remaining warnings on Home
+- **THEN** the first newly disclosed warning scrolls into view if necessary
+- **AND** restoring an expanded card does not cause a new scroll
+
 #### Scenario: Recovery is selected
 
 - **WHEN** the user selects the visible recovery action

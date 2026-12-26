@@ -221,7 +221,6 @@ internal fun ActuatorIssueDetail(
                         text = stringResource(R.string.status_connection_actuator_issue_diagnose),
                         modifier = Modifier.weight(1f).ripDpiTestTag(RipDpiTestTags.ConnectionActuatorIssueDiagnose),
                         variant = RipDpiButtonVariant.Outline,
-                        wrapLabel = true,
                         onClick = it,
                     )
                 }
@@ -230,7 +229,6 @@ internal fun ActuatorIssueDetail(
                         text = stringResource(R.string.status_connection_actuator_issue_view_log),
                         modifier = Modifier.weight(1f).ripDpiTestTag(RipDpiTestTags.ConnectionActuatorIssueViewLog),
                         variant = RipDpiButtonVariant.Outline,
-                        wrapLabel = true,
                         onClick = it,
                     )
                 }

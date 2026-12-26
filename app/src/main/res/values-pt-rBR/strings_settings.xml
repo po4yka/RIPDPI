@@ -246,7 +246,7 @@
     <string name="backup_variant_picker_title">Escolha um tipo de backup</string>
     <string name="backup_variant_picker_body">Escolha o que incluir no arquivo exportado.</string>
     <string name="backup_variant_share_action">Backup compartilhável</string>
-    <string name="backup_variant_share_body">Remove senhas e chaves. Seguro para compartilhar ou publicar.</string>
+    <string name="backup_variant_share_body">Remove senhas, chaves e regras de aplicativos. Os nomes dos grupos e as demais rotas continuam visíveis.</string>
     <string name="backup_variant_full_action">Backup completo com credenciais</string>
     <string name="backup_variant_full_warning_title">Contém segredos</string>
     <string name="backup_variant_full_warning_body">Um backup completo inclui senhas e chaves. Mantenha este arquivo privado.</string>
@@ -269,7 +269,7 @@
     <string name="backup_share_redacted_action">Compartilhar backup com dados ocultados</string>
     <string name="backup_share_redacted_subject">Backup do RIPDPI com dados ocultados</string>
     <string name="backup_share_reminder_title">Dados ocultados, mas não conhecimento zero</string>
-    <string name="backup_share_reminder_body">Este backup remove senhas e chaves, mas ainda lista seus grupos, rotas e configurações. Compartilhe apenas com alguém de confiança.</string>
+    <string name="backup_share_reminder_body">O arquivo pode mostrar nomes de grupos, domínios e endereços IP. Compartilhe apenas com pessoas de confiança.</string>
     <string name="backup_share_reminder_confirm">Compartilhar mesmo assim</string>
     <string name="backup_share_reminder_cancel">Cancelar</string>
     <string name="backup_reset_section">Apagar dados do app</string>

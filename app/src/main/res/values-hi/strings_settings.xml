@@ -256,7 +256,7 @@
     <string name="backup_variant_picker_title">बैकअप का प्रकार चुनें</string>
     <string name="backup_variant_picker_body">चुनें कि निर्यात की गई फ़ाइल में क्या शामिल करना है।</string>
     <string name="backup_variant_share_action">साझा करने योग्य बैकअप</string>
-    <string name="backup_variant_share_body">पासवर्ड और कुंजियाँ हटाता है। साझा करने या पोस्ट करने के लिए सुरक्षित।</string>
+    <string name="backup_variant_share_body">पासवर्ड, कुंजियाँ और ऐप के नियम हटा दिए जाते हैं। समूहों के नाम और दूसरे रूट दिखते रहते हैं।</string>
     <string name="backup_variant_full_action">क्रेडेंशियल सहित पूर्ण बैकअप</string>
     <string name="backup_variant_full_warning_title">गोपनीय जानकारी शामिल है</string>
     <string name="backup_variant_full_warning_body">पूर्ण बैकअप में पासवर्ड और कुंजियाँ शामिल होती हैं। इस फ़ाइल को निजी रखें।</string>
@@ -279,7 +279,7 @@
     <string name="backup_share_redacted_action">पासवर्ड और कुंजियाँ हटाकर बैकअप साझा करें</string>
     <string name="backup_share_redacted_subject">RIPDPI बैकअप — संवेदनशील जानकारी हटाई गई</string>
     <string name="backup_share_reminder_title">संवेदनशील जानकारी हटाई गई, पर बैकअप पूरी तरह गुमनाम नहीं है</string>
-    <string name="backup_share_reminder_body">इस बैकअप से पासवर्ड और कुंजियाँ हटा दी जाती हैं, लेकिन इसमें आपके समूह, रूट और सेटिंग्स फिर भी दिखती हैं। इसे केवल भरोसेमंद व्यक्ति के साथ साझा करें।</string>
+    <string name="backup_share_reminder_body">इस फ़ाइल में समूहों के नाम, डोमेन और आईपी पते दिख सकते हैं। इसे सिर्फ़ भरोसेमंद लोगों के साथ साझा करें।</string>
     <string name="backup_share_reminder_confirm">फिर भी साझा करें</string>
     <string name="backup_share_reminder_cancel">रद्द करें</string>
     <string name="backup_reset_section">ऐप डेटा मिटाएँ</string>

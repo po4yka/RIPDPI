@@ -46,7 +46,7 @@ class NativeDependencyGraphTest(unittest.TestCase):
     def test_artifact_consumers_require_successful_producers(self) -> None:
         for name in ("xray-linked-unit-tests", "build-android-debug", "release-verification",
                      "android-instrumentation-apks", "android-instrumented-tests",
-                     "android-macrobenchmark"):
+                     "android-macrobenchmark", "android-network-e2e"):
             source = job_source(name)
             dependencies = re.search(r"needs: \[([^\]]+)\]", source)[1].split(", ")
             condition = source.split("    runs-on:", 1)[0]
@@ -715,11 +715,25 @@ class NativeDependencyGraphTest(unittest.TestCase):
         self.assertIn("name: native-shard-x86_64", benchmark)
         self.assertIn('-Pripdpi.prebuiltJniLibsDir="$RUNNER_TEMP/prebuilt-benchmark/jniLibs"', benchmark)
 
+    def test_network_emulator_reuses_helpers_but_builds_raw_tls_from_source(self) -> None:
+        job = job_source("android-network-e2e")
+        self.assertIn("name: native-shard-x86_64", job)
+        self.assertLess(job.index("native_shard.py verify"), job.index("Provision network E2E emulator"))
+        for script in ("run-android-e2e-emulator.sh", "run-android-raw-https-e2e.sh"):
+            step = job.split(script, 1)[1].split("\n      - name:", 1)[0]
+            if script == "run-android-raw-https-e2e.sh":
+                self.assertNotIn("ripdpi.prebuiltJniLibsDir", step)
+                self.assertNotIn("ripdpi.skipNativeBuild", step)
+            else:
+                self.assertIn("-Pripdpi.prebuiltJniLibsDir=", step)
+            for artifact in ("RustNotices", "RootHelper", "NaiveProxy", "CloudflareOrigin"):
+                self.assertIn(f"-Pripdpi.prebuilt{artifact}Dir=", step, script)
+
     def test_every_android_asset_consumer_uses_the_pt_producer(self) -> None:
         workflow_consumers = {
             "phase0-baseline": "needs: [change-routing, pluggable-transport-assets, xray-native]",
             "android-macrobenchmark": "needs: [rust-native-x86_64, pluggable-transport-assets, xray-native]",
-            "android-network-e2e": "needs: [change-routing, pluggable-transport-assets, xray-native]",
+            "android-network-e2e": "needs: [change-routing, rust-native-x86_64, pluggable-transport-assets, xray-native]",
             "android-journeys": "needs: [change-routing, pluggable-transport-assets, xray-native]",
             "android-relay-emulator-smoke": "needs: [change-routing, pluggable-transport-assets, xray-native]",
         }

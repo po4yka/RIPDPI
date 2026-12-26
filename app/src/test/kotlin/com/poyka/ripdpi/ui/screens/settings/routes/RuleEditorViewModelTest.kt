@@ -17,6 +17,7 @@ import com.poyka.ripdpi.data.rules.RuleRepository
 import com.poyka.ripdpi.data.rules.ruleTargetId
 import com.poyka.ripdpi.platform.StringResolver
 import com.poyka.ripdpi.service.routing.app.InstalledPackagesProvider
+import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicyErrorCode
 import com.poyka.ripdpi.service.routing.destination.DestinationRoutingPolicyField
 import com.poyka.ripdpi.testsupport.MainDispatcherRule
 import kotlinx.collections.immutable.persistentListOf
@@ -256,6 +257,75 @@ class RuleEditorViewModelTest {
         }
 
     @Test
+    fun `switch rejects invalid rules and preserves changes made after rendering`() =
+        runTest {
+            val stored = RuleEntity(id = 1, enabled = false, ports = "70000", userOrder = 4)
+            val dao = FakeRuleDao(listOf(stored))
+            val groups = FakeProxyGroupRepository()
+            val relays = FakeRelayProfileStore()
+            val routes = RoutesViewModel(RuleRepository(dao), groups, relays, catalog(groups, relays))
+            routes.toggleEnabled(stored)
+            runCurrent()
+            assertEquals(stored, dao.rules.single())
+            assertEquals(DestinationRoutingPolicyField.PORTS, routes.toggleError.value?.field)
+
+            val changed = stored.copy(userOrder = 0, ports = "443")
+            dao.update(changed)
+            routes.toggleEnabled(stored)
+            runCurrent()
+            assertEquals(changed.copy(enabled = true), dao.rules.single())
+            assertNull(routes.toggleError.value)
+        }
+
+    @Test
+    fun `editor and switch reject a ninth active server`() =
+        runTest {
+            val rules =
+                (1L..9L).map { id ->
+                    RuleEntity(
+                        id = id,
+                        userOrder = id.toInt(),
+                        enabled = id != 9L,
+                        ports = "443",
+                        outboundTag = OutboundTag.Profile(id),
+                    )
+                }
+            val dao = FakeRuleDao(rules)
+            val editor = newViewModel(9L, dao)
+            editor.uiState.first { it.loaded }
+            editor.setEnabled(true)
+            editor.save { error("ninth server saved") }
+            runCurrent()
+            assertEquals(rules, dao.rules)
+            assertEquals(
+                DestinationRoutingPolicyErrorCode.TOO_MANY_SERVERS,
+                editor.uiState.value.saveError
+                    ?.code,
+            )
+            editor.setEnabled(false)
+            assertNull(editor.uiState.value.saveError)
+
+            val groups = FakeProxyGroupRepository()
+            val relays = FakeRelayProfileStore()
+            val routes = RoutesViewModel(RuleRepository(dao), groups, relays, catalog(groups, relays))
+            routes.toggleEnabled(rules.last())
+            runCurrent()
+            assertEquals(rules, dao.rules)
+            assertEquals(DestinationRoutingPolicyErrorCode.TOO_MANY_SERVERS, routes.toggleError.value?.code)
+        }
+
+    @Test
+    fun `managed bypass cannot take a full policy past the limit`() =
+        runTest {
+            val rules = List(256) { RuleEntity(id = it + 1L, userOrder = it, ports = "443") }
+            val dao = FakeRuleDao(rules)
+            val repository = RuleRepository(dao)
+            val result = runCatching { repository.saveDomainBypassList("example.org") { it.applyError() == null } }
+            assertTrue(result.isFailure)
+            assertEquals(rules, dao.rules)
+        }
+
+    @Test
     fun `routes list survives an undecodable relay record`() =
         runTest {
             val rule = RuleEntity(id = 3L, name = "Rule", domains = "a.example")
@@ -338,6 +408,8 @@ class RuleEditorViewModelTest {
                 }
                 emit(rules.toList())
             }
+
+        override suspend fun currentRules(): List<RuleEntity> = rules.toList()
 
         override fun enabledRules(): Flow<List<RuleEntity>> = flowOf(rules.toList())
 

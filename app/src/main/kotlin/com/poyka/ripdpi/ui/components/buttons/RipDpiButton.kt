@@ -87,7 +87,6 @@ fun RipDpiButton(
     val motion = RipDpiThemeTokens.motion
     val inspectionMode = LocalInspectionMode.current
     val loadingStateDescription = stringResource(R.string.cd_loading)
-    val type = RipDpiThemeTokens.type
     val performHaptic = rememberRipDpiHapticPerformer()
     val buttons = components.buttons
     val compact = density == RipDpiControlDensity.Compact
@@ -146,15 +145,7 @@ fun RipDpiButton(
                 }
             }
 
-            Text(
-                text = text,
-                style = type.button,
-                maxLines = if (wrapLabel) Int.MAX_VALUE else 1,
-                overflow = if (wrapLabel) TextOverflow.Clip else TextOverflow.Ellipsis,
-                textAlign = if (wrapLabel) TextAlign.Center else null,
-                modifier =
-                    (if (wrapLabel) Modifier.weight(1f, fill = false) else Modifier).width(IntrinsicSize.Max),
-            )
+            ButtonLabel(text, wrapLabel)
 
             if (trailingIcon != null) {
                 Box(modifier = Modifier.size(RipDpiIconSizes.Default), contentAlignment = Alignment.Center) {
@@ -230,6 +221,22 @@ fun RipDpiButton(
             )
         }
     }
+}
+
+@Composable
+private fun RowScope.ButtonLabel(
+    text: String,
+    wrapLabel: Boolean,
+) {
+    Text(
+        text = text,
+        style = RipDpiThemeTokens.type.button,
+        maxLines = if (wrapLabel) Int.MAX_VALUE else 1,
+        overflow = if (wrapLabel) TextOverflow.Clip else TextOverflow.Ellipsis,
+        textAlign = if (wrapLabel) TextAlign.Center else null,
+        modifier =
+            (if (wrapLabel) Modifier.weight(1f, fill = false) else Modifier).width(IntrinsicSize.Max),
+    )
 }
 
 /** Maps RDS roles into Material button colors; disabled and loading share the muted palette. */

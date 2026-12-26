@@ -241,7 +241,7 @@
     <string name="backup_variant_picker_title">اختر نوع النسخة الاحتياطية</string>
     <string name="backup_variant_picker_body">حدد ما تريد تضمينه في الملف المُصدَّر.</string>
     <string name="backup_variant_share_action">نسخة احتياطية قابلة للمشاركة</string>
-    <string name="backup_variant_share_body">تُزال منها كلمات المرور والمفاتيح. آمنة للمشاركة أو النشر.</string>
+    <string name="backup_variant_share_body">تحذف كلمات المرور والمفاتيح وقواعد التطبيقات. تبقى أسماء المجموعات والمسارات الأخرى ظاهرة.</string>
     <string name="backup_variant_full_action">نسخة احتياطية كاملة مع بيانات الاعتماد</string>
     <string name="backup_variant_full_warning_title">تحتوي على بيانات سرية</string>
     <string name="backup_variant_full_warning_body">تتضمن النسخة الاحتياطية الكاملة كلمات المرور والمفاتيح. احتفظ بهذا الملف خاصاً.</string>
@@ -264,7 +264,7 @@
     <string name="backup_share_redacted_action">مشاركة نسخة احتياطية منقّحة</string>
     <string name="backup_share_redacted_subject">نسخة احتياطية منقّحة من RIPDPI</string>
     <string name="backup_share_reminder_title">منقّحة، وليست مجهولة الهوية تماماً</string>
-    <string name="backup_share_reminder_body">تُزيل هذه النسخة الاحتياطية كلمات المرور والمفاتيح، لكنها لا تزال تتضمن قائمة مجموعاتك ومساراتك وإعداداتك. شاركها فقط مع شخص تثق به.</string>
+    <string name="backup_share_reminder_body">قد يعرض هذا الملف أسماء المجموعات والنطاقات وعناوين IP. لا تشاركه إلا مع شخص تثق به.</string>
     <string name="backup_share_reminder_confirm">مشاركة على أي حال</string>
     <string name="backup_share_reminder_cancel">إلغاء</string>
     <string name="backup_reset_section">مسح بيانات التطبيق</string>
