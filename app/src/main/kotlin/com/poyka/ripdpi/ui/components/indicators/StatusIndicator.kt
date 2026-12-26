@@ -31,7 +31,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
@@ -219,7 +218,7 @@ private fun DrawScope.drawStatusMarker(
 @Composable
 private fun StatusIndicatorPreview() {
     RipDpiComponentPreview {
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.lg)) {
             StatusIndicator(label = "Running", pulsing = true)
             StatusIndicator(label = "Idle", tone = StatusIndicatorTone.Idle)
             StatusIndicator(label = "Warning", tone = StatusIndicatorTone.Warning)

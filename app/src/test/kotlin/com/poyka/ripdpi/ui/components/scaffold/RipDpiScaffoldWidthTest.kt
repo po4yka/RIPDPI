@@ -15,9 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
-import com.poyka.ripdpi.ui.theme.RipDpiWidthClass
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -50,41 +48,50 @@ class RipDpiScaffoldWidthTest {
     }
 
     @Test
-    fun `dashboard body honours the content width cap on an expanded window`() {
-        var contentMaxWidth: Dp = Dp.Unspecified
-        var horizontalPadding: Dp = Dp.Unspecified
-        var widthClass: RipDpiWidthClass? = null
-
+    @Config(qualifiers = "w1440dp-h920dp-mdpi")
+    fun `dashboard keeps the reading measure and supporting pane centered together`() {
         composeRule.setContent {
             RipDpiTheme {
-                val layout = RipDpiThemeTokens.layout
-                contentMaxWidth = layout.contentMaxWidth
-                horizontalPadding = layout.horizontalPadding
-                widthClass = layout.widthClass
-
-                RipDpiDashboardScaffold(topBar = {}) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .height(24.dp)
-                                .testTag(BodyTag),
+                RipDpiDashboardScaffold(topBar = {}) { supportingWidth ->
+                    RipDpiAdaptiveColumns(
+                        supportingWidth = supportingWidth,
+                        primary = { Box(Modifier.fillMaxWidth().height(24.dp).testTag(BodyTag)) },
+                        supporting = { Box(Modifier.fillMaxWidth().height(24.dp).testTag("supporting")) },
                     )
                 }
             }
         }
 
-        // Guard: on a narrow harness window the cap is not binding and the
-        // assertion below would pass no matter how the modifiers are ordered.
-        assertEquals(RipDpiWidthClass.Expanded, widthClass)
+        val primary = composeRule.onNodeWithTag(BodyTag).getUnclippedBoundsInRoot()
+        val supporting = composeRule.onNodeWithTag("supporting").getUnclippedBoundsInRoot()
+        assertEquals(656f, primary.width.value, Tolerance.value)
+        assertEquals(360f, supporting.width.value, Tolerance.value)
+        assertEquals(24f, (supporting.left - primary.right).value, Tolerance.value)
+        assertEquals(primary.left.value, 1440f - supporting.right.value, Tolerance.value)
+    }
 
-        val bodyWidth = composeRule.onNodeWithTag(BodyTag).getUnclippedBoundsInRoot().width
-        val ceiling = contentMaxWidth - horizontalPadding * 2
-        assertTrue(
-            "dashboard body measured $bodyWidth, above the $ceiling ceiling " +
-                "(contentMaxWidth=$contentMaxWidth, horizontalPadding=$horizontalPadding)",
-            bodyWidth <= ceiling + Tolerance,
-        )
+    @Test
+    @Config(qualifiers = "w390dp-h844dp-mdpi")
+    fun `phone form leaves matching 16dp margins`() = checkFormWidth(390f, 358f)
+
+    @Test
+    @Config(qualifiers = "w768dp-h1024dp-mdpi")
+    fun `tablet form stays centered inside its cap`() = checkFormWidth(768f, 512f)
+
+    private fun checkFormWidth(
+        viewport: Float,
+        width: Float,
+    ) {
+        composeRule.setContent {
+            RipDpiTheme {
+                RipDpiSettingsScaffold(title = "Settings") {
+                    item { Box(Modifier.fillMaxWidth().height(24.dp).testTag(BodyTag)) }
+                }
+            }
+        }
+        val body = composeRule.onNodeWithTag(BodyTag).getUnclippedBoundsInRoot()
+        assertEquals(width, body.width.value, Tolerance.value)
+        assertEquals(body.left.value, viewport - body.right.value, Tolerance.value)
     }
 
     @Test
@@ -93,7 +100,7 @@ class RipDpiScaffoldWidthTest {
 
         composeRule.setContent {
             RipDpiTheme {
-                bottomGap = RipDpiThemeTokens.spacing.xxl
+                bottomGap = RipDpiThemeTokens.spacing.xl
 
                 RipDpiDashboardScaffold(modifier = Modifier.testTag(ScaffoldTag), topBar = {}) {
                     Box(

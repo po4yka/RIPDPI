@@ -345,7 +345,7 @@ class SubscriptionLocalBundleImportTest : SubscriptionRefreshTestSupport() {
 
             viewModel.selectedEvents.test {
                 viewModel.select(id, connect = false)
-                assertTrue(viewModel.uiState.first { it.selectingServerId == null }.selectionFailed)
+                assertEquals(id, viewModel.uiState.first { it.selectingServerId == null }.failedServerId)
                 expectNoEvents()
             }
         }

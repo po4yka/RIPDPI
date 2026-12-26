@@ -16,6 +16,7 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiContentScreenScaffold
+import com.poyka.ripdpi.ui.components.scaffold.RipDpiScaffoldWidth
 import com.poyka.ripdpi.ui.feature.connection.relay.RelayEditorHint
 import com.poyka.ripdpi.ui.feature.connection.relay.RelayHostField
 import com.poyka.ripdpi.ui.feature.connection.relay.RelayNumberField
@@ -30,6 +31,7 @@ import com.poyka.ripdpi.ui.security.SecureWindowEffect
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
+import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 
 /** Save-button and body state shared by every relay profile editor. */
 internal data class RelayEditorStatus(
@@ -67,6 +69,7 @@ internal fun RelayEditorScaffold(
     val scrollState = rememberScrollState()
     ScrollToTopOnFailedSave(scrollState, status.saving, status.failed)
     RipDpiContentScreenScaffold(
+        contentWidth = RipDpiScaffoldWidth.Form,
         scrollState = scrollState,
         title = title,
         navigationIcon = RipDpiIcons.Back,
@@ -194,7 +197,7 @@ internal class RelayFieldBinding<F : Enum<F>>(
         @StringRes portRes: Int,
         nameReadOnly: Boolean = false,
     ) {
-        RipDpiCard {
+        RipDpiCard(contentGap = RipDpiThemeTokens.spacing.lg) {
             RipDpiPanelHeader(title = stringResource(titleRes))
             Text(name, nameRes, readOnly = nameReadOnly)
             Host(server, serverRes)

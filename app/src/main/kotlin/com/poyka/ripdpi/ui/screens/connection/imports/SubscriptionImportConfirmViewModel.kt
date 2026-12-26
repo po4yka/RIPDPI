@@ -76,7 +76,7 @@ data class SubscriptionImportConfirmUiState(
     val localBundle: Boolean = false,
     val servers: ImmutableList<ImportedServer> = persistentListOf(),
     val selectingServerId: String? = null,
-    val selectionFailed: Boolean = false,
+    val failedServerId: String? = null,
 ) {
     val needsCheck: Boolean
         get() = !bootstrap && !localBundle && url.isNotBlank() && !checked
@@ -408,11 +408,11 @@ class SubscriptionImportConfirmViewModel
             connect: Boolean,
         ) {
             if (_uiState.value.selectingServerId != null) return
-            _uiState.update { it.copy(selectingServerId = serverId, selectionFailed = false) }
+            _uiState.update { it.copy(selectingServerId = serverId, failedServerId = null) }
             viewModelScope.launch {
                 val start = serverSelection.selectReturningStartNeeded(serverId, connect)
                 if (start == null) {
-                    _uiState.update { it.copy(selectingServerId = null, selectionFailed = true) }
+                    _uiState.update { it.copy(selectingServerId = null, failedServerId = serverId) }
                 } else {
                     selectedEventChannel.send(start)
                 }

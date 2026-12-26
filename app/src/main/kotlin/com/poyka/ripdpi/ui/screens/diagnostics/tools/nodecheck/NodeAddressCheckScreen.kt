@@ -3,13 +3,9 @@ package com.poyka.ripdpi.ui.screens.diagnostics.tools.nodecheck
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -24,9 +20,8 @@ import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
-import com.poyka.ripdpi.ui.components.navigation.RipDpiTopAppBar
-import com.poyka.ripdpi.ui.components.scaffold.RipDpiContentWidth
-import com.poyka.ripdpi.ui.components.scaffold.RipDpiScreenScaffold
+import com.poyka.ripdpi.ui.components.scaffold.RipDpiContentScreenScaffold
+import com.poyka.ripdpi.ui.components.scaffold.RipDpiScaffoldWidth
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.screens.diagnostics.widgets.running
@@ -47,55 +42,38 @@ fun NodeAddressCheckScreen(
     modifier: Modifier = Modifier,
     onExportContext: () -> Unit = {},
 ) {
-    val topBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
-    val spacing = RipDpiThemeTokens.spacing
-    RipDpiScreenScaffold(
-        scrollBehavior = topBarScrollBehavior,
+    RipDpiContentScreenScaffold(
+        title = stringResource(R.string.title_node_address_check),
+        navigationIcon = RipDpiIcons.Back,
+        onNavigationClick = onBack,
+        navigationContentDescription = stringResource(R.string.navigation_back),
         modifier = modifier.ripDpiTestTag(RipDpiTestTags.screen(Route.NodeAddressCheck)),
-        topBar = {
-            RipDpiTopAppBar(
-                scrollBehavior = topBarScrollBehavior,
-                title = stringResource(R.string.title_node_address_check),
-                navigationIcon = RipDpiIcons.Back,
-                onNavigationClick = onBack,
-                navigationContentDescription = stringResource(R.string.navigation_back),
+        contentWidth = RipDpiScaffoldWidth.Form,
+        itemGap = RipDpiThemeTokens.spacing.lg,
+    ) {
+        NodeAddressTargetFields(
+            state.address,
+            state.port,
+            state.serverName,
+            onAddressChanged,
+            onPortChanged,
+            onServerNameChanged,
+        )
+        RipDpiButton(
+            text = stringResource(R.string.node_check_run),
+            onClick = onRun,
+            enabled = state.target != null && !state.running,
+            loading = state.running,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (state.failed) {
+            Text(
+                text = stringResource(R.string.diagnostics_error_start_failed),
+                color = RipDpiThemeTokens.colors.destructive,
             )
-        },
-    ) { innerPadding ->
-        RipDpiContentWidth(Modifier.padding(innerPadding)) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = RipDpiThemeTokens.layout.horizontalPadding, vertical = spacing.lg),
-                verticalArrangement = Arrangement.spacedBy(spacing.md),
-            ) {
-                NodeAddressTargetFields(
-                    state.address,
-                    state.port,
-                    state.serverName,
-                    onAddressChanged,
-                    onPortChanged,
-                    onServerNameChanged,
-                )
-                RipDpiButton(
-                    text = stringResource(R.string.node_check_run),
-                    onClick = onRun,
-                    enabled = state.target != null && !state.running,
-                    loading = state.running,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (state.failed) {
-                    Text(
-                        text = stringResource(R.string.diagnostics_error_start_failed),
-                        color = RipDpiThemeTokens.colors.destructive,
-                    )
-                }
-                NodeCheckResult(state.result, state.target, onExport, onExportContext)
-                NodeCheckPublicKey(publicKey = state.publicKey)
-            }
         }
+        NodeCheckResult(state.result, state.target, onExport, onExportContext)
+        NodeCheckPublicKey(publicKey = state.publicKey)
     }
 }
 

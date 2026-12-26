@@ -25,7 +25,6 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.strategy.NumericRangeModel
 import com.poyka.ripdpi.data.strategy.formatNumericRange
@@ -594,7 +593,7 @@ internal fun SummaryCapsule(
                     shape = RipDpiThemeTokens.shapes.lg,
                     border = border,
                     borderWidth = RipDpiStroke.Thin,
-                ).padding(horizontal = 10.dp, vertical = 6.dp),
+                ).padding(horizontal = RipDpiThemeTokens.spacing.md, vertical = RipDpiThemeTokens.spacing.xs),
         style = type.caption,
         color = content,
     )

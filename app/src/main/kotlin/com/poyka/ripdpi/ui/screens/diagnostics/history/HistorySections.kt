@@ -80,7 +80,7 @@ internal fun HistorySectionChips(
                 .fillMaxWidth()
                 .padding(bottom = spacing.sm)
                 // At large font the last tab is cut; the fade shows that the row scrolls.
-                .tabOverflowFade(scrollState, colors.background, spacing.xxl),
+                .tabOverflowFade(scrollState, colors.background, spacing.xl),
         scrollState = scrollState,
         containerColor = colors.background,
         contentColor = colors.foreground,

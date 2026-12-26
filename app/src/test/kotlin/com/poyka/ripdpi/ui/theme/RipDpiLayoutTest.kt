@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.ui.theme
 
+import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -44,6 +45,29 @@ class RipDpiLayoutTest {
         assertEquals(RipDpiWidthClass.ExtraLarge, extraLarge.widthClass)
         assertEquals(expanded.contentMaxWidth, large.contentMaxWidth)
         assertEquals(expanded.contentMaxWidth, extraLarge.contentMaxWidth)
+    }
+
+    @Test
+    fun `grid spans fill the available width including internal gutters`() {
+        for ((width, count) in listOf(390 to 4, 599 to 4, 600 to 8, 768 to 8, 839 to 8, 840 to 12, 1440 to 12)) {
+            val layout = ripDpiLayoutForWidth(width)
+            assertEquals(count, layout.columns)
+            val space = width.dp.coerceAtMost(layout.pageMaxWidth) - layout.horizontalPadding * 2
+            val half = layout.spanWidth(space, count / 2)
+            assertEquals(space.value, (half * 2 + layout.gutter).value, 0.01f)
+            assertTrue(layout.sectionGap >= layout.groupGap * 2)
+            assertTrue(layout.cardPadding >= layout.groupGap)
+        }
+    }
+
+    @Test
+    fun `supporting pane adapts to the space left by navigation and text scale`() {
+        val layout = ripDpiLayoutForWidth(840)
+        assertEquals(276.dp, layout.supportingWidth(696.dp, 1f))
+        assertEquals(0.dp, layout.supportingWidth(520.dp, 1f))
+        assertEquals(0.dp, layout.supportingWidth(696.dp, 1.5f))
+        assertEquals(360.dp, layout.supportingWidth(1040.dp, 1f))
+        assertEquals(0.dp, ripDpiLayoutForWidth(768).supportingWidth(720.dp, 1f))
     }
 
     @Test

@@ -34,7 +34,6 @@ import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiStroke
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 
-private const val chipContentSpacingDp = 6
 private const val DisabledAlpha = 0.38f
 
 /**
@@ -133,7 +132,7 @@ private fun RipDpiChipContent(
     val motion = RipDpiThemeTokens.motion
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(chipContentSpacingDp.dp),
+        horizontalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AnimatedVisibility(
@@ -161,7 +160,7 @@ private fun RipDpiChipContent(
 @Composable
 private fun RipDpiChipPreview() {
     RipDpiComponentPreview {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.md)) {
             RipDpiChip(text = "Filter", onClick = {})
             RipDpiChip(text = "Filter", onClick = {}, selected = true)
             RipDpiChip(text = "Filter", onClick = {}, enabled = false)
@@ -173,7 +172,7 @@ private fun RipDpiChipPreview() {
 @Composable
 private fun RipDpiChipDarkPreview() {
     RipDpiComponentPreview(themePreference = "dark") {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.md)) {
             RipDpiChip(text = "Filter", onClick = {})
             RipDpiChip(text = "Filter", onClick = {}, selected = true)
         }

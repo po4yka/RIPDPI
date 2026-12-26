@@ -31,6 +31,7 @@ import com.poyka.ripdpi.ui.screens.connection.editors.RelayEditorScaffold
 import com.poyka.ripdpi.ui.screens.connection.editors.RelayEditorStatus
 import com.poyka.ripdpi.ui.screens.connection.editors.RelayFieldBinding
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
+import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
@@ -171,7 +172,7 @@ private fun AuthSection(
     onRevealPrivateKey: () -> Unit,
     onRevealPassphrase: () -> Unit,
 ) {
-    RipDpiCard {
+    RipDpiCard(contentGap = RipDpiThemeTokens.spacing.lg) {
         RipDpiPanelHeader(
             title = stringResource(R.string.ssh_section_auth),
         )
@@ -211,7 +212,7 @@ private fun HostKeySection(
     onFetchHostKey: () -> Unit,
 ) {
     val editor = uiState.editor
-    RipDpiCard {
+    RipDpiCard(contentGap = RipDpiThemeTokens.spacing.lg) {
         RipDpiPanelHeader(
             title = stringResource(R.string.ssh_section_host_key),
         )

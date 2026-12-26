@@ -18,7 +18,6 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.foundation.RipDpiHapticFeedback
@@ -204,7 +203,7 @@ internal fun ripDpiSwitchColors(): SwitchColors {
 @Composable
 private fun RipDpiSwitchPreview() {
     RipDpiComponentPreview {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.md)) {
             RipDpiSwitch(
                 checked = true,
                 onCheckedChange = {},
@@ -243,7 +242,7 @@ private fun RipDpiSwitchPreview() {
 @Composable
 private fun RipDpiSwitchDarkPreview() {
     RipDpiComponentPreview(themePreference = "dark") {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.md)) {
             RipDpiSwitch(checked = false, onCheckedChange = {})
             RipDpiSwitch(checked = true, onCheckedChange = {})
             RipDpiSwitch(checked = true, onCheckedChange = {}, enabled = false)

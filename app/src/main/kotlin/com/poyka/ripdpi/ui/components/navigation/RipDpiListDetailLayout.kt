@@ -7,14 +7,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import com.poyka.ripdpi.ui.theme.RipDpiWidthClass
@@ -22,7 +23,6 @@ import com.poyka.ripdpi.ui.theme.RipDpiWidthClass
 // Material 3 list-detail preferred list pane width, kept proportional within this range.
 private val MinListPaneWidth = 360.dp
 private val MaxListPaneWidth = 520.dp
-private const val ListPaneFraction = 0.4f
 
 // The narrowest detail pane that still reads as a pane rather than a sliver.
 private val MinDetailPaneWidth = 320.dp
@@ -51,8 +51,8 @@ fun rememberListDetailTwoPane(): Boolean {
         } else {
             CollapsedRailWidth
         }
-    val available = LocalConfiguration.current.screenWidthDp.dp - rail
-    val needed = (MinListPaneWidth + layout.groupGap + MinDetailPaneWidth) * fontScale.coerceAtLeast(1f)
+    val available = (LocalConfiguration.current.screenWidthDp.dp - rail).coerceAtMost(layout.pageMaxWidth)
+    val needed = (MinListPaneWidth + layout.gutter + MinDetailPaneWidth) * fontScale.coerceAtLeast(1f)
     return available >= needed
 }
 
@@ -73,14 +73,20 @@ fun RipDpiListDetailLayout(
     modifier: Modifier = Modifier,
     showDetail: Boolean = true,
 ) {
-    BoxWithConstraints(modifier = modifier) {
-        val listWidth: Dp = (maxWidth * ListPaneFraction).coerceIn(MinListPaneWidth, MaxListPaneWidth)
-        Row(modifier = Modifier.fillMaxSize()) {
+    val layout = RipDpiThemeTokens.layout
+    BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        val width = maxWidth.coerceAtMost(layout.pageMaxWidth)
+        Row(modifier = Modifier.widthIn(max = width).fillMaxSize()) {
             if (showList) {
                 val listModifier =
-                    if (showDetail) Modifier.width(listWidth) else Modifier.weight(1f)
+                    if (showDetail) {
+                        val span = layout.spanWidth(width, minOf(5, layout.columns))
+                        Modifier.width(span.coerceIn(MinListPaneWidth, MaxListPaneWidth))
+                    } else {
+                        Modifier.weight(1f)
+                    }
                 Box(listModifier.fillMaxHeight()) { listPane() }
-                if (showDetail) Spacer(Modifier.width(RipDpiThemeTokens.layout.groupGap))
+                if (showDetail) Spacer(Modifier.width(layout.gutter))
             }
             if (showDetail) {
                 Box(Modifier.weight(1f).fillMaxHeight()) {

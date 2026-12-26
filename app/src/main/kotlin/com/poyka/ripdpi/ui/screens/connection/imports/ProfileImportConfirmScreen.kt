@@ -18,12 +18,14 @@ import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.chrome.RipDpiPanelHeader
 import com.poyka.ripdpi.ui.components.foundation.LifecycleEventEffect
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiContentScreenScaffold
+import com.poyka.ripdpi.ui.components.scaffold.RipDpiScaffoldWidth
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.screens.connection.editors.ssh.SshProfileRoute
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
+import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 
 /**
  * Single-profile import-confirmation destination.
@@ -77,6 +79,8 @@ internal fun ProfileImportConfirmScreen(
     onConnect: () -> Unit = {},
 ) {
     RipDpiContentScreenScaffold(
+        contentWidth = RipDpiScaffoldWidth.Form,
+        itemGap = RipDpiThemeTokens.layout.groupGap,
         title = stringResource(R.string.import_profile_confirm_title),
         navigationIcon = RipDpiIcons.Back,
         onNavigationClick = onBack,

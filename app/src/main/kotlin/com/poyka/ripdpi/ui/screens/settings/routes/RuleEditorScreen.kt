@@ -269,7 +269,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.identitySection(
     onEnabledChange: (Boolean) -> Unit,
 ) {
     item(key = "rule_editor_identity") {
-        RipDpiCard {
+        RipDpiCard(contentGap = RipDpiThemeTokens.spacing.lg) {
             RipDpiTextField(
                 value = state.name,
                 onValueChange = onNameChange,
@@ -308,7 +308,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.matchersSection(
     onSourcePortsChange: (String) -> Unit,
 ) {
     item(key = "rule_editor_matchers") {
-        RipDpiCard {
+        RipDpiCard(contentGap = RipDpiThemeTokens.spacing.lg) {
             MultilineMatcher(
                 value = state.domains,
                 onValueChange = onDomainsChange,
@@ -347,7 +347,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.advancedSection(
     onOpenAppPicker: () -> Unit,
 ) {
     item(key = "rule_editor_advanced") {
-        RipDpiCard {
+        RipDpiCard(contentGap = RipDpiThemeTokens.spacing.lg) {
             RipDpiDropdown(
                 options = networkOptions(),
                 selectedValue = state.network,

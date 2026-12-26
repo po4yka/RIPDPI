@@ -122,33 +122,38 @@ class StatusScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "ar-rEG-w320dp-h960dp-mdpi")
     fun `actuator fault without a message offers diagnose and view log`() {
         var diagnosed = false
         var openedLogs = false
         composeRule.setContent {
-            RipDpiTheme {
-                StatusScreen(
-                    uiState =
-                        MainUiState(
-                            connectionState = ConnectionState.Error,
-                            connectionActuator =
-                                StatusConnectionActuatorUiState(
-                                    status = StatusConnectionActuatorStatus.Fault,
-                                ),
-                        ),
-                    onToggleConnection = {},
-                    onOpenDiagnostics = { diagnosed = true },
-                    onOpenHistory = {},
-                    onOpenLogs = { openedLogs = true },
-                    onRepairPermission = {},
-                    onOpenVpnPermissionDialog = {},
-                )
+            CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
+                RipDpiTheme {
+                    StatusScreen(
+                        uiState =
+                            MainUiState(
+                                connectionState = ConnectionState.Error,
+                                connectionActuator =
+                                    StatusConnectionActuatorUiState(
+                                        status = StatusConnectionActuatorStatus.Fault,
+                                    ),
+                            ),
+                        onToggleConnection = {},
+                        onOpenDiagnostics = { diagnosed = true },
+                        onOpenHistory = {},
+                        onOpenLogs = { openedLogs = true },
+                        onRepairPermission = {},
+                        onOpenVpnPermissionDialog = {},
+                    )
+                }
             }
         }
-
+        val diagnose = composeRule.onNodeWithTag(RipDpiTestTags.ConnectionActuatorIssueDiagnose)
+        val log = composeRule.onNodeWithTag(RipDpiTestTags.ConnectionActuatorIssueViewLog)
+        assertTrue(diagnose.fetchSemanticsNode().boundsInRoot.bottom < log.fetchSemanticsNode().boundsInRoot.top)
         composeRule.onNodeWithTag(RipDpiTestTags.ConnectionActuatorIssueDetail).assertDoesNotExist()
-        composeRule.onNodeWithTag(RipDpiTestTags.ConnectionActuatorIssueDiagnose).performClick()
-        composeRule.onNodeWithTag(RipDpiTestTags.ConnectionActuatorIssueViewLog).performClick()
+        diagnose.performClick()
+        log.performClick()
 
         assertTrue(diagnosed)
         assertTrue(openedLogs)

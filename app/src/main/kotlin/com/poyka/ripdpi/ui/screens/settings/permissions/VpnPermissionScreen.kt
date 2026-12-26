@@ -121,7 +121,7 @@ internal fun AuthPromptScaffold(
                         modifier =
                             Modifier
                                 .ripDpiClickable(role = Role.Button, onClick = onTopAction)
-                                .padding(horizontal = 12.dp),
+                                .padding(horizontal = spacing.md),
                     )
                 }
             }
@@ -153,49 +153,32 @@ internal fun AuthPromptScaffold(
             Spacer(modifier = Modifier.height(spacing.lg))
         }
 
-        Column(
+        AuthPromptBadge(
+            illustration = illustration,
+            modifier = Modifier.size(introLayout.illustrationSize),
+        )
+        Spacer(modifier = Modifier.height(introLayout.illustrationToTitleGap))
+        androidx.compose.material3.Text(
+            text = title,
+            style = type.introTitle,
+            color = colors.foreground,
+            textAlign = TextAlign.Center,
             modifier =
                 Modifier
-                    .weight(1f)
-                    .fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                AuthPromptBadge(
-                    illustration = illustration,
-                    modifier = Modifier.size(introLayout.illustrationSize),
-                )
-                Spacer(modifier = Modifier.height(introLayout.illustrationToTitleGap))
-                androidx.compose.material3.Text(
-                    text = title,
-                    style = type.introTitle,
-                    color = colors.foreground,
-                    textAlign = TextAlign.Center,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = introLayout.titleHorizontalPadding),
-                )
-                Spacer(modifier = Modifier.height(introLayout.titleToBodyGap))
-                androidx.compose.material3.Text(
-                    text = message,
-                    style = type.introBody,
-                    color = colors.mutedForeground,
-                    textAlign = TextAlign.Center,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = introLayout.bodyHorizontalPadding),
-                )
-                content?.let {
-                    Spacer(modifier = Modifier.height(introLayout.bodyToContentGap))
-                    it()
-                }
-            }
+                    .fillMaxWidth()
+                    .padding(horizontal = introLayout.titleHorizontalPadding),
+        )
+        Spacer(modifier = Modifier.height(introLayout.titleToBodyGap))
+        androidx.compose.material3.Text(
+            text = message,
+            style = type.introBody,
+            color = colors.mutedForeground,
+            textAlign = TextAlign.Start,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        content?.let {
+            Spacer(modifier = Modifier.height(introLayout.bodyToContentGap))
+            it()
         }
     }
 }

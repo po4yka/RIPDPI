@@ -2,8 +2,9 @@ package com.poyka.ripdpi.ui.screens.diagnostics.tools.pcap
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,8 +26,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
@@ -69,6 +74,7 @@ data class PcapPacket(
     val desyncAnnotations: ImmutableList<PcapDesyncAnnotation> = persistentListOf(),
 )
 
+private val PacketTableMinWidth = 600.dp
 private const val WeightNo = 0.7f
 private const val WeightTime = 1f
 private const val WeightSrc = 1.3f
@@ -112,7 +118,7 @@ fun PcapViewerScreen(
             )
         },
     ) { innerPadding ->
-        Box(
+        BoxWithConstraints(
             modifier =
                 Modifier
                     .fillMaxSize()
@@ -120,6 +126,8 @@ fun PcapViewerScreen(
                     .ripDpiScreenBackground(),
             contentAlignment = Alignment.TopCenter,
         ) {
+            val width = maxWidth.coerceAtMost(layout.contentMaxWidth) - layout.horizontalPadding * 2
+            val table = width >= PacketTableMinWidth * LocalDensity.current.fontScale.coerceAtLeast(1f)
             LazyColumn(
                 modifier = Modifier.widthIn(max = layout.contentMaxWidth).fillMaxSize(),
                 state = listState,
@@ -128,7 +136,7 @@ fun PcapViewerScreen(
                         start = layout.horizontalPadding,
                         top = spacing.sm,
                         end = layout.horizontalPadding,
-                        bottom = spacing.xxl,
+                        bottom = spacing.xl,
                     ),
                 verticalArrangement = Arrangement.spacedBy(spacing.sm),
             ) {
@@ -148,9 +156,9 @@ fun PcapViewerScreen(
                     }
                 }
                 if (packets.isNotEmpty()) {
-                    item(key = "pcap-column-headers") { PcapColumnHeaders() }
+                    if (table) item(key = "pcap-column-headers") { PcapColumnHeaders() }
                     items(packets, key = { it.index }) { packet ->
-                        PcapPacketItem(packet, selectedIndex) { selectedIndex = packet.index }
+                        PcapPacketItem(packet, selectedIndex, table) { selectedIndex = packet.index }
                     }
                 }
             }
@@ -229,8 +237,8 @@ private fun PcapColumnHeaders() {
         modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.sm, vertical = spacing.xs),
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
-        HeaderCell(text = stringResource(R.string.vpn_pcap_viewer_col_no), modifier = Modifier.weight(WeightNo))
-        HeaderCell(text = stringResource(R.string.vpn_pcap_viewer_col_time), modifier = Modifier.weight(WeightTime))
+        HeaderCell(stringResource(R.string.vpn_pcap_viewer_col_no), Modifier.weight(WeightNo), TextAlign.End)
+        HeaderCell(stringResource(R.string.vpn_pcap_viewer_col_time), Modifier.weight(WeightTime), TextAlign.End)
         HeaderCell(text = stringResource(R.string.vpn_pcap_viewer_col_src), modifier = Modifier.weight(WeightSrc))
         HeaderCell(text = stringResource(R.string.vpn_pcap_viewer_col_dst), modifier = Modifier.weight(WeightDst))
         HeaderCell(
@@ -244,13 +252,14 @@ private fun PcapColumnHeaders() {
 private fun PcapPacketItem(
     packet: PcapPacket,
     selectedIndex: Int,
+    table: Boolean,
     onSelect: () -> Unit,
 ) {
     val type = RipDpiThemeTokens.type
     val colors = RipDpiThemeTokens.colors
     val spacing = RipDpiThemeTokens.spacing
     Column {
-        PcapPacketRow(packet = packet, isSelected = packet.index == selectedIndex, onClick = onSelect)
+        PcapPacketRow(packet, packet.index == selectedIndex, table, onSelect)
         if (packet.index == selectedIndex) {
             RipDpiCard(variant = RipDpiCardVariant.Tonal, paddingValues = PaddingValues(spacing.md)) {
                 if (packet.desyncAnnotations.isNotEmpty()) {
@@ -262,7 +271,11 @@ private fun PcapPacketItem(
                     color = colors.mutedForeground,
                 )
                 val hexDump = remember(packet) { packet.rawBytes?.let(::formatPcapHex) ?: packet.hexDump }
-                Text(text = hexDump, style = type.monoLog, color = colors.mutedForeground)
+                Text(
+                    text = hexDump,
+                    style = type.monoLog.copy(textDirection = TextDirection.Ltr),
+                    color = colors.mutedForeground,
+                )
             }
         }
     }
@@ -272,9 +285,11 @@ private fun PcapPacketItem(
 private fun HeaderCell(
     text: String,
     modifier: Modifier = Modifier,
+    alignment: TextAlign = TextAlign.Start,
 ) {
     Text(
         text = text,
+        textAlign = alignment,
         style = RipDpiThemeTokens.type.smallLabel,
         color = RipDpiThemeTokens.colors.mutedForeground,
         modifier = modifier,
@@ -285,35 +300,87 @@ private fun HeaderCell(
 private fun PcapPacketRow(
     packet: PcapPacket,
     isSelected: Boolean,
+    table: Boolean,
     onClick: () -> Unit,
 ) {
     val colors = RipDpiThemeTokens.colors
     val spacing = RipDpiThemeTokens.spacing
-    val shapes = RipDpiThemeTokens.shapes
-    val type = RipDpiThemeTokens.type
-    val rowBackground =
-        if (isSelected) colors.accent.copy(alpha = SelectedRowAlpha) else Color.Unspecified
+    val background = if (isSelected) colors.accent.copy(alpha = SelectedRowAlpha) else Color.Unspecified
+    val modifier =
+        Modifier
+            .fillMaxWidth()
+            .ripDpiClickable(onClick = onClick)
+            .ripDpiFeatureSurface(background)
+            .padding(horizontal = spacing.sm, vertical = spacing.xs)
+    if (table) {
+        PacketTableRow(packet, modifier)
+    } else {
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(spacing.xs),
+            ) {
+                PacketField(R.string.vpn_pcap_viewer_col_no, packet.index.toString())
+                PacketField(R.string.vpn_pcap_viewer_col_time, packet.timeLabel)
+            }
+            PacketField(R.string.vpn_pcap_viewer_col_src, packet.src)
+            PacketField(R.string.vpn_pcap_viewer_col_dst, packet.dst)
+            PacketSummary(packet)
+        }
+    }
+    if (packet.desyncAnnotations.isNotEmpty()) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(start = spacing.sm, top = spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+        ) {
+            packet.desyncAnnotations.forEach { annotation ->
+                PcapDesyncAnnotationBadge(annotation)
+            }
+        }
+    }
+}
 
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .ripDpiClickable(onClick = onClick)
-                .ripDpiFeatureSurface(rowBackground)
-                .padding(horizontal = spacing.sm, vertical = spacing.xs),
+@Composable
+private fun PacketField(
+    @StringRes label: Int,
+    value: String,
+) {
+    val spacing = RipDpiThemeTokens.spacing
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
+        HeaderCell(stringResource(label))
+        Text(
+            text = value,
+            style = RipDpiThemeTokens.type.monoSmall.copy(textDirection = TextDirection.Ltr),
+            color = RipDpiThemeTokens.colors.foreground,
+        )
+    }
+}
+
+@Composable
+private fun PacketTableRow(
+    packet: PcapPacket,
+    modifier: Modifier,
+) {
+    val colors = RipDpiThemeTokens.colors
+    val type = RipDpiThemeTokens.type
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.sm)) {
         Text(
             text = packet.index.toString(),
             style = type.monoSmall,
             color = colors.mutedForeground,
             modifier = Modifier.weight(WeightNo),
+            textAlign = TextAlign.End,
         )
         Text(
             text = packet.timeLabel,
             style = type.monoSmall,
             color = colors.mutedForeground,
             modifier = Modifier.weight(WeightTime),
+            textAlign = TextAlign.End,
         )
         Text(
             text = packet.src,
@@ -327,41 +394,40 @@ private fun PcapPacketRow(
             color = colors.foreground,
             modifier = Modifier.weight(WeightDst),
         )
-        Row(
-            modifier = Modifier.weight(WeightSummary),
-            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+        PacketSummary(packet, Modifier.weight(WeightSummary))
+    }
+}
+
+@Composable
+private fun PacketSummary(
+    packet: PcapPacket,
+    modifier: Modifier = Modifier,
+) {
+    val colors = RipDpiThemeTokens.colors
+    val spacing = RipDpiThemeTokens.spacing
+    val type = RipDpiThemeTokens.type
+    FlowRow(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(spacing.xs),
+    ) {
+        Surface(
+            shape = RipDpiThemeTokens.shapes.sm,
+            color = protocolColor(packet.protocol, colors).copy(alpha = ProtocolBadgeAlpha),
+            contentColor = colors.foreground,
         ) {
-            Surface(
-                shape = shapes.sm,
-                color = protocolColor(packet.protocol, colors).copy(alpha = ProtocolBadgeAlpha),
-                contentColor = colors.foreground,
-            ) {
-                Text(
-                    text = protocolLabel(packet.protocol),
-                    style = type.monoSmall,
-                    color = protocolColor(packet.protocol, colors),
-                    modifier = Modifier.padding(horizontal = spacing.xs),
-                )
-            }
             Text(
-                text = packet.summary,
+                text = protocolLabel(packet.protocol),
                 style = type.monoSmall,
-                color = colors.foreground,
+                color = protocolColor(packet.protocol, colors),
+                modifier = Modifier.padding(horizontal = spacing.xs),
             )
         }
-    }
-    if (packet.desyncAnnotations.isNotEmpty()) {
-        Row(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(start = spacing.sm, top = spacing.xs),
-            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-        ) {
-            packet.desyncAnnotations.forEach { annotation ->
-                PcapDesyncAnnotationBadge(annotation)
-            }
-        }
+        Text(
+            text = packet.summary,
+            style = type.monoSmall,
+            color = colors.foreground,
+        )
     }
 }
 

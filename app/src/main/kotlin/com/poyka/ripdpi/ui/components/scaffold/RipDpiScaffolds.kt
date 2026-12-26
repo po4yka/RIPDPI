@@ -10,12 +10,13 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -34,14 +35,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.zIndex
+import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.ui.components.foundation.LocalRipDpiContentViewportHeight
 import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.navigation.RipDpiTopAppBar
 import com.poyka.ripdpi.ui.testing.ripDpiAutomationTreeRoot
-import com.poyka.ripdpi.ui.theme.RipDpiContentGrouping
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiStroke
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
@@ -50,8 +51,6 @@ import com.poyka.ripdpi.ui.theme.style.ripDpiScreenBackground
 enum class RipDpiScaffoldWidth {
     Content,
     Form,
-    Dashboard,
-    Intro,
 }
 
 /**
@@ -93,6 +92,7 @@ fun RipDpiContentScreenScaffold(
     navigationContentDescription: String? = null,
     contentWidth: RipDpiScaffoldWidth = RipDpiScaffoldWidth.Content,
     actions: (@Composable RowScope.() -> Unit)? = null,
+    itemGap: Dp = RipDpiThemeTokens.layout.sectionGap,
     scrollState: ScrollState = rememberScrollState(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -123,7 +123,7 @@ fun RipDpiContentScreenScaffold(
                     .ripDpiScreenBackground(),
             contentAlignment = Alignment.TopCenter,
         ) {
-            val verticalPadding = spacing.sm + spacing.xxl
+            val verticalPadding = spacing.sm + spacing.xl
             CompositionLocalProvider(LocalRipDpiContentViewportHeight provides maxHeight - verticalPadding) {
                 Column(
                     modifier =
@@ -135,9 +135,9 @@ fun RipDpiContentScreenScaffold(
                                 start = layout.horizontalPadding,
                                 top = spacing.sm,
                                 end = layout.horizontalPadding,
-                                bottom = spacing.xxl,
+                                bottom = spacing.xl,
                             ),
-                    verticalArrangement = Arrangement.spacedBy(layout.sectionGap),
+                    verticalArrangement = Arrangement.spacedBy(itemGap),
                     content = content,
                 )
             }
@@ -154,6 +154,7 @@ fun RipDpiSettingsScaffold(
     navigationContentDescription: String? = null,
     navigationEnabled: Boolean = true,
     actions: (@Composable RowScope.() -> Unit)? = null,
+    itemGap: Dp = RipDpiThemeTokens.layout.sectionGap,
     listState: LazyListState = rememberLazyListState(),
     content: LazyListScope.() -> Unit,
 ) {
@@ -196,9 +197,9 @@ fun RipDpiSettingsScaffold(
                         start = layout.horizontalPadding,
                         top = spacing.sm,
                         end = layout.horizontalPadding,
-                        bottom = spacing.xxl,
+                        bottom = spacing.xl,
                     ),
-                verticalArrangement = Arrangement.spacedBy(layout.sectionGap),
+                verticalArrangement = Arrangement.spacedBy(itemGap),
                 content = content,
             )
         }
@@ -208,51 +209,50 @@ fun RipDpiSettingsScaffold(
 @Composable
 fun RipDpiDashboardScaffold(
     modifier: Modifier = Modifier,
-    topBar: @Composable () -> Unit,
-    content: @Composable ColumnScope.() -> Unit,
+    topBar: @Composable (Dp) -> Unit,
+    content: @Composable ColumnScope.(Dp) -> Unit,
 ) {
     val layout = RipDpiThemeTokens.layout
     val spacing = RipDpiThemeTokens.spacing
     val colors = RipDpiThemeTokens.colors
     val scrollState = rememberScrollState()
 
-    RipDpiScreenScaffold(
-        modifier = modifier,
-        topBar = {
-            Column {
-                topBar()
-                // Hairline appears only once content scrolls beneath the top bar,
-                // so the bar reads as a surface over scrollable content instead of
-                // clipping it abruptly at rest.
-                if (scrollState.canScrollBackward) {
-                    HorizontalDivider(thickness = RipDpiStroke.Hairline, color = colors.border)
+    RipDpiSupportingLayout(layout.contentMaxWidth, modifier) { pageWidth, supportingWidth ->
+        RipDpiScreenScaffold(
+            topBar = {
+                Column {
+                    topBar(pageWidth)
+                    // Only separate the bar when content scrolls beneath it.
+                    if (scrollState.canScrollBackward) {
+                        HorizontalDivider(thickness = RipDpiStroke.Hairline, color = colors.border)
+                    }
                 }
-            }
-        },
-    ) { innerPadding ->
-        Box(
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .ripDpiScreenBackground(),
-            contentAlignment = Alignment.TopCenter,
-        ) {
-            Column(
+            },
+        ) { innerPadding ->
+            Box(
                 modifier =
                     Modifier
-                        .widthIn(max = ripDpiScaffoldMaxWidth(RipDpiScaffoldWidth.Dashboard))
-                        .fillMaxWidth()
-                        .verticalScroll(scrollState)
-                        .padding(
-                            start = layout.horizontalPadding,
-                            top = spacing.sm,
-                            end = layout.horizontalPadding,
-                            bottom = spacing.xxl,
-                        ),
-                verticalArrangement = Arrangement.spacedBy(layout.sectionGap),
-                content = content,
-            )
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .ripDpiScreenBackground(),
+                contentAlignment = Alignment.TopCenter,
+            ) {
+                Column(
+                    modifier =
+                        Modifier
+                            .widthIn(max = pageWidth)
+                            .fillMaxWidth()
+                            .verticalScroll(scrollState)
+                            .padding(
+                                start = layout.horizontalPadding,
+                                top = spacing.sm,
+                                end = layout.horizontalPadding,
+                                bottom = spacing.xl,
+                            ),
+                    verticalArrangement = Arrangement.spacedBy(layout.sectionGap),
+                    content = { content(supportingWidth) },
+                )
+            }
         }
     }
 }
@@ -272,74 +272,78 @@ fun RipDpiIntroScaffold(
                 .ripDpiAutomationTreeRoot()
                 .fillMaxSize()
                 .ripDpiScreenBackground()
-                // The footer actions stay above the keyboard while a field (the backup PIN) has focus.
-                .imePadding()
-                .padding(horizontal = layout.horizontalPadding),
+                .imePadding(),
+        contentAlignment = Alignment.TopCenter,
     ) {
-        Box(
+        BoxWithConstraints(
             modifier =
                 Modifier
+                    .widthIn(max = layout.formMaxWidth)
+                    .fillMaxSize()
                     .statusBarsPadding()
-                    .widthIn(max = ripDpiScaffoldMaxWidth(RipDpiScaffoldWidth.Intro))
-                    .fillMaxWidth()
-                    .align(Alignment.TopCenter)
-                    .zIndex(1f),
-            content = topAction,
-        )
-        Column(
-            modifier =
-                Modifier
-                    .widthIn(max = ripDpiScaffoldMaxWidth(RipDpiScaffoldWidth.Intro))
-                    .fillMaxWidth()
-                    .align(Alignment.Center),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            content = content,
-        )
-        Column(
-            modifier =
-                Modifier
-                    .widthIn(max = ripDpiScaffoldMaxWidth(RipDpiScaffoldWidth.Intro))
-                    .fillMaxWidth()
-                    .align(Alignment.BottomCenter),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            content = footer,
-        )
+                    .padding(horizontal = layout.horizontalPadding),
+        ) {
+            // Keep the footer at the bottom when there is room. Scroll the whole form when the IME takes it.
+            Column(
+                modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = maxHeight),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Box(content = topAction)
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = layout.groupGap),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    content = content,
+                )
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    content = footer,
+                )
+            }
+        }
+    }
+}
+
+/** Measure inside the navigation shell so a rail or a larger font can collapse the supporting pane. */
+@Composable
+internal fun RipDpiSupportingLayout(
+    primaryMaxWidth: Dp,
+    modifier: Modifier = Modifier,
+    content: @Composable (pageWidth: Dp, supportingWidth: Dp) -> Unit,
+) {
+    val layout = RipDpiThemeTokens.layout
+    BoxWithConstraints(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        val available = maxWidth.coerceAtMost(layout.pageMaxWidth) - layout.horizontalPadding * 2
+        val supporting = layout.supportingWidth(available, LocalDensity.current.fontScale)
+        val pageWidth = if (supporting > 0.dp) primaryMaxWidth + layout.gutter + supporting else primaryMaxWidth
+        content(pageWidth, supporting)
     }
 }
 
 @Composable
-fun RipDpiAdaptiveColumns(
-    modifier: Modifier = Modifier,
-    primaryWeight: Float = 0.55f,
-    spacing: androidx.compose.ui.unit.Dp = RipDpiThemeTokens.spacing.lg,
+internal fun ColumnScope.RipDpiAdaptiveColumns(
+    supportingWidth: Dp,
     primary: @Composable ColumnScope.() -> Unit,
-    secondary: @Composable ColumnScope.() -> Unit,
+    supporting: @Composable ColumnScope.() -> Unit,
 ) {
-    val grouping = RipDpiThemeTokens.layout.contentGrouping
-    if (grouping == RipDpiContentGrouping.SplitColumns) {
-        Row(
-            modifier = modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(spacing),
-        ) {
+    val layout = RipDpiThemeTokens.layout
+    if (supportingWidth > 0.dp) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(layout.gutter)) {
             Column(
-                modifier = Modifier.weight(primaryWeight).fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.layout.sectionGap),
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(layout.sectionGap),
                 content = primary,
             )
             Column(
-                modifier = Modifier.weight(1f - primaryWeight).fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.layout.sectionGap),
-                content = secondary,
+                modifier = Modifier.width(supportingWidth),
+                verticalArrangement = Arrangement.spacedBy(layout.sectionGap),
+                content = supporting,
             )
         }
     } else {
-        Column(
-            modifier = modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.layout.sectionGap),
-        ) {
-            primary()
-            secondary()
-        }
+        primary()
+        supporting()
     }
 }
 
@@ -430,15 +434,5 @@ private fun ripDpiScaffoldMaxWidth(width: RipDpiScaffoldWidth) =
 
         RipDpiScaffoldWidth.Form -> {
             RipDpiThemeTokens.layout.formMaxWidth
-        }
-
-        RipDpiScaffoldWidth.Dashboard -> {
-            RipDpiThemeTokens.layout.contentMaxWidth
-        }
-
-        RipDpiScaffoldWidth.Intro -> {
-            RipDpiThemeTokens.layout.formMaxWidth.coerceAtMost(
-                RipDpiThemeTokens.layout.contentMaxWidth,
-            )
         }
     }

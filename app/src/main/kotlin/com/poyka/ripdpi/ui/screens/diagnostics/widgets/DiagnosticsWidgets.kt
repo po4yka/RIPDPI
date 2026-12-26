@@ -88,8 +88,6 @@ private const val SparklineSelectedMarkerRadius = 5f
 private const val SparklineSelectedMarkerInnerRadius = 3f
 private const val SparklineStrokeWidth = 4f
 private const val SparklineDividerStrokeWidth = 1f
-private const val MetricCardHorizontalPaddingDp = 14
-private const val MetricCardVerticalPaddingDp = 12
 
 @Composable
 internal fun CollapsibleSection(
@@ -205,7 +203,10 @@ private fun CollapsibleCountBadge(count: Int) {
     Surface(color = colors.inputBackground, shape = RipDpiThemeTokens.shapes.full) {
         Text(
             text = localizedInteger(count.toLong()),
-            modifier = Modifier.width(IntrinsicSize.Max).padding(horizontal = 8.dp, vertical = 2.dp),
+            modifier =
+                Modifier
+                    .width(IntrinsicSize.Max)
+                    .padding(horizontal = RipDpiThemeTokens.spacing.sm, vertical = RipDpiThemeTokens.spacing.xs),
             style = RipDpiThemeTokens.type.smallLabel,
             color = colors.mutedForeground,
         )
@@ -236,24 +237,31 @@ internal fun TelemetryMetricCard(metric: DiagnosticsMetricUiModel) {
         style = metricTileStyle(metric),
         shape = RipDpiThemeTokens.shapes.xl,
     ) { contentColor ->
-        Column(
-            modifier =
-                Modifier
-                    .padding(horizontal = MetricCardHorizontalPaddingDp.dp, vertical = MetricCardVerticalPaddingDp.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(
-                text = overlineText(metric.label),
-                style = RipDpiThemeTokens.type.sectionTitle,
-                color = contentColor.copy(alpha = 0.75f),
-            )
-            Text(
-                text = localizedDigits(metric.value),
-                style = RipDpiThemeTokens.type.monoValue,
-                color = contentColor,
-            )
-            MetricMeasurementContext(metric, contentColor)
-        }
+        TelemetryMetricContent(metric, contentColor)
+    }
+}
+
+@Composable
+internal fun TelemetryMetricContent(
+    metric: DiagnosticsMetricUiModel,
+    contentColor: Color,
+) {
+    val spacing = RipDpiThemeTokens.spacing
+    Column(
+        modifier = Modifier.padding(spacing.md),
+        verticalArrangement = Arrangement.spacedBy(spacing.xs),
+    ) {
+        Text(
+            text = overlineText(metric.label),
+            style = RipDpiThemeTokens.type.sectionTitle,
+            color = contentColor.copy(alpha = 0.75f),
+        )
+        Text(
+            text = localizedDigits(metric.value),
+            style = RipDpiThemeTokens.type.monoValue,
+            color = contentColor,
+        )
+        MetricMeasurementContext(metric, contentColor)
     }
 }
 
@@ -297,7 +305,7 @@ private fun OverviewStatTile(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = spacing.md, vertical = spacing.md),
+                    .padding(spacing.md),
             verticalArrangement = Arrangement.spacedBy(spacing.xs),
         ) {
             Text(
@@ -866,7 +874,9 @@ private fun SparklineValueChip(
     ) { chipContentColor ->
         Text(
             text = value,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+            modifier =
+                Modifier
+                    .padding(horizontal = RipDpiThemeTokens.spacing.sm, vertical = RipDpiThemeTokens.spacing.xs),
             style = RipDpiThemeTokens.type.monoSmall,
             color = chipContentColor,
         )

@@ -28,28 +28,56 @@ data class RipDpiSpacing(
     val sm: Dp = 8.dp,
     val md: Dp = 12.dp,
     val lg: Dp = 16.dp,
-    val xl: Dp = 20.dp,
-    val xxl: Dp = 24.dp,
-    val xxxl: Dp = 32.dp,
-    val section: Dp = 40.dp,
-    val screen: Dp = 48.dp,
+    val xl: Dp = 24.dp,
+    val xxl: Dp = 32.dp,
+    val xxxl: Dp = 48.dp,
+    val section: Dp = 64.dp,
+    val page: Dp = 96.dp,
+    val screen: Dp = 128.dp,
 )
 
 @Immutable
 data class RipDpiLayout(
-    val widthClass: RipDpiWidthClass = RipDpiWidthClass.Compact,
-    val contentGrouping: RipDpiContentGrouping = RipDpiContentGrouping.SingleColumn,
-    val horizontalPadding: Dp = 20.dp,
-    val contentMaxWidth: Dp = 560.dp,
-    val formMaxWidth: Dp = 520.dp,
-    val dialogMaxWidth: Dp = 560.dp,
-    val snackbarMaxWidth: Dp = 560.dp,
-    /** Widest a primary action button grows in a wide pane; it keeps the start edge of its column. */
-    val primaryActionMaxWidth: Dp = 360.dp,
-    val cardPadding: Dp = 16.dp,
-    val sectionGap: Dp = 20.dp,
-    val groupGap: Dp = 16.dp,
-)
+    val widthClass: RipDpiWidthClass,
+    val contentGrouping: RipDpiContentGrouping,
+    val columns: Int,
+    val horizontalPadding: Dp,
+    val cardPadding: Dp,
+    val groupGap: Dp,
+    val sectionGap: Dp,
+) {
+    val pageMaxWidth = 1200.dp
+    val contentMaxWidth = 720.dp
+    val formMaxWidth = 560.dp
+    val dialogMaxWidth = 560.dp
+    val snackbarMaxWidth = 560.dp
+    val primaryActionMaxWidth = 360.dp
+    val gutter = groupGap
+
+    /** Include internal gutters, but leave the gutter between adjacent spans to the parent. */
+    fun spanWidth(
+        available: Dp,
+        span: Int,
+    ): Dp {
+        require(span in 1..columns)
+        return ((available + gutter) * span / columns - gutter).coerceAtLeast(0.dp)
+    }
+
+    /** Use the measured width after navigation and margins. Keep the primary pane readable at large font sizes. */
+    fun supportingWidth(
+        available: Dp,
+        fontScale: Float,
+    ): Dp {
+        if (contentGrouping != RipDpiContentGrouping.SplitColumns) return 0.dp
+        val supporting = spanWidth(available, 5).coerceAtMost(360.dp)
+        val scale = fontScale.coerceAtLeast(1f)
+        return if (supporting >= 240.dp * scale && available - supporting - gutter >= 320.dp * scale) {
+            supporting
+        } else {
+            0.dp
+        }
+    }
+}
 
 @Immutable
 data class RipDpiShapeMetrics(
@@ -67,25 +95,25 @@ data class RipDpiShapeMetrics(
 @Immutable
 data class RipDpiButtonMetrics(
     val minHeight: Dp = 48.dp,
-    val horizontalPadding: Dp = 20.dp,
-    val focusedHorizontalPaddingOffset: Dp = 4.dp,
+    val horizontalPadding: Dp = DefaultRipDpiSpacing.xl,
+    val focusedHorizontalPaddingOffset: Dp = DefaultRipDpiSpacing.sm,
     val iconGap: Dp = 8.dp,
-    val verticalPadding: Dp = 10.dp,
+    val verticalPadding: Dp = DefaultRipDpiSpacing.md,
     val iconButtonSize: Dp = 48.dp,
 )
 
 @Immutable
 data class RipDpiInputMetrics(
     val controlHeight: Dp = 48.dp,
-    val fieldHorizontalPadding: Dp = 17.dp,
-    val textFieldLabelGap: Dp = 6.dp,
+    val fieldHorizontalPadding: Dp = DefaultRipDpiSpacing.lg,
+    val textFieldLabelGap: Dp = DefaultRipDpiSpacing.sm,
     val multilineFieldMinHeight: Dp = 96.dp,
     // Vertical content padding of text fields and dropdowns: 20dp of text plus two of these stays within controlHeight.
     val fieldVerticalPadding: Dp = 12.dp,
-    val chipHorizontalPadding: Dp = 17.dp,
+    val chipHorizontalPadding: Dp = DefaultRipDpiSpacing.lg,
     val chipFocusedHorizontalPaddingOffset: Dp = 4.dp,
-    val chipVerticalPadding: Dp = 6.dp,
-    val chipFocusedVerticalPaddingOffset: Dp = 2.dp,
+    val chipVerticalPadding: Dp = DefaultRipDpiSpacing.sm,
+    val chipFocusedVerticalPaddingOffset: Dp = DefaultRipDpiSpacing.xs,
     val chipIconSize: Dp = 18.dp,
 )
 
@@ -93,9 +121,9 @@ data class RipDpiInputMetrics(
 data class RipDpiRowMetrics(
     val compactPillHorizontalPadding: Dp = 8.dp,
     val compactPillVerticalPadding: Dp = 2.dp,
-    val settingsRowVerticalPadding: Dp = 14.dp,
-    val settingsRowMinHeight: Dp = 52.dp,
-    val settingsRowMinHeightWithSubtitle: Dp = 68.dp,
+    val settingsRowVerticalPadding: Dp = DefaultRipDpiSpacing.md,
+    val settingsRowMinHeight: Dp = 48.dp,
+    val settingsRowMinHeightWithSubtitle: Dp = 64.dp,
     val settingsRowLeadingBadgeSize: Dp = 40.dp,
     val settingsRowLeadingIconSize: Dp = 32.dp,
 )
@@ -176,57 +204,46 @@ fun ripDpiWidthClassForWidth(screenWidthDp: Int): RipDpiWidthClass =
 fun ripDpiLayoutForWidth(screenWidthDp: Int): RipDpiLayout =
     ripDpiLayoutFor(ripDpiWidthClassForWidth(screenWidthDp = screenWidthDp))
 
-/** Large and extra-large keep the expanded tokens so content keeps its maximum width. */
-fun ripDpiLayoutFor(widthClass: RipDpiWidthClass): RipDpiLayout =
-    when (widthClass) {
+fun ripDpiLayoutFor(widthClass: RipDpiWidthClass): RipDpiLayout {
+    val spacing = DefaultRipDpiSpacing
+    return when (widthClass) {
         RipDpiWidthClass.Compact -> {
             RipDpiLayout(
-                widthClass = RipDpiWidthClass.Compact,
+                widthClass = widthClass,
                 contentGrouping = RipDpiContentGrouping.SingleColumn,
-                horizontalPadding = 20.dp,
-                contentMaxWidth = 560.dp,
-                formMaxWidth = 520.dp,
-                dialogMaxWidth = 560.dp,
-                snackbarMaxWidth = 560.dp,
-                cardPadding = 16.dp,
-                sectionGap = 20.dp,
-                groupGap = 16.dp,
+                columns = 4,
+                horizontalPadding = spacing.lg,
+                cardPadding = spacing.lg,
+                groupGap = spacing.lg,
+                sectionGap = spacing.xxl,
             )
         }
 
         RipDpiWidthClass.Medium -> {
             RipDpiLayout(
-                widthClass = RipDpiWidthClass.Medium,
+                widthClass = widthClass,
                 contentGrouping = RipDpiContentGrouping.CenteredColumn,
-                horizontalPadding = 28.dp,
-                contentMaxWidth = 720.dp,
-                formMaxWidth = 600.dp,
-                dialogMaxWidth = 640.dp,
-                snackbarMaxWidth = 640.dp,
-                cardPadding = 18.dp,
-                sectionGap = 24.dp,
-                groupGap = 20.dp,
+                columns = 8,
+                horizontalPadding = spacing.xl,
+                cardPadding = spacing.xl,
+                groupGap = spacing.xl,
+                sectionGap = spacing.xxxl,
             )
         }
 
-        RipDpiWidthClass.Expanded,
-        RipDpiWidthClass.Large,
-        RipDpiWidthClass.ExtraLarge,
-        -> {
+        else -> {
             RipDpiLayout(
                 widthClass = widthClass,
                 contentGrouping = RipDpiContentGrouping.SplitColumns,
-                horizontalPadding = 32.dp,
-                contentMaxWidth = 960.dp,
-                formMaxWidth = 680.dp,
-                dialogMaxWidth = 720.dp,
-                snackbarMaxWidth = 720.dp,
-                cardPadding = 20.dp,
-                sectionGap = 28.dp,
-                groupGap = 24.dp,
+                columns = 12,
+                horizontalPadding = spacing.xxl,
+                cardPadding = spacing.xl,
+                groupGap = spacing.xl,
+                sectionGap = spacing.xxxl,
             )
         }
     }
+}
 
 internal val LocalRipDpiSpacing = staticCompositionLocalOf { DefaultRipDpiSpacing }
 internal val LocalRipDpiLayout = staticCompositionLocalOf { DefaultRipDpiLayout }

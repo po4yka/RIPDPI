@@ -197,7 +197,7 @@ private fun DnsBaselineBadge(status: DnsBaselineStatus) {
         paddingValues =
             PaddingValues(
                 horizontal = RipDpiThemeTokens.spacing.sm,
-                vertical = 4.dp,
+                vertical = RipDpiThemeTokens.spacing.xs,
             ),
     )
 }
@@ -212,7 +212,7 @@ private fun DpiFailureClassBadge(failureClass: DpiFailureClass) {
         paddingValues =
             PaddingValues(
                 horizontal = RipDpiThemeTokens.spacing.sm,
-                vertical = 4.dp,
+                vertical = RipDpiThemeTokens.spacing.xs,
             ),
     )
 }
@@ -256,7 +256,7 @@ private fun NetworkContextChip(
         paddingValues =
             PaddingValues(
                 horizontal = RipDpiThemeTokens.spacing.sm,
-                vertical = 4.dp,
+                vertical = RipDpiThemeTokens.spacing.xs,
             ),
     )
 }
@@ -284,8 +284,10 @@ private fun CandidateTimelineChip(entry: StrategyCandidateTimelineEntryUiModel) 
         shape = RipDpiThemeTokens.shapes.full,
     ) { contentColor ->
         Row(
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            modifier =
+                Modifier
+                    .padding(horizontal = RipDpiThemeTokens.spacing.sm, vertical = RipDpiThemeTokens.spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(

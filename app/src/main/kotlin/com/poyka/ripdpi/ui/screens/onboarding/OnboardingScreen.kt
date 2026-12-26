@@ -446,7 +446,7 @@ private fun OnboardingPinnedBadge(
         return
     }
     Box(
-        modifier = modifier.fillMaxWidth().padding(bottom = spacing.md + spacing.sm),
+        modifier = modifier.fillMaxWidth().padding(bottom = spacing.xl),
         contentAlignment = Alignment.Center,
     ) {
         OnboardingSignalLine(signal = signal, pagePosition = pagePosition)

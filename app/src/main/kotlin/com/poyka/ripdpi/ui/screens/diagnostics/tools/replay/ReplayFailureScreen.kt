@@ -126,7 +126,7 @@ private fun ReplayStepRow(
             text = step.whenLabel,
             style = type.monoSmall,
             color = colors.mutedForeground,
-            modifier = Modifier.width(spacing.xxxl * 2),
+            modifier = Modifier.width(spacing.xxl * 2),
         )
         Column(
             modifier = Modifier.width(spacing.lg),
@@ -143,7 +143,7 @@ private fun ReplayStepRow(
                     modifier =
                         Modifier
                             .width(RipDpiStroke.Thin)
-                            .height(spacing.xxl)
+                            .height(spacing.xl)
                             .ripDpiFeatureSurface(colors.divider),
                 )
             }

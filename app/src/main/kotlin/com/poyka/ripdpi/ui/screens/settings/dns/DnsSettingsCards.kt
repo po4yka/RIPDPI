@@ -26,7 +26,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.dns.DnsModeEncrypted
 import com.poyka.ripdpi.data.dns.protocolDisplayName
@@ -289,7 +288,7 @@ internal fun DnsBadge(
                 .ripDpiFeatureSurface(
                     if (highlighted) colors.infoContainer else colors.inputBackground,
                     RipDpiThemeTokens.shapes.full,
-                ).padding(horizontal = 10.dp, vertical = 6.dp),
+                ).padding(horizontal = RipDpiThemeTokens.spacing.md, vertical = RipDpiThemeTokens.spacing.xs),
         contentAlignment = Alignment.Center,
     ) {
         Text(

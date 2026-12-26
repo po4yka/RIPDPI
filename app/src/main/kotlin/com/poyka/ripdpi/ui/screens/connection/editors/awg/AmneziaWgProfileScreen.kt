@@ -305,7 +305,7 @@ private fun AdvancedConnectionSection(
     onRevealPresharedKey: () -> Unit,
 ) {
     val editor = uiState.editor
-    RipDpiCard {
+    RipDpiCard(contentGap = RipDpiThemeTokens.spacing.lg) {
         PlainField(
             AwgEditorField.DNS,
             editor,
@@ -378,7 +378,7 @@ private fun CarrierSection(
     val editor = uiState.editor
     val udpLabel = stringResource(R.string.awg_carrier_udp)
     val wsLabel = stringResource(R.string.awg_carrier_ws)
-    RipDpiCard {
+    RipDpiCard(contentGap = RipDpiThemeTokens.spacing.lg) {
         RipDpiPanelHeader(
             title = stringResource(R.string.awg_section_carrier),
         )
@@ -412,7 +412,7 @@ private fun InterfaceSection(
     onRevealPrivateKey: () -> Unit,
 ) {
     val editor = uiState.editor
-    RipDpiCard {
+    RipDpiCard(contentGap = RipDpiThemeTokens.spacing.lg) {
         RipDpiPanelHeader(title = stringResource(R.string.awg_section_interface))
         RipDpiTextField(
             value = uiState.name,
@@ -492,7 +492,7 @@ private fun PeerSection(
     onFieldChanged: (AwgEditorField, String) -> Unit,
 ) {
     val editor = uiState.editor
-    RipDpiCard {
+    RipDpiCard(contentGap = RipDpiThemeTokens.spacing.lg) {
         RipDpiPanelHeader(title = stringResource(R.string.awg_section_peer))
         PlainField(AwgEditorField.PEER_PUBLIC_KEY, editor, onFieldChanged)
     }
@@ -509,7 +509,7 @@ private fun ObfuscationSection(
     val customLabel = stringResource(R.string.awg_cohort_custom)
     // A preset owns these values, so its fields stay collapsed until the user asks to see them.
     var expanded by rememberSaveable { mutableStateOf(false) }
-    RipDpiCard {
+    RipDpiCard(contentGap = RipDpiThemeTokens.spacing.lg) {
         RipDpiPanelHeader(
             title = stringResource(R.string.awg_section_obfuscation),
             supporting = if (editor.obfuscationLocked) stringResource(R.string.awg_cohort_locked_hint) else null,

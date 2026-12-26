@@ -153,6 +153,7 @@ internal fun OpenSourceLicensesScreen(
     val colors = RipDpiThemeTokens.colors
     val type = RipDpiThemeTokens.type
     RipDpiSettingsScaffold(
+        itemGap = RipDpiThemeTokens.layout.groupGap,
         modifier =
             modifier
                 .ripDpiTestTag(RipDpiTestTags.screen(Route.OpenSourceLicenses))

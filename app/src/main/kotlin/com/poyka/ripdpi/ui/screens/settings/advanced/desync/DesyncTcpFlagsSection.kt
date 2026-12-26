@@ -119,8 +119,8 @@ private fun TcpFlagChipGroup(
             color = colors.mutedForeground,
         )
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-            verticalArrangement = Arrangement.spacedBy(spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(spacing.sm),
         ) {
             SupportedTcpFlagNames.forEach { flag ->
                 RipDpiChip(

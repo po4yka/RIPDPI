@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.runtime.Composable
@@ -243,8 +242,6 @@ fun BiometricPromptScreen(
     val isLockedOut = lockoutRemainingMs > 0L
     val hasBackupPin = uiState.hasBackupPin
     val isPinStage = stage == BiometricPromptStage.Pin && hasBackupPin
-    val introLayout = rememberRipDpiIntroScaffoldMetrics()
-
     AuthPromptScaffold(
         title =
             stringResource(
@@ -286,7 +283,6 @@ fun BiometricPromptScreen(
                     onPinChanged = onPinChanged,
                     onSubmitPin = onSubmitPin,
                     pinError = pinError,
-                    horizontalPadding = introLayout.bodyHorizontalPadding,
                 )
             }
         },
@@ -376,7 +372,6 @@ private fun BiometricPromptFooter(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = introLayout.footerButtonHorizontalInset)
                 .heightIn(min = introLayout.footerButtonMinHeight)
                 .ripDpiTestTag(RipDpiTestTags.BiometricPromptPrimaryAction),
         trailingIcon = if (isPinStage) null else com.poyka.ripdpi.ui.theme.RipDpiIcons.ChevronRight,
@@ -390,7 +385,6 @@ private fun BiometricPromptFooter(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = introLayout.footerButtonHorizontalInset)
                     .heightIn(min = introLayout.footerButtonMinHeight)
                     .ripDpiTestTag(RipDpiTestTags.BiometricPromptSecondaryAction),
         )
@@ -402,7 +396,6 @@ private fun BiometricPromptFooter(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = introLayout.footerButtonHorizontalInset)
                     .heightIn(min = introLayout.footerButtonMinHeight)
                     .ripDpiTestTag(RipDpiTestTags.BiometricPromptSecondaryAction),
         )
@@ -415,13 +408,9 @@ private fun BiometricPromptPinInput(
     onPinChanged: (String) -> Unit,
     onSubmitPin: () -> Unit,
     pinError: String?,
-    horizontalPadding: androidx.compose.ui.unit.Dp,
 ) {
     Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = horizontalPadding),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.sm),
     ) {
         RipDpiTextField(

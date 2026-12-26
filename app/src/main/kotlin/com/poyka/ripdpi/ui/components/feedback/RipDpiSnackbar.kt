@@ -33,7 +33,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.ui.components.buttons.RipDpiTextAction
 import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.foundation.RipDpiHapticFeedback
@@ -306,7 +305,7 @@ private fun defaultSnackbarIcon(tone: RipDpiSnackbarTone) =
 @Composable
 private fun RipDpiSnackbarPreview() {
     RipDpiComponentPreview {
-        androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.md)) {
             RipDpiSnackbar(message = "Logs exported successfully")
             RipDpiSnackbar(
                 message = "Double-check the current values before saving.",
@@ -334,7 +333,7 @@ private fun RipDpiSnackbarPreview() {
 @Composable
 private fun RipDpiSnackbarDarkPreview() {
     RipDpiComponentPreview(themePreference = "dark") {
-        androidx.compose.foundation.layout.Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.md)) {
             RipDpiSnackbar(message = "Logs exported successfully")
             RipDpiSnackbar(
                 message = "Double-check the current values before saving.",

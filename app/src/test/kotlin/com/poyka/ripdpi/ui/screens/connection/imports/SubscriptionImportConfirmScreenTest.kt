@@ -1,16 +1,21 @@
 package com.poyka.ripdpi.ui.screens.connection.imports
 
 import android.content.Context
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -53,5 +58,32 @@ class SubscriptionImportConfirmScreenTest {
         composeRule.onNodeWithTag(RipDpiTestTags.importServerSelect("a")).performClick()
 
         assertEquals(listOf("b" to true, "a" to false), picks)
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-mdpi")
+    fun `a long server list keeps the last server selectable on a narrow screen`() {
+        val servers = List(120) { ImportedServer("server-$it", "London • Office network • Backup route $it") }
+        val failedServer = mutableStateOf<String?>(null)
+        composeRule.setContent {
+            RipDpiTheme {
+                SubscriptionImportConfirmScreen(
+                    uiState =
+                        SubscriptionImportConfirmUiState(
+                            localBundle = true,
+                            servers = servers.toImmutableList(),
+                            failedServerId = failedServer.value,
+                        ),
+                    onBack = {},
+                    onConfirm = {},
+                    onSelectServer = { id, connect -> if (!connect) failedServer.value = id },
+                )
+            }
+        }
+        val tag = RipDpiTestTags.importServerSelect("server-119")
+        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag(tag))
+        composeRule.onNodeWithTag(tag).assertIsDisplayed().performClick()
+        assertEquals("server-119", failedServer.value)
+        composeRule.onNodeWithText(context.getString(R.string.relay_editor_activation_failed)).assertIsDisplayed()
     }
 }
