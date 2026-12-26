@@ -23,6 +23,12 @@ Config editors and Home MUST use a supporting pane when both panes fit on expand
 - **WHEN** a user opens a config editor on an expanded window
 - **THEN** the editor and its supporting help or preview are visible together
 
+#### Scenario: Read the session clock at 200% font scale
+
+- **WHEN** a live session reaches 100 hours on a 320dp screen with 200% font scale
+- **THEN** the clock shows all hours, minutes and seconds on one line in both layout directions
+- **AND** the link tile keeps its height and the connection button stays in place
+
 ### Requirement: REQ-UIX-M3L-ACTIONS — Material action placement
 
 Each screen's primary action MUST use a FAB, extended FAB, top app bar action, or floating toolbar. Destructive actions MUST keep confirmation. A screen whose main task is a choice between alternative actions in one workflow card (Diagnostics scan) MAY keep them as in-content buttons in that card.

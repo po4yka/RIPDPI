@@ -82,7 +82,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 
 private const val PressedScale = 0.98f
-private val SessionClockMinSize = 16.sp
+private val SessionClockMinSize = 8.sp
 
 // The share of the link tile that the session clock takes. The figure keeps the rest.
 private const val SessionClockShare = 0.4f
@@ -421,7 +421,7 @@ private fun SessionClockText(
         style = type.heroValue.copy(textDirection = TextDirection.Ltr),
         color = RipDpiThemeTokens.colors.foreground,
         maxLines = 1,
-        // Large font scales shrink the clock to its share of the tile; it never wraps or clips.
+        // At 200% font scale, even the minimum size doubles. Allow room for three hour digits.
         autoSize = TextAutoSize.StepBased(minFontSize = SessionClockMinSize, maxFontSize = type.heroValue.fontSize),
     )
 }

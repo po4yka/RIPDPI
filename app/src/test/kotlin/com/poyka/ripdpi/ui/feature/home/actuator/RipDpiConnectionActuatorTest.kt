@@ -145,7 +145,7 @@ class RipDpiConnectionActuatorTest {
     // The Status screen scrolls. The screen of this test is tall enough for the whole hero at twice the font size.
     @Test
     @Config(sdk = [35], qualifiers = "w320dp-h900dp")
-    fun `action and route wrap at 320dp with large RTL text`() {
+    fun `action route and clock fit at 320dp with large RTL text`() {
         val route = "Локальная VPN через выбранный сетевой маршрут"
         val action = "Подтвердить отключение соединения"
         composeRule.setContent {
@@ -158,6 +158,7 @@ class RipDpiConnectionActuatorTest {
                         RipDpiConnectionActuator(
                             state =
                                 actuatorState(StatusConnectionActuatorStatus.Locked).copy(
+                                    sessionDuration = 360_123.seconds,
                                     routeLabel = route,
                                     trailingLabel = "Напрямую",
                                     actionLabel = action,
@@ -177,7 +178,7 @@ class RipDpiConnectionActuatorTest {
                     RipDpiTestTags.ConnectionActuatorButton,
                 ).fetchSemanticsNode()
                 .boundsInRoot
-        listOf(route, action, "Напрямую").forEach { label ->
+        listOf(route, action, "Напрямую", "100:02:03").forEach { label ->
             val layouts = mutableListOf<TextLayoutResult>()
             val node =
                 composeRule
