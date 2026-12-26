@@ -1,7 +1,7 @@
 {
   "android": {
-    "commit": "1976ca141989e8850eb10c7cd4cb0593b367af15",
-    "version": "0.5.0"
+    "commit": "f5976c85c8632cf917671a138a7a95be4a8471b1",
+    "version": "0.5.1"
   },
   "network": {
     "commit": "4fb113bcca76385e6cafaf57a47db3814048403c",
