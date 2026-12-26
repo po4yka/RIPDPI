@@ -19,6 +19,30 @@ import java.nio.file.Files
 
 @RunWith(RobolectricTestRunner::class)
 class UserArtifactResetStoreTest {
+    private val preferences =
+        listOf(
+            "pin_lockout",
+            "app_lock",
+            "detection_check_prefs",
+            "backup_share_prefs",
+            "preset_state",
+            "detection_history",
+            "community_comparison",
+            "config_editor_recovery_secure",
+            "selector_shortcut_capability",
+            "server_capability_cache",
+            "subscription_user_checks",
+        )
+    private val artifactFiles =
+        listOf(
+            "probe_result_cache.json",
+            "crash-reports/crash_latest.json",
+            "logs/app_log.txt",
+            "native_panics/panic.txt",
+            "pcap/capture.pcap",
+            "diagnostics-prepared/lease/report.zip",
+        )
+
     @Test
     fun `reset deletes user files and preference stores`() =
         runTest {
@@ -36,29 +60,6 @@ class UserArtifactResetStoreTest {
                         mode: Int,
                     ) = baseContext.getSharedPreferences("$preferencePrefix$name", mode)
                 }
-            val preferences =
-                listOf(
-                    "pin_lockout",
-                    "app_lock",
-                    "detection_check_prefs",
-                    "backup_share_prefs",
-                    "preset_state",
-                    "detection_history",
-                    "community_comparison",
-                    "config_editor_recovery_secure",
-                    "selector_shortcut_capability",
-                    "server_capability_cache",
-                    "subscription_user_checks",
-                )
-            val artifactFiles =
-                listOf(
-                    "probe_result_cache.json",
-                    "crash-reports/crash_latest.json",
-                    "logs/app_log.txt",
-                    "native_panics/panic.txt",
-                    "pcap/capture.pcap",
-                    "diagnostics-prepared/lease/report.zip",
-                )
             try {
                 val keylog =
                     context.filesDir.resolve("keylogs/tls.keys").apply {
