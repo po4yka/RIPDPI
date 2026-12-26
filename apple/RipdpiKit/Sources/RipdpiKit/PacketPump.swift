@@ -10,12 +10,15 @@ final class PacketPump {
     private let deliver: ([Data], [NSNumber]) -> Bool
     private let failed: (Error) -> Void
     private var engine: RipdpiEngine?
+    private var dns: DNSObservation?
     private var pending = false
     private var totals = TunnelStats()
 
     var stats: TunnelStats {
         var snapshot = totals
         snapshot.queueDrops = engine?.queueDrops
+        snapshot.udpFailure = engine?.udpFailure
+        snapshot.dnsFailure = dns?.failure
         return snapshot
     }
 
@@ -36,12 +39,16 @@ final class PacketPump {
     func stop() {
         if let engine, !engine.stopAndReport() { totals.stopFailures += 1 }
         engine = nil
+        totals.workerID = nil
+        dns = nil
     }
 
     func start(_ config: TunnelConfiguration, reconnect: Bool) throws {
         stop()
         let current = try RipdpiEngine(server: config.server, port: config.port)
         engine = current
+        totals.workerID = .random(in: 1...UInt64.max)
+        dns = DNSObservation(resolver: config.dns)
         if reconnect { totals.reconnects += 1 }
         requestBatch()
         reader.async { [weak self, control] in
@@ -54,6 +61,7 @@ final class PacketPump {
                         guard self.deliver([packet], [NSNumber(value: family)]) else {
                             throw RipdpiError.packetFlowFailed
                         }
+                        self.dns?.received(packet)
                         self.totals.receivedPackets += 1
                         self.totals.receivedBytes += UInt64(packet.count)
                         return true
@@ -87,14 +95,18 @@ final class PacketPump {
     }
 
     private func submit(_ packets: [Data], _ families: [NSNumber], to current: RipdpiEngine) {
-        writer.async { [weak self, control] in
+        writer.async { [weak self, control, dns] in
             var count = 0
             var bytes: UInt64 = 0
             let result = Result {
                 guard packets.count == families.count else { throw RipdpiError.invalidPacket }
                 for (packet, family) in zip(packets, families) {
                     guard packet.family == family.int32Value else { throw RipdpiError.invalidPacket }
-                    try current.write(packet)
+                    if let dns {
+                        try dns.send(packet) { try current.write(packet) }
+                    } else {
+                        try current.write(packet)
+                    }
                     count += 1
                     bytes += UInt64(packet.count)
                 }
@@ -116,7 +128,16 @@ final class PacketPump {
     }
 }
 
+struct TunnelFailure: Encodable {
+    let code: UInt32
+    let atMillis: UInt64
+    let count: UInt64
+}
+
 struct TunnelStats: Encodable {
+    var workerID: UInt64?
+    var udpFailure: TunnelFailure?
+    var dnsFailure: TunnelFailure?
     var sentBytes: UInt64 = 0
     var receivedBytes: UInt64 = 0
     var sentPackets: UInt64 = 0

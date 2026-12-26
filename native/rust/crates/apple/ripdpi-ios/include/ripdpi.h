@@ -16,6 +16,15 @@ int32_t ripdpi_read(uint64_t handle, uint8_t *output, size_t capacity);
 int32_t ripdpi_write(uint64_t handle, const uint8_t *packet, size_t length);
 /* Return the current engine queue drop count, or UINT64_MAX for a stale handle. */
 uint64_t ripdpi_queue_drops(uint64_t handle);
+/* Snapshot for this worker only. Zero count means no failure or a retired handle.
+   Codes: 1 denied, 2 relay mismatch, 3 setup timeout, 4 other setup failure,
+   5 control closed. Time is in milliseconds since the Unix epoch. */
+typedef struct {
+    uint64_t count;
+    uint64_t at_millis;
+    uint32_t code;
+} RipdpiUdpFailure;
+RipdpiUdpFailure ripdpi_udp_failure(uint64_t handle);
 /* Retire the handle, wake pending I/O and join the worker. Returns 0 or -1. */
 int32_t ripdpi_stop(uint64_t handle);
 

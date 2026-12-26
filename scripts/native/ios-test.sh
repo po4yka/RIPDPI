@@ -38,10 +38,11 @@ for _ in {1..100}; do
     if [[ -s "$stage/port" ]]; then break; fi
     sleep 0.1
 done
-read -r host port loopback_port <"$stage/port"
+read -r host port loopback_port failure_port <"$stage/port"
 cd RipdpiKit
 TEST_RUNNER_RIPDPI_TEST_SOCKS_HOST="$host" \
     TEST_RUNNER_RIPDPI_TEST_SOCKS_PORT="$port" \
+    TEST_RUNNER_RIPDPI_TEST_FAILURE_PORT="$failure_port" \
     TEST_RUNNER_RIPDPI_TEST_LOOPBACK_PORT="$loopback_port" xcodebuild test -scheme RipdpiKit-Package \
     -destination "platform=iOS Simulator,id=$simulator" -derivedDataPath "$build/simulator" \
     -parallel-testing-enabled NO -jobs 4 2>&1 | tee "$build/simulator.log"

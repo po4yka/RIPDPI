@@ -112,6 +112,30 @@ final class PacketTunnelTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(try XCTUnwrap(stats["receivedBytes"]), 40)
     }
 
+    func testRepeatedStopAndPathReplacementRetireWorkerStatistics() throws {
+        let config = try configuration(server: "127.0.0.1")
+        let queue = DispatchQueue(label: "test.replacements")
+        let pump = PacketPump(control: queue, nextBatch: { _ in }, deliver: { _, _ in true },
+                              failed: { XCTFail("Unexpected failure: \($0)") })
+        try queue.sync {
+            var ids = Set<UInt64>()
+            for attempt in 0..<30 {
+                try pump.start(config, reconnect: false)
+                XCTAssertTrue(ids.insert(try XCTUnwrap(pump.stats.workerID)).inserted)
+                if attempt < 20 {
+                    try pump.start(config, reconnect: true)
+                    XCTAssertTrue(ids.insert(try XCTUnwrap(pump.stats.workerID)).inserted)
+                    XCTAssertNil(pump.stats.udpFailure)
+                    XCTAssertNil(pump.stats.dnsFailure)
+                }
+                pump.stop()
+                XCTAssertNil(pump.stats.workerID)
+            }
+            XCTAssertEqual(pump.stats.reconnects, 20)
+            XCTAssertEqual(pump.stats.stopFailures, 0)
+        }
+    }
+
     func testPartialBatchCountsOnlyAcceptedPackets() throws {
         let queue = DispatchQueue(label: "test.partial")
         let failed = expectation(description: "invalid second packet")
@@ -199,15 +223,50 @@ final class PacketTunnelTests: XCTestCase {
         wait(for: [received], timeout: 10)
     }
 
-    func testDNSExchangeThroughSOCKS() throws {
-        let engine = try remoteEngine()
-        defer { engine.stop() }
-        let query = Data([
+    private var dnsQuery: Data {
+        return Data([
             69, 0, 0, 57, 0, 0, 64, 0, 64, 17, 110, 49, 10, 77, 0, 1, 192, 0, 2, 53,
             195, 80, 0, 53, 0, 37, 0, 0,
             172, 171, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0,
             6, 114, 105, 112, 100, 112, 105, 4, 116, 101, 115, 116, 0, 0, 1, 0, 1
         ])
+    }
+
+    func testWorkerFailuresThroughSOCKS() throws {
+        let port = try XCTUnwrap(ProcessInfo.processInfo.environment["RIPDPI_TEST_FAILURE_PORT"].flatMap(Int.init))
+        let config = try configuration(server: "127.0.0.1", port: port)
+        let queue = DispatchQueue(label: "test.failures")
+        var batch: PacketPump.Batch?
+        let pump = PacketPump(control: queue, nextBatch: { batch = $0 }, deliver: { _, _ in true },
+                              failed: { XCTFail("Unexpected failure: \($0)") })
+        defer { queue.sync { pump.stop() } }
+        for code: UInt32 in 1...8 {
+            try queue.sync {
+                try pump.start(config, reconnect: code > 1)
+                XCTAssertNil(pump.stats.udpFailure)
+                XCTAssertNil(pump.stats.dnsFailure)
+                // Retire the outstanding read from the previous worker.
+                if code > 1 { try XCTUnwrap(batch)([], []) }
+            }
+            try queue.sync { try XCTUnwrap(batch)([dnsQuery], [NSNumber(value: AF_INET)]) }
+            let deadline = ProcessInfo.processInfo.systemUptime + (code == 3 ? 14 : 8)
+            var failure: TunnelFailure?
+            repeat {
+                Thread.sleep(forTimeInterval: 0.02)
+                failure = queue.sync { code <= 5 ? pump.stats.udpFailure : pump.stats.dnsFailure }
+            } while failure == nil && ProcessInfo.processInfo.systemUptime < deadline
+            let event = try XCTUnwrap(failure, "Missing failure code \(code)")
+            XCTAssertEqual(event.code, code)
+            XCTAssertEqual(event.count, 1)
+            XCTAssertGreaterThan(event.atMillis, 0)
+            if code > 5 { XCTAssertNil(queue.sync { pump.stats.udpFailure }) }
+        }
+    }
+
+    func testDNSExchangeThroughSOCKS() throws {
+        let engine = try remoteEngine()
+        defer { engine.stop() }
+        let query = dnsQuery
         try engine.write(query)
         let received = expectation(description: "DNS A response")
         DispatchQueue.global().async {

@@ -8,7 +8,7 @@ use nix::sys::resource::{Resource, getrlimit, rlim_t, setrlimit};
 use ripdpi_ffi_support::{HandleRegistry, ffi_boundary};
 use ripdpi_packet_io::{PacketIo, PacketPipe};
 use ripdpi_tunnel_config::{Config, MiscConfig, Socks5Config, TunnelConfig};
-use ripdpi_tunnel_core::{Stats, run_packet_tunnel};
+use ripdpi_tunnel_core::{Stats, UdpFailure, run_packet_tunnel};
 use tokio::runtime::{Builder, Handle};
 use tokio_util::sync::CancellationToken;
 
@@ -22,6 +22,7 @@ static TUNNELS: LazyLock<HandleRegistry<Tunnel>> = LazyLock::new(HandleRegistry:
 struct Tunnel {
     pipe: PacketPipe,
     stats: Arc<Stats>,
+    udp_failure: Arc<Mutex<RipdpiUdpFailure>>,
     runtime: Handle,
     cancel: CancellationToken,
     worker: Mutex<Option<JoinHandle<io::Result<()>>>>,
@@ -68,6 +69,11 @@ fn start(server: Ipv4Addr, port: u16) -> io::Result<Tunnel> {
     let token = cancel.clone();
     let (ready, started) = mpsc::channel();
     let stats = Arc::new(Stats::default());
+    let udp_failure = Arc::new(Mutex::new(RipdpiUdpFailure::default()));
+    let latest = Arc::clone(&udp_failure);
+    stats.callbacks.set_udp_failure_observer(Arc::new(move |failure| {
+        latest.lock().unwrap_or_else(std::sync::PoisonError::into_inner).record(failure);
+    }));
     let worker_stats = Arc::clone(&stats);
     let worker = thread::Builder::new().name("ripdpi-tunnel".into()).spawn(move || {
         let runtime = Builder::new_current_thread().enable_all().build()?;
@@ -79,7 +85,7 @@ fn start(server: Ipv4Addr, port: u16) -> io::Result<Tunnel> {
         let _ = worker.join();
         return Err(ErrorKind::NotConnected.into());
     };
-    Ok(Tunnel { pipe, stats, runtime, cancel, worker: Mutex::new(Some(worker)) })
+    Ok(Tunnel { pipe, stats, udp_failure, runtime, cancel, worker: Mutex::new(Some(worker)) })
 }
 
 /// # Safety
@@ -170,5 +176,37 @@ pub extern "C" fn ripdpi_stop(handle: u64) -> i32 {
             Some(Ok(Ok(()))) => 0,
             _ => -1,
         }
+    })
+}
+
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct RipdpiUdpFailure {
+    count: u64,
+    at_millis: u64,
+    code: u32,
+}
+
+impl RipdpiUdpFailure {
+    fn record(&mut self, failure: UdpFailure) {
+        self.count = self.count.saturating_add(1);
+        self.at_millis =
+            std::time::UNIX_EPOCH.elapsed().map_or(0, |elapsed| u64::try_from(elapsed.as_millis()).unwrap_or(u64::MAX));
+        self.code = match failure {
+            UdpFailure::AssociateRejected => 1,
+            UdpFailure::RelayMismatch => 2,
+            UdpFailure::SetupTimeout => 3,
+            UdpFailure::SetupFailed => 4,
+            UdpFailure::ControlClosed => 5,
+        };
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn ripdpi_udp_failure(handle: u64) -> RipdpiUdpFailure {
+    ffi_boundary(RipdpiUdpFailure::default(), || {
+        TUNNELS.get(handle).map_or_else(RipdpiUdpFailure::default, |tunnel| {
+            *tunnel.udp_failure.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+        })
     })
 }

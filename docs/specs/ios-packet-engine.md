@@ -26,3 +26,9 @@ Expose the packet tunnel to an iOS provider without a file descriptor or JNI.
 - **WHEN** the caller invokes `ripdpi_stop` from a separate queue
 - **THEN** the engine retires the handle, cancels the packet loop, wakes blocked calls and joins the worker. A successful stop returns zero. A failed stop or a stale handle returns -1.
 - **AND** later calls with the retired handle cannot affect a new session.
+
+#### Scenario: Read the latest UDP failure
+
+- **WHEN** the caller reads `ripdpi_udp_failure`
+- **THEN** the engine returns one consistent snapshot with the worker failure count, Unix time in milliseconds and the latest code. The codes identify a denied association, relay mismatch, setup timeout, other setup failure or loss of the control connection.
+- **AND** a new or retired handle returns zeros. Cancellation and idle expiry do not count as failures. The event contains no endpoint, error text or packet data.

@@ -58,7 +58,7 @@ The service MUST reject a resolved relay that lacks required UDP before starting
 
 ### Requirement: REQ-RELAY-PROJECTION-IMPORTED-CAPABILITY — Preserve supported imported UDP
 
-Profile mapping and service admission MUST use one shared pure predicate for VLESS sub-mode UDP support. Reality TCP with Vision or Vision UDP443 MUST retain UDP eligibility. XHTTP, flowless Reality, plain TLS VLESS, SSH, and Mieru MUST remain UDP-ineligible.
+Profile mapping and service admission MUST use one shared pure predicate for VLESS sub-mode UDP support. Reality TCP with Vision or Vision UDP443 MUST retain UDP eligibility. VLESS over XHTTP with TLS or Reality and an empty flow MUST support XUDP when UDP is enabled. XHTTP with Vision, flowless Reality TCP, plain TLS VLESS over TCP, SSH, and Mieru MUST remain UDP-ineligible.
 
 #### Scenario: Supported imported Reality profile
 
@@ -68,7 +68,7 @@ Profile mapping and service admission MUST use one shared pure predicate for VLE
 
 #### Scenario: Unsupported imported sub-mode
 
-- **GIVEN** an imported profile uses XHTTP, flowless Reality, plain TLS VLESS, SSH, or Mieru
+- **GIVEN** an imported profile uses XHTTP with Vision, flowless Reality TCP, plain TLS VLESS over TCP, SSH, or Mieru
 - **WHEN** mapping and service admission inspect its UDP support
 - **THEN** both report no UDP support and a UDP-required start fails before proxy creation
 
@@ -78,7 +78,7 @@ Engine preference normalization MUST preserve the resolved UDP flag for every su
 
 #### Scenario: Supported kind reaches the proxy envelope
 
-- **GIVEN** a ready Hysteria2, MASQUE, TUIC v5, AnyTLS, Trojan, Shadowsocks, or supported Reality TCP relay enables UDP
+- **GIVEN** a ready Hysteria2, MASQUE, TUIC v5, AnyTLS, Trojan, Shadowsocks, supported Reality TCP, or supported VLESS XHTTP relay enables UDP
 - **WHEN** UI or remembered JSON preferences project the resolved runtime
 - **THEN** normalization and the serialized proxy envelope retain UDP enabled
 

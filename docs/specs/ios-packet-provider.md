@@ -35,6 +35,13 @@ Let an iOS 17 or later consumer use the Rust engine from a packet tunnel extensi
 - **THEN** the provider counts packets accepted by the local engine, including the accepted part of a batch. It reports discarded input from an old engine in `stalePackets` and worker shutdown failures in `stopFailures`.
 - **AND** `queueDrops` counts queue drops for the current worker only. If the worker is unavailable, the provider omits this field.
 
+#### Scenario: Read worker diagnostics
+
+- **WHEN** a worker is active
+- **THEN** the provider reports a random nonzero `workerID` for that worker. It resets the ID and both optional observations on replacement. Each of `udpFailure` and `dnsFailure` gives the last `code`, Unix time `atMillis` and cumulative `count` for its category. UDP uses the engine codes 1 through 5.
+- **AND** the provider observes up to 128 outstanding single-question IPv4 UDP queries to the configured resolver on port 53. It matches the local endpoint, transaction ID and a temporary hash of the question. Code 6 means no matching reply was observed within five seconds of the last accepted write. Codes 7 and 8 indicate SERVFAIL and REFUSED for complete replies with no answer or authority records and at most one EDNS(0) OPT record with no extended error. A truncated reply or NXDOMAIN does not indicate a failure.
+- **AND** observation sends no traffic and exports no address, transaction ID, question or hash. A timeout does not identify the cause of packet loss.
+
 ### Requirement: IOS-PACKAGE — Verify the distributed package
 
 #### Scenario: A consumer uses the release archive
