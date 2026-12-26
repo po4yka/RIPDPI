@@ -29,6 +29,12 @@ Let an iOS 17 or later consumer use the Rust engine from a packet tunnel extensi
 - **WHEN** a usable path replaces the previous path
 - **THEN** the provider starts a new engine and discards pending packets from the old session. Stop cancels monitoring and shuts down the engine.
 
+#### Scenario: Read statistics after a path change
+
+- **WHEN** the host requests `stats` after a reconnect
+- **THEN** the provider counts packets accepted by the local engine, including the accepted part of a batch. It reports discarded input from an old engine in `stalePackets` and worker shutdown failures in `stopFailures`.
+- **AND** `queueDrops` counts queue drops for the current worker only. If the worker is unavailable, the provider omits this field.
+
 ### Requirement: IOS-PACKAGE — Verify the distributed package
 
 #### Scenario: A consumer uses the release archive

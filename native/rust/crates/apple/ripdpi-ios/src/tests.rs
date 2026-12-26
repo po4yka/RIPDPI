@@ -8,6 +8,9 @@ fn stop_releases_reader_and_rejects_stale_handles() {
     let open = || unsafe { ripdpi_start(c"127.0.0.1".as_ptr(), 1080) };
     let first = open();
     assert_ne!(first, 0);
+    assert_eq!(ripdpi_queue_drops(first), 0);
+    TUNNELS.get(first).unwrap().stats.tun.tun_queue_drops.fetch_add(3, std::sync::atomic::Ordering::Relaxed);
+    assert_eq!(ripdpi_queue_drops(first), 3);
     let (done, result) = mpsc::channel();
     let reader = thread::spawn(move || {
         let mut packet = [0; MTU];
@@ -16,11 +19,13 @@ fn stop_releases_reader_and_rejects_stale_handles() {
     });
     assert_eq!(result.recv_timeout(Duration::from_millis(50)), Err(mpsc::RecvTimeoutError::Timeout));
     assert_eq!(ripdpi_stop(first), 0);
+    assert_eq!(ripdpi_queue_drops(first), u64::MAX);
     assert_eq!(result.recv_timeout(Duration::from_secs(2)), Ok(-1));
     reader.join().unwrap();
     let second = open();
     assert_ne!(second, 0);
     assert_ne!(second, first);
+    assert_eq!(ripdpi_queue_drops(second), 0);
     assert_eq!(ripdpi_stop(first), -1);
     assert_eq!(ripdpi_stop(second), 0);
 }

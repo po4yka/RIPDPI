@@ -11,7 +11,13 @@ final class PacketPump {
     private let failed: (Error) -> Void
     private var engine: RipdpiEngine?
     private var pending = false
-    private(set) var stats = TunnelStats()
+    private var totals = TunnelStats()
+
+    var stats: TunnelStats {
+        var snapshot = totals
+        snapshot.queueDrops = engine?.queueDrops
+        return snapshot
+    }
 
     init(control: DispatchQueue, nextBatch: @escaping (@escaping Batch) -> Void,
          deliver: @escaping ([Data], [NSNumber]) -> Bool, failed: @escaping (Error) -> Void) {
@@ -28,7 +34,7 @@ final class PacketPump {
     }
 
     func stop() {
-        engine?.stop()
+        if let engine, !engine.stopAndReport() { totals.stopFailures += 1 }
         engine = nil
     }
 
@@ -36,7 +42,7 @@ final class PacketPump {
         stop()
         let current = try RipdpiEngine(server: config.server, port: config.port)
         engine = current
-        if reconnect { stats.reconnects += 1 }
+        if reconnect { totals.reconnects += 1 }
         requestBatch()
         reader.async { [weak self, control] in
             do {
@@ -48,8 +54,8 @@ final class PacketPump {
                         guard self.deliver([packet], [NSNumber(value: family)]) else {
                             throw RipdpiError.packetFlowFailed
                         }
-                        self.stats.receivedPackets += 1
-                        self.stats.receivedBytes += UInt64(packet.count)
+                        self.totals.receivedPackets += 1
+                        self.totals.receivedBytes += UInt64(packet.count)
                         return true
                     }
                     if !accepted { return }
@@ -70,6 +76,7 @@ final class PacketPump {
             control.async { [weak self] in
                 guard let self else { return }
                 guard self.engine === current else {
+                    self.totals.stalePackets += UInt64(packets.count)
                     self.pending = false
                     self.requestBatch()
                     return
@@ -81,25 +88,27 @@ final class PacketPump {
 
     private func submit(_ packets: [Data], _ families: [NSNumber], to current: RipdpiEngine) {
         writer.async { [weak self, control] in
+            var count = 0
+            var bytes: UInt64 = 0
             let result = Result {
                 guard packets.count == families.count else { throw RipdpiError.invalidPacket }
                 for (packet, family) in zip(packets, families) {
                     guard packet.family == family.int32Value else { throw RipdpiError.invalidPacket }
                     try current.write(packet)
+                    count += 1
+                    bytes += UInt64(packet.count)
                 }
             }
-            control.async { [weak self] in
+            control.async { [weak self, count, bytes] in
                 guard let self else { return }
                 self.pending = false
-                if self.engine === current {
-                    switch result {
-                    case .success:
-                        self.stats.sentPackets += UInt64(packets.count)
-                        self.stats.sentBytes += packets.reduce(UInt64(0)) { $0 + UInt64($1.count) }
-                    case .failure(let error):
-                        self.failed(error)
-                        return
-                    }
+                self.totals.sentPackets += UInt64(count)
+                self.totals.sentBytes += bytes
+                if self.engine !== current {
+                    self.totals.stalePackets += UInt64(packets.count - count)
+                } else if case .failure(let error) = result {
+                    self.failed(error)
+                    return
                 }
                 self.requestBatch()
             }
@@ -113,6 +122,9 @@ struct TunnelStats: Encodable {
     var sentPackets: UInt64 = 0
     var receivedPackets: UInt64 = 0
     var reconnects: UInt64 = 0
+    var stopFailures: UInt64 = 0
+    var stalePackets: UInt64 = 0
+    var queueDrops: UInt64?
     var physicalFootprint: UInt64?
 
     func snapshot() -> Data? {

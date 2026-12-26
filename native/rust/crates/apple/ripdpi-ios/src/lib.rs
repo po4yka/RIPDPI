@@ -21,6 +21,7 @@ static TUNNELS: LazyLock<HandleRegistry<Tunnel>> = LazyLock::new(HandleRegistry:
 
 struct Tunnel {
     pipe: PacketPipe,
+    stats: Arc<Stats>,
     runtime: Handle,
     cancel: CancellationToken,
     worker: Mutex<Option<JoinHandle<io::Result<()>>>>,
@@ -66,9 +67,11 @@ fn start(server: Ipv4Addr, port: u16) -> io::Result<Tunnel> {
     let cancel = CancellationToken::new();
     let token = cancel.clone();
     let (ready, started) = mpsc::channel();
+    let stats = Arc::new(Stats::default());
+    let worker_stats = Arc::clone(&stats);
     let worker = thread::Builder::new().name("ripdpi-tunnel".into()).spawn(move || {
         let runtime = Builder::new_current_thread().enable_all().build()?;
-        runtime.block_on(run_packet_tunnel(Arc::new(config), peer, token, Arc::new(Stats::default()), move || {
+        runtime.block_on(run_packet_tunnel(Arc::new(config), peer, token, worker_stats, move || {
             let _ = ready.send(Handle::current());
         }))
     })?;
@@ -76,7 +79,7 @@ fn start(server: Ipv4Addr, port: u16) -> io::Result<Tunnel> {
         let _ = worker.join();
         return Err(ErrorKind::NotConnected.into());
     };
-    Ok(Tunnel { pipe, runtime, cancel, worker: Mutex::new(Some(worker)) })
+    Ok(Tunnel { pipe, stats, runtime, cancel, worker: Mutex::new(Some(worker)) })
 }
 
 /// # Safety
@@ -145,6 +148,15 @@ pub unsafe extern "C" fn ripdpi_write(handle: u64, packet: *const u8, length: us
                 Err(_) => return -1,
             }
         }
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn ripdpi_queue_drops(handle: u64) -> u64 {
+    ffi_boundary(u64::MAX, || {
+        TUNNELS
+            .get(handle)
+            .map_or(u64::MAX, |tunnel| tunnel.stats.tun.tun_queue_drops.load(std::sync::atomic::Ordering::Relaxed))
     })
 }
 

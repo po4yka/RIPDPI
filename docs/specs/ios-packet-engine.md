@@ -16,6 +16,11 @@ Expose the packet tunnel to an iOS provider without a file descriptor or JNI.
 - **AND** `ripdpi_write` accepts one IP packet of up to 1500 bytes. `ripdpi_read` fills an exclusive initialized buffer of at least 1500 bytes with one packet. Both return the byte count or -1.
 - **AND** the caller keeps each buffer valid for the call and uses separate blocking queues for input and output. The engine retains no caller pointer.
 
+#### Scenario: Read queue drops
+
+- **WHEN** a caller polls `ripdpi_queue_drops` for a running handle
+- **THEN** it returns the current worker's queue drop count. Each new worker starts at zero. A retired handle returns `UINT64_MAX`.
+
 #### Scenario: Stop with pending input or output
 
 - **WHEN** the caller invokes `ripdpi_stop` from a separate queue
