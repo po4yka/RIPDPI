@@ -45,6 +45,20 @@ class CheckoutDoctorTest(unittest.TestCase):
         self.assertEqual("", result.stderr)
         return result.returncode, json.loads(result.stdout)
 
+    def test_submodule_revision_drift_is_reported_without_changing_it(self) -> None:
+        library = self.directory / "library"
+        self.git(self.directory, "clone", str(self.root), str(library))
+        self.git(self.root, "-c", "protocol.file.allow=always", "submodule", "add", str(library), "dependency")
+        self.git(self.root, "commit", "-m", "Pin library")
+        self.assertEqual(0, self.diagnose(self.root)[0])
+        module = self.root / "dependency"
+        self.git(module, "commit", "--allow-empty", "-m", "Other version")
+        before = self.git(module, "rev-parse", "HEAD")
+        code, report = self.diagnose(self.root)
+        self.assertEqual(1, code)
+        self.assertIn("dependency", report["issues"][0])
+        self.assertEqual(before, self.git(module, "rev-parse", "HEAD"))
+
     def test_nested_directory_discovers_actual_checkout(self) -> None:
         nested = self.root / "nested/directory"
         nested.mkdir(parents=True)

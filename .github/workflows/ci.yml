@@ -95,6 +95,9 @@ jobs:
       docs_only: ${{ steps.resolve.outputs.docs_only }}
       run_full_ci: ${{ steps.resolve.outputs.run_full_ci }}
       run_android_ci: ${{ steps.resolve.outputs.run_android_ci }}
+      run_network_e2e: >-
+        ${{ (github.event_name == 'push' || github.event_name == 'pull_request') &&
+            steps.resolve.outputs.run_network_e2e == 'true' }}
       run_rust_native_ci: ${{ steps.resolve.outputs.run_rust_native_ci }}
       run_semantic_structure: >-
         ${{ ((github.event_name == 'push' || github.event_name == 'pull_request') && steps.resolve.outputs.run_semantic_structure == 'true') ||
@@ -603,13 +606,13 @@ jobs:
 
           mkdir -p "$RUNNER_TEMP/native-shard"
           if [ -d "core/engine-native/build/generated/extendedJniLibs/${{ matrix.abi.name }}" ]; then
-            cp -r "core/engine-native/build/generated/extendedJniLibs/${{ matrix.abi.name }}" \
+            cp -R "core/engine-native/build/generated/extendedJniLibs/${{ matrix.abi.name }}" \
               "$RUNNER_TEMP/native-shard/jniLibs-${{ matrix.abi.name }}"
           else
             echo "::error::JNI lib outputs missing for ${{ matrix.abi.name }}"
             exit 1
           fi
-          cp -r "core/engine-native/build/generated/playJniLibs/${{ matrix.abi.name }}" \
+          cp -R "core/engine-native/build/generated/playJniLibs/${{ matrix.abi.name }}" \
             "$RUNNER_TEMP/native-shard/playJniLibs-${{ matrix.abi.name }}"
           assets_dir="$RUNNER_TEMP/native-shard/assetsBin-${{ matrix.abi.name }}"
           mkdir -p "$assets_dir"
@@ -752,13 +755,13 @@ jobs:
 
           mkdir -p "$RUNNER_TEMP/native-shard"
           if [ -d "core/engine-native/build/generated/extendedJniLibs/x86_64" ]; then
-            cp -r "core/engine-native/build/generated/extendedJniLibs/x86_64" \
+            cp -R "core/engine-native/build/generated/extendedJniLibs/x86_64" \
               "$RUNNER_TEMP/native-shard/jniLibs-x86_64"
           else
             echo "::error::JNI lib outputs missing for x86_64"
             exit 1
           fi
-          cp -r "core/engine-native/build/generated/playJniLibs/x86_64" \
+          cp -R "core/engine-native/build/generated/playJniLibs/x86_64" \
             "$RUNNER_TEMP/native-shard/playJniLibs-x86_64"
           assets_dir="$RUNNER_TEMP/native-shard/assetsBin-x86_64"
           mkdir -p "$assets_dir"
@@ -1072,20 +1075,20 @@ jobs:
             for d in "$shard"/jniLibs-*; do
               [ -d "$d" ] || continue
               abi="${d##*/jniLibs-}"
-              cp -r "$d" "$jni_root/$abi"
+              cp -R "$d" "$jni_root/$abi"
             done
             for d in "$shard"/playJniLibs-*; do
               [ -d "$d" ] || continue
               abi="${d##*/playJniLibs-}"
-              cp -r "$d" "$play_jni_root/$abi"
+              cp -R "$d" "$play_jni_root/$abi"
             done
             for d in "$shard"/assetsBin-*; do
               [ -d "$d" ] || continue
               abi="${d##*/assetsBin-}"
-              cp -r "$d" "$assets_root/$abi"
+              cp -R "$d" "$assets_root/$abi"
             done
             # Every shard carries the same workspace-wide Rust notices.
-            cp -r "$shard/notices" "${jni_root%/jniLibs}/"
+            cp -R "$shard/notices" "${jni_root%/jniLibs}/"
           done
           echo "JNI staging:"
           ls -la "$jni_root" || true
@@ -1446,20 +1449,20 @@ jobs:
             for d in "$shard"/jniLibs-*; do
               [ -d "$d" ] || continue
               abi="${d##*/jniLibs-}"
-              cp -r "$d" "$jni_root/$abi"
+              cp -R "$d" "$jni_root/$abi"
             done
             for d in "$shard"/playJniLibs-*; do
               [ -d "$d" ] || continue
               abi="${d##*/playJniLibs-}"
-              cp -r "$d" "$play_jni_root/$abi"
+              cp -R "$d" "$play_jni_root/$abi"
             done
             for d in "$shard"/assetsBin-*; do
               [ -d "$d" ] || continue
               abi="${d##*/assetsBin-}"
-              cp -r "$d" "$assets_root/$abi"
+              cp -R "$d" "$assets_root/$abi"
             done
             # Every shard carries the same workspace-wide Rust notices.
-            cp -r "$shard/notices" "${jni_root%/jniLibs}/"
+            cp -R "$shard/notices" "${jni_root%/jniLibs}/"
           done
           echo "JNI staging:"
           ls -la "$jni_root" || true
@@ -1645,15 +1648,15 @@ jobs:
             for d in "$shard"/jniLibs-*; do
               [ -d "$d" ] || continue
               abi="${d##*/jniLibs-}"
-              cp -r "$d" "$jni_root/$abi"
+              cp -R "$d" "$jni_root/$abi"
             done
             for d in "$shard"/assetsBin-*; do
               [ -d "$d" ] || continue
               abi="${d##*/assetsBin-}"
-              cp -r "$d" "$assets_root/$abi"
+              cp -R "$d" "$assets_root/$abi"
             done
             # Every shard carries the same workspace-wide Rust notices.
-            cp -r "$shard/notices" "${jni_root%/jniLibs}/"
+            cp -R "$shard/notices" "${jni_root%/jniLibs}/"
           done
 
       - name: Build GitHub release instrumentation APK
@@ -2408,13 +2411,13 @@ jobs:
           fi
           base=$(git rev-parse --verify 'HEAD^1')
           changed_paths=$(git diff --name-only --no-renames "$base" HEAD)
-          if printf '%s\n' "$changed_paths" | grep -Fxq 'scripts/ci/native-size-baseline.json'; then
+          if grep -Fxq 'scripts/ci/native-size-baseline.json' <<<"$changed_paths"; then
             python3 scripts/ci/check_native_size_policy.py
             # Remove only the validated policy file; every other baseline stays banned.
             changed_paths=$(printf '%s\n' "$changed_paths" | grep -Fxv 'scripts/ci/native-size-baseline.json' || true)
           fi
           ratchet=config/comments/comment-ratchet-baseline.json
-          if printf '%s\n' "$changed_paths" | grep -Fxq "$ratchet"; then
+          if grep -Fxq "$ratchet" <<<"$changed_paths"; then
             # --against accepts a missing or empty file, so both revisions must have content.
             [ -n "$(git show "$base:$ratchet")" ]
             [ -n "$(git show "HEAD:$ratchet")" ]
@@ -3020,9 +3023,9 @@ jobs:
           shard="$RUNNER_TEMP/native-shard-x86_64"
           prebuilt="$RUNNER_TEMP/prebuilt-benchmark"
           mkdir -p "$prebuilt/jniLibs" "$prebuilt/assetsBin"
-          cp -r "$shard/jniLibs-x86_64" "$prebuilt/jniLibs/x86_64"
-          cp -r "$shard/assetsBin-x86_64" "$prebuilt/assetsBin/x86_64"
-          cp -r "$shard/notices" "$prebuilt/notices"
+          cp -R "$shard/jniLibs-x86_64" "$prebuilt/jniLibs/x86_64"
+          cp -R "$shard/assetsBin-x86_64" "$prebuilt/assetsBin/x86_64"
+          cp -R "$shard/notices" "$prebuilt/notices"
 
       - uses: ./.github/actions/fetch-naive-upstream
         with:
@@ -3188,9 +3191,9 @@ jobs:
           jni_root="$RUNNER_TEMP/prebuilt-integration/jniLibs"
           assets_root="$RUNNER_TEMP/prebuilt-integration/assetsBin"
           mkdir -p "$jni_root" "$assets_root"
-          cp -r "$RUNNER_TEMP/native-shard-x86_64/jniLibs-x86_64" "$jni_root/x86_64"
-          cp -r "$RUNNER_TEMP/native-shard-x86_64/assetsBin-x86_64" "$assets_root/x86_64"
-          cp -r "$RUNNER_TEMP/native-shard-x86_64/notices" "$RUNNER_TEMP/prebuilt-integration/"
+          cp -R "$RUNNER_TEMP/native-shard-x86_64/jniLibs-x86_64" "$jni_root/x86_64"
+          cp -R "$RUNNER_TEMP/native-shard-x86_64/assetsBin-x86_64" "$assets_root/x86_64"
+          cp -R "$RUNNER_TEMP/native-shard-x86_64/notices" "$RUNNER_TEMP/prebuilt-integration/"
           find "$RUNNER_TEMP/prebuilt-integration" -maxdepth 3 -type f -print
 
       - name: Build instrumentation APK bundle
@@ -3856,6 +3859,7 @@ jobs:
   android-network-e2e:
     needs: [change-routing, pluggable-transport-assets, xray-native]
     if: >-
+      needs.change-routing.outputs.run_network_e2e == 'true' ||
       (needs.change-routing.outputs.run_full_ci == 'true' || needs.change-routing.outputs.run_android_ci == 'true') &&
       ((github.event_name == 'workflow_dispatch' && github.event.inputs.run_android_network_e2e == 'true') ||
       (
@@ -4474,6 +4478,7 @@ jobs:
           ROUTE: ${{ needs.change-routing.outputs.route }}
           RUN_FULL_CI: ${{ needs.change-routing.outputs.run_full_ci }}
           RUN_ANDROID_CI: ${{ needs.change-routing.outputs.run_android_ci }}
+          RUN_NETWORK_E2E: ${{ needs.change-routing.outputs.run_network_e2e }}
           RUN_SEMANTIC_STRUCTURE: ${{ needs.change-routing.outputs.run_semantic_structure }}
           RUN_RUST_NATIVE_CI: ${{ needs.change-routing.outputs.run_rust_native_ci }}
           RUN_FIXTURES_CI: ${{ needs.change-routing.outputs.run_fixtures_ci }}
@@ -4506,6 +4511,9 @@ jobs:
           run_full_ci = os.environ["RUN_FULL_CI"] == "true"
           run_android_ci = os.environ["RUN_ANDROID_CI"] == "true"
           run_rust_native_ci = os.environ["RUN_RUST_NATIVE_CI"] == "true"
+
+          if os.environ.get("RUN_NETWORK_E2E") == "true":
+              required_success.add("android-network-e2e")
 
           if os.environ["RUN_SEMANTIC_STRUCTURE"] == "true":
               required_success.add("structure-semantic")

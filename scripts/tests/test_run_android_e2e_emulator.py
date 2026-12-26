@@ -57,6 +57,11 @@ if count == 1:
       name="environmentSupportsFixtureReachabilityAndVpnConsent" />
 </testsuite>
 """
+elif count > 2:
+    method = next(arg.split("#")[1] for arg in sys.argv if "NetworkPathE2ETest#" in arg)
+    xml = f"""<testsuite tests="1" skipped="0" failures="0" errors="0">
+  <testcase classname="com.poyka.ripdpi.e2e.NetworkPathE2ETest" name="{method}" />
+</testsuite>"""
 else:
     xml = """<?xml version="1.0" encoding="UTF-8"?>
 <testsuite tests="6" skipped="0" failures="0" errors="0">
@@ -133,7 +138,7 @@ class RunAndroidE2eEmulatorTest(unittest.TestCase):
 
         self.assertEqual(completed.returncode, 0, completed.stderr)
         self.assertEqual(
-            (self.runner_temp / "gradle-count").read_text(encoding="utf-8"), "2"
+            (self.runner_temp / "gradle-count").read_text(encoding="utf-8"), "6"
         )
         self.assertIn("validated 1 testcases", completed.stdout)
         self.assertIn("validated 6 testcases", completed.stdout)
@@ -149,7 +154,17 @@ class RunAndroidE2eEmulatorTest(unittest.TestCase):
             .read_text(encoding="utf-8")
             .splitlines()
         ]
-        self.assertEqual(len(invocations), 2)
+        self.assertEqual(len(invocations), 6)
+        self.assertEqual(
+            [next(arg.split("#")[1] for arg in args if "NetworkPathE2ETest#" in arg)
+             for args in invocations[2:]],
+            [
+                "ruleServerCarriesOnlyItsTrafficAndBlocksWhenItStops",
+                "appRuleBlocksOnlyTheSelectedApp",
+                "localAcceptanceTunTcpUdpFaultAndRecovery",
+                "vpnServiceRoutesHostnameTrafficThroughEncryptedDnsWithoutRestartLoop",
+            ],
+        )
         for arguments in invocations:
             self.assertIn("-Pripdpi.nativeAbisOverride=x86_64", arguments)
             self.assertNotIn("-Pripdpi.localNativeAbis=x86_64", arguments)

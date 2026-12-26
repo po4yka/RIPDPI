@@ -88,3 +88,18 @@ if ! run_target \
   adb_cmd logcat -d > android-logcat.txt || true
   exit 1
 fi
+
+for method in \
+  ruleServerCarriesOnlyItsTrafficAndBlocksWhenItStops \
+  appRuleBlocksOnlyTheSelectedApp \
+  localAcceptanceTunTcpUdpFaultAndRecovery \
+  vpnServiceRoutesHostnameTrafficThroughEncryptedDnsWithoutRestartLoop; do
+  target="com.poyka.ripdpi.e2e.NetworkPathE2ETest#$method"
+  if ! run_target "$target" "$target" 1 1 true \
+    "-Pandroid.testInstrumentationRunnerArguments.class=$target" \
+    -Pandroid.testInstrumentationRunnerArguments.ripdpi.fixtureControlHost=10.0.2.2 \
+    -Pandroid.testInstrumentationRunnerArguments.ripdpi.fixtureControlPort=46090; then
+    adb_cmd logcat -d > android-logcat.txt || true
+    exit 1
+  fi
+done
