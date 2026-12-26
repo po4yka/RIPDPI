@@ -84,11 +84,12 @@ internal fun fieldReportUpstream(
     runtimeId: String?,
 ): FieldReportUpstream? {
     val applied = (application as? RuntimeConfigurationApplication.Applied)?.configuration ?: return null
-    if (applied.mode != Mode.VPN || applied.hasDestinationRules || applied.runtimeId != runtimeId) {
-        return null
+    return if (applied.mode == Mode.VPN && !applied.hasDestinationRules && applied.runtimeId == runtimeId) {
+        val selection = applied.effectiveSelection
+        FieldReportUpstream(selection.selectorGroupId, selection.selectorMemberId ?: selection.profileId)
+    } else {
+        null
     }
-    val selection = applied.effectiveSelection
-    return FieldReportUpstream(selection.selectorGroupId, selection.selectorMemberId ?: selection.profileId)
 }
 
 internal enum class FieldReportPostResult {
