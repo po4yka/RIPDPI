@@ -14,6 +14,8 @@ uint64_t ripdpi_start(const char *server, uint16_t port);
    or -1 on failure or closure. No pointer is retained. */
 int32_t ripdpi_read(uint64_t handle, uint8_t *output, size_t capacity);
 int32_t ripdpi_write(uint64_t handle, const uint8_t *packet, size_t length);
+/* Return the current engine queue drop count, or UINT64_MAX for a stale handle. */
+uint64_t ripdpi_queue_drops(uint64_t handle);
 /* Retire the handle, wake pending I/O and join the worker. Returns 0 or -1. */
 int32_t ripdpi_stop(uint64_t handle);
 

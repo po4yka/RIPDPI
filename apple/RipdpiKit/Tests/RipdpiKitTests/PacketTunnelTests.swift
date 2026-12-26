@@ -47,6 +47,7 @@ final class PacketTunnelTests: XCTestCase {
 
     func testStopUnblocksReaderAndRetiresHandle() throws {
         let engine = try RipdpiEngine(server: "127.0.0.1", port: 1080)
+        XCTAssertEqual(engine.queueDrops, 0)
         XCTAssertThrowsError(try engine.write(Data()))
         XCTAssertThrowsError(try engine.write(Data(repeating: 0x45, count: 1501)))
         let started = expectation(description: "read begins")
@@ -62,7 +63,8 @@ final class PacketTunnelTests: XCTestCase {
             stopped.fulfill()
         }
         wait(for: [started], timeout: 2)
-        engine.stop()
+        XCTAssertTrue(engine.stopAndReport())
+        XCTAssertNil(engine.queueDrops)
         wait(for: [stopped], timeout: 2)
         engine.stop()
         XCTAssertThrowsError(try engine.write(syn))
@@ -104,7 +106,29 @@ final class PacketTunnelTests: XCTestCase {
         let snapshot = try queue.sync { try XCTUnwrap(pump.stats.snapshot()) }
         let stats = try JSONDecoder().decode([String: UInt64].self, from: snapshot)
         XCTAssertEqual(stats["reconnects"], 1)
+        XCTAssertEqual(stats["stalePackets"], 1)
+        XCTAssertEqual(stats["stopFailures"], 0)
+        XCTAssertEqual(stats["queueDrops"], 0)
         XCTAssertGreaterThanOrEqual(try XCTUnwrap(stats["receivedBytes"]), 40)
+    }
+
+    func testPartialBatchCountsOnlyAcceptedPackets() throws {
+        let queue = DispatchQueue(label: "test.partial")
+        let failed = expectation(description: "invalid second packet")
+        let config = try configuration(server: "127.0.0.1")
+        let pump = PacketPump(control: queue, nextBatch: { next in
+            next([syn, Data()], [NSNumber(value: AF_INET), NSNumber(value: AF_INET)])
+        }, deliver: { _, _ in true }, failed: { error in
+            XCTAssertEqual(error as? RipdpiError, .invalidPacket)
+            failed.fulfill()
+        })
+        defer { queue.sync { pump.stop() } }
+        try queue.sync { try pump.start(config, reconnect: false) }
+        wait(for: [failed], timeout: 5)
+        let stats = queue.sync { pump.stats }
+        XCTAssertEqual(stats.sentPackets, 1)
+        XCTAssertEqual(stats.sentBytes, UInt64(syn.count))
+        XCTAssertEqual(stats.stalePackets, 0)
     }
 
     func testWriteRejectionFailsTheSession() throws {

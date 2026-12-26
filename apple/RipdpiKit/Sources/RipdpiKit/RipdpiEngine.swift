@@ -2,15 +2,6 @@ import CRipdpi
 import Foundation
 import os
 
-public enum RipdpiError: Error {
-    case invalidConfiguration
-    case invalidPacket
-    case startFailed
-    case stopped
-    case packetFlowFailed
-    case alreadyRunning
-}
-
 /// Use separate background queues for blocking reads and writes. Stop wakes both.
 public final class RipdpiEngine: Sendable {
     public static let mtu = 1500
@@ -28,15 +19,33 @@ public final class RipdpiEngine: Sendable {
     deinit {
         let id = handle.withLock { $0 }
         if id != 0 {
-            DispatchQueue.global().async { _ = ripdpi_stop(id) }
+            DispatchQueue.global().async { _ = Self.stopWorker(id) }
+        }
+    }
+
+    var queueDrops: UInt64? {
+        handle.withLock { id in
+            guard id != 0 else { return nil }
+            let count = ripdpi_queue_drops(id)
+            return count == .max ? nil : count
         }
     }
 
     public func stop() {
+        _ = stopAndReport()
+    }
+
+    private static func stopWorker(_ id: UInt64) -> Bool {
+        let stopped = ripdpi_stop(id) == 0
+        if !stopped { Logger().error("The packet worker did not stop cleanly.") }
+        return stopped
+    }
+
+    func stopAndReport() -> Bool {
         handle.withLock { id in
-            guard id != 0 else { return }
-            _ = ripdpi_stop(id)
-            id = 0
+            guard id != 0 else { return true }
+            defer { id = 0 }
+            return Self.stopWorker(id)
         }
     }
 
