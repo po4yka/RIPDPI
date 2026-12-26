@@ -34,6 +34,7 @@ import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.cards.RipDpiCard
 import com.poyka.ripdpi.ui.components.cards.SettingsRow
 import com.poyka.ripdpi.ui.components.chrome.RipDpiPanelHeader
+import com.poyka.ripdpi.ui.components.foundation.RipDpiControlDensity
 import com.poyka.ripdpi.ui.components.foundation.ripDpiClickable
 import com.poyka.ripdpi.ui.components.inputs.RipDpiChip
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
@@ -217,6 +218,7 @@ private fun HistoryChips(config: HistoryFilterChipsConfig) {
             RipDpiChip(
                 text = historyFilterLabel(option),
                 selected = config.selected == option,
+                density = RipDpiControlDensity.Compact,
                 wrapLabel = true,
                 onClick = { config.onSelect(option) },
                 modifier = Modifier.ripDpiTestTag(config.tagForOption(option)),
