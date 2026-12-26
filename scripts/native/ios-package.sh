@@ -21,7 +21,7 @@ for triple in aarch64-apple-ios aarch64-apple-ios-sim; do
     archive="$target/$triple/ios-release/libripdpi_ios.a"
     xcrun lipo "$archive" -verify_arch arm64
     xcrun nm --no-llvm-bc -arch arm64 -gU "$archive" >"$stage/symbols"
-    for symbol in ripdpi_start ripdpi_stop ripdpi_read ripdpi_write ripdpi_queue_drops; do
+    for symbol in ripdpi_start ripdpi_stop ripdpi_read ripdpi_write ripdpi_queue_drops ripdpi_udp_failure; do
         grep -Eq " T _${symbol}$" "$stage/symbols"
     done
     args+=(-library "$archive" -headers "$headers")

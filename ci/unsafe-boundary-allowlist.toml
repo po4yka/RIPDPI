@@ -688,7 +688,7 @@ review_date = "2027-06-17"
 [[entries]]
 file = "native/rust/crates/apple/ripdpi-ios/src/lib.rs"
 pattern = 'extern "C" fn'
-reason = "Swift calls the four packet tunnel entry points in include/ripdpi.h."
+reason = "Swift calls the packet tunnel entry points in include/ripdpi.h."
 preconditions = "The caller keeps strings and packet buffers valid for the blocking call. Only the registry owns the worker."
 enforcement = "All exports use ffi_boundary with unwind in ios-release. The registry retires the handle before cancellation and join."
 owner = "apple"
