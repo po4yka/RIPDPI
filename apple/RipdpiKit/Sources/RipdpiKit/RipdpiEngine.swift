@@ -31,6 +31,14 @@ public final class RipdpiEngine: Sendable {
         }
     }
 
+    var udpFailure: TunnelFailure? {
+        handle.withLock { id in
+            let failure = ripdpi_udp_failure(id)
+            guard failure.count > 0 else { return nil }
+            return TunnelFailure(code: failure.code, atMillis: failure.at_millis, count: failure.count)
+        }
+    }
+
     public func stop() {
         _ = stopAndReport()
     }

@@ -11,7 +11,7 @@ def require(condition, subject):
         raise ValueError(f"Unexpected {subject}")
 
 
-def serve(connection):
+def serve(connection, scenario=None):
     with connection.makefile("rb") as control, socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
         connection.settimeout(15)
         version, count = control.read(2)
@@ -25,6 +25,18 @@ def serve(connection):
             require(control.read(1) == b"", "data after CONNECT")
             return
         require(request == bytes.fromhex("05030001000000000000"), "UDP ASSOCIATE")
+        if scenario == "denied":
+            connection.sendall(bytes.fromhex("05020001000000000000"))
+            return
+        if scenario == "mismatch":
+            connection.sendall(bytes.fromhex("050000017f000002ffff"))
+            return
+        if scenario == "setup-timeout":
+            require(control.read(1) == b"", "control after setup timeout")
+            return
+        if scenario == "malformed":
+            connection.sendall(bytes.fromhex("04000001"))
+            return
         udp.bind((host, 0))
         udp.settimeout(15)
         connection.sendall(reply + struct.pack("!H", udp.getsockname()[1]))
@@ -43,6 +55,16 @@ def serve(connection):
         require(packet[:10] == bytes.fromhex("00000001c00002350035"), "SOCKS DNS destination")
         question = b"\x06ripdpi\x04test\x00\x00\x01\x00\x01"
         require(packet[12:] == bytes.fromhex("01000001000000000000") + question, "DNS question")
+        if scenario == "closed":
+            return
+        if scenario == "dns-timeout":
+            require(control.read(1) == b"", "control after DNS timeout")
+            return
+        if scenario in ("servfail", "refused"):
+            code = 2 if scenario == "servfail" else 5
+            udp.sendto(packet[:12] + struct.pack("!5H", 0x8180 | code, 1, 0, 0, 0) + question, peer)
+            require(control.read(1) == b"", "control after DNS error")
+            return
         header = bytes.fromhex("81800001000100000000")
         answer = bytes.fromhex("c00c000100010000003c0004cb007107")
         udp.sendto(packet[:12] + header + question + answer, peer)
@@ -61,11 +83,12 @@ def local_ipv4():
 
 with closing(socket.create_server((local_ipv4(), 0))) as remote, closing(
     socket.create_server(("127.0.0.1", 0))
-) as loopback:
-    print(*remote.getsockname(), loopback.getsockname()[1], flush=True)
-    for _ in range(3):
-        listeners, _, _ = select.select([remote, loopback], [], [], 900)
+) as loopback, closing(socket.create_server(("127.0.0.1", 0))) as failures:
+    print(*remote.getsockname(), loopback.getsockname()[1], failures.getsockname()[1], flush=True)
+    cases = ["denied", "mismatch", "setup-timeout", "malformed", "closed", "dns-timeout", "servfail", "refused"]
+    for _ in range(3 + len(cases)):
+        listeners, _, _ = select.select([remote, loopback, failures], [], [], 900)
         require(listeners, "timeout waiting for SOCKS connection")
         with listeners[0].accept()[0] as client:
             require(client.getpeername()[0] == client.getsockname()[0], "TCP peer")
-            serve(client)
+            serve(client, cases.pop(0) if listeners[0] is failures else None)
