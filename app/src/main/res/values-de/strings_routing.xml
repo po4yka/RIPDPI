@@ -85,6 +85,7 @@
     <string name="rule_error_apps">App-Regeln erfordern Android 10 oder neuer. Heben Sie die App-Auswahl auf.</string>
     <string name="rule_error_server">Eine Regel kann Datenverkehr nicht an eine Servergruppe senden. Wählen Sie einen anderen Ausgang.</string>
     <string name="rule_error_too_many">Diese Regel hat zu viele Einträge.</string>
+    <string name="rule_error_too_many_servers">Aktive Regeln können bis zu 8 Server verwenden.</string>
     <string name="routes_rule_blocks_start">Diese Regel verhindert den Verbindungsstart. Bearbeiten oder deaktivieren Sie sie.</string>
     <string name="routes_bypass_list_blocks_start">Diese Liste enthält Einträge, die den Verbindungsstart verhindern. Öffnen Sie die Liste und entfernen Sie sie.</string>
     <string name="rule_editor_delete">Regel löschen</string>

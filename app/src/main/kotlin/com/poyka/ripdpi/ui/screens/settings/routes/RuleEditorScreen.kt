@@ -99,10 +99,10 @@ private fun ScrollToWarningOnRejectedSave(
     listState: LazyListState,
 ) {
     var handledAttempts by rememberSaveable { mutableIntStateOf(saveAttempts) }
-    LaunchedEffect(saveAttempts) {
-        if (saveAttempts != handledAttempts) {
+    LaunchedEffect(saveAttempts, rejected) {
+        if (saveAttempts != handledAttempts && rejected) {
             handledAttempts = saveAttempts
-            if (rejected) listState.animateScrollToItem(0)
+            listState.animateScrollToItem(0)
         }
     }
 }
@@ -131,7 +131,7 @@ internal fun RuleEditorScreen(
     val listState = rememberLazyListState()
     val requestBack = unsavedChangesBack(state.dirty, onBack)
     val canApply = remember(state) { state.canApply }
-    ScrollToWarningOnRejectedSave(saveAttempts, !canApply, listState)
+    ScrollToWarningOnRejectedSave(saveAttempts, !canApply || state.saveError != null, listState)
     val onSave: () -> Unit = {
         saveAttempts++
         if (canApply) persistenceActions.save()
@@ -240,7 +240,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.rejectionSection(
     state: RuleEditorUiState,
     saveAttempted: Boolean,
 ) {
-    val applyError = state.applyError
+    val applyError = state.applyError ?: state.saveError
     val storedRuleRejected = state.ruleId != 0L && state.loadedRule?.applyError() != null
     if (saveAttempted && state.isEmpty) {
         // First in the list, beside the Save action in the top bar.

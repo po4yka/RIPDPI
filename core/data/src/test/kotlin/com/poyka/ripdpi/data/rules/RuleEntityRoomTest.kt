@@ -40,6 +40,21 @@ class RuleEntityRoomTest {
     }
 
     @Test
+    fun `a switch after reorder reads the new position inside the write transaction`() =
+        runTest {
+            val first = RuleEntity(id = 1, userOrder = 0, ports = "443")
+            val second = RuleEntity(id = 2, userOrder = 1, ports = "80")
+            dao.insert(first)
+            dao.insert(second)
+            repository.reorder(listOf(second.id, first.id))
+            repository.editRule { rows -> rows.single { it.id == first.id }.copy(enabled = false) }
+            assertEquals(
+                listOf(second.copy(userOrder = 0), first.copy(userOrder = 1, enabled = false)),
+                dao.allRules().first(),
+            )
+        }
+
+    @Test
     fun `insert and get round-trips all entity fields`() =
         runTest {
             val entity =

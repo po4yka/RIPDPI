@@ -123,7 +123,17 @@ The editor MUST offer the servers that the built-in relay engine runs. It MUST N
 
 ### Requirement: REQ-RULE-LIST — Mark the rule that blocks the start
 
-The rule list MUST mark each enabled rule that the compiler rejects by itself. It MUST also show a warning when the stored domain bypass list blocks the start. The app does not check limits across rules (256 rules, 1,024 entries in total) before the start.
+The rule list MUST mark each enabled rule that the compiler rejects by itself. It MUST also show a warning when the stored domain bypass list blocks the start. Before the editor saves or enables a rule, the app MUST check the resulting active policy, including the managed bypass rule, in the same transaction as the write. A user can always disable a rule.
+
+#### Scenario: Server limit
+
+- **WHEN** a save or a switch would activate a ninth server
+- **THEN** the app shows the error and keeps the previous rules
+
+#### Scenario: Switch after a reorder
+
+- **WHEN** the user switches a rule before the list shows its new position
+- **THEN** the switch changes only the enabled state and keeps the new order
 
 ### Requirement: REQ-DOMAIN-SYNTAX — Use one domain syntax
 

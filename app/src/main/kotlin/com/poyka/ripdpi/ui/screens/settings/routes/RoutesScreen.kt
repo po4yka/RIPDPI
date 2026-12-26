@@ -1,5 +1,6 @@
 package com.poyka.ripdpi.ui.screens.settings.routes
 
+import android.widget.Toast
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -74,6 +76,15 @@ fun RoutesRoute(
     savedChanges: (@Composable () -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val toggleError by viewModel.toggleError.collectAsStateWithLifecycle()
+    toggleError?.let { error ->
+        val context = LocalContext.current
+        val message = ruleApplyErrorText(error)
+        LaunchedEffect(error) {
+            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            viewModel.clearToggleError()
+        }
+    }
     RoutesScreen(
         state = state,
         onBack = onBack,

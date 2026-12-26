@@ -49,17 +49,22 @@ class RuleRepository
          * "no rule"). An invalid-only draft leaves the rule unchanged. User rules are never
          * reordered. Returns the [DomainBypassList.CompileResult] for per-line validation errors.
          */
-        suspend fun saveDomainBypassList(rawText: String): DomainBypassList.CompileResult {
+        suspend fun saveDomainBypassList(
+            rawText: String,
+            accepts: (List<RuleEntity>) -> Boolean = { true },
+        ): DomainBypassList.CompileResult {
             val result = DomainBypassList.compile(rawText)
             if (result.cleanLines.isEmpty() && result.errors.isNotEmpty()) return result
             managedRuleMutex.withLock {
-                val existing = dao.findByName(DomainBypassList.ManagedBypassRuleName)
-                val compiled = DomainBypassList.compileToRule(rawText, existingId = existing?.id ?: 0L)
-                when {
-                    compiled == null && existing != null -> dao.delete(existing)
-                    compiled == null -> Unit
-                    existing == null -> dao.insert(compiled)
-                    else -> dao.update(compiled)
+                if (result.cleanLines.isEmpty()) {
+                    dao.findByName(DomainBypassList.ManagedBypassRuleName)?.let { dao.delete(it) }
+                } else {
+                    dao.editRule { rows ->
+                        val existing = rows.firstOrNull { it.name == DomainBypassList.ManagedBypassRuleName }
+                        val compiled = checkNotNull(DomainBypassList.compileToRule(rawText, existing?.id ?: 0L))
+                        check(accepts(rows.filterNot { it.id == compiled.id } + compiled))
+                        compiled
+                    }
                 }
             }
             return result
@@ -77,6 +82,8 @@ class RuleRepository
                 dao.update(existing.copy(name = displayName, userOrder = maxOrder + 1))
                 true
             }
+
+        suspend fun editRule(edit: (List<RuleEntity>) -> RuleEntity?) = dao.editRule(edit)
 
         suspend fun insert(rule: RuleEntity): Long = dao.insert(rule)
 

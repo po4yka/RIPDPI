@@ -119,6 +119,8 @@ class DomainBypassListViewModelTest {
 
         override fun allRules(): Flow<List<RuleEntity>> = flowOf(emptyList())
 
+        override suspend fun currentRules(): List<RuleEntity> = emptyList()
+
         override fun enabledRules(): Flow<List<RuleEntity>> = flowOf(emptyList())
 
         override fun rulesExcludingName(excludedName: String): Flow<List<RuleEntity>> = flowOf(emptyList())
