@@ -111,13 +111,14 @@ class RunAndroidE2eEmulatorTest(unittest.TestCase):
     def tearDown(self) -> None:
         self.temp.cleanup()
 
-    def run_runner(self, **environment: str) -> subprocess.CompletedProcess[str]:
+    def run_runner(self, *args: str, **environment: str) -> subprocess.CompletedProcess[str]:
         env = os.environ.copy()
         env.update({"RUNNER_TEMP": str(self.runner_temp), **environment})
         return subprocess.run(
             [
                 "bash",
                 "scripts/ci/run-android-e2e-emulator.sh",
+                *args,
             ],
             cwd=self.repo,
             capture_output=True,
@@ -173,6 +174,15 @@ class RunAndroidE2eEmulatorTest(unittest.TestCase):
             "-Pandroid.testInstrumentationRunnerArguments.class=com.poyka.ripdpi.jni.StrategyEngineJniInstrumentedTest",
             invocations[1],
         )
+
+    def test_all_targets_use_the_same_native_artifacts(self) -> None:
+        native = "-Pripdpi.prebuiltJniLibsDir=/tmp/native artifacts/jniLibs"
+        completed = self.run_runner(native)
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        calls = (self.runner_temp / "gradle-args.jsonl").read_text().splitlines()
+        self.assertEqual(len(calls), 6)
+        for call in calls:
+            self.assertIn(native, json.loads(call))
 
     def test_runner_rejects_missing_second_run_results(self) -> None:
         completed = self.run_runner(OMIT_SECOND_RESULTS="1")
