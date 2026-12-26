@@ -17,14 +17,20 @@ The implementation MUST keep field reporting disabled until the user enables it,
 - **WHEN** the app is freshly installed
 - **THEN** the setting is off and no bucket is stored
 
+#### Scenario: No more probes
+
+- **WHEN** a count changes after a write and no more probes run
+- **THEN** the client schedules a write by the end of the five-minute interval
+- **AND** consent revocation cancels the write and deletes the file
+
 #### Scenario: Revoke discards pending data
 
 - **WHEN** the user turns the setting off with buckets pending
 - **THEN** pending buckets are deleted and no upload happens
 
-### Requirement: REQ-DGN-1795085498592630-002 — Reports match client-field-report v1
+### Requirement: REQ-DGN-1795085498592630-002 — Reports match client-field-report v2
 
-The implementation MUST produce reports that validate against the vendored `client-field-report` v1 schema, including its `network.source` consistency rules, with window start rounded to the hour, app_version as major.minor, and no IPs, device or user IDs, subscription tokens, hostnames other than `server_ref`, or sub-hour timestamps.
+The implementation MUST produce reports that validate against the vendored `client-field-report` v2 schema, including its `network.source` consistency rules, with window start rounded to the hour, app_version as major.minor, and no IPs, device or user IDs, subscription tokens, hostnames other than `server_ref`, or sub-hour timestamps.
 
 #### Scenario: Report validates
 
@@ -68,6 +74,11 @@ The implementation MUST send a report only while the tunnel is active, only to `
 
 - **WHEN** the active VPN configuration exits through local desync, another group's relay, or a runtime whose applied configuration is unknown
 - **THEN** no report goes to a target whose groups do not own the active upstream, and the hours stay pending until a later run or age out
+
+#### Scenario: Destination rules can change the route
+
+- **WHEN** the applied VPN policy has destination rules or the policy is unknown
+- **THEN** the client keeps the report pending until a later run or expiry
 
 #### Scenario: Report host name stays inside the tunnel
 

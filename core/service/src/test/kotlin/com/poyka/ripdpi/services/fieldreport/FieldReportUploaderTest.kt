@@ -387,10 +387,13 @@ class FieldReportUploaderTest {
                     dns = RuntimeConfigurationDns("plain", "system"),
                     strategy = RuntimeConfigurationStrategy(enabled = false),
                     reason = RuntimeConfigurationApplyReason.InitialStart,
+                    hasDestinationRules = false,
                 ),
             )
 
         assertEquals(FieldReportUpstream("bundle-group", "m1"), fieldReportUpstream(applied, "runtime-1"))
+        val routed = applied.copy(configuration = applied.configuration.copy(hasDestinationRules = true))
+        assertNull(fieldReportUpstream(routed, "runtime-1"))
         assertNull(fieldReportUpstream(applied, "runtime-2"))
         assertNull(fieldReportUpstream(applied, null))
         assertNull(fieldReportUpstream(RuntimeConfigurationApplication.Unknown, "runtime-1"))
