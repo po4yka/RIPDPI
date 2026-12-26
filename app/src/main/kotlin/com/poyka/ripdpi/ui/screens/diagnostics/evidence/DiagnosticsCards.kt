@@ -81,7 +81,6 @@ import kotlinx.collections.immutable.toImmutableList
 
 private const val ProbeRowMinHeightDp = 52
 private const val MonospaceThresholdChars = 18
-private const val ProbeRowVerticalPaddingDp = 10
 private const val ProbeDetailMaxHeightDp = 260
 
 @Composable
@@ -102,7 +101,7 @@ internal fun CompactProbeRow(
     ) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.xs),
         ) {
             Text(
                 text =
@@ -258,7 +257,7 @@ internal fun SessionRow(
         paddingValues =
             PaddingValues(
                 horizontal = RipDpiThemeTokens.layout.cardPadding,
-                vertical = ProbeRowVerticalPaddingDp.dp,
+                vertical = RipDpiThemeTokens.spacing.sm,
             ),
     ) {
         DiagnosticRowHeader(
@@ -300,7 +299,7 @@ private fun DiagnosticSessionText(
 ) {
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.xs),
     ) {
         if (backgroundBadge != null) {
             RipDpiMetricPill(
@@ -308,7 +307,11 @@ private fun DiagnosticSessionText(
                 tone = RipDpiMetricTone.Muted,
                 shape = RipDpiThemeTokens.shapes.xxl,
                 textStyle = RipDpiThemeTokens.type.smallLabel,
-                paddingValues = PaddingValues(horizontal = RipDpiThemeTokens.spacing.sm, vertical = 2.dp),
+                paddingValues =
+                    PaddingValues(
+                        horizontal = RipDpiThemeTokens.spacing.sm,
+                        vertical = RipDpiThemeTokens.spacing.xs,
+                    ),
             )
         }
         Text(
@@ -409,7 +412,7 @@ private fun ProbeResultHeader(probe: DiagnosticsProbeResultUiModel) {
     ) { textModifier ->
         Column(
             modifier = textModifier,
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.xs),
         ) {
             Text(
                 text = title,

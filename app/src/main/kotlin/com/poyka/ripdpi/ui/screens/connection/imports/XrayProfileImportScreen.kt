@@ -40,6 +40,7 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiContentScreenScaffold
+import com.poyka.ripdpi.ui.components.scaffold.RipDpiScaffoldWidth
 import com.poyka.ripdpi.ui.feature.connection.xray.XrayImportRestoreStatus
 import com.poyka.ripdpi.ui.feature.connection.xray.XrayImportUiState
 import com.poyka.ripdpi.ui.feature.connection.xray.XrayProfileImportViewModel
@@ -102,6 +103,7 @@ internal fun XrayProfileImportScreen(
 ) {
     SecureWindowEffect()
     RipDpiContentScreenScaffold(
+        contentWidth = RipDpiScaffoldWidth.Form,
         title = stringResource(R.string.xray_import_title),
         navigationIcon = RipDpiIcons.Back,
         onNavigationClick = onBack,
@@ -255,7 +257,7 @@ private fun XrayProfileInputCard(
     onRawInputChange: (String) -> Unit,
     onValidate: () -> Unit,
 ) {
-    RipDpiCard {
+    RipDpiCard(contentGap = RipDpiThemeTokens.spacing.lg) {
         RipDpiPanelHeader(
             title = stringResource(R.string.xray_import_profile_section_title),
         )

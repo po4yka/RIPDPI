@@ -116,6 +116,7 @@ internal fun RememberedNetworksScreen(
     }
 
     RipDpiSettingsScaffold(
+        itemGap = RipDpiThemeTokens.layout.groupGap,
         modifier =
             modifier
                 .ripDpiTestTag(RipDpiTestTags.screen(Route.RememberedNetworks))

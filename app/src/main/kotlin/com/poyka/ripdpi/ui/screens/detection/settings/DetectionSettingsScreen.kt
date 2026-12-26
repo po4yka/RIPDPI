@@ -40,7 +40,6 @@ import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
-import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
@@ -553,12 +552,7 @@ private fun SettingsSection(
     val spacing = RipDpiThemeTokens.spacing
     Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
         SettingsCategoryHeader(title = title)
-        RipDpiCard(variant = RipDpiCardVariant.Tonal) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(spacing.sm),
-                content = { content() },
-            )
-        }
+        RipDpiCard(contentGap = spacing.lg) { content() }
     }
 }
 

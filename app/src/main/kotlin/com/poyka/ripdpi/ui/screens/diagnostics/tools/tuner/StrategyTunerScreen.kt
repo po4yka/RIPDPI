@@ -10,7 +10,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.R
@@ -24,6 +23,7 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiContentScreenScaffold
+import com.poyka.ripdpi.ui.components.scaffold.RipDpiScaffoldWidth
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
@@ -77,6 +77,7 @@ fun StrategyTunerScreen(
 ) {
     val spacing = RipDpiThemeTokens.spacing
     RipDpiContentScreenScaffold(
+        contentWidth = RipDpiScaffoldWidth.Form,
         title = stringResource(R.string.title_strategy_tuner),
         navigationIcon = RipDpiIcons.Back,
         onNavigationClick = onBack,
@@ -148,7 +149,12 @@ private fun StrategyTunerControls(
                 value = state.domainsText,
                 onValueChange = onDomainsChanged,
                 decoration = RipDpiTextFieldDecoration(label = stringResource(R.string.strategy_tuner_domains_label)),
-                behavior = RipDpiTextFieldBehavior(singleLine = false, minHeight = 96.dp, enabled = !state.isRunning),
+                behavior =
+                    RipDpiTextFieldBehavior(
+                        singleLine = false,
+                        minHeight = RipDpiThemeTokens.components.inputs.multilineFieldMinHeight,
+                        enabled = !state.isRunning,
+                    ),
                 modifier = Modifier.fillMaxWidth(),
             )
             RipDpiButton(

@@ -213,7 +213,7 @@ internal fun RadioIndicator(selected: Boolean) {
 @Composable
 private fun PresetCardPreview() {
     RipDpiComponentPreview(themePreference = "dark") {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.sm)) {
             PresetCard(
                 title = "Auto",
                 description = "Detect and apply best optimization strategy",

@@ -64,6 +64,7 @@ internal fun ProfileUtilityScreen(
             projectProfileCatalog(state.profiles, search.query, search.filter)
         }
     RipDpiSettingsScaffold(
+        itemGap = RipDpiThemeTokens.layout.groupGap,
         title = stringResource(R.string.profile_utility_title),
         navigationIcon = RipDpiIcons.Back,
         onNavigationClick = onBack,

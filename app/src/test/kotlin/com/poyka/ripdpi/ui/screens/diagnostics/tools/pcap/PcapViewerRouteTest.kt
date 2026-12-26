@@ -7,7 +7,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.poyka.ripdpi.ui.theme.RipDpiTheme
+import kotlinx.collections.immutable.persistentListOf
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,6 +26,24 @@ class PcapViewerRouteTest {
 
     private val captureDirectory =
         File(ApplicationProvider.getApplicationContext<android.content.Context>().filesDir, "pcap").apply { mkdirs() }
+
+    @Test
+    @Config(qualifiers = "en-w390dp-h844dp-mdpi")
+    fun `narrow packets stack the endpoints and keep the bytes selectable`() {
+        val packet =
+            PcapPacket(7, "0.000211", "192.0.2.1:48292", "198.51.100.3:443", PcapPacketProtocol.Tcp, "SYN", "00 01")
+        composeRule.setContent {
+            RipDpiTheme {
+                PcapViewerScreen("local.pcap", 1, persistentListOf(packet), onBack = {})
+            }
+        }
+
+        val src = composeRule.onNodeWithText(packet.src, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val dst = composeRule.onNodeWithText(packet.dst, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertTrue(src.bottom < dst.top)
+        composeRule.onNodeWithText(packet.summary).performClick()
+        composeRule.onNodeWithText(packet.hexDump).assertIsDisplayed()
+    }
 
     @Test
     fun `missing capture explains why and offers only Back without a packet count`() {

@@ -154,7 +154,7 @@ fun RipDpiEmptyState(
     Box(modifier = modifier.fillMaxWidth().then(minHeight), contentAlignment = Alignment.Center) {
         Column(
             // The filled height already centers the block; padding on top of it would push it off center.
-            modifier = if (fillsViewport) Modifier else Modifier.padding(vertical = spacing.xxl),
+            modifier = if (fillsViewport) Modifier else Modifier.padding(vertical = spacing.xl),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {

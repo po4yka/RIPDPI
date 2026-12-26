@@ -7,7 +7,7 @@ Rearrange the main screen families to Material 3 canonical layouts and action pl
 
 ### Requirement: REQ-UIX-M3L-LISTDETAIL — List-detail screens
 
-Diagnostics, History, Logs, and Settings MUST show list and detail panes together on expanded and wider windows and MUST show one pane at a time on compact windows. Back MUST return from detail to list on compact windows.
+Diagnostics, History, Logs, and Settings MUST show list and detail panes together when both fit on expanded and wider windows and MUST show one pane at a time on compact windows. Back MUST return from detail to list on compact windows.
 
 #### Scenario: List-detail screens
 
@@ -16,7 +16,7 @@ Diagnostics, History, Logs, and Settings MUST show list and detail panes togethe
 
 ### Requirement: REQ-UIX-M3L-SUPPORTING — Supporting-pane screens
 
-Config editors and Home MUST use a supporting pane on expanded and wider windows. The Home connection actuator MUST stay the primary control.
+Config editors and Home MUST use a supporting pane when both panes fit on expanded and wider windows. The Home connection actuator MUST stay the primary control.
 
 #### Scenario: Supporting-pane screens
 
@@ -49,3 +49,23 @@ All other screen families MUST use the shared app bars, component facade, and wi
 
 - **WHEN** each remaining screen renders at 200% font in Arabic
 - **THEN** no content clips and all actions stay reachable
+
+### Requirement: REQ-UIX-M3L-GRID — Responsive spacing and widths
+
+Screens MUST use the shared [layout scale](../../../DESIGN.md#layout). A form, its toolbar and its actions
+MUST share the same width limit. The grid MUST account for the space left by navigation and the text scale.
+
+#### Scenario: Change the available width
+
+- **WHEN** a window grows from 390dp to 768dp and then 1440dp
+- **THEN** the grid has four, eight and twelve columns respectively, and a form stays centered at up to 560dp
+
+#### Scenario: Insufficient width for a supporting pane
+
+- **WHEN** navigation or a larger font leaves too little room for two readable panes
+- **THEN** Home and the mode editor show the same controls and notices in one column
+
+#### Scenario: Select a server in a large imported bundle
+
+- **WHEN** a user selects a server near the end of a long list and the operation fails
+- **THEN** the server card shows the error beside its actions and the list retains its position

@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.foundation.RipDpiHapticFeedback
@@ -245,7 +244,7 @@ internal fun ripDpiIconButtonColors(
 @Composable
 private fun RipDpiIconButtonPreview() {
     RipDpiComponentPreview {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.md)) {
             RipDpiIconButton(
                 icon = RipDpiIcons.Search,
                 contentDescription = "Search",
@@ -278,7 +277,7 @@ private fun RipDpiIconButtonPreview() {
 @Composable
 private fun RipDpiIconButtonDarkPreview() {
     RipDpiComponentPreview(themePreference = "dark") {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.md)) {
             RipDpiIconButton(
                 icon = RipDpiIcons.Back,
                 contentDescription = "Back",

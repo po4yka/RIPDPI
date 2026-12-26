@@ -20,7 +20,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.diagnostics.model.scan.DiagnosticsScanLaunchOrigin
 import com.poyka.ripdpi.platform.AndroidStringResolver
@@ -61,7 +60,7 @@ internal fun ConnectionSessionCard(
                 modifier =
                     Modifier
                         .ripDpiScreenSurface(RipDpiThemeTokens.styles.screens.inputBadge, RipDpiThemeTokens.shapes.xxl)
-                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                        .padding(horizontal = RipDpiThemeTokens.spacing.sm, vertical = RipDpiThemeTokens.spacing.xs)
                         .ripDpiTestTag(RipDpiTestTags.historyConnectionRememberedBadge(session.id)),
             ) {
                 Text(
@@ -113,7 +112,7 @@ internal fun DiagnosticsSessionCard(
                 modifier =
                     Modifier
                         .ripDpiScreenSurface(RipDpiThemeTokens.styles.screens.inputBadge, RipDpiThemeTokens.shapes.xxl)
-                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                        .padding(horizontal = RipDpiThemeTokens.spacing.sm, vertical = RipDpiThemeTokens.spacing.xs)
                         .ripDpiTestTag(RipDpiTestTags.historyDiagnosticsAutomaticBadge(session.id)),
             ) {
                 Text(

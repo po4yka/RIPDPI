@@ -205,7 +205,7 @@ internal fun HistoryScreen(
                             sectionStateHolder.SaveableStateProvider(section.name) {
                                 if (uiState.isLoading) {
                                     Box(
-                                        modifier = Modifier.fillMaxSize().padding(top = spacing.xxl),
+                                        modifier = Modifier.fillMaxSize().padding(top = spacing.xl),
                                         contentAlignment = Alignment.TopCenter,
                                     ) {
                                         RipDpiSpinner(size = RipDpiSpinnerSize.Large)

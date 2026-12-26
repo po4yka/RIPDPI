@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
@@ -18,10 +20,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.foundation.RipDpiHapticFeedback
@@ -33,7 +37,7 @@ import com.poyka.ripdpi.ui.theme.state.RipDpiCardVariant
 private const val disabledAlpha = 0.38f
 
 /** A tonal card nested in a tonal card steps one container up so the inner group stays visible. */
-private val LocalInsideTonalCard = compositionLocalOf { false }
+private val LocalTonalCardRadius = compositionLocalOf<Dp?> { null }
 
 // Card elevation would add a tonal tint to a surface-colored container and drop the shadow while pressed or
 // focused, so the role's shadow is drawn directly and stays the same in every state.
@@ -59,19 +63,21 @@ fun RipDpiCard(
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
     paddingValues: PaddingValues = PaddingValues(RipDpiThemeTokens.layout.cardPadding),
+    contentGap: Dp = RipDpiThemeTokens.spacing.sm,
     // Animate size changes inside the card. A caller's animateContentSize() clips to the
     // rectangular bounds and cuts the rounded shadow into a square band.
     animateContentSize: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val spacing = RipDpiThemeTokens.spacing
-    val shape = RipDpiThemeTokens.shapes.xl
+    val innerRadius = LocalTonalCardRadius.current
+    val radius = innerRadius ?: RipDpiThemeTokens.components.shapes.controlCornerRadius
+    val shape = RoundedCornerShape(radius)
     val resolvedVariant = variant ?: if (onClick != null) RipDpiCardVariant.Outlined else RipDpiCardVariant.Tonal
     val surfaceStyle =
         RipDpiThemeTokens.surfaces.resolve(
             RipDpiThemeTokens.surfaceRoles.cards.fromVariant(resolvedVariant),
         )
-    val nestedTonal = resolvedVariant == RipDpiCardVariant.Tonal && LocalInsideTonalCard.current
+    val nestedTonal = resolvedVariant == RipDpiCardVariant.Tonal && innerRadius != null
     val container = if (nestedTonal) RipDpiThemeTokens.colors.muted else surfaceStyle.container
     val colors =
         CardDefaults.cardColors(
@@ -100,10 +106,13 @@ fun RipDpiCard(
                             Modifier
                         },
                     ).padding(paddingValues),
-            verticalArrangement = Arrangement.spacedBy(spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(contentGap),
         ) {
             if (resolvedVariant == RipDpiCardVariant.Tonal) {
-                CompositionLocalProvider(LocalInsideTonalCard provides true) { content() }
+                val inset = paddingValues.calculateStartPadding(LocalLayoutDirection.current)
+                CompositionLocalProvider(LocalTonalCardRadius provides (radius - inset).coerceAtLeast(0.dp)) {
+                    content()
+                }
             } else {
                 content()
             }

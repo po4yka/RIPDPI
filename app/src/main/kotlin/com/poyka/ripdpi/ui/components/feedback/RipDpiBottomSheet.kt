@@ -38,7 +38,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
@@ -93,7 +92,7 @@ fun RipDpiBottomSheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier,
         sheetState = sheetState,
-        sheetMaxWidth = Dp.Unspecified,
+        sheetMaxWidth = RipDpiThemeTokens.layout.dialogMaxWidth,
         shape =
             (RipDpiThemeTokens.shapes.xxl as RoundedCornerShape).copy(
                 bottomStart = ZeroCornerSize,
@@ -164,7 +163,7 @@ fun RipDpiBottomSheetCard(
                         start = layout.horizontalPadding,
                         end = layout.horizontalPadding,
                         top = spacing.sm,
-                        bottom = spacing.xxl,
+                        bottom = spacing.xl,
                     ),
             verticalArrangement = Arrangement.spacedBy(spacing.lg),
         ) {

@@ -24,6 +24,7 @@ import com.poyka.ripdpi.ui.components.buttons.RipDpiButton
 import com.poyka.ripdpi.ui.components.buttons.RipDpiButtonVariant
 import com.poyka.ripdpi.ui.components.feedback.RipDpiAccordion
 import com.poyka.ripdpi.ui.components.inputs.RipDpiSwitch
+import com.poyka.ripdpi.ui.components.scaffold.RipDpiAdaptiveColumns
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiDashboardScaffold
 import com.poyka.ripdpi.ui.debug.TrackRecomposition
 import com.poyka.ripdpi.ui.feature.connection.runtime.message
@@ -42,7 +43,6 @@ import com.poyka.ripdpi.ui.screens.status.sections.StatusAppliedConfigurationPan
 import com.poyka.ripdpi.ui.screens.status.sections.StatusConnectionMeasurements
 import com.poyka.ripdpi.ui.screens.status.sections.StatusModeCard
 import com.poyka.ripdpi.ui.screens.status.sections.StatusStaggeredReveal
-import com.poyka.ripdpi.ui.screens.status.sections.StatusSupportingPaneLayout
 import com.poyka.ripdpi.ui.screens.status.sections.StatusTopBar
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
@@ -106,8 +106,8 @@ fun StatusScreen(
                 .ripDpiTestTag(RipDpiTestTags.screen(Route.Status))
                 .fillMaxSize()
                 .ripDpiScreenBackground(),
-        topBar = { StatusTopBar(title = stringResource(R.string.app_name)) },
-    ) {
+        topBar = { StatusTopBar(title = stringResource(R.string.app_name), pageWidth = it) },
+    ) { supportingWidth ->
         // Seeded from the caller so a persisted choice survives navigating away
         // and back; the local state still owns it within one composition. Hoisted
         // above the two-column split so widening the window past the Expanded
@@ -116,7 +116,8 @@ fun StatusScreen(
         // Cards that are restored open are already there; only a tap reveals them one by one.
         var modesRevealed by remember { mutableStateOf(false) }
 
-        StatusSupportingPaneLayout(
+        RipDpiAdaptiveColumns(
+            supportingWidth = supportingWidth,
             primary = {
                 // The failure message rides with the control that reports the fault. A
                 // banner underneath repeated the rail's own styling and the pipeline's

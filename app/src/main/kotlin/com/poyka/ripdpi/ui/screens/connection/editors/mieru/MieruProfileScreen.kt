@@ -36,6 +36,7 @@ import com.poyka.ripdpi.ui.screens.connection.editors.RelayEditorScaffold
 import com.poyka.ripdpi.ui.screens.connection.editors.RelayEditorStatus
 import com.poyka.ripdpi.ui.screens.connection.editors.RelayFieldBinding
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
+import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -155,7 +156,7 @@ internal fun MieruProfileScreen(
             R.string.mieru_field_server_port,
             uiState.editing,
         )
-        RipDpiCard {
+        RipDpiCard(contentGap = RipDpiThemeTokens.spacing.lg) {
             RipDpiPanelHeader(title = stringResource(R.string.mieru_section_credentials))
             fields.Text(MieruEditorField.USERNAME, R.string.mieru_field_username)
             fields.Password(MieruEditorField.PASSWORD, R.string.mieru_field_password)
@@ -175,7 +176,7 @@ private fun TransportSection(
     onProtocolSelected: (String) -> Unit,
     onMultiplexingSelected: (String) -> Unit,
 ) {
-    RipDpiCard {
+    RipDpiCard(contentGap = RipDpiThemeTokens.spacing.lg) {
         RipDpiPanelHeader(
             title = stringResource(R.string.mieru_section_transport),
         )

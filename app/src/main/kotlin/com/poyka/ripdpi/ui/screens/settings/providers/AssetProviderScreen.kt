@@ -288,7 +288,7 @@ private fun AssetProviderPickerCard(
     val configurationEnabled = state.activeOperation == null && !state.isExitPersistenceInProgress
 
     RipDpiCard {
-        Column(verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.md)) {
+        Column(verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.lg)) {
             RipDpiDropdown(
                 options = options,
                 selectedValue = selected,

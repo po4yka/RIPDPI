@@ -29,6 +29,12 @@ The app MUST show packet bytes read from the selected capture and MUST keep raw 
 - **WHEN** the user selects a completed capture
 - **THEN** the viewer identifies that file and shows its recorded packets and bytes
 
+#### Scenario: Read packets in a narrow window
+
+- **WHEN** the available width or text scale leaves too little space for the packet table
+- **THEN** each packet shows its number, time, labelled endpoints and summary in stacked rows
+- **AND** the user can still select a packet to inspect its bytes
+
 ### Requirement: REQ-DGN-1790329640901759-003 — Reject unavailable or unsafe selections
 
 The app MUST reject a missing, unreadable, or out-of-directory capture selection without reading an unrelated private file.

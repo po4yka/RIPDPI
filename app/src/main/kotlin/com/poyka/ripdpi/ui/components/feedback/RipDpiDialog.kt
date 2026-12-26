@@ -136,7 +136,7 @@ fun RipDpiDialogCard(
                             } else {
                                 Modifier
                             },
-                        ).padding(horizontal = spacing.xxl, vertical = spacing.xxl),
+                        ).padding(horizontal = spacing.xl, vertical = spacing.xl),
                 verticalArrangement = Arrangement.spacedBy(spacing.lg),
             ) {
                 visuals.icon?.let {

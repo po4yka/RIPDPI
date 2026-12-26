@@ -175,7 +175,7 @@ private fun RelayChainEditorHopRow(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
         ) {
             RipDpiIconButton(
                 icon = RipDpiIcons.KeyboardArrowUp,

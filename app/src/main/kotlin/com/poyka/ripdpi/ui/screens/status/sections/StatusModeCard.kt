@@ -101,24 +101,34 @@ private fun StatusModeCardContent(
     onCardClick: (() -> Unit)?,
 ) {
     val showsStatus = uiState.isLoading || uiState.isActive
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .ripDpiTestTag(RipDpiTestTags.statusModeCardBody(uiState.mode.name))
-                // An inactive card shows no status, so its accessible name says it instead.
-                .then(if (showsStatus) Modifier else Modifier.semantics { stateDescription = statusLabel })
-                .then(
-                    if (onCardClick != null) {
-                        Modifier.ripDpiClickable(role = Role.Button, onClick = onCardClick)
-                    } else {
-                        Modifier
-                    },
-                ),
-        verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.sm),
-    ) {
-        StatusModeCardHeader(uiState = uiState, statusLabel = statusLabel, showsStatus = showsStatus)
-        StatusModeCardBody(uiState = uiState, statusLabel = statusLabel)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val fontScale = LocalDensity.current.fontScale
+        val stack =
+            fontScale >= StatusModeStackedSummaryFontScale || maxWidth < StatusModeInlineSummaryMinWidth * fontScale
+        Column(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .ripDpiTestTag(RipDpiTestTags.statusModeCardBody(uiState.mode.name))
+                    // An inactive card shows no status, so its accessible name says it instead.
+                    .then(if (showsStatus) Modifier else Modifier.semantics { stateDescription = statusLabel })
+                    .then(
+                        if (onCardClick != null) {
+                            Modifier.ripDpiClickable(role = Role.Button, onClick = onCardClick)
+                        } else {
+                            Modifier
+                        },
+                    ),
+            verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.sm),
+        ) {
+            StatusModeCardHeader(
+                uiState = uiState,
+                statusLabel = statusLabel,
+                showsStatus = showsStatus,
+                stackHeader = stack,
+            )
+            StatusModeCardBody(uiState = uiState, statusLabel = statusLabel, stackFacets = stack)
+        }
     }
 }
 
@@ -127,8 +137,8 @@ private fun StatusModeCardHeader(
     uiState: StatusModeCardUiState,
     statusLabel: String,
     showsStatus: Boolean,
+    stackHeader: Boolean,
 ) {
-    val stackHeader = LocalDensity.current.fontScale >= StatusModeStackedSummaryFontScale
     if (!showsStatus) {
         // "Inactive" on every card but one is noise; the card that is live or busy says so.
         StatusModeCardTitle(title = uiState.title, modifier = Modifier.fillMaxWidth())
@@ -203,6 +213,7 @@ private const val ActiveModeMarkerMinimumContrast = 3f
 private fun StatusModeCardBody(
     uiState: StatusModeCardUiState,
     statusLabel: String,
+    stackFacets: Boolean,
 ) {
     val colors = RipDpiThemeTokens.colors
     val type = RipDpiThemeTokens.type
@@ -226,7 +237,7 @@ private fun StatusModeCardBody(
             stageLabel = uiState.primaryLabel,
         )
     } else if (uiState.summaryFacets.isNotEmpty()) {
-        StatusModeSummaryStrip(facets = uiState.summaryFacets)
+        StatusModeSummaryStrip(uiState.summaryFacets, stackFacets)
     } else if (uiState.primaryLabel.isNotBlank()) {
         Text(
             text = uiState.primaryLabel,
@@ -256,17 +267,19 @@ private fun StatusModeCardBody(
  * keep labels aligned across rows; the panel's subtle fill + outline read it as a discrete element.
  */
 @Composable
-private fun StatusModeSummaryStrip(facets: ImmutableList<StatusModeSummaryFacet>) {
+private fun StatusModeSummaryStrip(
+    facets: ImmutableList<StatusModeSummaryFacet>,
+    stackFacets: Boolean,
+) {
     val spacing = RipDpiThemeTokens.spacing
     val shape = RipDpiThemeTokens.shapes.md
-    val stackFacets = LocalDensity.current.fontScale >= StatusModeStackedSummaryFontScale
     Column(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .ripDpiScreenSurface(RipDpiThemeTokens.styles.screens.mutedPanel, shape)
                 .padding(horizontal = spacing.md, vertical = spacing.sm),
-        verticalArrangement = Arrangement.spacedBy(spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(if (stackFacets) spacing.sm else spacing.xs),
     ) {
         facets.forEach { facet ->
             if (stackFacets) {
@@ -331,6 +344,7 @@ private fun StatusModeSummaryValue(
 private const val StatusModeSummaryLabelWeight = 0.25f
 private const val StatusModeSummaryValueWeight = 0.75f
 private const val StatusModeStackedSummaryFontScale = 1.3f
+private val StatusModeInlineSummaryMinWidth = 280.dp
 private val StatusModeSideBySideActionsMinWidth = 320.dp
 
 @Composable
@@ -373,7 +387,7 @@ private fun StatusModeCardActions(
         if (stackActions) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.xs),
+                verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.sm),
             ) {
                 primaryButton(Modifier.fillMaxWidth())
                 configureButton(Modifier.fillMaxWidth())

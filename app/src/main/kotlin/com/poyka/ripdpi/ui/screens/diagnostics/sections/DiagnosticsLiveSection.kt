@@ -24,9 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.platform.LocalAppClock
 import com.poyka.ripdpi.service.telemetry.snapshot.RuntimeTelemetrySamplingPolicy
-import com.poyka.ripdpi.ui.components.chrome.overlineText
 import com.poyka.ripdpi.ui.components.foundation.distinctFrom
-import com.poyka.ripdpi.ui.components.foundation.localizedDigits
 import com.poyka.ripdpi.ui.components.indicators.RipDpiMetricSurface
 import com.poyka.ripdpi.ui.components.indicators.RipDpiStaleDataBadge
 import com.poyka.ripdpi.ui.components.indicators.StatusIndicator
@@ -41,8 +39,8 @@ import com.poyka.ripdpi.ui.screens.diagnostics.evidence.ContextGroupCard
 import com.poyka.ripdpi.ui.screens.diagnostics.evidence.EventBadge
 import com.poyka.ripdpi.ui.screens.diagnostics.evidence.EventRow
 import com.poyka.ripdpi.ui.screens.diagnostics.evidence.SnapshotCard
-import com.poyka.ripdpi.ui.screens.diagnostics.widgets.MetricMeasurementContext
 import com.poyka.ripdpi.ui.screens.diagnostics.widgets.MetricsRow
+import com.poyka.ripdpi.ui.screens.diagnostics.widgets.TelemetryMetricContent
 import com.poyka.ripdpi.ui.screens.diagnostics.widgets.TelemetrySparkline
 import com.poyka.ripdpi.ui.screens.diagnostics.widgets.label
 import com.poyka.ripdpi.ui.screens.diagnostics.widgets.liveHeroTone
@@ -66,10 +64,6 @@ internal const val liveHighlightsMaxCount = 4
 private val LiveTelemetryActivePollInterval = RuntimeTelemetrySamplingPolicy.BackgroundIntervalMillis.milliseconds
 private const val StaleBadgeTickMs = 1_000L
 
-private const val HighlightCardHorizontalPaddingDp = 14
-private const val HighlightCardVerticalPaddingDp = 12
-private const val HighlightCardContentSpacingDp = 4
-private const val HighlightCardLabelAlpha = 0.72f
 private const val HighlightLargeFontScale = 1.5f
 private val HighlightTwoColumnMinWidth = 280.dp
 
@@ -298,25 +292,6 @@ internal fun LiveHighlightCard(
         shape = RipDpiThemeTokens.shapes.lg,
         containerAlpha = 0.92f,
     ) { contentColor ->
-        Column(
-            modifier =
-                Modifier.padding(
-                    horizontal = HighlightCardHorizontalPaddingDp.dp,
-                    vertical = HighlightCardVerticalPaddingDp.dp,
-                ),
-            verticalArrangement = Arrangement.spacedBy(HighlightCardContentSpacingDp.dp),
-        ) {
-            Text(
-                text = overlineText(metric.label),
-                style = RipDpiThemeTokens.type.sectionTitle,
-                color = contentColor.copy(alpha = HighlightCardLabelAlpha),
-            )
-            Text(
-                text = localizedDigits(metric.value),
-                style = RipDpiThemeTokens.type.monoValue,
-                color = contentColor,
-            )
-            MetricMeasurementContext(metric, contentColor)
-        }
+        TelemetryMetricContent(metric, contentColor)
     }
 }

@@ -62,7 +62,6 @@ import com.poyka.ripdpi.ui.screens.connection.relay.validationMessage
 import com.poyka.ripdpi.ui.screens.connection.titleResForPreset
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
-import com.poyka.ripdpi.ui.theme.RipDpiContentGrouping
 import com.poyka.ripdpi.ui.theme.RipDpiIcons
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 import com.poyka.ripdpi.ui.theme.state.WarningBannerTone
@@ -72,10 +71,12 @@ import com.poyka.ripdpi.ui.theme.style.ripDpiScreenBackground
 internal fun ModeEditorBottomBar(
     uiState: ConnectionUiState,
     actions: ModeEditorActions,
+    pageWidth: Dp,
+    supportingWidth: Dp,
 ) {
     val spacing = RipDpiThemeTokens.spacing
     val layout = RipDpiThemeTokens.layout
-    val twoPane = layout.contentGrouping == RipDpiContentGrouping.SplitColumns
+    val twoPane = supportingWidth > 0.dp
 
     Box(
         modifier =
@@ -89,10 +90,10 @@ internal fun ModeEditorBottomBar(
         Row(
             modifier =
                 Modifier
-                    .widthIn(max = modeEditorContentMaxWidth(twoPane))
+                    .widthIn(max = pageWidth)
                     .fillMaxWidth()
                     .padding(horizontal = layout.horizontalPadding, vertical = spacing.lg),
-            horizontalArrangement = Arrangement.spacedBy(layout.groupGap),
+            horizontalArrangement = Arrangement.spacedBy(layout.gutter),
         ) {
             RipDpiButton(
                 text = stringResource(R.string.config_cancel),
@@ -104,7 +105,7 @@ internal fun ModeEditorBottomBar(
                 variant = RipDpiButtonVariant.Outline,
                 enabled = !uiState.isEditorSaving,
             )
-            if (twoPane) Spacer(Modifier.width(ModeEditorSupportingPaneWidth))
+            if (twoPane) Spacer(Modifier.width(supportingWidth))
         }
     }
 }
@@ -113,6 +114,8 @@ internal fun ModeEditorBottomBar(
 internal fun ModeEditorBody(
     uiState: ConnectionUiState,
     actions: ModeEditorActions,
+    pageWidth: Dp,
+    supportingWidth: Dp,
     modifier: Modifier = Modifier,
     scrollState: ScrollState = rememberScrollState(),
     noticesScrollState: ScrollState = rememberScrollState(),
@@ -121,7 +124,7 @@ internal fun ModeEditorBody(
     val layout = RipDpiThemeTokens.layout
     val draft = uiState.editingPreset?.draft ?: uiState.draft
 
-    val twoPane = layout.contentGrouping == RipDpiContentGrouping.SplitColumns
+    val twoPane = supportingWidth > 0.dp
     val verticalPadding = PaddingValues(top = spacing.sm, bottom = spacing.sm)
 
     Box(
@@ -134,10 +137,10 @@ internal fun ModeEditorBody(
         Row(
             modifier =
                 Modifier
-                    .widthIn(max = modeEditorContentMaxWidth(twoPane))
+                    .widthIn(max = pageWidth)
                     .fillMaxSize()
                     .padding(horizontal = layout.horizontalPadding),
-            horizontalArrangement = Arrangement.spacedBy(layout.groupGap),
+            horizontalArrangement = Arrangement.spacedBy(layout.gutter),
         ) {
             Column(
                 modifier =
@@ -158,7 +161,7 @@ internal fun ModeEditorBody(
                 Column(
                     modifier =
                         Modifier
-                            .width(ModeEditorSupportingPaneWidth)
+                            .width(supportingWidth)
                             .fillMaxHeight()
                             .verticalScroll(noticesScrollState)
                             .padding(verticalPadding),
@@ -177,15 +180,6 @@ private fun ModeEditorNotices(uiState: ConnectionUiState) {
     ModeEditorIntroCard(uiState = uiState)
     ModeEditorRecoveryPersistenceBanner(uiState = uiState)
     ModeEditorValidationBanner(uiState = uiState)
-}
-
-// Material 3 supporting pane preferred width.
-private val ModeEditorSupportingPaneWidth = 360.dp
-
-@Composable
-private fun modeEditorContentMaxWidth(twoPane: Boolean): Dp {
-    val layout = RipDpiThemeTokens.layout
-    return if (twoPane) layout.formMaxWidth + ModeEditorSupportingPaneWidth + layout.groupGap else layout.formMaxWidth
 }
 
 @Composable
@@ -272,8 +266,10 @@ private fun ModeEditorNetworkSection(
                 leadingIcon = RipDpiIcons.Dns,
             )
         }
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
         SettingsCategoryHeader(title = stringResource(R.string.config_listener_section))
-        RipDpiCard {
+        RipDpiCard(contentGap = spacing.lg) {
             RipDpiTextField(
                 value = draft.proxyIp,
                 onValueChange = actions.onProxyIpChanged,
@@ -344,7 +340,7 @@ private fun ModeEditorEngineFields(
 ) {
     val spacing = RipDpiThemeTokens.spacing
 
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
         RipDpiTextField(
             value = draft.maxConnections,
             onValueChange = actions.onMaxConnectionsChanged,

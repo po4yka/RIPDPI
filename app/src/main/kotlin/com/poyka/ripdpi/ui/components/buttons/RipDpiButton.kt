@@ -37,7 +37,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.foundation.RipDpiControlDensity
@@ -90,10 +89,16 @@ fun RipDpiButton(
     val loadingStateDescription = stringResource(R.string.cd_loading)
     val type = RipDpiThemeTokens.type
     val performHaptic = rememberRipDpiHapticPerformer()
-    val horizontalPadding =
-        components.buttons.horizontalPadding -
-            if (density == RipDpiControlDensity.Compact) components.buttons.focusedHorizontalPaddingOffset else 0.dp
-    val contentPadding = PaddingValues(horizontal = horizontalPadding, vertical = components.buttons.verticalPadding)
+    val buttons = components.buttons
+    val compact = density == RipDpiControlDensity.Compact
+    val iconInset = buttons.horizontalPadding - buttons.focusedHorizontalPaddingOffset
+    val contentPadding =
+        PaddingValues(
+            start = if (compact || leadingIcon != null || loading) iconInset else buttons.horizontalPadding,
+            end = if (compact || trailingIcon != null) iconInset else buttons.horizontalPadding,
+            top = buttons.verticalPadding,
+            bottom = buttons.verticalPadding,
+        )
     val shape = RoundedCornerShape(components.shapes.controlCornerRadius)
     val focusSource = interactionSource ?: remember { MutableInteractionSource() }
     val buttonColors = ripDpiButtonColors(variant)
@@ -332,14 +337,14 @@ private fun RipDpiButtonIcon(
 @Composable
 private fun RipDpiButtonLightPreview() {
     RipDpiComponentPreview {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.md)) {
             RipDpiButton(text = "Connect", onClick = {})
             RipDpiButton(text = "Connect", onClick = {}, enabled = false)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.md)) {
                 RipDpiButton(text = "Secondary", onClick = {}, variant = RipDpiButtonVariant.Secondary)
                 RipDpiButton(text = "Outline", onClick = {}, variant = RipDpiButtonVariant.Outline)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.md)) {
                 RipDpiButton(text = "Ghost", onClick = {}, variant = RipDpiButtonVariant.Ghost)
                 RipDpiButton(text = "Reset", onClick = {}, variant = RipDpiButtonVariant.Destructive)
             }
@@ -351,10 +356,10 @@ private fun RipDpiButtonLightPreview() {
 @Composable
 private fun RipDpiButtonDarkPreview() {
     RipDpiComponentPreview(themePreference = "dark") {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.md)) {
             RipDpiButton(text = "Connect", onClick = {})
             RipDpiButton(text = "Connecting", onClick = {}, loading = true)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.md)) {
                 RipDpiButton(text = "Cancel", onClick = {}, variant = RipDpiButtonVariant.Outline)
                 RipDpiButton(text = "Reset", onClick = {}, variant = RipDpiButtonVariant.Destructive)
             }

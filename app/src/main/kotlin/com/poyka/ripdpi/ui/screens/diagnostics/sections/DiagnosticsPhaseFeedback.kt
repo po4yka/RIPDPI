@@ -27,7 +27,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.ui.components.indicators.ripDpiMetricToneStyle
 import com.poyka.ripdpi.ui.feature.diagnostics.model.PhaseState
@@ -114,7 +113,9 @@ private fun DiagnosticsPhaseChip(step: PhaseStepUiModel) {
         shape = RipDpiThemeTokens.shapes.full,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = RipDpiThemeTokens.spacing.sm, vertical = 4.dp),
+            modifier =
+                Modifier
+                    .padding(horizontal = RipDpiThemeTokens.spacing.sm, vertical = RipDpiThemeTokens.spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Reserve the original prefix width so completion does not move the next phase or focus bounds.

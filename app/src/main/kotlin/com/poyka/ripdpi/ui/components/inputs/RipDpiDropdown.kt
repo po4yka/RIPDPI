@@ -44,7 +44,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.foundation.RipDpiControlDensity
 import com.poyka.ripdpi.ui.components.foundation.ripDpiClickable
@@ -210,7 +209,12 @@ private fun DropdownField(
             OutlinedTextFieldDefaults.UnfocusedBorderThickness
         }
     val shape = RipDpiThemeTokens.shapes.xl
-    val horizontalPadding = if (density == RipDpiControlDensity.Compact) 12.dp else 16.dp
+    val horizontalPadding =
+        if (density == RipDpiControlDensity.Compact) {
+            RipDpiThemeTokens.spacing.md
+        } else {
+            components.inputs.fieldHorizontalPadding
+        }
     val contentAlpha = if (enabled) 1f else DisabledAlpha
     val shownText = selectedLabel.ifEmpty { placeholder.orEmpty() }
     Box {
@@ -227,7 +231,7 @@ private fun DropdownField(
                     .dropdownSemantics(testTag, label, shownText, errorText, isInteractive, expanded, setExpanded)
                     // The same vertical padding as RipDpiTextField, so the two match at every font scale.
                     .padding(horizontal = horizontalPadding, vertical = components.inputs.fieldVerticalPadding),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // Options are labels such as "Light" or "TCP", not technical values.
@@ -339,7 +343,7 @@ private fun RipDpiDropdownPreview() {
             RipDpiDropdownOption("proxy", "SOCKS5 proxy"),
         )
     RipDpiComponentPreview {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.md)) {
             RipDpiDropdown(
                 options = options,
                 selectedValue = "auto",

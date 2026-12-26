@@ -19,6 +19,7 @@ import com.poyka.ripdpi.ui.screens.connection.editors.RelayEditorStatus
 import com.poyka.ripdpi.ui.screens.connection.editors.RelayFieldBinding
 import com.poyka.ripdpi.ui.screens.connection.relay.kinds.RelayPinField
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
+import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 
 /**
  * AnyTLS profile editor destination.
@@ -89,12 +90,12 @@ internal fun AnyTlsProfileScreen(
             R.string.anytls_field_server,
             R.string.anytls_field_server_port,
         )
-        RipDpiCard {
+        RipDpiCard(contentGap = RipDpiThemeTokens.spacing.lg) {
             RipDpiPanelHeader(title = stringResource(R.string.relay_editor_section_credentials))
             fields.Password(AnyTlsEditorField.PASSWORD, R.string.anytls_field_password)
         }
         RelayAdvancedSection(hasError = editor.hasFieldError(AnyTlsEditorField.PIN)) {
-            RipDpiCard {
+            RipDpiCard(contentGap = RipDpiThemeTokens.spacing.lg) {
                 RipDpiPanelHeader(title = stringResource(R.string.anytls_section_tls))
                 fields.Host(AnyTlsEditorField.SNI, R.string.anytls_field_sni)
                 RelayPinField(

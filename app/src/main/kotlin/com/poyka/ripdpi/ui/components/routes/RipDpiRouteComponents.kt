@@ -672,7 +672,7 @@ private const val RouteDisabledAlpha = 0.72f
 @Composable
 private fun RipDpiRouteComponentsPreview() {
     RipDpiComponentPreview {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.md)) {
             RipDpiRouteProfileCard(state = sampleRouteProfile(active = true), onClick = {})
             RipDpiRouteStackDiagram(state = sampleRouteStack())
             RipDpiRouteOpportunityPanel(

@@ -155,33 +155,21 @@ Usage rules:
 
 ## Adaptive Layout Rules
 
-`RipDpiLayout` is width-aware and resolves three size classes:
-
-- `Compact`: under `600dp`
-- `Medium`: `600dp` to `839dp`
-- `Expanded`: `840dp` and above
-
-These values control:
-
-- content max width
-- form max width
-- dialog and snackbar max width
-- screen horizontal padding
-- section and group gaps
-- app bar height
-- bottom bar height
-- grouping behavior (`SingleColumn`, `CenteredColumn`, `SplitColumns`)
+Use the [spacing scale and grid](../DESIGN.md#layout) in `RipDpiLayout`.
+Large and extra-large windows use the expanded grid. Apply the width limit before the fill modifier.
+Use `groupGap` between related cards and `sectionGap` between separate tasks.
+For fields in a card, set `contentGap` to `spacing.lg`. Keep the smaller default gap for related readouts.
 
 Screen rules:
 
 - Forms and settings screens use `RipDpiSettingsScaffold` or `RipDpiContentScreenScaffold` with form-width constraints.
 - Dashboard and home screens use `RipDpiDashboardScaffold`; expanded layouts split primary and secondary sections instead of stretching one long column.
-- List-detail applies from the Expanded width class. Settings, History, and Logs show the list pane at the start and the selected item in the detail pane. Diagnostics shows its details in a detail pane. `RipDpiListDetailLayout` draws both panes with a fixed list pane width, and `RipDpiTopAppBar` drops its back arrow while the content shows beside its list. Below Expanded, the list and the detail are separate destinations.
-- Home and the mode editor use a supporting pane from the Expanded width class (`RipDpiContentGrouping.SplitColumns`). Below it the same content stacks in the same order.
+- List-detail applies from the Expanded width class. Settings, History, and Logs show the list pane at the start and the selected item in the detail pane. Diagnostics shows its details in a detail pane. `RipDpiListDetailLayout` draws both panes with a bounded grid span for the list, and `RipDpiTopAppBar` drops its back arrow while the content shows beside its list. Below Expanded, the list and the detail are separate destinations.
+- Home and the mode editor use a supporting pane from the Expanded width class (`RipDpiContentGrouping.SplitColumns`). When the panes do not fit, the same content stacks in the same order.
 - Screens that lay out their own scrolling body wrap it in `RipDpiContentWidth` to cap it at the content width of the current size class.
 - Editor primary actions sit in the top app bar through `RipDpiTopBarAction`: Save in the mode editor, relay profile editors, and rule editor, and Connect in the AmneziaWG editor. For a disabled Save, `RelayEditorHint` states the reason in the body.
 - Intro and auth flows use `RipDpiIntroScaffold`; large font scale must remain unclipped.
-- Home mode summary facets use aligned label/value rows at the default font scale and stack each label above its value at `1.3x` and above. Home mode action pairs likewise stack vertically at accessibility font scales instead of weakening the shared one-line button contract.
+- Home mode summary facets use aligned label/value rows when the panel has at least 280dp at the default text size. Stack each label above its value in narrower panels or at `1.3x` and above. Home mode action pairs likewise stack vertically at accessibility font scales instead of weakening the shared one-line button contract.
 - Connection-actuator endpoint labels are measured before layout. When compact accessibility layouts cannot keep both labels clear of the carriage, the redundant endpoint text is hidden while the route label, status text, lock icon, and switch semantics preserve the connection meaning.
 
 ## Theme Variants

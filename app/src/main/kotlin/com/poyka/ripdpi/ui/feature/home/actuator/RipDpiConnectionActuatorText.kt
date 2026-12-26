@@ -210,9 +210,11 @@ internal fun ActuatorIssueDetail(
             }
         }
         if (onDiagnose != null || onViewLog != null) {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth().padding(top = spacing.sm),
+                maxItemsInEachRow = if (LocalDensity.current.fontScale >= StackedRouteFontScale) 1 else 2,
                 horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                verticalArrangement = Arrangement.spacedBy(spacing.sm),
             ) {
                 onDiagnose?.let {
                     RipDpiButton(

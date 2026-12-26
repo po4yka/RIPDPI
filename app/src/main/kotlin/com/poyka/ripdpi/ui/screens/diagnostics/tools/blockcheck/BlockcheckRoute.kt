@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.poyka.ripdpi.R
@@ -33,6 +32,7 @@ import com.poyka.ripdpi.ui.components.inputs.RipDpiTextField
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldBehavior
 import com.poyka.ripdpi.ui.components.inputs.RipDpiTextFieldDecoration
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiContentScreenScaffold
+import com.poyka.ripdpi.ui.components.scaffold.RipDpiScaffoldWidth
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
 import com.poyka.ripdpi.ui.testing.RipDpiTestTags
@@ -96,6 +96,7 @@ internal fun BlockcheckScreen(
 ) {
     val spacing = RipDpiThemeTokens.spacing
     RipDpiContentScreenScaffold(
+        contentWidth = RipDpiScaffoldWidth.Form,
         title = stringResource(R.string.title_blockcheck),
         navigationIcon = RipDpiIcons.Back,
         onNavigationClick = onBack,
@@ -193,7 +194,11 @@ private fun BlockcheckControlsCard(
                     RipDpiTextFieldDecoration(
                         label = stringResource(R.string.blockcheck_domains_label),
                     ),
-                behavior = RipDpiTextFieldBehavior(singleLine = false, minHeight = 96.dp),
+                behavior =
+                    RipDpiTextFieldBehavior(
+                        singleLine = false,
+                        minHeight = RipDpiThemeTokens.components.inputs.multilineFieldMinHeight,
+                    ),
                 modifier = Modifier.fillMaxWidth(),
             )
             RipDpiButton(

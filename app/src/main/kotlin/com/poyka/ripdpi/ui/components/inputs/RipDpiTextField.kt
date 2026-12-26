@@ -35,7 +35,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.ui.components.foundation.RipDpiComponentPreview
 import com.poyka.ripdpi.ui.components.foundation.RipDpiControlDensity
 import com.poyka.ripdpi.ui.testing.ripDpiTestTag
@@ -96,7 +95,12 @@ fun RipDpiTextField(
     controlledState.textFieldState.text
     val hasError = decoration.errorText != null
     val supportingColor = if (hasError) colors.destructive else colors.mutedForeground
-    val horizontalPadding = if (behavior.density == RipDpiControlDensity.Compact) 12.dp else 16.dp
+    val horizontalPadding =
+        if (behavior.density == RipDpiControlDensity.Compact) {
+            RipDpiThemeTokens.spacing.md
+        } else {
+            components.inputs.fieldHorizontalPadding
+        }
 
     Column(
         modifier = modifier,
@@ -352,7 +356,7 @@ fun RipDpiConfigTextField(
 @Composable
 private fun RipDpiTextFieldLightPreview() {
     RipDpiComponentPreview {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.md)) {
             RipDpiTextField(
                 value = "128",
                 onValueChange = {},
@@ -386,7 +390,7 @@ private fun RipDpiTextFieldLightPreview() {
 @Composable
 private fun RipDpiTextFieldDarkPreview() {
     RipDpiComponentPreview(themePreference = "dark") {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(RipDpiThemeTokens.spacing.md)) {
             RipDpiTextField(
                 value = "128",
                 onValueChange = {},

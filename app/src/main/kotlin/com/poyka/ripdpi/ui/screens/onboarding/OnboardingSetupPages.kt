@@ -469,7 +469,7 @@ private fun OnboardingChecklistMarker(
     Box(
         modifier =
             modifier
-                .defaultMinSize(minWidth = RipDpiThemeTokens.spacing.xxxl, minHeight = RipDpiThemeTokens.spacing.xxxl)
+                .defaultMinSize(minWidth = RipDpiThemeTokens.spacing.xxl, minHeight = RipDpiThemeTokens.spacing.xxl)
                 .clip(CircleShape),
         contentAlignment = Alignment.Center,
     ) {
@@ -501,8 +501,8 @@ private fun OnboardingChecklistMarker(
                     modifier =
                         Modifier
                             .defaultMinSize(
-                                minWidth = RipDpiThemeTokens.spacing.xxxl,
-                                minHeight = RipDpiThemeTokens.spacing.xxxl,
+                                minWidth = RipDpiThemeTokens.spacing.xxl,
+                                minHeight = RipDpiThemeTokens.spacing.xxl,
                             ).ripDpiFeatureSurface(
                                 shape = CircleShape,
                                 border = stageStyle.border,

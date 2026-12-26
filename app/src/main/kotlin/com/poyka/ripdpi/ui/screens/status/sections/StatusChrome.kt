@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.poyka.ripdpi.ui.theme.RipDpiThemeTokens
 
@@ -19,13 +20,14 @@ private val StatusTopBarMinHeight = 48.dp
 @Composable
 internal fun StatusTopBar(
     title: String,
+    pageWidth: Dp = RipDpiThemeTokens.layout.contentMaxWidth,
     modifier: Modifier = Modifier,
 ) {
     val colors = RipDpiThemeTokens.colors
     val layout = RipDpiThemeTokens.layout
     val type = RipDpiThemeTokens.type
-    // The dashboard column is contentMaxWidth wide including its own padding, so the title lines up with it.
-    val containerMaxWidth = layout.contentMaxWidth - layout.horizontalPadding - layout.horizontalPadding
+    // The dashboard column is pageWidth wide including its own padding, so the title lines up with it.
+    val containerMaxWidth = pageWidth - layout.horizontalPadding - layout.horizontalPadding
 
     Box(
         modifier =

@@ -351,8 +351,8 @@ private fun RuleListRowControls(
     val spacing = RipDpiThemeTokens.spacing
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-        verticalArrangement = Arrangement.spacedBy(spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         RipDpiIconButton(

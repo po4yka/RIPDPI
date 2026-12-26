@@ -19,6 +19,7 @@ import com.poyka.ripdpi.ui.components.feedback.RipDpiSnackbarHost
 import com.poyka.ripdpi.ui.components.indicators.RipDpiSpinner
 import com.poyka.ripdpi.ui.components.navigation.RipDpiTopAppBar
 import com.poyka.ripdpi.ui.components.scaffold.RipDpiScreenScaffold
+import com.poyka.ripdpi.ui.components.scaffold.RipDpiSupportingLayout
 import com.poyka.ripdpi.ui.feature.connection.ConnectionUiState
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.screen
@@ -46,60 +47,65 @@ internal fun ModeEditorScreen(
         scope.launch { noticesScrollState.animateScrollTo(0) }
         actions.onSave()
     }
-    RipDpiScreenScaffold(
-        scrollBehavior = topBarScrollBehavior,
-        modifier =
-            modifier
-                .ripDpiTestTag(RipDpiTestTags.screen(Route.ModeEditor))
-                .fillMaxSize(),
-        topBar = {
-            RipDpiTopAppBar(
-                scrollBehavior = topBarScrollBehavior,
-                title = stringResource(R.string.title_mode_editor),
-                navigationIcon = RipDpiIcons.Back,
-                onNavigationClick = actions.onBack,
-                navigationEnabled = !uiState.isEditorSaving,
-                actions =
-                    if (uiState.isEditorLoading) {
-                        null
-                    } else {
-                        {
-                            RipDpiTopBarAction(
-                                text = stringResource(R.string.config_save),
-                                onClick = onSave,
-                                modifier = Modifier.ripDpiTestTag(RipDpiTestTags.ModeEditorSave),
-                                enabled = !uiState.isEditorSaving && !uiState.isEditorImporting,
-                            )
-                        }
-                    },
-            )
-        },
-        snackbarHost = { ModeEditorSnackbarHost(snackbarHostState) },
-        bottomBar = {
-            if (!uiState.isEditorLoading) {
-                ModeEditorBottomBar(uiState = uiState, actions = actions)
+    RipDpiSupportingLayout(RipDpiThemeTokens.layout.formMaxWidth, modifier) { pageWidth, supportingWidth ->
+        RipDpiScreenScaffold(
+            scrollBehavior = topBarScrollBehavior,
+            modifier =
+                Modifier
+                    .ripDpiTestTag(RipDpiTestTags.screen(Route.ModeEditor))
+                    .fillMaxSize(),
+            topBar = {
+                RipDpiTopAppBar(
+                    scrollBehavior = topBarScrollBehavior,
+                    title = stringResource(R.string.title_mode_editor),
+                    contentMaxWidth = pageWidth,
+                    navigationIcon = RipDpiIcons.Back,
+                    onNavigationClick = actions.onBack,
+                    navigationEnabled = !uiState.isEditorSaving,
+                    actions =
+                        if (uiState.isEditorLoading) {
+                            null
+                        } else {
+                            {
+                                RipDpiTopBarAction(
+                                    text = stringResource(R.string.config_save),
+                                    onClick = onSave,
+                                    modifier = Modifier.ripDpiTestTag(RipDpiTestTags.ModeEditorSave),
+                                    enabled = !uiState.isEditorSaving && !uiState.isEditorImporting,
+                                )
+                            }
+                        },
+                )
+            },
+            snackbarHost = { ModeEditorSnackbarHost(snackbarHostState) },
+            bottomBar = {
+                if (!uiState.isEditorLoading) {
+                    ModeEditorBottomBar(uiState, actions, pageWidth, supportingWidth)
+                }
+            },
+        ) { innerPadding ->
+            if (uiState.isEditorLoading) {
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                            .ripDpiTestTag(RipDpiTestTags.ModeEditorLoading),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    RipDpiSpinner()
+                }
+            } else {
+                ModeEditorBody(
+                    pageWidth = pageWidth,
+                    supportingWidth = supportingWidth,
+                    uiState = uiState,
+                    actions = actions,
+                    scrollState = bodyScrollState,
+                    noticesScrollState = noticesScrollState,
+                    modifier = Modifier.padding(innerPadding),
+                )
             }
-        },
-    ) { innerPadding ->
-        if (uiState.isEditorLoading) {
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding)
-                        .ripDpiTestTag(RipDpiTestTags.ModeEditorLoading),
-                contentAlignment = Alignment.Center,
-            ) {
-                RipDpiSpinner()
-            }
-        } else {
-            ModeEditorBody(
-                uiState = uiState,
-                actions = actions,
-                scrollState = bodyScrollState,
-                noticesScrollState = noticesScrollState,
-                modifier = Modifier.padding(innerPadding),
-            )
         }
     }
 }

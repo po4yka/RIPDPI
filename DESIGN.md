@@ -182,16 +182,17 @@ spacing:
   sm: 8px
   md: 12px
   lg: 16px
-  xl: 20px
-  xxl: 24px
-  xxxl: 32px
-  section: 40px
-  screen: 48px
+  xl: 24px
+  xxl: 32px
+  xxxl: 48px
+  section: 64px
+  page: 96px
+  screen: 128px
 components:
   screenCanvas:
     backgroundColor: "{colors.background}"
     textColor: "{colors.foreground}"
-    padding: "{spacing.screen}"
+    padding: "{spacing.lg}"
   modalScrim:
     backgroundColor: "{colors.scrim}"
     size: 48px
@@ -571,18 +572,22 @@ Reserved usage matters:
 
 ## Layout
 
-The spacing system is based on a practical 4px grid:
+Use 4–8dp inside a control, 12–24dp between related items and 32–48dp between groups.
+Reserve 64–128dp for major page breaks. Keep the label closer to its field than to the previous field.
+Use space before a tonal surface or a divider. Keep the contrast edge on cards at higher contrast.
 
-- `xs` to `lg` are for local control spacing and dense information layouts.
-- `xl` to `screen` are for section rhythm, scaffold padding, and larger breaks.
+| Window width | Columns | Margin | Gutter | Card inset | Group / section gap |
+|---|---:|---:|---:|---:|---:|
+| Compact, below 600dp | 4 | 16 | 16 | 16 | 16 / 32 |
+| Medium, 600–839dp | 8 | 24 | 24 | 24 | 24 / 48 |
+| Expanded and wider, from 840dp | 12 | 32 | 24 | 24 | 24 / 48 |
 
-Layout is adaptive and width-aware:
-
-- `Compact`: under `600dp`
-- `Medium`: `600dp` to `839dp`
-- `Expanded`: `840dp` and above
-
-Compact layouts should feel efficient, not cramped. Expanded layouts should split primary and secondary panels instead of stretching one long column edge to edge. Settings, History, and Logs use list-detail from the `Expanded` class, and Diagnostics hosts its details in a detail pane. Home and the mode editor use a supporting pane from the same class. Content width is capped per size class. Form and settings flows should stay narrower than dashboard-style content.
+All dimensions are in dp. A single column uses the full available span up to its width limit.
+Center pages at up to 1200dp, reading columns at 720dp including margins, and forms and dialogs at 560dp.
+Home and the mode editor allocate five columns to supporting content up to 360dp. Stack the panes
+when the available width after navigation and the font scale leave too little space.
+Settings, History, Logs and Diagnostics use a five-column list beside the detail when both fit.
+Keep the primary action aligned with the form and the toolbar aligned with its content.
 
 ## Elevation & Depth
 
@@ -799,7 +804,7 @@ Each screen has one scaffold, one layout recipe, and one contract. Look up the s
 
 ### Two-column dashboard split
 
-- From the Expanded width class, split a primary and a supporting column. Below it, stack primary before supporting content in the same order and with the same meaning.
+- On expanded and wider windows, split the primary and supporting columns when both fit. Otherwise, stack the primary content above the supporting content.
 - The primary column holds current state, primary actions, and live remediation. The supporting column holds overview, history, and lower-priority context; it stays collapsible unless active state needs attention.
 - Separate concerns with section gaps and card boundaries, not nested background panels. Do not stretch cards edge to edge or add a third action rail.
 
@@ -829,10 +834,10 @@ Each screen has one scaffold, one layout recipe, and one contract. Look up the s
 
 ### Intro hero and footer flow
 
-- Use `RipDpiIntroScaffold` with `rememberRipDpiIntroScaffoldMetrics()`: a light top action row, a centered hero, and a pinned footer.
+- Use `RipDpiIntroScaffold` with `rememberRipDpiIntroScaffoldMetrics()` for the top action, centered hero and footer.
 - The hero holds an illustration or badge, a title, a body, and optional inline content.
 - The top row holds only skip, dismiss, or light navigation. Primary decisions belong in the footer action cluster.
-- Keep bounded width and generous vertical gaps for large fonts. Do not shrink controls, and do not let the footer move with content height.
+- Keep the footer at the bottom when the content fits. When large text or the keyboard reduces the available space, scroll the entire form and keep all controls at full size.
 
 ### Persona disclosure
 
@@ -868,7 +873,7 @@ Each screen has one scaffold, one layout recipe, and one contract. Look up the s
 
 ### Diagnostics
 
-- Anchor the screen with `RipDpiTopAppBar` and `DiagnosticsSectionSwitcher`, followed by section content in the pager. From the Expanded width class, details open in a detail pane; below it, in a sheet.
+- Anchor the screen with `RipDpiTopAppBar` and `DiagnosticsSectionSwitcher`, followed by section content in the pager. On expanded and wider windows, open details in a pane when both panes fit. Otherwise, use a sheet.
 - The Guided entry is a diagnostics-first funnel: one check button, a plain-language verdict for the network, and one-tap apply of the recommended traffic path.
 - Apply a recommendation automatically only at HIGH confidence. At MEDIUM or LOW confidence, present the choices and state the uncertainty.
 - Show remembered evidence for the network, such as "worked last time on this network", without claiming more certainty than the stored verdict.
@@ -884,7 +889,7 @@ Each screen has one scaffold, one layout recipe, and one contract. Look up the s
 - Keep this order: `LogsToolbar` (status and the Filters entry), a search `RipDpiTextField` (not a Material `SearchBar`), then `LogsStreamSection`, which fills the remaining height as the screen's only vertical list.
 - `LogsFiltersSection` opens in a scrollable bottom sheet with a Done action. Filters use `SettingsRow`, `RipDpiChip`, and `SettingsCategoryHeader`.
 - Save is a top app bar action. Support-bundle sharing and Clear are items of `RipDpiOverflowMenu`. Clear asks for confirmation in a `RipDpiDialog` before it removes the logs.
-- From the Expanded width class, Logs shows the list and a detail pane for the selected entry.
+- On expanded and wider windows, Logs shows the list beside the selected entry when both panes fit.
 - Empty states use `RipDpiEmptyState` through `LogsEmptyState`, never a raw placeholder string.
 - Copy, save, clear, and support-bundle feedback goes to a snackbar. The stream needs no simulated refresh delay.
 
@@ -910,7 +915,7 @@ Each screen has one scaffold, one layout recipe, and one contract. Look up the s
 - The Relay section lists the relay, protocol, credentials, DNS, Subscription status, saved profiles, and Subscription failover rows; they are the only entries for the DNS, subscription, and saved-profile picker screens besides Diagnostics and Status advisories.
 - The protocol grid, Profile ID binding, chain relay, TTL, engine parameters, Finalmask, manual path strategy, CLI overrides, and exact text fields live in `ModeEditorScreen`.
 - Keep profile browsing and raw editing on separate surfaces. `PresetCard` is for starter-profile selection only; its selection state is semantic, never implied by position or accent color. Summary values use `SettingsRow`, with monospace values for addresses, ports, TTLs, and chains.
-- `ModeEditorScreen` is a bounded form with network, relay, engine, and override sections, Save in the top app bar, and a persistent Cancel bottom bar. From the Expanded width class, its intro, recovery, and validation notices move to a supporting pane.
+- `ModeEditorScreen` is a bounded form with network, relay, engine, and override sections, Save in the top app bar, and a persistent Cancel bottom bar. On expanded and wider windows, its intro, recovery and validation notices move to a supporting pane when both panes fit.
 - Relay profile editors put their primary action in the top app bar through `RipDpiTopBarAction` (Save, or Connect in the AmneziaWG editor), and the body states the reason for a disabled Save.
 - A secret field stays masked until the user taps the trailing Reveal `RipDpiIconButton`.
 - Use `RipDpiConfigTextField` for multi-line or raw config, `RipDpiTextField` for discrete values, and `RipDpiSwitch` for boolean options.

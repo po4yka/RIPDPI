@@ -210,7 +210,7 @@ private fun CompatibleSniValues(
                 Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
         ) {
             compatibleSnis.forEach { sni ->
                 RipDpiChip(
