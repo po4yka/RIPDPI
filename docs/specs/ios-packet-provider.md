@@ -45,7 +45,9 @@ On macOS with Xcode, install the Rust targets `aarch64-apple-ios` and
 Verify the checksum with `shasum -a 256 -c RipdpiKit.zip.sha256`
 from the archive directory. Extract the archive and add its `RipdpiKit`
 folder as a local Swift package. The binary target uses the bundled
-XCFramework. The host and extension can link the same Swift product.
+XCFramework. Use the `RipdpiConfiguration` product for validation in the host.
+The extension links `RipdpiKit`, which includes the engine and preserves the
+public configuration and error types for existing consumers.
 
 The project in `apple/Acceptance` shows how to validate the profile with
 `TunnelConfiguration` before saving it. The extension subclasses

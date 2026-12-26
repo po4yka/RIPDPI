@@ -2,15 +2,6 @@ import CRipdpi
 import Foundation
 import os
 
-public enum RipdpiError: Error {
-    case invalidConfiguration
-    case invalidPacket
-    case startFailed
-    case stopped
-    case packetFlowFailed
-    case alreadyRunning
-}
-
 /// Use separate background queues for blocking reads and writes. Stop wakes both.
 public final class RipdpiEngine: Sendable {
     public static let mtu = 1500
