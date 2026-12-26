@@ -2,6 +2,7 @@ package com.poyka.ripdpi.ui.screens.settings.strategy
 
 import android.content.Context
 import android.util.AtomicFile
+import com.poyka.ripdpi.backup.StrategyConfigDraftDirectoryName
 import com.poyka.ripdpi.platform.AppClock
 import com.poyka.ripdpi.serialization.RipDpiJson
 import dagger.Binds
@@ -26,7 +27,6 @@ import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 
-internal const val StrategyConfigDraftDirectoryName = "strategy-config-drafts"
 internal const val StrategyConfigDraftFileSuffix = ".json"
 internal const val StrategyConfigMaxLuaPathBytes = 4 * 1024
 internal const val StrategyConfigMaxLuaFunctionBytes = 256

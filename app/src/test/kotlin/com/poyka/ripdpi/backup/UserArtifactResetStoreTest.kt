@@ -4,6 +4,10 @@ import android.content.Context
 import android.content.ContextWrapper
 import com.poyka.ripdpi.pcap.PcapCaptureRuntimeController
 import com.poyka.ripdpi.pcap.PcapController
+import com.poyka.ripdpi.platform.SystemAppClock
+import com.poyka.ripdpi.ui.screens.settings.strategy.FileStrategyConfigDraftStore
+import com.poyka.ripdpi.ui.screens.settings.strategy.StrategyConfigEditorSession
+import com.poyka.ripdpi.ui.screens.settings.strategy.newStrategyConfigSessionId
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -24,6 +28,8 @@ class UserArtifactResetStoreTest {
             val context =
                 object : ContextWrapper(baseContext) {
                     override fun getFilesDir() = isolatedFilesDir
+
+                    override fun getNoBackupFilesDir() = isolatedFilesDir.resolve("no_backup")
 
                     override fun getSharedPreferences(
                         name: String,
@@ -73,6 +79,11 @@ class UserArtifactResetStoreTest {
                         .commit()
                 }
 
+                val drafts = context.noBackupFilesDir.resolve(StrategyConfigDraftDirectoryName)
+                FileStrategyConfigDraftStore(context, SystemAppClock)
+                    .persist(newStrategyConfigSessionId(), StrategyConfigEditorSession.initial("tcp: split"))
+                assertTrue(drafts.listFiles().orEmpty().isNotEmpty())
+                val other = context.noBackupFilesDir.resolve("keep.txt").apply { writeText("unrelated") }
                 val unrelated = context.filesDir.resolve("keep.txt").apply { writeText("unrelated") }
                 val rotated = context.filesDir.resolve("keylogs/tls.keys.123").apply { writeText("rotated") }
                 Files.createSymbolicLink(context.filesDir.resolve("keylogs/link").toPath(), unrelated.toPath())
@@ -80,6 +91,8 @@ class UserArtifactResetStoreTest {
                 DefaultUserArtifactResetStore(context, PcapCaptureRuntimeController(PcapController(context))).clearAll()
 
                 assertTrue(unrelated.isFile)
+                assertTrue(other.isFile)
+                assertFalse(drafts.exists())
                 assertFalse(rotated.exists())
                 assertFalse(keylog.exists())
                 artifactFiles.forEach { path ->

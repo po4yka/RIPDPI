@@ -253,7 +253,7 @@
     <string name="backup_variant_picker_title">Choose a backup type</string>
     <string name="backup_variant_picker_body">Pick what to include in the exported file.</string>
     <string name="backup_variant_share_action">Shareable backup</string>
-    <string name="backup_variant_share_body">Removes passwords and keys. Safe to share or post.</string>
+    <string name="backup_variant_share_body">Removes passwords, keys and app rules. Group names and other routes remain visible.</string>
     <string name="backup_variant_full_action">Full backup with credentials</string>
     <string name="backup_variant_full_warning_title">Contains secrets</string>
     <string name="backup_variant_full_warning_body">A full backup includes passwords and keys. Keep this file private.</string>
@@ -276,7 +276,7 @@
     <string name="backup_share_redacted_action">Share redacted backup</string>
     <string name="backup_share_redacted_subject">RIPDPI redacted backup</string>
     <string name="backup_share_reminder_title">Redacted, not zero-knowledge</string>
-    <string name="backup_share_reminder_body">This backup removes passwords and keys, but still lists your groups, routes, and settings. Only share it with someone you trust.</string>
+    <string name="backup_share_reminder_body">This file can show group names, domains and IP addresses. Share it only with someone you trust.</string>
     <string name="backup_share_reminder_confirm">Share anyway</string>
     <string name="backup_share_reminder_cancel">Cancel</string>
     <string name="backup_reset_section">Erase app data</string>

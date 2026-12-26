@@ -247,7 +247,7 @@
     <string name="backup_variant_picker_title">Sicherungstyp wählen</string>
     <string name="backup_variant_picker_body">Wählen Sie, was in die Exportdatei aufgenommen wird.</string>
     <string name="backup_variant_share_action">Teilbare Sicherung</string>
-    <string name="backup_variant_share_body">Entfernt Passwörter und Schlüssel. Kann sicher geteilt oder veröffentlicht werden.</string>
+    <string name="backup_variant_share_body">Entfernt Passwörter, Schlüssel und App-Regeln. Gruppennamen und andere Routen bleiben sichtbar.</string>
     <string name="backup_variant_full_action">Vollständige Sicherung mit Zugangsdaten</string>
     <string name="backup_variant_full_warning_title">Enthält Geheimnisse</string>
     <string name="backup_variant_full_warning_body">Eine vollständige Sicherung enthält Passwörter und Schlüssel. Halten Sie diese Datei geheim.</string>
@@ -270,7 +270,7 @@
     <string name="backup_share_redacted_action">Bereinigte Sicherung teilen</string>
     <string name="backup_share_redacted_subject">Bereinigte RIPDPI-Sicherung</string>
     <string name="backup_share_reminder_title">Bereinigt, aber nicht geheim</string>
-    <string name="backup_share_reminder_body">Diese Sicherung entfernt Passwörter und Schlüssel, enthält aber weiterhin Ihre Gruppen, Routen und Einstellungen. Teilen Sie sie nur mit vertrauenswürdigen Personen.</string>
+    <string name="backup_share_reminder_body">Die Datei kann Gruppennamen, Domains und IP-Adressen enthalten. Teilen Sie sie nur mit Personen, denen Sie vertrauen.</string>
     <string name="backup_share_reminder_confirm">Trotzdem teilen</string>
     <string name="backup_share_reminder_cancel">Abbrechen</string>
     <string name="backup_reset_section">App-Daten löschen</string>

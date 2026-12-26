@@ -248,7 +248,7 @@
     <string name="backup_variant_picker_title">نوع پشتیبان را انتخاب کنید</string>
     <string name="backup_variant_picker_body">انتخاب کنید چه چیزی در فایل خروجی گنجانده شود.</string>
     <string name="backup_variant_share_action">پشتیبان قابل اشتراک‌گذاری</string>
-    <string name="backup_variant_share_body">گذرواژه‌ها و کلیدها را حذف می‌کند. برای اشتراک‌گذاری یا انتشار امن است.</string>
+    <string name="backup_variant_share_body">گذرواژه‌ها، کلیدها و قواعد برنامه‌ها حذف می‌شوند. نام گروه‌ها و مسیرهای دیگر همچنان دیده می‌شوند.</string>
     <string name="backup_variant_full_action">پشتیبان کامل همراه با اعتبارنامه‌ها</string>
     <string name="backup_variant_full_warning_title">حاوی اطلاعات محرمانه</string>
     <string name="backup_variant_full_warning_body">پشتیبان کامل شامل گذرواژه‌ها و کلیدهاست. این فایل را محرمانه نگه دارید.</string>
@@ -271,7 +271,7 @@
     <string name="backup_share_redacted_action">اشتراک‌گذاری پشتیبان با اطلاعات پوشانده‌شده</string>
     <string name="backup_share_redacted_subject">پشتیبان RIPDPI با اطلاعات پوشانده‌شده</string>
     <string name="backup_share_reminder_title">اطلاعات پوشانده شده است، اما نه کاملاً</string>
-    <string name="backup_share_reminder_body">گذرواژه‌ها و کلیدها از این پشتیبان حذف شده‌اند، اما گروه‌ها، مسیرها و تنظیمات شما همچنان در آن دیده می‌شوند. آن را فقط با کسی که به او اعتماد دارید به اشتراک بگذارید.</string>
+    <string name="backup_share_reminder_body">این فایل ممکن است نام گروه‌ها، دامنه‌ها و نشانی‌های IP را نشان دهد. آن را فقط با کسی که به او اعتماد دارید به اشتراک بگذارید.</string>
     <string name="backup_share_reminder_confirm">با این حال به اشتراک بگذار</string>
     <string name="backup_share_reminder_cancel">لغو</string>
     <string name="backup_reset_section">پاک کردن داده‌های برنامه</string>

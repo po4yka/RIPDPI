@@ -13,6 +13,8 @@ import javax.inject.Singleton
 import kotlin.io.path.ExperimentalPathApi
 import kotlin.io.path.deleteRecursively
 
+internal const val StrategyConfigDraftDirectoryName = "strategy-config-drafts"
+
 fun interface UserArtifactResetStore {
     suspend fun clearAll()
 }
@@ -43,6 +45,10 @@ class DefaultUserArtifactResetStore
                     .deleteRecursively()
             }
             diagnosticTlsKeylogDirectory(context.filesDir).toPath().deleteRecursively()
+            context.noBackupFilesDir
+                .resolve(StrategyConfigDraftDirectoryName)
+                .toPath()
+                .deleteRecursively()
         }
 
         private companion object {

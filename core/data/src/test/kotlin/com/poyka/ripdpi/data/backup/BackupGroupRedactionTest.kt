@@ -7,6 +7,9 @@ import com.poyka.ripdpi.data.SelectorFailover
 import com.poyka.ripdpi.data.Subscription
 import com.poyka.ripdpi.data.profile.quality.PayloadFailoverPolicy
 import com.poyka.ripdpi.data.profile.quality.PayloadProbeControl
+import com.poyka.ripdpi.data.rules.RuleEntity
+import com.poyka.ripdpi.data.subscription.MigrationDelivery
+import com.poyka.ripdpi.data.subscription.MigrationMetadata
 import com.poyka.ripdpi.data.subscription.delivery.SubscriptionMirror
 import com.poyka.ripdpi.data.subscription.delivery.SubscriptionMirrorSet
 import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingAction
@@ -17,6 +20,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.ByteArrayOutputStream
 
 /**
  * Regression coverage for P1-7: a [BackupVariant.SHARE] export — documented "safe
@@ -54,15 +58,72 @@ class BackupGroupRedactionTest {
     private fun export(
         variant: BackupVariant,
         groups: List<ProxyGroup>,
+        rules: List<RuleEntity> = emptyList(),
     ) = BackupExporter.export(
         variant = variant,
         profiles = emptyList(),
         groups = groups,
-        rules = emptyList(),
-        settings = emptyMap(),
+        rules = rules,
+        settings = mapOf("secret" to "private-settings"),
         createdAtEpochMillis = 0L,
         appVersion = "1.0.0",
     )
+
+    @Test
+    fun `SHARE stream omits migration and account data while FULL retains them`() {
+        val migration =
+            MigrationDelivery(
+                metadata = MigrationMetadata("private-id", "delivery", emptyList(), "private-key", emptyMap()),
+                payloadSha256 = "private-hash",
+                receivedAtMillis = 1L,
+                targets = emptyList(),
+            )
+        val sub =
+            subscriptionGroup.subscription!!.copy(
+                customUserAgent = "private-agent",
+                subscriptionUserinfo = "private-account",
+                localBundleTags = setOf("private-server"),
+                migration = migration,
+            )
+        val groups = listOf(subscriptionGroup.copy(subscription = sub))
+        val bytes = ByteArrayOutputStream()
+        BackupSerializer.encodeToStream(export(BackupVariant.SHARE, groups), bytes)
+        val json = bytes.toString("UTF-8")
+
+        assertFalse(json.contains("private-"))
+        val share = BackupImporter.import(json)
+        assertNull(
+            share.groups
+                .single()
+                .subscription!!
+                .migration,
+        )
+        assertTrue(share.settings.isEmpty())
+        val full = BackupImporter.import(BackupSerializer.encodeToString(export(BackupVariant.FULL, groups)))
+        assertEquals(sub, full.groups.single().subscription)
+        assertEquals("private-settings", full.settings["secret"])
+    }
+
+    @Test
+    fun `SHARE omits each scoped rule without widening it while FULL preserves all rules`() {
+        val rules =
+            listOf(
+                RuleEntity(name = "public", domains = "public.example"),
+                RuleEntity(name = "private-app", domains = "private.example", packages = setOf("org.private.app")),
+                RuleEntity(name = "private-process", processName = "private.process", ipCidrs = "192.0.2.0/24"),
+            )
+        val bytes = ByteArrayOutputStream()
+        BackupSerializer.encodeToStream(export(BackupVariant.SHARE, emptyList(), rules), bytes)
+        val json = bytes.toString("UTF-8")
+
+        assertFalse(json.contains("private."))
+        assertFalse(json.contains("private-"))
+        assertFalse(json.contains("192.0.2.0/24"))
+        val share = BackupImporter.import(json)
+        assertEquals("public.example", share.rules.single().domains)
+        val full = export(BackupVariant.FULL, emptyList(), rules)
+        assertEquals(rules, full.rules.map(BackupRestoreDecoder::ruleExportToEntity))
+    }
 
     @Test
     fun `SHARE export of subscription group removes token and complete link`() {

@@ -249,7 +249,7 @@
     <string name="backup_variant_picker_title">Choisissez un type de sauvegarde</string>
     <string name="backup_variant_picker_body">Choisissez ce qu\'il faut inclure dans le fichier exporté.</string>
     <string name="backup_variant_share_action">Sauvegarde partageable</string>
-    <string name="backup_variant_share_body">Supprime les mots de passe et les clés. Peut être partagée.</string>
+    <string name="backup_variant_share_body">Supprime les mots de passe, les clés et les règles par application. Les noms des groupes et les autres routes restent visibles.</string>
     <string name="backup_variant_full_action">Sauvegarde complète avec identifiants</string>
     <string name="backup_variant_full_warning_title">Contient des secrets</string>
     <string name="backup_variant_full_warning_body">Une sauvegarde complète inclut les mots de passe et les clés. Gardez ce fichier privé.</string>
@@ -272,7 +272,7 @@
     <string name="backup_share_redacted_action">Partager une sauvegarde expurgée</string>
     <string name="backup_share_redacted_subject">Sauvegarde RIPDPI expurgée</string>
     <string name="backup_share_reminder_title">Expurgée, mais toujours sensible</string>
-    <string name="backup_share_reminder_body">Cette sauvegarde supprime les mots de passe et les clés, mais répertorie toujours vos groupes, routes et réglages. Ne la partagez qu’avec une personne de confiance.</string>
+    <string name="backup_share_reminder_body">Ce fichier peut afficher des noms de groupes, des domaines et des adresses IP. Partagez-le uniquement avec une personne de confiance.</string>
     <string name="backup_share_reminder_confirm">Partager quand même</string>
     <string name="backup_share_reminder_cancel">Annuler</string>
     <string name="backup_reset_section">Effacer les données</string>

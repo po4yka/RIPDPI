@@ -249,7 +249,7 @@
     <string name="backup_variant_picker_title">Elige un tipo de copia</string>
     <string name="backup_variant_picker_body">Elige qué incluir en el archivo exportado.</string>
     <string name="backup_variant_share_action">Copia para compartir</string>
-    <string name="backup_variant_share_body">Quita contraseñas y claves. Se puede compartir o publicar de forma segura.</string>
+    <string name="backup_variant_share_body">Elimina contraseñas, claves y reglas de aplicaciones. Los nombres de los grupos y las demás rutas siguen visibles.</string>
     <string name="backup_variant_full_action">Copia completa con credenciales</string>
     <string name="backup_variant_full_warning_title">Contiene secretos</string>
     <string name="backup_variant_full_warning_body">Una copia completa incluye contraseñas y claves. Mantén este archivo privado.</string>
@@ -272,7 +272,7 @@
     <string name="backup_share_redacted_action">Compartir copia censurada</string>
     <string name="backup_share_redacted_subject">Copia de seguridad censurada de RIPDPI</string>
     <string name="backup_share_reminder_title">Censurada, pero no de conocimiento cero</string>
-    <string name="backup_share_reminder_body">Esta copia elimina las contraseñas y las claves, pero aún incluye tus grupos, rutas y ajustes. Compártela solo con alguien de confianza.</string>
+    <string name="backup_share_reminder_body">El archivo puede mostrar nombres de grupos, dominios y direcciones IP. Compártelo solo con personas de confianza.</string>
     <string name="backup_share_reminder_confirm">Compartir de todos modos</string>
     <string name="backup_share_reminder_cancel">Cancelar</string>
     <string name="backup_reset_section">Borrar datos de la aplicación</string>
