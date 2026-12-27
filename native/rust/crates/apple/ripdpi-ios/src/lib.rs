@@ -1,6 +1,6 @@
 use std::ffi::{CStr, c_char};
 use std::io::{self, ErrorKind};
-use std::net::Ipv4Addr;
+use std::net::{IpAddr, Ipv4Addr};
 use std::sync::{Arc, LazyLock, Mutex, mpsc};
 use std::thread::{self, JoinHandle};
 
@@ -39,8 +39,8 @@ fn raise_open_file_limit() {
     }
 }
 
-fn start(server: Ipv4Addr, port: u16, trojan: Option<TrojanClientConfig>) -> io::Result<Tunnel> {
-    if port == 0 || server.is_unspecified() || server.is_multicast() || server.is_broadcast() {
+fn start(server: IpAddr, port: u16, trojan: Option<TrojanClientConfig>) -> io::Result<Tunnel> {
+    if port == 0 || !valid_server(server) {
         return Err(ErrorKind::InvalidInput.into());
     }
     raise_open_file_limit();
@@ -136,7 +136,7 @@ pub unsafe extern "C" fn ripdpi_start_trojan(
             let text = bytes.to_str().ok()?;
             (!text.is_empty() && text.len() <= limit).then(|| text.to_owned())
         };
-        let Some(ip) = owned(server, 15).and_then(|text| text.parse::<Ipv4Addr>().ok()) else { return 0 };
+        let Some(ip) = owned(server, 45).and_then(|text| text.parse::<IpAddr>().ok()) else { return 0 };
         let (Some(name), Some(password)) = (owned(server_name, 253), owned(password, 4096)) else { return 0 };
         let root = owned(root_pem, 65536);
         if !root_pem.is_null() && root.is_none() {
@@ -258,4 +258,14 @@ pub extern "C" fn ripdpi_udp_failure(handle: u64) -> RipdpiUdpFailure {
             *tunnel.udp_failure.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
         })
     })
+}
+
+fn valid_server(server: IpAddr) -> bool {
+    if server.is_unspecified() || server.is_multicast() {
+        return false;
+    }
+    match server {
+        IpAddr::V4(ip) => ip != Ipv4Addr::BROADCAST,
+        IpAddr::V6(ip) => !ip.is_unicast_link_local() && ip.to_ipv4_mapped().is_none(),
+    }
 }

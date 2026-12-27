@@ -10,22 +10,24 @@ Let an iOS 17 or later consumer use the Rust engine from a packet tunnel extensi
 
 #### Scenario: Start with an accepted profile
 
-- **WHEN** a `RipdpiPacketTunnelProvider` subclass receives a profile with a numeric IPv4 SOCKS5 `serverAddress`, integer `port` and distinct IPv4 `dns` in `providerConfiguration`
-- **THEN** the provider sets IPv4 and IPv6 default routes, excludes the server IPv4 address and selects the specified DNS resolver for all domains. The MTU is 1500.
+- **WHEN** a `RipdpiPacketTunnelProvider` subclass receives a profile with a numeric IPv4 or IPv6 SOCKS5 `serverAddress`, integer `port` and distinct IPv4 `dns` in `providerConfiguration`
+- **THEN** the provider sets IPv4 and IPv6 default routes, excludes only the server host route (/32 or /128) and selects the specified DNS resolver for all domains. The MTU is 1500.
 - **AND** the provider reports success only after the settings and engine are ready. Invalid settings and engine errors fail startup.
 - **AND** the provider transfers IP packets with their address families. A rejected output batch ends the session.
 
 #### Scenario: Resolve a SOCKS5 or Trojan server name
 
 - **WHEN** the server is a canonical ASCII DNS name, the provider uses the system resolver before it sets the tunnel routes. An unavailable Trojan credential stops startup before the lookup.
-- **THEN** it uses the first eligible IPv4 result for both the excluded host route and the packet engine. It skips the tunnel subnet, resolver, loopback, link-local, multicast and invalid addresses.
+- **THEN** it checks A and AAAA answers and skips the tunnel subnets, resolver, loopback, link-local, multicast and invalid addresses. It also checks IPv4 destinations in the well-known NAT64 prefix.
+- **AND** it keeps up to eight distinct addresses in system order and moves the first address of the other family to second place. For multiple answers it starts TCP checks 250 ms apart without credentials or application data. The first connection to become ready wins. After four seconds without a winner, startup fails.
+- **AND** it closes the probes and uses only the selected address for the excluded route and packet engine. The 12-second startup lookup limit includes TCP selection.
 - **AND** it keeps the original server name for credential checks. A path change keeps the address of this session. Each new tunnel start resolves the name again.
 - **AND** lookup failure, timeout or Stop prevents startup. A late answer cannot start a replacement session.
 
 #### Scenario: Connect to a SOCKS5 server outside loopback
 
 - **WHEN** the provider has installed the server route and the engine opens a TCP connection or a UDP association
-- **THEN** the engine uses the excluded IPv4 address without an Android callback or a Unix socket server.
+- **THEN** the engine uses the excluded IPv4 or IPv6 address without an Android callback or a Unix socket server.
 - **AND** an unspecified UDP relay address selects the control peer. The relay port can differ from the control port. The engine rejects any other relay IP before it sends data.
 - **AND** the server route does not authorize direct encrypted DNS sockets. The configured resolver receives DNS packets through SOCKS5.
 
@@ -84,7 +86,7 @@ read and write queues before releasing the engine.
 Run `just ios-test` with an available iPhone simulator. Set
 `RIPDPI_IOS_SIMULATOR` to select a specific simulator UUID. The test
 runs from the extracted archive. The test needs an active Ethernet or Wi-Fi
-IPv4 address on the Mac. The server checks the TCP and DNS destinations.
+IPv4 address on the Mac. An IPv6 loopback server also checks TCP and UDP ASSOCIATE with an IPv4 DNS destination.
 A loopback listener replies to 1024 UDP packets. A separate local Trojan
 server accepts a TLS connection and forwards a packet to a UDP echo target.
 The restart test checks that a failed credential lookup retires the worker. The log records elapsed

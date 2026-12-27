@@ -697,7 +697,7 @@ review_date = "2027-06-17"
 [[entries]]
 file = "native/rust/crates/apple/ripdpi-ios/src/lib.rs"
 pattern = "CStr::from_ptr"
-reason = "Read the numeric IPv4 address and Trojan connection parameters from Swift."
+reason = "Read the numeric IPv4 or IPv6 address and Trojan connection parameters from Swift."
 preconditions = "Each non-null pointer refers to an immutable, readable, NUL-terminated string for the call."
 enforcement = "Both start functions check for null before each read and parse the address. ripdpi_start_trojan checks UTF-8 and length before it copies the TLS name, password and optional root certificate. No pointer escapes."
 owner = "apple"

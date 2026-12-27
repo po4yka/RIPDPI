@@ -1,3 +1,4 @@
+import Network
 import NetworkExtension
 import XCTest
 @testable import RipdpiKit
@@ -37,7 +38,7 @@ final class PacketTunnelTests: XCTestCase {
         XCTAssertThrowsError(try config.networkSettings())
         XCTAssertThrowsError(try RipdpiEngine(config, credentials: nil))
         XCTAssertThrowsError(try RipdpiEngine(server: config.server, port: config.port))
-        let invalid = ["::1", "2001:db8::1", "192.0.2.53", "127.0.0.1", "0.0.0.0", "10.77.0.18",
+        let invalid = ["::1", "::", "fd77::2", "::ffff:192.0.2.9", "64:ff9b::c000:235", "fe80::1", "ff02::5", "192.0.2.53", "127.0.0.1", "0.0.0.0", "10.77.0.18",
                        "224.0.0.1", "169.254.1.1", "1.2.03.4", "bad"]
         XCTAssertThrowsError(try config.resolved(using: invalid))
         let chosen = try config.resolved(using: invalid + ["192.0.2.7", "192.0.2.9"])
@@ -47,7 +48,74 @@ final class PacketTunnelTests: XCTestCase {
         XCTAssertEqual(routes.ipv4Settings?.excludedRoutes?.map(\.destinationAddress), ["192.0.2.7"])
         XCTAssertEqual(try chosen.resolved(using: ["192.0.2.8"]).address, "192.0.2.7")
         XCTAssertEqual(try config.resolved(using: ["192.0.2.8"]).address, "192.0.2.8")
-        XCTAssertEqual(try configuration().resolveAddress().address, "192.0.2.1")
+        XCTAssertEqual(try configuration().resolveAddresses(), ["192.0.2.1"])
+    }
+
+    func testIPv6ExcludesOnlyTheSelectedHost() throws {
+        let config = try configuration(server: "2001:db8::1")
+        let settings = try config.networkSettings()
+        XCTAssertEqual(settings.tunnelRemoteAddress, "2001:db8::1")
+        XCTAssertTrue(settings.ipv4Settings?.excludedRoutes?.isEmpty ?? true)
+        XCTAssertEqual(settings.ipv6Settings?.excludedRoutes?.map(\.destinationAddress), ["2001:db8::1"])
+        XCTAssertEqual(settings.ipv6Settings?.excludedRoutes?.map(\.destinationNetworkPrefixLength), [128])
+        XCTAssertEqual(settings.dnsSettings?.servers, ["192.0.2.53"])
+        for ip in ["::", "::1", "fe80::2", "fe80::2%en0", "ff02::1", "fd77::9", "::ffff:192.0.2.9",
+                   "64:ff9b::c000:235", "64:ff9b::7f00:1", "2001:db8::1%4", "2001:db8::1\0a"] {
+            XCTAssertThrowsError(try configuration(server: ip), ip)
+        }
+    }
+
+    func testCandidatesInterleaveFamiliesAndSkipUnsafeDuplicates() throws {
+        let answers = ["::", "2001:DB8::1", "2001:db8:0:0::1", "2001:db8::2", "192.0.2.53", "192.0.2.4"]
+        XCTAssertEqual(TunnelConfiguration.candidates(answers, dns: "192.0.2.53"),
+                       ["2001:db8::1", "192.0.2.4", "2001:db8::2"])
+        let many = (1...20).map { "192.0.2.\($0)" } + ["2001:db8::1"]
+        let candidates = TunnelConfiguration.candidates(many, dns: nil)
+        XCTAssertEqual(candidates.count, 8)
+        XCTAssertEqual(candidates[1], "2001:db8::1")
+    }
+
+    func testTCPSelectionFallsBackToAnIPv6ListenerWithoutSendingData() async throws {
+        let parameters = NWParameters.tcp
+        parameters.requiredLocalEndpoint = .hostPort(host: .ipv6(.loopback), port: .any)
+        let listener = try NWListener(using: parameters)
+        let ready = expectation(description: "listening")
+        let closed = expectation(description: "probe closed")
+        let queue = DispatchQueue(label: "selection.listener")
+        listener.stateUpdateHandler = { state in
+            if case .ready = state { ready.fulfill() }
+        }
+        listener.newConnectionHandler = { connection in
+            connection.start(queue: queue)
+            connection.receive(minimumIncompleteLength: 1, maximumLength: 1) { data, _, _, _ in
+                XCTAssertTrue(data?.isEmpty ?? true)
+                connection.cancel()
+                closed.fulfill()
+            }
+        }
+        listener.start(queue: queue)
+        defer { listener.cancel() }
+        await fulfillment(of: [ready], timeout: 5)
+        let port = try XCTUnwrap(listener.port)
+        let winner = try await TunnelConfiguration.race(["127.0.0.1", "::1"], port: port)
+        XCTAssertEqual(winner, "::1")
+        await fulfillment(of: [closed], timeout: 5)
+    }
+
+    func testReachableAlternativeWinsAndCancelsStalledFirstProbe() async throws {
+        let cancelled = expectation(description: "probe cancelled")
+        let winner = try await TunnelConfiguration.race(["2001:db8::1", "192.0.2.1"]) { ip in
+            if ip == "192.0.2.1" { return true }
+            do { try await Task.sleep(for: .seconds(10)) }
+            catch { cancelled.fulfill() }
+            return false
+        }
+        XCTAssertEqual(winner, "192.0.2.1")
+        await fulfillment(of: [cancelled], timeout: 1)
+        do {
+            _ = try await TunnelConfiguration.race(["192.0.2.1", "2001:db8::1"]) { _ in false }
+            XCTFail("No candidate accepted TCP")
+        } catch RipdpiError.startFailed {}
     }
 
     func testHostnamesRejectAmbiguousNumericAndNonDNSInputs() {
@@ -58,13 +126,14 @@ final class PacketTunnelTests: XCTestCase {
         }
     }
 
-    func testStopBeforeLookupPreventsTheDNSRequest() {
+    func testStopBeforeLookupPreventsTheDNSRequest() throws {
+        let config = try configuration(server: "example.org")
         let request = ServerLookup()
         let control = DispatchQueue(label: "test.control")
         let worker = DispatchQueue(label: "test.worker")
         worker.suspend()
         control.sync {
-            request.start(on: control, worker: worker, resolve: {
+            request.start(config, on: control, worker: worker, resolve: {
                 XCTFail("Cancelled lookup sent DNS")
                 throw RipdpiError.startFailed
             }) { _ in XCTFail("Stopped session resumed") }
@@ -85,10 +154,10 @@ final class PacketTunnelTests: XCTestCase {
         timedOut.assertForOverFulfill = true
         let config = try configuration()
         control.sync {
-            request.start(on: control, worker: worker, timeout: .milliseconds(10), resolve: {
+            request.start(config, on: control, worker: worker, timeout: .milliseconds(10), resolve: {
                 started.signal()
                 _ = release.wait(timeout: .now() + 3)
-                return config
+                return ["192.0.2.1"]
             }) { result in
                 if case .success = result { XCTFail("Late answer accepted") }
                 timedOut.fulfill()
@@ -251,8 +320,15 @@ final class PacketTunnelTests: XCTestCase {
         return try RipdpiEngine(server: host, port: port)
     }
 
-    func testRemoteTCPConnect() throws {
-        let engine = try remoteEngine()
+    private func ipv6Engine() throws -> RipdpiEngine {
+        let port = try XCTUnwrap(ProcessInfo.processInfo.environment["RIPDPI_TEST_IPV6_PORT"].flatMap(UInt16.init))
+        return try RipdpiEngine(server: "::1", port: port)
+    }
+
+    func testRemoteTCPConnect() throws { try checkTCP(remoteEngine()) }
+    func testIPv6TCPConnect() throws { try checkTCP(ipv6Engine()) }
+
+    private func checkTCP(_ engine: RipdpiEngine) throws {
         defer { engine.stop() }
         let received = expectation(description: "SOCKS CONNECT payload")
         DispatchQueue.global().async {
@@ -332,8 +408,10 @@ final class PacketTunnelTests: XCTestCase {
         }
     }
 
-    func testDNSExchangeThroughSOCKS() throws {
-        let engine = try remoteEngine()
+    func testDNSExchangeThroughSOCKS() throws { try checkDNS(remoteEngine()) }
+    func testDNSExchangeThroughIPv6SOCKS() throws { try checkDNS(ipv6Engine()) }
+
+    private func checkDNS(_ engine: RipdpiEngine) throws {
         defer { engine.stop() }
         let query = dnsQuery
         try engine.write(query)

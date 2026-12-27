@@ -46,7 +46,7 @@ open class RipdpiPacketTunnelProvider: NEPacketTunnelProvider {
                 } else {
                     let request = ServerLookup()
                     lookup = request
-                    request.start(on: control, resolve: { try config.resolveAddress() }) { [weak self, weak pump] result in
+                    request.start(config, on: control, resolve: { try config.resolveAddresses() }) { [weak self, weak pump] result in
                         guard let self, let pump, self.pump === pump else { return }
                         self.lookup = nil
                         do { self.install(try result.get(), pump) }
@@ -140,18 +140,32 @@ open class RipdpiPacketTunnelProvider: NEPacketTunnelProvider {
 }
 
 // The control queue owns one lookup per start. Darwin can finish after Stop.
-final class ServerLookup {
+final class ServerLookup: @unchecked Sendable {
     private var work: DispatchWorkItem?
+    private var selection: Task<Void, Never>?
 
-    func start(on control: DispatchQueue, worker: DispatchQueue = .global(qos: .userInitiated),
-               timeout: DispatchTimeInterval = .seconds(12), resolve: @escaping () throws -> TunnelConfiguration,
+    func start(_ config: TunnelConfiguration, on control: DispatchQueue,
+               worker: DispatchQueue = .global(qos: .userInitiated),
+               timeout: DispatchTimeInterval = .seconds(12), resolve: @escaping () throws -> [String],
                completion: @escaping (Result<TunnelConfiguration, Error>) -> Void) {
         let item = DispatchWorkItem { [weak self] in
             let result = Result { try resolve() }
             control.async { [weak self] in
                 guard let self, self.work != nil else { return }
-                self.work = nil
-                completion(result)
+                self.selection = Task { [weak self] in
+                    let outcome: Result<TunnelConfiguration, Error>
+                    do {
+                        let ip = try await TunnelConfiguration.preferredAddress(
+                            result.get(), port: config.port, dns: config.dns)
+                        outcome = .success(try config.resolved(using: [ip]))
+                    } catch { outcome = .failure(error) }
+                    control.async { [weak self] in
+                        guard let self, self.work != nil else { return }
+                        self.work = nil
+                        self.selection = nil
+                        completion(outcome)
+                    }
+                }
             }
         }
         work = item
@@ -164,6 +178,8 @@ final class ServerLookup {
     }
 
     func cancel() {
+        selection?.cancel()
+        selection = nil
         work?.cancel()
         work = nil
     }

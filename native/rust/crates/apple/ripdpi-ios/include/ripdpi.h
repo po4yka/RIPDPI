@@ -6,7 +6,7 @@
 extern "C" {
 #endif
 
-/* Pass a NUL-terminated IPv4 address. Zero means startup failed. */
+/* Pass a NUL-terminated IPv4 or IPv6 address. Zero means startup failed. */
 uint64_t ripdpi_start(const char *server, uint16_t port);
 /* Each string must be valid, NUL-terminated UTF-8 until return. Supply the
    TLS name separately from the numeric route. Pass NULL for the default

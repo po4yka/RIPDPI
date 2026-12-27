@@ -30,6 +30,43 @@ public struct TunnelConfiguration: Sendable {
         return value != "10.77.0.1"
     }
 
+    public static func canonicalIPv6(_ value: String, dns: String? = nil) -> String? {
+        guard value.contains(":"), value.utf8.count < INET6_ADDRSTRLEN,
+              value.utf8.allSatisfy({ $0 == 58 || $0 == 46 || (48...57).contains($0) ||
+                  (65...70).contains($0) || (97...102).contains($0) }),
+              let ip = IPv6Address(value), !ip.isAny, !ip.isLoopback, !ip.isLinkLocal, !ip.isMulticast,
+              !ip.isIPv4Mapped, !ip.isIPv4Compatabile, !ip.is6to4,
+              !ip.rawValue.starts(with: [0xfd, 0x77, 0, 0, 0, 0, 0, 0]) else { return nil }
+        let suffix = ip.rawValue.suffix(4).map(String.init).joined(separator: ".")
+        if value.contains("."), value.split(separator: ":").last != Substring(suffix) { return nil }
+        if ip.rawValue.starts(with: [0, 0x64, 0xff, 0x9b, 0, 0, 0, 0, 0, 0, 0, 0]),
+           !eligibleIPv4(suffix, dns: dns) { return nil }
+        var buffer = [CChar](repeating: 0, count: Int(INET6_ADDRSTRLEN))
+        return ip.rawValue.withUnsafeBytes { bytes in
+            guard inet_ntop(AF_INET6, bytes.baseAddress, &buffer, socklen_t(buffer.count)) != nil else { return nil }
+            return String(cString: buffer)
+        }
+    }
+
+    private static func eligibleIPv4(_ ip: String, dns: String?) -> Bool {
+        validAddress(ip) && ip != dns && !ip.hasPrefix("127.") &&
+            !ip.hasPrefix("169.254.") && !ip.hasPrefix("10.77.0.")
+    }
+
+    public static func candidates(_ answers: [String], dns: String?) -> [String] {
+        var seen = Set<String>()
+        var result = [String]()
+        for answer in answers {
+            guard let ip = eligibleIPv4(answer, dns: dns) ? answer : canonicalIPv6(answer, dns: dns),
+                  seen.insert(ip).inserted else { continue }
+            result.append(ip)
+        }
+        if let first = result.first, let other = result.firstIndex(where: { $0.contains(":") != first.contains(":") }) {
+            result.insert(result.remove(at: other), at: 1)
+        }
+        return Array(result.prefix(8))
+    }
+
     public static func canonicalHostname(_ value: String) -> String? {
         guard value.utf8.count <= 254 else { return nil }
         let host = value.hasSuffix(".") ? String(value.dropLast()) : value
@@ -46,10 +83,7 @@ public struct TunnelConfiguration: Sendable {
 
     package func resolved(using answers: [String]) throws -> Self {
         if address != nil { return self }
-        guard let ip = answers.first(where: {
-            Self.validAddress($0) && $0 != dns && !$0.hasPrefix("127.") &&
-            !$0.hasPrefix("169.254.") && !$0.hasPrefix("10.77.0.")
-        }) else { throw RipdpiError.invalidConfiguration }
+        guard let ip = Self.candidates(answers, dns: dns).first else { throw RipdpiError.invalidConfiguration }
         var result = self
         result.address = ip
         return result
@@ -57,13 +91,15 @@ public struct TunnelConfiguration: Sendable {
 
     public init(_ configuration: NEVPNProtocol) throws {
         guard let tunnel = configuration as? NETunnelProviderProtocol,
-              let server = tunnel.serverAddress, Self.validAddress(server) || Self.canonicalHostname(server) == server,
+              let server = tunnel.serverAddress,
               let options = tunnel.providerConfiguration,
               let number = options["port"] as? NSNumber,
               CFGetTypeID(number) != CFBooleanGetTypeID(),
               let port = UInt16(exactly: number.doubleValue), port > 0,
               let dns = options["dns"] as? String, Self.validAddress(dns),
-              !dns.hasPrefix("127."), !dns.hasPrefix("169.254."), dns != server else {
+              !dns.hasPrefix("127."), !dns.hasPrefix("169.254."), dns != server,
+              Self.validAddress(server) || Self.canonicalHostname(server) == server ||
+                  Self.canonicalIPv6(server, dns: dns) == server else {
             throw RipdpiError.invalidConfiguration
         }
         // Legacy profiles have no selector. Never downgrade an incomplete secret reference.
@@ -82,8 +118,66 @@ public struct TunnelConfiguration: Sendable {
             trojan = nil
         }
         self.server = server
-        address = Self.validAddress(server) ? server : nil
+        address = Self.canonicalHostname(server) == nil ? server : nil
         self.port = port
         self.dns = dns
+    }
+}
+
+extension TunnelConfiguration {
+    public static func preferredAddress(_ answers: [String], port: UInt16, dns: String?) async throws -> String {
+        let options = candidates(answers, dns: dns)
+        guard let first = options.first, port > 0, let endpoint = NWEndpoint.Port(rawValue: port)
+        else { throw RipdpiError.invalidConfiguration }
+        try Task.checkCancellation()
+        if options.count == 1 { return first }
+        return try await race(options, port: endpoint)
+    }
+
+    package static func race(_ options: [String], port endpoint: Network.NWEndpoint.Port) async throws -> String {
+        try await race(options) { ip in
+            let connection = NWConnection(host: NWEndpoint.Host(ip), port: endpoint, using: .tcp)
+            let states = AsyncStream<Bool> { stream in
+                connection.stateUpdateHandler = { state in
+                    switch state {
+                    case .ready: stream.yield(true)
+                    case .failed, .cancelled: stream.yield(false)
+                    default: break
+                    }
+                }
+            }
+            defer { connection.cancel() }
+            guard !Task.isCancelled else { return false }
+            connection.start(queue: .global(qos: .userInitiated))
+            for await ready in states { return ready }
+            return false
+        }
+    }
+
+    package static func race(_ options: [String], probe: @escaping @Sendable (String) async -> Bool) async throws -> String {
+        let winner = try await withThrowingTaskGroup(of: String?.self, returning: String?.self) { group in
+            for (index, ip) in options.enumerated() {
+                group.addTask {
+                    if index > 0 { try? await Task.sleep(for: .milliseconds(250 * index)) }
+                    guard !Task.isCancelled, await probe(ip) else { return nil }
+                    return ip
+                }
+            }
+            group.addTask {
+                try await Task.sleep(for: .seconds(4))
+                throw RipdpiError.startFailed
+            }
+            defer { group.cancelAll() }
+            var failures = 0
+            for try await result in group {
+                if let result { return result }
+                failures += 1
+                if failures == options.count || Task.isCancelled { break }
+            }
+            return nil
+        }
+        try Task.checkCancellation()
+        guard let winner else { throw RipdpiError.startFailed }
+        return winner
     }
 }

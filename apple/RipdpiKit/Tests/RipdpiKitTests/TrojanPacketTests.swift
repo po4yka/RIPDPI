@@ -40,6 +40,20 @@ final class TrojanPacketTests: XCTestCase {
                        selected.address)
     }
 
+    func testLongIPv6TrojanAddressStartsWithOriginalBinding() throws {
+        let tunnel = profile(443)
+        tunnel.serverAddress = "private.example"
+        let original = try TunnelConfiguration(tunnel)
+        let address = "2001:db8:1234:5678:90ab:cdef:1234:5678"
+        let selected = try original.resolved(using: [address])
+        XCTAssertEqual(selected.address, address)
+        XCTAssertEqual(selected.server, original.server)
+        XCTAssertEqual(selected.trojan, original.trojan)
+        let secret = try TrojanCredentials(serverName: "edge.example", password: UUID().uuidString)
+        let engine = try RipdpiEngine(selected, credentials: secret)
+        engine.stop()
+    }
+
     func testTrojanUDPThroughPacketEngine() throws {
         let env = ProcessInfo.processInfo.environment
         let port = try XCTUnwrap(env["RIPDPI_TEST_TROJAN_PORT"].flatMap(UInt16.init))

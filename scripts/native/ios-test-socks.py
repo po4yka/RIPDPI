@@ -12,19 +12,22 @@ def require(condition, subject):
 
 
 def serve(connection, scenario=None):
-    with connection.makefile("rb") as control, socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
+    with connection.makefile("rb") as control, socket.socket(connection.family, socket.SOCK_DGRAM) as udp:
         connection.settimeout(15)
         version, count = control.read(2)
         require(version == 5 and 0 in control.read(count), "SOCKS greeting")
         connection.sendall(b"\x05\x00")
         request = control.read(10)
         host = connection.getsockname()[0]
-        reply = bytes.fromhex("05000001") + socket.inet_aton(host)
+        ipv6 = connection.family == socket.AF_INET6
+        reply = bytes([5, 0, 0, 4 if ipv6 else 1]) + socket.inet_pton(connection.family, host)
         if request == bytes.fromhex("05010001c000020501bb"):
             connection.sendall(reply + struct.pack("!H", connection.getsockname()[1]) + b"ripdpi")
             require(control.read(1) == b"", "data after CONNECT")
             return
-        require(request == bytes.fromhex("05030001000000000000"), "UDP ASSOCIATE")
+        if ipv6:
+            request += control.read(12)
+        require(request == bytes([5, 3, 0, 4 if ipv6 else 1]) + bytes(18 if ipv6 else 6), "UDP ASSOCIATE")
         if scenario == "denied":
             connection.sendall(bytes.fromhex("05020001000000000000"))
             return
@@ -83,11 +86,13 @@ def local_ipv4():
 
 with closing(socket.create_server((local_ipv4(), 0))) as remote, closing(
     socket.create_server(("127.0.0.1", 0))
-) as loopback, closing(socket.create_server(("127.0.0.1", 0))) as failures:
-    print(*remote.getsockname(), loopback.getsockname()[1], failures.getsockname()[1], flush=True)
+) as loopback, closing(socket.create_server(("127.0.0.1", 0))) as failures, closing(
+    socket.create_server(("::1", 0), family=socket.AF_INET6)
+) as ipv6:
+    print(*remote.getsockname(), loopback.getsockname()[1], failures.getsockname()[1], ipv6.getsockname()[1], flush=True)
     cases = ["denied", "mismatch", "setup-timeout", "malformed", "closed", "dns-timeout", "servfail", "refused"]
-    for _ in range(3 + len(cases)):
-        listeners, _, _ = select.select([remote, loopback, failures], [], [], 900)
+    for _ in range(5 + len(cases)):
+        listeners, _, _ = select.select([remote, loopback, failures, ipv6], [], [], 900)
         require(listeners, "timeout waiting for SOCKS connection")
         with listeners[0].accept()[0] as client:
             require(client.getpeername()[0] == client.getsockname()[0], "TCP peer")

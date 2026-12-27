@@ -25,7 +25,8 @@ public final class RipdpiEngine: Sendable {
     private let handle: OSAllocatedUnfairLock<UInt64>
 
     public init(server: String, port: UInt16) throws {
-        guard TunnelConfiguration.validAddress(server), port > 0 else {
+        guard TunnelConfiguration.validAddress(server) || server == "::1" ||
+            TunnelConfiguration.canonicalIPv6(server) == server, port > 0 else {
             throw RipdpiError.invalidConfiguration
         }
         let id = ripdpi_start(server, port)

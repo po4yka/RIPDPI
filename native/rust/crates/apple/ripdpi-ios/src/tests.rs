@@ -39,7 +39,13 @@ fn stop_releases_reader_and_rejects_stale_handles() {
 fn invalid_parameters_do_not_create_a_worker_or_access_buffers() {
     // SAFETY: All addresses are NUL-terminated and the buffers live for each call.
     unsafe {
-        assert_eq!(ripdpi_start(c"example.org".as_ptr(), 1080), 0);
+        for host in [c"example.org", c"::", c"ff02::1", c"fe80::1", c"::ffff:192.0.2.1", c"255.255.255.255"] {
+            assert_eq!(ripdpi_start(host.as_ptr(), 1080), 0);
+            assert_eq!(
+                ripdpi_start_trojan(host.as_ptr(), 443, c"edge.example".as_ptr(), c"test".as_ptr(), std::ptr::null()),
+                0
+            );
+        }
         assert_eq!(ripdpi_start(c"127.0.0.1".as_ptr(), 0), 0);
         let id = ripdpi_start(c"127.0.0.1".as_ptr(), 1080);
         assert_ne!(id, 0);
