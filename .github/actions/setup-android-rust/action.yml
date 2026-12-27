@@ -21,11 +21,19 @@ inputs:
       native/rust -> target
       native/rust/network -> target
   rust-cache-save:
-    description: Whether to save the Rust cache (set false for restore-only)
+    description: Save the Rust cache after a successful main build
+    required: false
+    default: "false"
+  rust-cache-targets:
+    description: Include compiled Cargo targets for jobs that reuse them
     required: false
     default: "true"
   gradle-cache-read-only:
     description: Whether Gradle cache is read-only; defaults to true so workflow owners must opt in one designated writer
+    required: false
+    default: "true"
+  restore-gradle-tasks:
+    description: Restore task outputs for jobs that can reuse them
     required: false
     default: "true"
   gradle-cache-key-prefix:
@@ -135,16 +143,16 @@ runs:
         fi
         echo "compile-sdk=$compile_sdk" >> "$GITHUB_OUTPUT"
 
-    # Cache the Android CLI state directory as an installation accelerator only.
+    # Cache Android SDK metadata as an installation accelerator only.
     # Every job still reconciles the packages below because Gradle consumes them
     # from ANDROID_HOME, and a ~/.android cache hit is not installation evidence.
     # A hash of this action file invalidates stale CLI state when commands change.
-    - name: Cache Android SDK and NDK
+    - name: Restore Android SDK metadata
       if: inputs.skip-android-sdk-ndk != 'true'
       id: cache-android-sdk
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ~/.android
+        path: ~/.android/cache
         key: android-sdk-${{ runner.os }}-${{ steps.native-toolchain.outputs.compile-sdk }}-${{ steps.native-toolchain.outputs.ndk }}-cmake-${{ steps.native-toolchain.outputs.cmake }}-ndk-${{ inputs.setup-android-ndk }}-${{ hashFiles('.github/actions/setup-android-rust/action.yml') }}
 
     - name: Install Android SDK baseline via android CLI
@@ -164,9 +172,10 @@ runs:
       if: inputs.setup-rust == 'true'
       with:
         workspaces: ${{ inputs.rust-cache-workspaces }}
-        cache-on-failure: true
+        cache-targets: ${{ inputs.rust-cache-targets }}
+        cache-bin: false
         shared-key: ${{ inputs.rust-cache-shared-key }}
-        save-if: ${{ inputs.rust-cache-save }}
+        save-if: ${{ inputs.rust-cache-save == 'true' && github.ref == 'refs/heads/main' }}
 
     - name: Install Rust Android targets
       if: inputs.setup-rust == 'true' && inputs.rust-targets != ''
@@ -194,6 +203,26 @@ runs:
         "ndk/${{ steps.native-toolchain.outputs.ndk }}"
         "cmake/${{ steps.native-toolchain.outputs.cmake }}"
 
+    - name: Check for Android SDK metadata
+      id: sdk-metadata
+      if: >-
+        steps.cache-android-sdk.outputs.cache-matched-key == '' &&
+        steps.cache-android-sdk.outputs.cache-primary-key != '' &&
+        github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+        (github.job == 'gradle-static-analysis' || github.job == 'rust-cross-check')
+      shell: bash
+      run: |
+        if [[ -d "$HOME/.android/cache" ]]; then
+          echo "present=true" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Save Android SDK metadata
+      if: steps.sdk-metadata.outputs.present == 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.android/cache
+        key: ${{ steps.cache-android-sdk.outputs.cache-primary-key }}
+
     - name: Configure shared Gradle build cache
       if: inputs.setup-gradle == 'true'
       shell: bash
@@ -210,24 +239,36 @@ runs:
         GRADLE
 
     - name: Restore shared Gradle build cache (read-only)
-      if: inputs.setup-gradle == 'true' && inputs.gradle-cache-read-only == 'true'
+      if: inputs.setup-gradle == 'true' && inputs.gradle-cache-read-only == 'true' && inputs.restore-gradle-tasks == 'true'
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ${{ runner.temp }}/gradle-build-cache
-        key: ${{ inputs.gradle-cache-key-prefix }}-${{ hashFiles('**/*.gradle*', 'gradle.properties', 'gradle/libs.versions.toml') }}-${{ github.sha }}
+        path: ${{ runner.temp }}/gradle-build-seed
+        key: ${{ inputs.gradle-cache-key-prefix }}-seed-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', 'gradle.properties', 'gradle/libs.versions.toml') }}
         restore-keys: |
-          ${{ inputs.gradle-cache-key-prefix }}-${{ hashFiles('**/*.gradle*', 'gradle.properties', 'gradle/libs.versions.toml') }}-
-          ${{ inputs.gradle-cache-key-prefix }}-
+          ${{ inputs.gradle-cache-key-prefix }}-seed-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}-
+          ${{ inputs.gradle-cache-key-prefix }}-seed-${{ runner.os }}-${{ runner.arch }}-
 
     - name: Shared Gradle build cache
+      id: gradle-seed
       if: inputs.setup-gradle == 'true' && inputs.gradle-cache-read-only != 'true'
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
-        path: ${{ runner.temp }}/gradle-build-cache
-        key: ${{ inputs.gradle-cache-key-prefix }}-${{ hashFiles('**/*.gradle*', 'gradle.properties', 'gradle/libs.versions.toml') }}-${{ github.sha }}
+        path: ${{ runner.temp }}/gradle-build-seed
+        key: ${{ inputs.gradle-cache-key-prefix }}-seed-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', 'gradle.properties', 'gradle/libs.versions.toml') }}
         restore-keys: |
-          ${{ inputs.gradle-cache-key-prefix }}-${{ hashFiles('**/*.gradle*', 'gradle.properties', 'gradle/libs.versions.toml') }}-
-          ${{ inputs.gradle-cache-key-prefix }}-
+          ${{ inputs.gradle-cache-key-prefix }}-seed-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}-
+          ${{ inputs.gradle-cache-key-prefix }}-seed-${{ runner.os }}-${{ runner.arch }}-
+
+    - name: Prepare local Gradle task cache
+      if: inputs.setup-gradle == 'true'
+      shell: bash
+      env:
+        STAGE_SEED: ${{ inputs.gradle-cache-read-only != 'true' && steps.gradle-seed.outputs.cache-hit != 'true' }}
+      run: |
+        if [[ -d "$RUNNER_TEMP/gradle-build-seed" ]]; then
+          mv "$RUNNER_TEMP/gradle-build-seed" "$RUNNER_TEMP/gradle-build-cache"
+        fi
+        echo "STAGE_GRADLE_SEED=$STAGE_SEED" >> "$GITHUB_ENV"
 
     - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       if: inputs.setup-gradle == 'true'
