@@ -13,8 +13,9 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Cache upstream NaiveProxy client
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+    - name: Restore upstream NaiveProxy client
+      id: upstream
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: native/naiveproxy-upstream/artifacts
         key: naive-upstream-${{ hashFiles('native/naiveproxy-upstream/sources.json') }}
@@ -27,3 +28,13 @@ runs:
         args=()
         for abi in $FETCH_ABIS; do args+=(--abi "$abi"); done
         python3 scripts/ci/fetch-naive-upstream.py "${args[@]}"
+
+    - name: Save verified upstream NaiveProxy clients
+      if: >-
+        github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+        github.job == 'release-instrumentation-apk' && inputs.abis == '' &&
+        steps.upstream.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: native/naiveproxy-upstream/artifacts
+        key: ${{ steps.upstream.outputs.cache-primary-key }}

@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+import os
 import re
+import tempfile
 import unittest
 from pathlib import Path
+
+from scripts.ci.stage_gradle_cache import MAX_BYTES, stage_cache
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -159,6 +163,52 @@ class CiToolPinningTest(unittest.TestCase):
         self.assertNotIn("android/cli/latest", source)
         self.assertNotIn("android update", source)
         self.assertNotIn("android init", source)
+
+    def test_shared_rust_registry_has_one_writer_per_runner_architecture(self) -> None:
+        jobs = ci_jobs((ROOT / ".github/workflows/ci.yml").read_text())
+        writers = {}
+        for name, job in jobs.items():
+            if "shared-key: rust-registry" not in job:
+                continue
+            with self.subTest(job=name):
+                self.assertRegex(job, r'cache-targets: "?false')
+                if "save-if: ${{ github.ref == 'refs/heads/main' }}" in job:
+                    runner = re.search(r"(?m)^    runs-on: (.+)$", job)[1]
+                    self.assertNotIn(runner, writers)
+                    writers[runner] = name
+                else:
+                    self.assertRegex(job, r'(?:save-if|rust-cache-save): "?false')
+        self.assertEqual({"ubuntu-24.04": "rust-lint", "ubuntu-24.04-arm": "rust-network-e2e"}, writers)
+
+    def test_gradle_snapshot_bounds_and_isolates_task_outputs(self) -> None:
+        self.assertLessEqual(MAX_BYTES, 128 * 1024 * 1024)
+        with tempfile.TemporaryDirectory() as directory:
+            temp = Path(directory)
+            source = temp / "gradle-build-cache"
+            source.mkdir()
+            for index, size in enumerate([3, 4, 10, 2]):
+                path = source / f"{index:032x}"
+                path.write_bytes(b"x" * size)
+                os.utime(path, (index, index))
+            (source / "gc.properties").write_bytes(b"")
+            (source / ("a" * 32)).symlink_to(source / "gc.properties")
+            (source / ("b" * 32)).mkdir()
+            self.assertEqual(5, stage_cache(temp, budget=5))
+            seed = temp / "gradle-build-seed"
+            self.assertEqual({f"{i:032x}" for i in [0, 3]}, {p.name for p in seed.iterdir()})
+            self.assertEqual(10, (source / f"{2:032x}").stat().st_size)
+
+    def test_gradle_snapshots_follow_build_inputs_and_only_designated_writers(self) -> None:
+        action = (ROOT / ".github/actions/setup-android-rust/action.yml").read_text()
+        snapshots = action.split("    - name: Restore shared Gradle build cache (read-only)")[1]
+        self.assertNotIn("github.sha", snapshots)
+        self.assertEqual(2, snapshots.count("path: ${{ runner.temp }}/gradle-build-seed"))
+        self.assertIn("gradle/wrapper/gradle-wrapper.properties", snapshots)
+        ci = (ROOT / ".github/workflows/ci.yml").read_text()
+        for name, job in ci_jobs(ci).items():
+            writer = re.search(r'(?m)^          gradle-cache-read-only: (?!"true")', job)
+            with self.subTest(job=name):
+                self.assertEqual(writer is not None, "python3 scripts/ci/stage_gradle_cache.py" in job)
 
     def test_gradle_cache_writers_have_disjoint_restore_namespaces(self) -> None:
         action = (ROOT / ".github/actions/setup-android-rust/action.yml").read_text()

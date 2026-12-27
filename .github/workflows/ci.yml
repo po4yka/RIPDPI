@@ -565,6 +565,7 @@ jobs:
             native/rust -> ../../core/engine-native/build/intermediates/rust-play-native-libs
           rust-cache-save: ${{ github.ref == 'refs/heads/main' }}
           gradle-cache-read-only: "true"
+          restore-gradle-tasks: "false"
 
       - name: Build Rust native libraries + helper binaries for ${{ matrix.abi.name }}
         if: steps.reuse.outputs.hit != 'true'
@@ -714,6 +715,7 @@ jobs:
             native/rust -> ../../core/engine-native/build/intermediates/rust-play-native-libs
           rust-cache-save: ${{ github.ref == 'refs/heads/main' }}
           gradle-cache-read-only: "true"
+          restore-gradle-tasks: "false"
 
       - name: Build Rust native libraries + helper binaries for x86_64
         if: steps.reuse.outputs.hit != 'true'
@@ -952,6 +954,10 @@ jobs:
           -Pripdpi.pluggableTransportAssetsMode=source
           -Pripdpi.pluggableTransportAssetsStrictFailures=true
 
+      - name: Stage Gradle task cache
+        if: env.STAGE_GRADLE_SEED == 'true'
+        run: python3 scripts/ci/stage_gradle_cache.py
+
       - uses: ./.github/actions/upload-build-observability
         if: always() && steps.reuse.outputs.hit != 'true'
         with:
@@ -1126,6 +1132,10 @@ jobs:
             -Pripdpi.prebuiltXrayAarDir="$PWD/native/xray/artifacts"
           python3 scripts/ci/check_android_consumer.py "$sdk/consumer/build/outputs/apk" arm64-v8a --require-xray \
             --native-archives "$PWD/core/engine-native/build/outputs/aar"
+
+      - name: Stage Gradle task cache
+        if: env.STAGE_GRADLE_SEED == 'true'
+        run: python3 scripts/ci/stage_gradle_cache.py
 
       - uses: ./.github/actions/upload-build-observability
         if: always()
@@ -1513,6 +1523,10 @@ jobs:
           python3 scripts/ci/check_abi_apk_size_budget.py "${apks[0]}" --max-abi-apk-size-mib 170 \
             | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Stage Gradle task cache
+        if: env.STAGE_GRADLE_SEED == 'true'
+        run: python3 scripts/ci/stage_gradle_cache.py
+
       - uses: ./.github/actions/upload-build-observability
         if: always()
         with:
@@ -1679,6 +1693,10 @@ jobs:
           printf "### GitHub release instrumentation APK\n\nBuilt: %s\n" \
             "${test_apks[0]}" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Stage Gradle task cache
+        if: env.STAGE_GRADLE_SEED == 'true'
+        run: python3 scripts/ci/stage_gradle_cache.py
+
       - uses: ./.github/actions/upload-build-observability
         if: always()
         with:
@@ -1774,8 +1792,9 @@ jobs:
           workspaces: |
             native/rust -> target
             native/rust/network -> target
-          cache-on-failure: true
-          shared-key: rust-miri
+          cache-targets: false
+          cache-bin: false
+          shared-key: registry-rust-miri
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Run targeted Miri smoke
@@ -1857,8 +1876,9 @@ jobs:
           workspaces: |
             native/rust -> target
             native/rust/network -> target
-          cache-on-failure: true
-          shared-key: rust-host-check
+          cache-targets: false
+          cache-bin: false
+          shared-key: rust-registry
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Run Rust lint checks
@@ -1922,8 +1942,9 @@ jobs:
       - uses: ./.github/actions/setup-android-rust
         with:
           rust-components: ""
-          rust-cache-shared-key: rust-cross-check
-          rust-cache-save: ${{ github.ref == 'refs/heads/main' }}
+          rust-cache-shared-key: rust-registry
+          rust-cache-targets: "false"
+          rust-cache-save: "false"
           rust-targets: ${{ env.RIPDPI_CROSS_CHECK_TARGETS }}
           setup-java: "false"
           setup-gradle: "false"
@@ -2013,9 +2034,10 @@ jobs:
         if: env.REUSED != 'true'
         with:
           workspaces: native/rust/network -> target
-          cache-on-failure: true
-          shared-key: rust-ios-network-check-${{ matrix.target }}
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cache-targets: false
+          cache-bin: false
+          shared-key: registry-rust-ios-network-check
+          save-if: ${{ github.ref == 'refs/heads/main' && matrix.target == 'aarch64-apple-ios' }}
 
       - name: Check the network workspace outside the application checkout
         if: env.REUSED != 'true'
@@ -2072,8 +2094,9 @@ jobs:
         if: env.REUSED != 'true'
         with:
           workspaces: native/rust -> target
-          cache-on-failure: true
-          shared-key: rust-ios-check
+          cache-targets: false
+          cache-bin: false
+          shared-key: registry-rust-ios-check
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Check the tunnel without platform privileges for device and simulator
@@ -2142,7 +2165,6 @@ jobs:
           workspaces: |
             native/rust -> target
             native/rust/network -> target
-          cache-on-failure: true
           shared-key: rust-host-test
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
@@ -2242,9 +2264,9 @@ jobs:
           workspaces: |
             native/rust -> target
             native/rust/network -> target
-          cache-on-failure: true
-          # Its per-package builds unify features differently from the archive.
-          shared-key: rust-network-e2e
+          cache-targets: false
+          cache-bin: false
+          shared-key: rust-registry
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Install cargo-nextest
@@ -2305,8 +2327,9 @@ jobs:
           workspaces: |
             native/rust -> target
             native/rust/fuzz -> target
-          cache-on-failure: true
-          shared-key: rust-fuzz-smoke
+          cache-targets: false
+          cache-bin: false
+          shared-key: registry-rust-fuzz-smoke
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Install cargo-fuzz
@@ -2340,9 +2363,10 @@ jobs:
           workspaces: |
             native/rust -> target
             native/rust/network -> target
-          cache-on-failure: true
-          shared-key: rust-api-snapshot
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cache-targets: false
+          cache-bin: false
+          shared-key: rust-registry
+          save-if: false
       - name: Install rustdoc JSON toolchain for cargo-public-api
         run: rustup toolchain install nightly --profile minimal --no-self-update
       - name: Install cargo-public-api
@@ -2461,6 +2485,10 @@ jobs:
           ./gradlew staticAnalysis --profile --stacktrace -Pripdpi.skipNativeBuild=true
           ${{ github.event_name == 'pull_request' && '-Pripdpi.lintTestSources=false' || '' }}
 
+      - name: Stage Gradle task cache
+        if: env.STAGE_GRADLE_SEED == 'true'
+        run: python3 scripts/ci/stage_gradle_cache.py
+
       - uses: ./.github/actions/upload-build-observability
         if: always()
         with:
@@ -2503,9 +2531,9 @@ jobs:
           workspaces: |
             native/rust -> target
             native/rust/network -> target
-          cache-on-failure: true
-          # Builds the same per-package network_e2e binary as rust-network-e2e.
-          shared-key: rust-network-e2e
+          cache-targets: false
+          cache-bin: false
+          shared-key: rust-registry
           save-if: false
 
       - name: Install cargo-nextest
@@ -2559,7 +2587,6 @@ jobs:
           workspaces: |
             native/rust -> target
             native/rust/network -> target
-          cache-on-failure: true
           shared-key: rust-host-test
           save-if: false
 
@@ -2617,7 +2644,7 @@ jobs:
           setup-android-ndk: "false"
           # Kotlin coverage owns the default Gradle build-cache namespace on main.
           # The transport producer writes to a separate namespace so it cannot
-          # reserve the immutable SHA key before coverage fills this cache.
+          # reserve the build input key before coverage fills this cache.
           gradle-cache-read-only: ${{ github.ref != 'refs/heads/main' }}
           gradle-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
 
@@ -2636,6 +2663,10 @@ jobs:
             --module "core:service=core/service/build/reports/jacoco/jacocoDebugUnitTestReport/jacocoDebugUnitTestReport.xml" \
             --markdown-output "$RUNNER_TEMP/kotlin-coverage-summary.md"
           cat "$RUNNER_TEMP/kotlin-coverage-summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Stage Gradle task cache
+        if: env.STAGE_GRADLE_SEED == 'true'
+        run: python3 scripts/ci/stage_gradle_cache.py
 
       - name: Upload Kotlin coverage artifacts
         if: always()
@@ -2783,8 +2814,9 @@ jobs:
           workspaces: |
             native/rust -> target
             native/rust/network -> target
-          cache-on-failure: true
-          shared-key: rust-criterion
+          cache-targets: false
+          cache-bin: false
+          shared-key: registry-rust-criterion
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Restore criterion baseline from main
@@ -3657,9 +3689,10 @@ jobs:
           workspaces: |
             native/rust -> target
             native/rust/network -> target
-          cache-on-failure: true
-          shared-key: rust-loom
-          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cache-targets: false
+          cache-bin: false
+          shared-key: rust-registry
+          save-if: false
 
       - name: Run loom concurrency tests
         env:
@@ -3689,7 +3722,6 @@ jobs:
           workspaces: |
             native/rust -> target
             native/rust/network -> target
-          cache-on-failure: true
           shared-key: rust-host-test
           save-if: false
 
@@ -3743,7 +3775,6 @@ jobs:
           workspaces: |
             native/rust -> target
             native/rust/network -> target
-          cache-on-failure: true
           shared-key: rust-host-test
           save-if: false
 
@@ -4248,7 +4279,6 @@ jobs:
           workspaces: |
             native/rust -> target
             native/rust/network -> target
-          cache-on-failure: true
           shared-key: rust-host-test
           save-if: false
 
@@ -4295,7 +4325,6 @@ jobs:
           workspaces: |
             native/rust -> target
             native/rust/network -> target
-          cache-on-failure: true
           shared-key: rust-host-test
           save-if: false
 
@@ -4387,7 +4416,6 @@ jobs:
           workspaces: |
             native/rust -> target
             native/rust/network -> target
-          cache-on-failure: true
           shared-key: rust-host-test
           save-if: false
 
