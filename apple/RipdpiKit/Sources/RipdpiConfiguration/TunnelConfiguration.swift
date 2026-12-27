@@ -1,3 +1,4 @@
+import Darwin
 import Network
 import NetworkExtension
 
@@ -10,7 +11,7 @@ public enum RipdpiError: Error {
     case alreadyRunning
 }
 
-public struct TunnelConfiguration {
+public struct TunnelConfiguration: Sendable {
     public struct TrojanReference: Equatable, Sendable {
         public let id: UUID
         public let profileID: UUID
@@ -19,6 +20,7 @@ public struct TunnelConfiguration {
 
     public let trojan: TrojanReference?
     public let server: String
+    package private(set) var address: String?
     public let port: UInt16
     public let dns: String
 
@@ -28,9 +30,34 @@ public struct TunnelConfiguration {
         return value != "10.77.0.1"
     }
 
+    public static func canonicalHostname(_ value: String) -> String? {
+        guard value.utf8.count <= 254 else { return nil }
+        let host = value.hasSuffix(".") ? String(value.dropLast()) : value
+        let labels = host.split(separator: ".", omittingEmptySubsequences: false)
+        var numeric = in_addr()
+        guard host.utf8.count <= 253, labels.count >= 2,
+              labels.last?.utf8.contains(where: { (65...90).contains($0) || (97...122).contains($0) }) == true,
+              labels.allSatisfy({ label in
+                  (1...63).contains(label.utf8.count) && label.first != "-" && label.last != "-" &&
+                      label.utf8.allSatisfy { (65...90).contains($0) || (97...122).contains($0) || (48...57).contains($0) || $0 == 45 }
+              }), inet_aton(host, &numeric) == 0, labels.last?.lowercased() != "localhost" else { return nil }
+        return host.lowercased()
+    }
+
+    package func resolved(using answers: [String]) throws -> Self {
+        if address != nil { return self }
+        guard let ip = answers.first(where: {
+            Self.validAddress($0) && $0 != dns && !$0.hasPrefix("127.") &&
+            !$0.hasPrefix("169.254.") && !$0.hasPrefix("10.77.0.")
+        }) else { throw RipdpiError.invalidConfiguration }
+        var result = self
+        result.address = ip
+        return result
+    }
+
     public init(_ configuration: NEVPNProtocol) throws {
         guard let tunnel = configuration as? NETunnelProviderProtocol,
-              let server = tunnel.serverAddress, Self.validAddress(server),
+              let server = tunnel.serverAddress, Self.validAddress(server) || Self.canonicalHostname(server) == server,
               let options = tunnel.providerConfiguration,
               let number = options["port"] as? NSNumber,
               CFGetTypeID(number) != CFBooleanGetTypeID(),
@@ -55,6 +82,7 @@ public struct TunnelConfiguration {
             trojan = nil
         }
         self.server = server
+        address = Self.validAddress(server) ? server : nil
         self.port = port
         self.dns = dns
     }

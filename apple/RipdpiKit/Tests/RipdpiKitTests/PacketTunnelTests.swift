@@ -18,7 +18,7 @@ final class PacketTunnelTests: XCTestCase {
     }
 
     func testDefaultRoutesAndDNSExcludeOnlyProxy() throws {
-        let settings = try configuration().settings
+        let settings = try configuration().networkSettings()
         XCTAssertEqual(settings.mtu, 1500)
         let ipv4 = try XCTUnwrap(settings.ipv4Settings)
         XCTAssertEqual(ipv4.addresses, ["10.77.0.1"])
@@ -32,11 +32,80 @@ final class PacketTunnelTests: XCTestCase {
         XCTAssertEqual(settings.dnsSettings?.matchDomains, [""])
     }
 
+    func testDomainResolutionPinsOnlyTheChosenServerForOneSession() throws {
+        let config = try configuration(server: "proxy.example")
+        XCTAssertThrowsError(try config.networkSettings())
+        XCTAssertThrowsError(try RipdpiEngine(config, credentials: nil))
+        XCTAssertThrowsError(try RipdpiEngine(server: config.server, port: config.port))
+        let invalid = ["::1", "2001:db8::1", "192.0.2.53", "127.0.0.1", "0.0.0.0", "10.77.0.18",
+                       "224.0.0.1", "169.254.1.1", "1.2.03.4", "bad"]
+        XCTAssertThrowsError(try config.resolved(using: invalid))
+        let chosen = try config.resolved(using: invalid + ["192.0.2.7", "192.0.2.9"])
+        XCTAssertEqual(chosen.server, "proxy.example")
+        let routes = try chosen.networkSettings()
+        XCTAssertEqual(routes.tunnelRemoteAddress, "192.0.2.7")
+        XCTAssertEqual(routes.ipv4Settings?.excludedRoutes?.map(\.destinationAddress), ["192.0.2.7"])
+        XCTAssertEqual(try chosen.resolved(using: ["192.0.2.8"]).address, "192.0.2.7")
+        XCTAssertEqual(try config.resolved(using: ["192.0.2.8"]).address, "192.0.2.8")
+        XCTAssertEqual(try configuration().resolveAddress().address, "192.0.2.1")
+    }
+
+    func testHostnamesRejectAmbiguousNumericAndNonDNSInputs() {
+        XCTAssertEqual(TunnelConfiguration.canonicalHostname("PROXY.example."), "proxy.example")
+        for raw in ["127.1", "0x7f.0x1", "012.0.0.1", "123.45", "foo.localhost", "localhost",
+                    "-bad.example", "a..b", "a.b.", "🦊.example", "host.example:443", "host.example\0x"] {
+            XCTAssertThrowsError(try configuration(server: raw))
+        }
+    }
+
+    func testStopBeforeLookupPreventsTheDNSRequest() {
+        let request = ServerLookup()
+        let control = DispatchQueue(label: "test.control")
+        let worker = DispatchQueue(label: "test.worker")
+        worker.suspend()
+        control.sync {
+            request.start(on: control, worker: worker, resolve: {
+                XCTFail("Cancelled lookup sent DNS")
+                throw RipdpiError.startFailed
+            }) { _ in XCTFail("Stopped session resumed") }
+            request.cancel()
+        }
+        worker.resume()
+        worker.sync {}
+        control.sync {}
+    }
+
+    func testTimeoutRejectsTheLateAnswer() throws {
+        let request = ServerLookup()
+        let control = DispatchQueue(label: "test.control")
+        let worker = DispatchQueue(label: "test.worker")
+        let started = DispatchSemaphore(value: 0)
+        let release = DispatchSemaphore(value: 0)
+        let timedOut = expectation(description: "timeout")
+        timedOut.assertForOverFulfill = true
+        let config = try configuration()
+        control.sync {
+            request.start(on: control, worker: worker, timeout: .milliseconds(10), resolve: {
+                started.signal()
+                _ = release.wait(timeout: .now() + 3)
+                return config
+            }) { result in
+                if case .success = result { XCTFail("Late answer accepted") }
+                timedOut.fulfill()
+            }
+            XCTAssertEqual(started.wait(timeout: .now() + 2), .success)
+        }
+        wait(for: [timedOut], timeout: 2)
+        release.signal()
+        worker.sync {}
+        control.sync {}
+    }
+
     func testInvalidProfilesCannotStart() {
         for port in [0, -1, 65536, true, 12.5, "1080"] as [Any] {
             XCTAssertThrowsError(try configuration(port: port))
         }
-        for server in ["0.0.0.0", "example.org", "10.77.0.1", "127.0.0.1\0x", "224.0.0.1"] {
+        for server in ["0.0.0.0", "example..org", "10.77.0.1", "127.0.0.1\0x", "224.0.0.1"] {
             XCTAssertThrowsError(try configuration(server: server))
             XCTAssertThrowsError(try RipdpiEngine(server: server, port: 1080))
         }

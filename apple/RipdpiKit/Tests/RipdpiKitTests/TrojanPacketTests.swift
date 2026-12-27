@@ -28,6 +28,18 @@ final class TrojanPacketTests: XCTestCase {
         XCTAssertThrowsError(try RipdpiEngine(config, credentials: nil))
     }
 
+    func testResolvingTrojanPreservesTheCredentialBinding() throws {
+        let tunnel = profile(443)
+        tunnel.serverAddress = "private.example"
+        let original = try TunnelConfiguration(tunnel)
+        let selected = try original.resolved(using: ["192.0.2.105"])
+        XCTAssertEqual(selected.server, original.server)
+        XCTAssertEqual(selected.trojan, original.trojan)
+        XCTAssertEqual(selected.address, "192.0.2.105")
+        XCTAssertEqual(try selected.networkSettings().ipv4Settings?.excludedRoutes?.first?.destinationAddress,
+                       selected.address)
+    }
+
     func testTrojanUDPThroughPacketEngine() throws {
         let env = ProcessInfo.processInfo.environment
         let port = try XCTUnwrap(env["RIPDPI_TEST_TROJAN_PORT"].flatMap(UInt16.init))

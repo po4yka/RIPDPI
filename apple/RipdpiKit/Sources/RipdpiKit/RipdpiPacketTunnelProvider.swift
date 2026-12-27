@@ -6,6 +6,7 @@ open class RipdpiPacketTunnelProvider: NEPacketTunnelProvider {
     private var pump: PacketPump?
     private var monitor: NWPathMonitor?
     private var previous: Network.NWPath?
+    private var lookup: ServerLookup?
     private var starting: ((Error?) -> Void)?
 
     /// Resolve the reference on the control queue. Each replacement worker needs a fresh lookup.
@@ -28,6 +29,10 @@ open class RipdpiPacketTunnelProvider: NEPacketTunnelProvider {
             guard self.pump == nil else { return completionHandler(RipdpiError.alreadyRunning) }
             do {
                 let config = try TunnelConfiguration(self.protocolConfiguration)
+                if config.address == nil, config.trojan != nil {
+                    do { _ = try self.trojanCredentials(for: config) }
+                    catch { throw RipdpiError.invalidConfiguration }
+                }
                 let flow = self.packetFlow
                 let pump = PacketPump(
                     control: self.control,
@@ -36,24 +41,39 @@ open class RipdpiPacketTunnelProvider: NEPacketTunnelProvider {
                     failed: { [weak self] error in self?.fail(error) })
                 self.pump = pump
                 self.starting = completionHandler
-                self.setTunnelNetworkSettings(config.settings) { error in
-                    self.control.async {
-                        guard self.pump === pump else { return }
-                        do {
-                            if let error { throw error }
-                            try self.startWorker(pump, config, reconnect: false)
-                            self.watchPath(config, pump)
-                            self.starting = nil
-                            completionHandler(nil)
-                        } catch {
-                            self.fail(error)
-                        }
+                if config.address != nil {
+                    install(config, pump)
+                } else {
+                    let request = ServerLookup()
+                    lookup = request
+                    request.start(on: control, resolve: { try config.resolveAddress() }) { [weak self, weak pump] result in
+                        guard let self, let pump, self.pump === pump else { return }
+                        self.lookup = nil
+                        do { self.install(try result.get(), pump) }
+                        catch { self.fail(error) }
                     }
                 }
             } catch {
                 completionHandler(error)
             }
         }
+    }
+
+    private func install(_ config: TunnelConfiguration, _ pump: PacketPump) {
+        do {
+            setTunnelNetworkSettings(try config.networkSettings()) { error in
+                self.control.async {
+                    guard self.pump === pump, let completion = self.starting else { return }
+                    do {
+                        if let error { throw error }
+                        try self.startWorker(pump, config, reconnect: false)
+                        self.watchPath(config, pump)
+                        self.starting = nil
+                        completion(nil)
+                    } catch { self.fail(error) }
+                }
+            }
+        } catch { fail(error) }
     }
 
     public final override func stopTunnel(
@@ -108,11 +128,43 @@ open class RipdpiPacketTunnelProvider: NEPacketTunnelProvider {
     }
 
     private func close() {
+        lookup?.cancel()
+        lookup = nil
         monitor?.cancel()
         monitor = nil
         previous = nil
         pump?.stop()
         pump = nil
         reasserting = false
+    }
+}
+
+// The control queue owns one lookup per start. Darwin can finish after Stop.
+final class ServerLookup {
+    private var work: DispatchWorkItem?
+
+    func start(on control: DispatchQueue, worker: DispatchQueue = .global(qos: .userInitiated),
+               timeout: DispatchTimeInterval = .seconds(12), resolve: @escaping () throws -> TunnelConfiguration,
+               completion: @escaping (Result<TunnelConfiguration, Error>) -> Void) {
+        let item = DispatchWorkItem { [weak self] in
+            let result = Result { try resolve() }
+            control.async { [weak self] in
+                guard let self, self.work != nil else { return }
+                self.work = nil
+                completion(result)
+            }
+        }
+        work = item
+        control.asyncAfter(deadline: .now() + timeout) { [weak self] in
+            guard let self, self.work != nil else { return }
+            self.cancel()
+            completion(.failure(RipdpiError.startFailed))
+        }
+        worker.async(execute: item)
+    }
+
+    func cancel() {
+        work?.cancel()
+        work = nil
     }
 }

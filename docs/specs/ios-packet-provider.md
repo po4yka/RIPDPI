@@ -15,6 +15,13 @@ Let an iOS 17 or later consumer use the Rust engine from a packet tunnel extensi
 - **AND** the provider reports success only after the settings and engine are ready. Invalid settings and engine errors fail startup.
 - **AND** the provider transfers IP packets with their address families. A rejected output batch ends the session.
 
+#### Scenario: Resolve a SOCKS5 or Trojan server name
+
+- **WHEN** the server is a canonical ASCII DNS name, the provider uses the system resolver before it sets the tunnel routes. An unavailable Trojan credential stops startup before the lookup.
+- **THEN** it uses the first eligible IPv4 result for both the excluded host route and the packet engine. It skips the tunnel subnet, resolver, loopback, link-local, multicast and invalid addresses.
+- **AND** it keeps the original server name for credential checks. A path change keeps the address of this session. Each new tunnel start resolves the name again.
+- **AND** lookup failure, timeout or Stop prevents startup. A late answer cannot start a replacement session.
+
 #### Scenario: Connect to a SOCKS5 server outside loopback
 
 - **WHEN** the provider has installed the server route and the engine opens a TCP connection or a UDP association

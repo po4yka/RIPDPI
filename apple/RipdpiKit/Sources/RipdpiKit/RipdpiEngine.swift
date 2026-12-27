@@ -34,12 +34,13 @@ public final class RipdpiEngine: Sendable {
     }
 
     init(_ config: TunnelConfiguration, credentials: TrojanCredentials?) throws {
+        guard let address = config.address else { throw RipdpiError.invalidConfiguration }
         let id: UInt64
         switch (config.trojan, credentials) {
         case (.none, .none):
-            id = ripdpi_start(config.server, config.port)
+            id = ripdpi_start(address, config.port)
         case (.some, .some(let secret)):
-            id = ripdpi_start_trojan(config.server, config.port, secret.serverName, secret.password, secret.rootPEM)
+            id = ripdpi_start_trojan(address, config.port, secret.serverName, secret.password, secret.rootPEM)
         default:
             throw RipdpiError.invalidConfiguration
         }
