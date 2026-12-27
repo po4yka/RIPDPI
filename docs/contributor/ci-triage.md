@@ -22,6 +22,26 @@ gh run view "$ci_run_id" \
 
 A PR run can test a merge revision different from local `HEAD`. Read the job's checkout step and workflow at the tested revision; today's workflow may have changed since that run. Keep any reproduction checkout isolated from unrelated work.
 
+### CLA or Labeler stops before the first job
+
+If the run reports `startup_failure` with no jobs, read the run's **Annotations**.
+GitHub [blocks `pull_request_target` by default on public repositories](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target).
+The [PR metadata policy](../../quality/pr-metadata-policy.json) permits this event only for the CLA and Labeler workflows.
+CLA runs the trusted check from the base repository. Labeler reads the label configuration from the repository API.
+Neither workflow may check out or execute code from the pull request.
+
+The JSON file records the policy. GitHub does not apply it on push.
+With access to repository Actions policies, compare the live rule with the file from the repository root.
+
+```bash
+gh api repos/po4yka/RIPDPI/actions/policies/41992 |
+  jq -e --slurpfile expected quality/pr-metadata-policy.json \
+    '{name, enforcement, conditions, rules} == $expected[0]'
+```
+
+If the rule is missing or differs, ask a repository administrator to review **Settings → Actions → Policies**.
+Keep the two exact paths and the single event. Confirm that a new PR run executes both jobs.
+
 ## 2. Find the first failing step
 
 Replace `ATTEMPT` and `JOB_ID` with values from the selected run, then read that job's failed steps:

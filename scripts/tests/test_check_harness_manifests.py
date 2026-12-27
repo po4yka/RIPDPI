@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import tempfile
@@ -7,7 +8,31 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import yaml
+
 from scripts.ci import check_harness_manifests as manifests
+
+
+class PullRequestTargetPolicyTest(unittest.TestCase):
+    def test_only_trusted_metadata_workflows_can_use_pull_request_target(self) -> None:
+        policy = json.loads((manifests.REPO_ROOT / "quality/pr-metadata-policy.json").read_text(encoding="utf-8"))
+        trusted = {".github/workflows/cla.yml", ".github/workflows/labeler.yml"}
+        self.assertEqual(policy["enforcement"], "active")
+        paths = policy["conditions"]["workflow_path"]
+        self.assertEqual(set(paths["include"]), trusted)
+        self.assertEqual(paths["exclude"], [])
+        self.assertEqual(
+            policy["rules"],
+            [{"type": "restrict_action_events", "parameters": {"allowed_events": ["pull_request_target"]}}],
+        )
+        workflows = set()
+        for path in (manifests.REPO_ROOT / ".github/workflows").glob("*.y*ml"):
+            triggers = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)["on"]
+            if isinstance(triggers, str):
+                triggers = [triggers]
+            if "pull_request_target" in triggers:
+                workflows.add(path.relative_to(manifests.REPO_ROOT).as_posix())
+        self.assertEqual(workflows, trusted)
 
 
 class SkillMirrorTest(unittest.TestCase):
