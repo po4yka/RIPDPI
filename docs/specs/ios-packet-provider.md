@@ -42,6 +42,12 @@ Let an iOS 17 or later consumer use the Rust engine from a packet tunnel extensi
 - **AND** the provider observes up to 128 outstanding single-question IPv4 UDP queries to the configured resolver on port 53. It matches the local endpoint, transaction ID and a temporary hash of the question. Code 6 means no matching reply was observed within five seconds of the last accepted write. Codes 7 and 8 indicate SERVFAIL and REFUSED for complete replies with no answer or authority records and at most one EDNS(0) OPT record with no extended error. A truncated reply or NXDOMAIN does not indicate a failure.
 - **AND** observation sends no traffic and exports no address, transaction ID, question or hash. A timeout does not identify the cause of packet loss.
 
+#### Scenario: Restart a Trojan worker
+
+- **WHEN** the provider receives `transport=trojan`, a profile UUID, a positive revision and a secret reference UUID with the server, port and DNS settings
+- **THEN** it requests credentials from the subclass before each worker starts. It keeps the TLS name, password and trust material out of the VPN configuration.
+- **AND** the provider retires the old worker before a new lookup. A missing reference, an unsupported selector or a failed lookup prevents startup. No SOCKS5 worker replaces it.
+
 ### Requirement: IOS-PACKAGE — Verify the distributed package
 
 #### Scenario: A consumer uses the release archive
@@ -72,7 +78,9 @@ Run `just ios-test` with an available iPhone simulator. Set
 `RIPDPI_IOS_SIMULATOR` to select a specific simulator UUID. The test
 runs from the extracted archive. The test needs an active Ethernet or Wi-Fi
 IPv4 address on the Mac. The server checks the TCP and DNS destinations.
-A loopback listener replies to 1024 UDP packets. The log records elapsed
+A loopback listener replies to 1024 UDP packets. A separate local Trojan
+server accepts a TLS connection and forwards a packet to a UDP echo target.
+The restart test checks that a failed credential lookup retires the worker. The log records elapsed
 time and the test process memory footprint. These values include the
 simulator and test harness overhead.
 

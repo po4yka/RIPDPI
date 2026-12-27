@@ -43,9 +43,10 @@ final class PacketPump {
         dns = nil
     }
 
-    func start(_ config: TunnelConfiguration, reconnect: Bool) throws {
+    func start(_ config: TunnelConfiguration, reconnect: Bool,
+               credentials: () throws -> TrojanCredentials? = { nil }) throws {
         stop()
-        let current = try RipdpiEngine(server: config.server, port: config.port)
+        let current = try RipdpiEngine(config, credentials: credentials())
         engine = current
         totals.workerID = .random(in: 1...UInt64.max)
         dns = DNSObservation(resolver: config.dns)

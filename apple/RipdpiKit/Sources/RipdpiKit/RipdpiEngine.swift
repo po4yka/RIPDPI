@@ -2,6 +2,23 @@ import CRipdpi
 import Foundation
 import os
 
+public struct TrojanCredentials: Sendable {
+    let serverName: String
+    let password: String
+    let rootPEM: String?
+
+    public init(serverName: String, password: String, rootPEM: String? = nil) throws {
+        guard (1...253).contains(serverName.utf8.count), !serverName.utf8.contains(0),
+              (1...4096).contains(password.utf8.count), !password.utf8.contains(0),
+              rootPEM.map({ (1...65536).contains($0.utf8.count) && !$0.utf8.contains(0) }) ?? true else {
+            throw RipdpiError.invalidConfiguration
+        }
+        self.serverName = serverName
+        self.password = password
+        self.rootPEM = rootPEM
+    }
+}
+
 /// Use separate background queues for blocking reads and writes. Stop wakes both.
 public final class RipdpiEngine: Sendable {
     public static let mtu = 1500
@@ -12,6 +29,20 @@ public final class RipdpiEngine: Sendable {
             throw RipdpiError.invalidConfiguration
         }
         let id = ripdpi_start(server, port)
+        guard id != 0 else { throw RipdpiError.startFailed }
+        handle = OSAllocatedUnfairLock(initialState: id)
+    }
+
+    init(_ config: TunnelConfiguration, credentials: TrojanCredentials?) throws {
+        let id: UInt64
+        switch (config.trojan, credentials) {
+        case (.none, .none):
+            id = ripdpi_start(config.server, config.port)
+        case (.some, .some(let secret)):
+            id = ripdpi_start_trojan(config.server, config.port, secret.serverName, secret.password, secret.rootPEM)
+        default:
+            throw RipdpiError.invalidConfiguration
+        }
         guard id != 0 else { throw RipdpiError.startFailed }
         handle = OSAllocatedUnfairLock(initialState: id)
     }

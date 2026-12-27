@@ -8,6 +8,19 @@ open class RipdpiPacketTunnelProvider: NEPacketTunnelProvider {
     private var previous: Network.NWPath?
     private var starting: ((Error?) -> Void)?
 
+    /// Resolve the reference on the control queue. Each replacement worker needs a fresh lookup.
+    open func trojanCredentials(for configuration: TunnelConfiguration) throws -> TrojanCredentials {
+        throw RipdpiError.invalidConfiguration
+    }
+
+    private func startWorker(_ pump: PacketPump, _ config: TunnelConfiguration, reconnect: Bool) throws {
+        try pump.start(config, reconnect: reconnect) {
+            guard config.trojan != nil else { return nil }
+            do { return try self.trojanCredentials(for: config) }
+            catch { throw RipdpiError.invalidConfiguration }
+        }
+    }
+
     public final override func startTunnel(
         options: [String: NSObject]?, completionHandler: @escaping (Error?) -> Void
     ) {
@@ -28,7 +41,7 @@ open class RipdpiPacketTunnelProvider: NEPacketTunnelProvider {
                         guard self.pump === pump else { return }
                         do {
                             if let error { throw error }
-                            try pump.start(config, reconnect: false)
+                            try self.startWorker(pump, config, reconnect: false)
                             self.watchPath(config, pump)
                             self.starting = nil
                             completionHandler(nil)
@@ -75,7 +88,7 @@ open class RipdpiPacketTunnelProvider: NEPacketTunnelProvider {
             guard !first else { return }
             self.reasserting = true
             do {
-                try pump.start(config, reconnect: true)
+                try self.startWorker(pump, config, reconnect: true)
                 self.reasserting = false
             } catch {
                 self.fail(error)

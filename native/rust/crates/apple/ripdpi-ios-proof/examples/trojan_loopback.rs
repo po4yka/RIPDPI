@@ -12,7 +12,9 @@ fn main() {
         .block_on(TrojanLoopback::start(&password))
         .expect("start trojan fixture");
     std::fs::write(&pem_path, fixture.certificate_pem()).expect("write certificate");
-    println!("{} {} {}", fixture.port(), fixture.target_port(), fixture.server_name());
+    let target =
+        if args.next().as_deref() == Some("--udp") { fixture.udp_target_port() } else { fixture.target_port() };
+    println!("{} {} {}", fixture.port(), target, fixture.server_name());
     loop {
         std::thread::park();
     }

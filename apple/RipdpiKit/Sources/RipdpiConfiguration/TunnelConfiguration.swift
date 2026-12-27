@@ -11,6 +11,13 @@ public enum RipdpiError: Error {
 }
 
 public struct TunnelConfiguration {
+    public struct TrojanReference: Equatable, Sendable {
+        public let id: UUID
+        public let profileID: UUID
+        public let revision: UInt64
+    }
+
+    public let trojan: TrojanReference?
     public let server: String
     public let port: UInt16
     public let dns: String
@@ -31,6 +38,21 @@ public struct TunnelConfiguration {
               let dns = options["dns"] as? String, Self.validAddress(dns),
               !dns.hasPrefix("127."), !dns.hasPrefix("169.254."), dns != server else {
             throw RipdpiError.invalidConfiguration
+        }
+        // Legacy profiles have no selector. Never downgrade an incomplete secret reference.
+        if options["transport"] != nil || options["secretReference"] != nil {
+            guard options["transport"] as? String == "trojan",
+                  Set(options.keys) == ["transport", "secretReference", "profileID", "profileRevision", "port", "dns"],
+                  let raw = options["secretReference"] as? String, let id = UUID(uuidString: raw),
+                  let profile = options["profileID"] as? String, let profileID = UUID(uuidString: profile),
+                  let value = options["profileRevision"] as? String, let revision = UInt64(value),
+                  revision > 0, String(revision) == value else { throw RipdpiError.invalidConfiguration }
+            trojan = TrojanReference(id: id, profileID: profileID, revision: revision)
+        } else {
+            guard Set(options.keys).isSubset(of: ["profileID", "profileRevision", "port", "dns"]) else {
+                throw RipdpiError.invalidConfiguration
+            }
+            trojan = nil
         }
         self.server = server
         self.port = port

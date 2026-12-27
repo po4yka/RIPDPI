@@ -7,8 +7,10 @@ cd "$build"
 shasum -a 256 -c RipdpiKit.zip.sha256
 stage=$(mktemp -d "$build/consumer.XXXXXX")
 server=""
+trojan=""
 cleanup() {
     if [[ -n "$server" ]]; then kill "$server" 2>/dev/null || true; fi
+    if [[ -n "$trojan" ]]; then kill "$trojan" 2>/dev/null || true; fi
     rm -rf "$stage"
 }
 trap cleanup EXIT
@@ -32,6 +34,17 @@ if not phones:
 print(min(phones, key=lambda d: d["state"] != "Booted")["udid"])')
 fi
 
+workspace="$root/native/rust"
+(cd "$workspace" && bash ../../scripts/ci/cargo-guarded.sh cargo build --locked -p ripdpi-ios-proof --example trojan_loopback)
+TEST_RUNNER_RIPDPI_TEST_PASSWORD=$(uuidgen)
+"${CARGO_TARGET_DIR:-$workspace/target}/debug/examples/trojan_loopback" "$TEST_RUNNER_RIPDPI_TEST_PASSWORD" "$stage/ca.pem" --udp >"$stage/trojan" &
+trojan=$!
+for _ in {1..100}; do
+    if [[ -s "$stage/trojan" ]]; then break; fi
+    sleep 0.1
+done
+read -r trojan_port udp_port tls_name <"$stage/trojan"
+
 python3 "$root/scripts/native/ios-test-socks.py" >"$stage/port" &
 server=$!
 for _ in {1..100}; do
@@ -40,7 +53,12 @@ for _ in {1..100}; do
 done
 read -r host port loopback_port failure_port <"$stage/port"
 cd RipdpiKit
-TEST_RUNNER_RIPDPI_TEST_SOCKS_HOST="$host" \
+export TEST_RUNNER_RIPDPI_TEST_PASSWORD
+TEST_RUNNER_RIPDPI_TEST_TROJAN_PORT="$trojan_port" \
+    TEST_RUNNER_RIPDPI_TEST_UDP_PORT="$udp_port" \
+    TEST_RUNNER_RIPDPI_TEST_TLS_NAME="$tls_name" \
+    TEST_RUNNER_RIPDPI_TEST_CA="$stage/ca.pem" \
+    TEST_RUNNER_RIPDPI_TEST_SOCKS_HOST="$host" \
     TEST_RUNNER_RIPDPI_TEST_SOCKS_PORT="$port" \
     TEST_RUNNER_RIPDPI_TEST_FAILURE_PORT="$failure_port" \
     TEST_RUNNER_RIPDPI_TEST_LOOPBACK_PORT="$loopback_port" xcodebuild test -scheme RipdpiKit-Package \
