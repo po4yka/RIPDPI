@@ -1,5 +1,5 @@
 {
- "total": 43816,
+ "total": 43802,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 16,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -2997,8 +2997,8 @@
   "native/rust/network/crates/tunnel/ripdpi-tunnel-core/src/session/socks5/tests.rs": 84,
   "native/rust/network/crates/tunnel/ripdpi-tunnel-core/src/session/socks5/udp_associate.rs": 9,
   "native/rust/network/crates/tunnel/ripdpi-tunnel-core/src/session/socks5/udp_frame.rs": 14,
-  "native/rust/network/crates/tunnel/ripdpi-tunnel-core/src/session/tcp.rs": 71,
-  "native/rust/network/crates/tunnel/ripdpi-tunnel-core/src/session/udp.rs": 137,
+  "native/rust/network/crates/tunnel/ripdpi-tunnel-core/src/session/tcp.rs": 70,
+  "native/rust/network/crates/tunnel/ripdpi-tunnel-core/src/session/udp.rs": 124,
   "native/rust/network/crates/tunnel/ripdpi-tunnel-core/src/session/udp/feedback_tests.rs": 1,
   "native/rust/network/crates/tunnel/ripdpi-tunnel-core/src/session/udp/setup.rs": 1,
   "native/rust/network/crates/tunnel/ripdpi-tunnel-core/src/sessions.rs": 73,

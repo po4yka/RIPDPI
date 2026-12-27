@@ -8,6 +8,11 @@ extern "C" {
 
 /* Pass a NUL-terminated IPv4 address. Zero means startup failed. */
 uint64_t ripdpi_start(const char *server, uint16_t port);
+/* Each string must be valid, NUL-terminated UTF-8 until return. Supply the
+   TLS name separately from the numeric route. Pass NULL for the default
+   trust store. A non-null PEM adds a caller-trusted certificate. */
+uint64_t ripdpi_start_trojan(const char *server, uint16_t port, const char *server_name,
+                             const char *password, const char *root_pem);
 /* Use separate blocking queues. Keep buffers valid for the entire call.
    Read requires exclusive access to at least 1500 initialized bytes.
    Write accepts one IP packet up to 1500 bytes. Both return a byte count

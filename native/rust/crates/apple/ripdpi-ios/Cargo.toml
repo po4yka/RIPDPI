@@ -17,5 +17,7 @@ ripdpi-ffi-support = { workspace = true }
 ripdpi-packet-io = { workspace = true }
 ripdpi-tunnel-config = { workspace = true }
 ripdpi-tunnel-core = { workspace = true }
+ripdpi-native-protect = { workspace = true }
+ripdpi-trojan = { workspace = true, features = ["packet-relay"] }
 tokio = { workspace = true, features = ["rt", "net", "time"] }
 tokio-util = { workspace = true, features = ["rt"] }

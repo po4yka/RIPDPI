@@ -6,9 +6,11 @@ use std::thread::{self, JoinHandle};
 
 use nix::sys::resource::{Resource, getrlimit, rlim_t, setrlimit};
 use ripdpi_ffi_support::{HandleRegistry, ffi_boundary};
+use ripdpi_native_protect::SocketProtectionPolicy;
 use ripdpi_packet_io::{PacketIo, PacketPipe};
+use ripdpi_trojan::TrojanClientConfig;
 use ripdpi_tunnel_config::{Config, MiscConfig, Socks5Config, TunnelConfig};
-use ripdpi_tunnel_core::{Stats, UdpFailure, run_packet_tunnel};
+use ripdpi_tunnel_core::{Stats, UdpFailure, run_packet_tunnel, run_packet_tunnel_with_relay};
 use tokio::runtime::{Builder, Handle};
 use tokio_util::sync::CancellationToken;
 
@@ -37,7 +39,7 @@ fn raise_open_file_limit() {
     }
 }
 
-fn start(server: Ipv4Addr, port: u16) -> io::Result<Tunnel> {
+fn start(server: Ipv4Addr, port: u16, trojan: Option<TrojanClientConfig>) -> io::Result<Tunnel> {
     if port == 0 || server.is_unspecified() || server.is_multicast() || server.is_broadcast() {
         return Err(ErrorKind::InvalidInput.into());
     }
@@ -77,9 +79,16 @@ fn start(server: Ipv4Addr, port: u16) -> io::Result<Tunnel> {
     let worker_stats = Arc::clone(&stats);
     let worker = thread::Builder::new().name("ripdpi-tunnel".into()).spawn(move || {
         let runtime = Builder::new_current_thread().enable_all().build()?;
-        runtime.block_on(run_packet_tunnel(Arc::new(config), peer, token, worker_stats, move || {
+        let on_ready = move || {
             let _ = ready.send(Handle::current());
-        }))
+        };
+        let config = Arc::new(config);
+        match trojan {
+            Some(client) => {
+                runtime.block_on(run_packet_tunnel_with_relay(config, peer, token, worker_stats, client, on_ready))
+            }
+            None => runtime.block_on(run_packet_tunnel(config, peer, token, worker_stats, on_ready)),
+        }
     })?;
     let Ok(runtime) = started.recv() else {
         let _ = worker.join();
@@ -102,8 +111,48 @@ pub unsafe extern "C" fn ripdpi_start(server: *const c_char, port: u16) -> u64 {
             .to_str()
             .ok()
             .and_then(|ip| ip.parse().ok())
-            .and_then(|ip| start(ip, port).ok())
+            .and_then(|ip| start(ip, port, None).ok())
             .map_or(0, |tunnel| TUNNELS.insert(tunnel))
+    })
+}
+
+/// # Safety
+/// All non-null pointers must refer to readable NUL-terminated strings for this call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ripdpi_start_trojan(
+    server: *const c_char,
+    port: u16,
+    server_name: *const c_char,
+    password: *const c_char,
+    root_pem: *const c_char,
+) -> u64 {
+    ffi_boundary(0, || {
+        let owned = |ptr: *const c_char, limit| {
+            if ptr.is_null() {
+                return None;
+            }
+            // SAFETY: Each pointer comes from this call and is non-null, readable and NUL-terminated.
+            let bytes = unsafe { CStr::from_ptr(ptr) };
+            let text = bytes.to_str().ok()?;
+            (!text.is_empty() && text.len() <= limit).then(|| text.to_owned())
+        };
+        let Some(ip) = owned(server, 15).and_then(|text| text.parse::<Ipv4Addr>().ok()) else { return 0 };
+        let (Some(name), Some(password)) = (owned(server_name, 253), owned(password, 4096)) else { return 0 };
+        let root = owned(root_pem, 65536);
+        if !root_pem.is_null() && root.is_none() {
+            return 0;
+        }
+        let client = TrojanClientConfig {
+            server_host: ip.to_string(),
+            server_port: port,
+            server_name: name,
+            password,
+            tls_fingerprint_profile: "chrome_stable".to_owned(),
+            root_certificate_pem: root,
+            socket_protection: SocketProtectionPolicy::Inactive,
+            outbound_bind_ip: None,
+        };
+        start(ip, port, Some(client)).map_or(0, |tunnel| TUNNELS.insert(tunnel))
     })
 }
 

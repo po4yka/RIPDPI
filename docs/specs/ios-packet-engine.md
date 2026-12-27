@@ -32,3 +32,10 @@ Expose the packet tunnel to an iOS provider without a file descriptor or JNI.
 - **WHEN** the caller reads `ripdpi_udp_failure`
 - **THEN** the engine returns one consistent snapshot with the worker failure count, Unix time in milliseconds and the latest code. The codes identify a denied association, relay mismatch, setup timeout, other setup failure or loss of the control connection.
 - **AND** a new or retired handle returns zeros. Cancellation and idle expiry do not count as failures. The event contains no endpoint, error text or packet data.
+
+#### Scenario: Exchange packets over Trojan TLS
+
+- **WHEN** the caller supplies a numeric IPv4 server, port, valid TLS name and password to `ripdpi_start_trojan`
+- **THEN** the engine copies the strings before return. TCP and UDP use Trojan over TLS. DNS uses the same packet path. The engine does not start a local proxy or retry over SOCKS5.
+- **AND** the TLS client checks the server name and certificate. A caller can add a trusted certificate in PEM format. The default trust store uses Mozilla roots.
+- **AND** readiness confirms only the packet loop. Each connection must verify TLS. Each test must check a payload because the protocol has no password acknowledgement.

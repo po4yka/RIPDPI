@@ -62,3 +62,19 @@ fn start_raises_a_low_open_file_limit() {
     let udp_and_tcp_sockets = 512 * 2 + 128;
     assert!(soft > udp_and_tcp_sockets, "a full session table needs more than {soft} descriptors");
 }
+
+#[test]
+fn trojan_requires_an_explicit_route_name_and_secret() {
+    let open = |name: &CStr, password: &CStr| {
+        // SAFETY: All three strings live through the call. The optional root is absent.
+        unsafe { ripdpi_start_trojan(c"127.0.0.1".as_ptr(), 443, name.as_ptr(), password.as_ptr(), std::ptr::null()) }
+    };
+    assert_eq!(open(c"localhost", c""), 0);
+    assert_eq!(open(c"bad..name", c"test"), 0);
+    assert_eq!(open(c"bad/name", c"test"), 0);
+    assert_eq!(open(c"cover.123", c"test"), 0);
+    let worker = open(c"localhost", c"test");
+    assert_ne!(worker, 0);
+    assert_eq!(ripdpi_stop(worker), 0);
+    assert_eq!(ripdpi_stop(worker), -1);
+}
