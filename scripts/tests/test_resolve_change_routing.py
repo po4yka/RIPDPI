@@ -319,7 +319,7 @@ class ResolveChangeRoutingTest(unittest.TestCase):
             "run_rust_coverage: ${{ steps.resolve.outputs.run_rust_coverage }}", source
         )
 
-    def test_ci_required_aggregates_every_other_job_and_handles_skips(self) -> None:
+    def test_ci_required_aggregates_every_check_before_cache_maintenance(self) -> None:
         source = CI_WORKFLOW.read_text(encoding="utf-8")
         aggregate = ci_job_source("ci-required")
         all_jobs = set(
@@ -327,7 +327,13 @@ class ResolveChangeRoutingTest(unittest.TestCase):
         )
         aggregate_needs = set(re.findall(r"(?m)^      - ([\w-]+)$", aggregate))
 
-        self.assertEqual(all_jobs - {"ci-required"}, aggregate_needs)
+        maintenance = ci_job_source("cache-headroom")
+        self.assertIn("needs: ci-required", maintenance)
+        self.assertIn("!cancelled() && needs.ci-required.result == 'success' &&", maintenance)
+        self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/main'", maintenance)
+        self.assertIn("actions: write", maintenance)
+        self.assertEqual(1, source.count("actions: write"))
+        self.assertEqual(all_jobs - {"ci-required", "cache-headroom"}, aggregate_needs)
         self.assertIn("if: always()", aggregate)
         self.assertIn('allowed_results = {"success", "skipped"}', aggregate)
         self.assertIn("Accepted routed/skipped jobs", aggregate)

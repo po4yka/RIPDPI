@@ -171,10 +171,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Run backlog and harness contract tests
+      - name: Run backlog, cache and harness contract tests
         run: |
           python3 -m unittest \
             scripts.tests.test_backlog_and_spec_impact \
+            scripts.tests.test_trim_actions_cache \
             scripts.tests.test_check_harness_links
 
       - name: Validate the task backlog
@@ -4661,3 +4662,24 @@ jobs:
               sys.exit(1)
           print("All required CI jobs completed successfully.")
           PY
+
+  cache-headroom:
+    needs: ci-required
+    if: >-
+      !cancelled() && needs.ci-required.result == 'success' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ci/trim_actions_cache.py
+          sparse-checkout-cone-mode: false
+      - name: Keep at least 30 percent of the Actions cache free
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/ci/trim_actions_cache.py

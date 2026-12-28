@@ -9,6 +9,17 @@ from native_shard import LIBRARIES, shard
 
 
 class NativeShardTest(unittest.TestCase):
+    def test_privileged_diagnostics_must_match_the_edition(self):
+        with TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            for library in LIBRARIES:
+                (directory / f"lib{library}.so").write_bytes(library.encode())
+            for edition, wrong in (("extended", b"standard"), ("standard", b"additionalHookMarkers")):
+                with self.subTest(edition=edition):
+                    (directory / "libripdpi.so").write_bytes(wrong)
+                    with self.assertRaisesRegex(ValueError, "privileged"):
+                        shard(directory, "x86_64", edition, {}, seal=True)
+
     def test_each_source_revision_and_library_is_bound_to_the_edition_and_abi(self):
         with TemporaryDirectory() as temporary:
             directory = Path(temporary)

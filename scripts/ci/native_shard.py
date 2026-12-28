@@ -26,6 +26,9 @@ def shard(directory: Path, abi: str, edition: str, source: dict[str, str], *, se
         path = directory / f"lib{library}.so"
         with path.open("rb") as stream:
             digests[path.name] = hashlib.file_digest(stream, "sha256").hexdigest()
+    privileged = b"additionalHookMarkers" in (directory / "libripdpi.so").read_bytes()
+    if privileged != (edition == "extended"):
+        raise ValueError(f"Unexpected privileged diagnostics in {edition} JNI shard for {abi}")
     expected = {**source, "abi": abi, "edition": edition, "libraries": digests}
     manifest = directory / "native-shard.json"
     if seal:
