@@ -152,6 +152,9 @@ abstract class BuildRustNativeLibsTask
         @get:LocalState
         abstract val cargoTargetDir: DirectoryProperty
 
+        @get:LocalState
+        abstract val sharedCargoBuildDir: DirectoryProperty
+
         init {
             pruneUnknownArtifacts.convention(true)
             stripReleaseOutputs.convention(false)
@@ -175,6 +178,7 @@ abstract class BuildRustNativeLibsTask
             val shouldPruneUnknownArtifacts = pruneUnknownArtifacts.get()
             val outputRoot = outputDir.get().asFile
             val cargoTargetRoot = cargoTargetDir.get().asFile
+            val cargoBuildRoot = sharedCargoBuildDir.orNull?.asFile ?: cargoTargetRoot
             val cargoExecutablePath = cargoExecutable.get()
             val cargoProfileName = cargoProfile.get()
             val shouldStripReleaseOutputs = stripReleaseOutputs.get() && cargoProfileName == "android-jni"
@@ -249,6 +253,7 @@ abstract class BuildRustNativeLibsTask
                                 cargoExecutablePath,
                                 cargoProfileName,
                                 cargoTargetRoot,
+                                cargoBuildRoot,
                                 outputRoot,
                                 expectedOutputNames,
                                 shouldPruneUnknownArtifacts,
@@ -314,6 +319,7 @@ abstract class BuildRustNativeLibsTask
             cargoExecutablePath: String,
             cargoProfileName: String,
             cargoTargetRoot: File,
+            cargoBuildRoot: File,
             outputRoot: File,
             expectedOutputNames: Set<String>,
             shouldPruneUnknownArtifacts: Boolean,
@@ -330,6 +336,7 @@ abstract class BuildRustNativeLibsTask
             val cxxTargetKey = "CXX_${config.target.replace('-', '_')}"
             val arTargetKey = "AR_${config.target.replace('-', '_')}"
             val abiCargoTargetDir = cargoTargetRoot.resolve(config.abi)
+            val abiCargoBuildDir = cargoBuildRoot.resolve(config.abi)
             val abiOutputDir = outputRoot.resolve(config.abi)
             abiOutputDir.mkdirs()
             val abiDebugSymbolsDir = debugSymbolsRoot?.resolve(config.abi)
@@ -344,8 +351,8 @@ abstract class BuildRustNativeLibsTask
                 }
             }
 
-            if (abiCargoTargetDir.isDirectory) {
-                abiCargoTargetDir
+            if (abiCargoBuildDir.isDirectory) {
+                abiCargoBuildDir
                     .walkTopDown()
                     .filter { it.name == "CMakeCache.txt" }
                     .forEach { cacheFile ->
@@ -375,7 +382,7 @@ abstract class BuildRustNativeLibsTask
                                 (cachedCxx != null && cachedCxx != config.cxx.resolveSibling("clang++").absolutePath)
                         if (stale) {
                             val cargoBuildScriptDir =
-                                boringSslCargoRunDirectory(cacheFile, abiCargoTargetDir) ?: return@forEach
+                                boringSslCargoRunDirectory(cacheFile, abiCargoBuildDir) ?: return@forEach
                             logger.warn(
                                 "Deleting stale BoringSSL Cargo build-script directory " +
                                     "(cmake=$cachedCmake, cc=$cachedCc, cxx=$cachedCxx): " +
@@ -417,6 +424,9 @@ abstract class BuildRustNativeLibsTask
                     put("CARGO_TARGET_${targetEnv}_LINKER", config.linker.absolutePath)
                     put("CARGO_TARGET_${targetEnv}_AR", config.ar.absolutePath)
                     put("CARGO_TARGET_DIR", abiCargoTargetDir.absolutePath)
+                    if (abiCargoBuildDir != abiCargoTargetDir) {
+                        put("CARGO_BUILD_BUILD_DIR", abiCargoBuildDir.absolutePath)
+                    }
                     put("RIPDPI_SHARED_PRIORS_PUB_KEY", sharedPriorsPublicKey.orNull.orEmpty())
                     instrumentedDiagnosticsRoot.orNull?.asFile?.let { certificate ->
                         put("RIPDPI_INSTRUMENTED_DIAGNOSTICS_ROOT_DER", certificate.absolutePath)
@@ -1808,6 +1818,9 @@ fun registerAppNativeBuild(
         debugSymbolsDir.set(generatedNativeSymbolsDir)
     } else {
         cargoTargetDir.set(layout.buildDirectory.dir("intermediates/rust-play-native-libs"))
+        if (isCiBuild() && !isReleaseLikeBuild()) {
+            sharedCargoBuildDir.set(rustNativeLibsBuildDir)
+        }
         outputDir.set(generatedPlayJniLibsDir)
         debugSymbolsDir.set(generatedPlayNativeSymbolsDir)
     }
