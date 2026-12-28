@@ -16,8 +16,6 @@ updates:
 
   - package-ecosystem: "cargo"
     directory: "/native/rust"
-    exclude-paths:
-      - "network/**"
     groups:
       rust-workspaces:
         patterns:
