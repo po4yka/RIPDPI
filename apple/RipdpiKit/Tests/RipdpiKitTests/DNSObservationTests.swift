@@ -64,6 +64,94 @@ final class DNSObservationTests: XCTestCase {
         XCTAssertEqual(dns.failure?.code, 7)
     }
 
+    func testRotationIgnoresStaleRepliesOverlappingFailuresAndRapidWraparound() throws {
+        let queue = DispatchQueue(label: "test.resolvers")
+        var updates = [Int]()
+        var finish: ((Error?) -> Void)?
+        let dns = DNSResolvers([resolver, "2001:db8::53"], control: queue) { index, done in
+            updates.append(index)
+            finish = done
+        }
+        let first = try queue.sync {
+            dns.start()
+            return try XCTUnwrap(dns.observation)
+        }
+        first.send(packet()) {}
+        first.received(packet(reply: true, rcode: 3))
+        queue.sync { XCTAssertTrue(updates.isEmpty) }
+        for id: UInt8 in 1...3 {
+            first.send(packet(id: id)) {}
+            first.received(packet(reply: true, id: id, rcode: 2))
+        }
+        queue.sync {
+            XCTAssertEqual(updates, [1])
+            XCTAssertEqual(dns.index, 0)
+            finish?(nil)
+        }
+        let second = try queue.sync { try XCTUnwrap(dns.observation) }
+        first.send(packet()) {}
+        first.received(packet(reply: true, rcode: 5))
+        queue.sync { XCTAssertEqual(updates, [1]) }
+        second.send(packet6()) {}
+        second.received(packet6(reply: true, rcode: 5))
+        queue.sync {
+            XCTAssertEqual(updates, [1, 0])
+            finish?(nil)
+        }
+        let third = try queue.sync { try XCTUnwrap(dns.observation) }
+        XCTAssertEqual(third.failure?.count, 4)
+        third.send(packet()) {}
+        third.received(packet(reply: true, rcode: 2))
+        queue.sync {
+            XCTAssertEqual(dns.index, 0)
+            XCTAssertEqual(dns.switches, 2)
+            XCTAssertEqual(updates, [1, 0])
+            dns.stop()
+        }
+        second.send(packet6()) {}
+        second.received(packet6(reply: true, rcode: 5))
+        queue.sync { XCTAssertNil(dns.observation) }
+    }
+
+    func testAppliedSettingsSurviveWorkerReplacementButOldFailuresDoNot() throws {
+        let queue = DispatchQueue(label: "test.restart")
+        var finish: ((Error?) -> Void)?
+        let dns = DNSResolvers([resolver, "2001:db8::53"], control: queue) { _, done in finish = done }
+        let old = try queue.sync {
+            dns.start()
+            return try XCTUnwrap(dns.observation)
+        }
+        old.send(packet()) {}
+        old.received(packet(reply: true, rcode: 2))
+        try queue.sync {
+            dns.stop()
+            dns.start()
+            try XCTUnwrap(finish)(nil)
+        }
+        queue.sync {
+            XCTAssertEqual(dns.index, 1)
+            XCTAssertNil(dns.observation?.failure)
+            dns.stop()
+            dns.start()
+            XCTAssertEqual(dns.index, 1)
+            XCTAssertEqual(dns.switches, 0)
+            XCTAssertNil(dns.observation?.failure)
+        }
+    }
+
+    func testRetransmissionCannotDelayAutomaticFailover() {
+        var time: UInt64 = 0
+        var failures = 0
+        let dns = DNSObservation(resolver: resolver, onFailure: { _ in failures += 1 }, now: { time })
+        dns.send(packet()) {}
+        time = 4_999
+        dns.send(packet()) {}
+        XCTAssertNil(dns.failure)
+        time = 5_000
+        XCTAssertEqual(dns.failure?.code, 6)
+        XCTAssertEqual(failures, 1)
+    }
+
     func testDeadlineStartsAfterSuccessfulWrite() {
         var time: UInt64 = 0
         let dns = DNSObservation(resolver: resolver, now: { time })

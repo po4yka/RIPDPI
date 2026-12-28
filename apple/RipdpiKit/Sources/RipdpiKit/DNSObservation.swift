@@ -14,14 +14,39 @@ final class DNSObservation {
     private let wallTime: () -> UInt64
     private let lock = NSLock()
     private var pending: [(question: Question, deadline: UInt64?)] = []
-    private var latest: TunnelFailure?
+    private let timer: DispatchSourceTimer?
+    private let onFailure: ((DNSObservation) -> Void)?
+    private var latest: TunnelFailure? {
+        didSet { onFailure?(self) }
+    }
 
-    init(resolver: String,
+    init(resolver: String, previous: TunnelFailure? = nil, onFailure: ((DNSObservation) -> Void)? = nil,
          now: @escaping () -> UInt64 = { DispatchTime.now().uptimeNanoseconds / 1_000_000 },
          wallTime: @escaping () -> UInt64 = { UInt64(Date().timeIntervalSince1970 * 1_000) }) {
         self.resolver = IPv4Address(resolver)?.rawValue ?? IPv6Address(resolver)?.rawValue
         self.now = now
         self.wallTime = wallTime
+        self.latest = previous
+        self.onFailure = onFailure
+        timer = onFailure == nil ? nil : DispatchSource.makeTimerSource()
+        timer?.setEventHandler { [weak self] in
+            guard let self else { return }
+            self.lock.withLock {
+                self.expire(at: self.now())
+                self.schedule()
+            }
+        }
+        timer?.activate()
+    }
+
+    private func schedule() {
+        guard let timer else { return }
+        guard let deadline = pending.first?.deadline else {
+            timer.schedule(deadline: .distantFuture)
+            return
+        }
+        let time = now()
+        timer.schedule(deadline: .now() + .milliseconds(Int(deadline - min(time, deadline))))
     }
 
     var failure: TunnelFailure? {
@@ -36,6 +61,7 @@ final class DNSObservation {
         let tracked = lock.withLock {
             expire(at: now())
             if let index = pending.firstIndex(where: { $0.question == question }) {
+                if timer != nil { return false }
                 pending.remove(at: index)
             }
             guard pending.count < 128 else { return false }
@@ -50,6 +76,7 @@ final class DNSObservation {
                 guard let index = pending.firstIndex(where: { $0.question == question }) else { return }
                 if accepted { pending[index].deadline = now() + 5_000 }
                 else { pending.remove(at: index) }
+                if index == 0 { schedule() }
             }
         }
         try write()
@@ -62,6 +89,7 @@ final class DNSObservation {
             expire(at: now())
             guard let index = pending.firstIndex(where: { $0.question == question }) else { return }
             pending.remove(at: index)
+            if index == 0 { schedule() }
             if let code {
                 latest = TunnelFailure(code: code, atMillis: wallTime(), count: (latest?.count ?? 0) + 1)
             }

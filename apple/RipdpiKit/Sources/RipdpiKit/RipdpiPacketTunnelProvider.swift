@@ -60,6 +60,12 @@ open class RipdpiPacketTunnelProvider: NEPacketTunnelProvider {
     }
 
     private func install(_ config: TunnelConfiguration, _ pump: PacketPump) {
+        pump.applyDNS = { [weak self] index, done in
+            do {
+                let settings = try config.networkSettings(resolverIndex: index)
+                self?.setTunnelNetworkSettings(settings, completionHandler: done)
+            } catch { done(error) }
+        }
         do {
             setTunnelNetworkSettings(try config.networkSettings()) { error in
                 self.control.async {

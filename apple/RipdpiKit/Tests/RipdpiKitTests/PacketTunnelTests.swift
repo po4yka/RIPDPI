@@ -53,6 +53,32 @@ final class PacketTunnelTests: XCTestCase {
         XCTAssertEqual(TunnelConfiguration.candidates(["192.0.2.53", "192.0.2.1"], dns: translated), ["192.0.2.1"])
     }
 
+    func testAllResolversAreDistinctAndOnlyTheChosenServerGetsAnExclusion() throws {
+        let list = "192.0.2.53,2001:db8::54,64:ff9b::c000:237"
+        XCTAssertEqual(TunnelConfiguration.canonicalDNS("192.0.2.53, 2001:DB8::54 ,64:ff9b::192.0.2.55"), list)
+        XCTAssertEqual(TunnelConfiguration.candidates(["2001:db8::54", "192.0.2.7"],
+                                                      dns: "192.0.2.53, 2001:db8::54"), ["192.0.2.7"])
+        let config = try configuration(server: "relay.example", dns: list)
+        let aliases = ["64:ff9b::c000:235", "2001:DB8::54", "192.0.2.55"]
+        XCTAssertThrowsError(try config.resolved(using: aliases))
+        let selected = try config.resolved(using: aliases + ["2001:db8::7"])
+        for (index, address) in list.components(separatedBy: ",").enumerated() {
+            let settings = try selected.networkSettings(resolverIndex: index)
+            XCTAssertEqual(settings.dnsSettings?.servers, [address])
+            XCTAssertEqual(settings.dnsSettings?.matchDomains, [""])
+            XCTAssertEqual(settings.ipv6Settings?.excludedRoutes?.map(\.destinationAddress), ["2001:db8::7"])
+            XCTAssertTrue(settings.ipv4Settings?.excludedRoutes?.isEmpty ?? true)
+            XCTAssertThrowsError(try configuration(server: address, dns: list))
+        }
+        XCTAssertThrowsError(try selected.networkSettings(resolverIndex: 3))
+        XCTAssertThrowsError(try configuration(server: "192.0.2.55", dns: list))
+        for invalid in ["", "192.0.2.53,", ",192.0.2.53", "192.0.2.53, 192.0.2.54",
+                        "192.0.2.53,fd77::1", "192.0.2.53,64:ff9b::c000:235", "2001:db8::1,2001:0DB8::1",
+                        list + ",192.0.2.56"] {
+            XCTAssertThrowsError(try configuration(dns: invalid))
+        }
+    }
+
     func testDomainResolutionPinsOnlyTheChosenServerForOneSession() throws {
         let config = try configuration(server: "proxy.example")
         XCTAssertThrowsError(try config.networkSettings())
@@ -413,11 +439,21 @@ final class PacketTunnelTests: XCTestCase {
         let pump = PacketPump(control: queue, nextBatch: { batch = $0 }, deliver: { _, _ in true },
                               failed: { XCTFail("Unexpected failure: \($0)") })
         defer { queue.sync { pump.stop() } }
+        var switched: XCTestExpectation?
+        var requested = [Int]()
+        pump.applyDNS = { index, done in
+            requested.append(index)
+            done(requested.count == 3 ? RipdpiError.startFailed : nil)
+            switched?.fulfill()
+        }
         for code: UInt32 in 1...8 {
             let ipv6 = code == 7
-            let config = try configuration(server: "127.0.0.1", port: port, dns: ipv6 ? "2001:db8::53" : "192.0.2.53")
+            let list = code >= 6 ? "192.0.2.53,2001:db8::53,192.0.2.54" : "192.0.2.53"
+            let config = try configuration(server: "127.0.0.1", port: port, dns: list)
+            let update = code >= 6 ? expectation(description: "DNS update without a stats poll") : nil
             try queue.sync {
-                try pump.start(config, reconnect: code > 1)
+                switched = update
+                try pump.start(config, reconnect: code > 1 && code != 8)
                 XCTAssertNil(pump.stats.udpFailure)
                 XCTAssertNil(pump.stats.dnsFailure)
                 // Retire the outstanding read from the previous worker.
@@ -425,6 +461,13 @@ final class PacketTunnelTests: XCTestCase {
             }
             try queue.sync {
                 try XCTUnwrap(batch)([ipv6 ? dnsQuery6 : dnsQuery], [NSNumber(value: ipv6 ? AF_INET6 : AF_INET)])
+            }
+            if let update {
+                wait(for: [update], timeout: 8)
+                queue.sync {
+                    XCTAssertEqual(pump.stats.dnsResolverIndex, code == 8 ? 0 : Int(code - 5))
+                    XCTAssertEqual(pump.stats.dnsSwitches, code == 8 ? 0 : 1)
+                }
             }
             let deadline = ProcessInfo.processInfo.systemUptime + (code == 3 ? 14 : 8)
             var failure: TunnelFailure?
@@ -438,6 +481,7 @@ final class PacketTunnelTests: XCTestCase {
             XCTAssertGreaterThan(event.atMillis, 0)
             if code > 5 { XCTAssertNil(queue.sync { pump.stats.udpFailure }) }
         }
+        XCTAssertEqual(queue.sync { requested }, [1, 2, 1])
     }
 
     func testDNSExchangeThroughSOCKS() throws { try checkDNS(remoteEngine()) }

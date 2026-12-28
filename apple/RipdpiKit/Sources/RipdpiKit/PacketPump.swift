@@ -10,7 +10,8 @@ final class PacketPump {
     private let deliver: ([Data], [NSNumber]) -> Bool
     private let failed: (Error) -> Void
     private var engine: RipdpiEngine?
-    private var dns: DNSObservation?
+    var applyDNS: DNSResolvers.Apply?
+    private var dns: DNSResolvers?
     private var pending = false
     private var totals = TunnelStats()
 
@@ -18,7 +19,11 @@ final class PacketPump {
         var snapshot = totals
         snapshot.queueDrops = engine?.queueDrops
         snapshot.udpFailure = engine?.udpFailure
-        snapshot.dnsFailure = dns?.failure
+        snapshot.dnsFailure = dns?.observation?.failure
+        if let dns, dns.observation != nil, dns.addresses.count > 1 {
+            snapshot.dnsResolverIndex = dns.index
+            snapshot.dnsSwitches = dns.switches
+        }
         return snapshot
     }
 
@@ -40,7 +45,7 @@ final class PacketPump {
         if let engine, !engine.stopAndReport() { totals.stopFailures += 1 }
         engine = nil
         totals.workerID = nil
-        dns = nil
+        dns?.stop()
     }
 
     func start(_ config: TunnelConfiguration, reconnect: Bool,
@@ -49,7 +54,10 @@ final class PacketPump {
         let current = try RipdpiEngine(config, credentials: credentials())
         engine = current
         totals.workerID = .random(in: 1...UInt64.max)
-        dns = DNSObservation(resolver: config.dns)
+        if !reconnect || dns?.addresses != config.resolvers {
+            dns = DNSResolvers(config.resolvers, control: control, apply: applyDNS)
+        }
+        dns?.start()
         if reconnect { totals.reconnects += 1 }
         requestBatch()
         reader.async { [weak self, control] in
@@ -62,7 +70,7 @@ final class PacketPump {
                         guard self.deliver([packet], [NSNumber(value: family)]) else {
                             throw RipdpiError.packetFlowFailed
                         }
-                        self.dns?.received(packet)
+                        self.dns?.observation?.received(packet)
                         self.totals.receivedPackets += 1
                         self.totals.receivedBytes += UInt64(packet.count)
                         return true
@@ -96,7 +104,7 @@ final class PacketPump {
     }
 
     private func submit(_ packets: [Data], _ families: [NSNumber], to current: RipdpiEngine) {
-        writer.async { [weak self, control, dns] in
+        writer.async { [weak self, control, dns = dns?.observation] in
             var count = 0
             var bytes: UInt64 = 0
             let result = Result {
@@ -139,6 +147,8 @@ struct TunnelStats: Encodable {
     var workerID: UInt64?
     var udpFailure: TunnelFailure?
     var dnsFailure: TunnelFailure?
+    var dnsResolverIndex: Int?
+    var dnsSwitches: UInt64?
     var sentBytes: UInt64 = 0
     var receivedBytes: UInt64 = 0
     var sentPackets: UInt64 = 0

@@ -27,8 +27,8 @@ extension TunnelConfiguration {
         return addresses
     }
 
-    func networkSettings() throws -> NEPacketTunnelNetworkSettings {
-        guard let server = address else { throw RipdpiError.invalidConfiguration }
+    func networkSettings(resolverIndex: Int = 0) throws -> NEPacketTunnelNetworkSettings {
+        guard let server = address, resolvers.indices.contains(resolverIndex) else { throw RipdpiError.invalidConfiguration }
         let result = NEPacketTunnelNetworkSettings(tunnelRemoteAddress: server)
         result.mtu = NSNumber(value: RipdpiEngine.mtu)
         let ipv4 = NEIPv4Settings(addresses: ["10.77.0.1"], subnetMasks: ["255.255.255.0"])
@@ -42,7 +42,7 @@ extension TunnelConfiguration {
         }
         result.ipv4Settings = ipv4
         result.ipv6Settings = ipv6
-        let resolver = NEDNSSettings(servers: [dns])
+        let resolver = NEDNSSettings(servers: [resolvers[resolverIndex]])
         resolver.matchDomains = [""]
         result.dnsSettings = resolver
         return result

@@ -23,6 +23,7 @@ public struct TunnelConfiguration: Sendable {
     package private(set) var address: String?
     public let port: UInt16
     public let dns: String
+    package let resolvers: [String]
 
     package static func validAddress(_ value: String) -> Bool {
         guard let ip = IPv4Address(value), ip.rawValue.map({ String($0) }).joined(separator: ".") == value,
@@ -33,8 +34,23 @@ public struct TunnelConfiguration: Sendable {
     private static let nat64: [UInt8] = [0, 0x64, 0xff, 0x9b, 0, 0, 0, 0, 0, 0, 0, 0]
 
     public static func canonicalDNS(_ value: String) -> String? {
-        if validAddress(value), !value.hasPrefix("127."), !value.hasPrefix("169.254.") { return value }
-        return canonicalIPv6(value)
+        guard value.utf8.count <= 256 else { return nil }
+        let entries = value.components(separatedBy: ",")
+        guard entries.count <= 3 else { return nil }
+        var keys = Set<Data>()
+        var addresses = [String]()
+        for entry in entries {
+            let literal = entry.trimmingCharacters(in: .whitespacesAndNewlines)
+            let address: String
+            if validAddress(literal), !literal.hasPrefix("127."), !literal.hasPrefix("169.254.") {
+                address = literal
+            } else if let ipv6 = canonicalIPv6(literal) {
+                address = ipv6
+            } else { return nil }
+            guard let key = addressKey(address), keys.insert(key).inserted else { return nil }
+            addresses.append(address)
+        }
+        return addresses.joined(separator: ",")
     }
 
     public static func addressKey(_ value: String) -> Data? {
@@ -44,8 +60,10 @@ public struct TunnelConfiguration: Sendable {
     }
 
     public static func conflicts(server: String, dns: String) -> Bool {
-        guard let key = addressKey(dns) else { return false }
-        return key == addressKey(server)
+        guard let key = addressKey(server) else { return false }
+        return dns.split(separator: ",").contains {
+            addressKey($0.trimmingCharacters(in: .whitespacesAndNewlines)) == key
+        }
     }
 
     public static func canonicalIPv6(_ value: String, dns: String? = nil) -> String? {
@@ -140,6 +158,7 @@ public struct TunnelConfiguration: Sendable {
         address = Self.canonicalHostname(server) == nil ? server : nil
         self.port = port
         self.dns = dns
+        resolvers = dns.components(separatedBy: ",")
     }
 }
 
