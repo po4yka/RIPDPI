@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import fnmatch
 import json
 import os
 import subprocess
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -11,6 +13,25 @@ from unittest.mock import patch
 import yaml
 
 from scripts.ci import check_harness_manifests as manifests
+
+
+class DependabotCargoTest(unittest.TestCase):
+    def test_workspace_path_dependencies_and_patches_are_visible(self) -> None:
+        root = manifests.REPO_ROOT
+        config = yaml.safe_load((root / ".github/dependabot.yml").read_text())
+        (cargo,) = (job for job in config["updates"] if job["package-ecosystem"] == "cargo")
+        self.assertEqual("/native/rust", cargo["directory"])
+        manifest = tomllib.loads((root / "native/rust/Cargo.toml").read_text())
+        tables = [manifest["workspace"]["dependencies"], *manifest["patch"].values()]
+        required = {"network/Cargo.toml"}
+        for table in tables:
+            for dep in table.values():
+                if isinstance(dep, dict) and "path" in dep:
+                    required.add(f"{dep['path']}/Cargo.toml")
+        for pattern in cargo.get("exclude-paths", []):
+            excluded = [path for path in required if fnmatch.fnmatchcase(path, pattern)
+                        or path.startswith(pattern.rstrip("/") + "/")]
+            self.assertFalse(excluded, f"{pattern} hides Cargo manifests: {sorted(excluded)}")
 
 
 class PullRequestTargetPolicyTest(unittest.TestCase):
