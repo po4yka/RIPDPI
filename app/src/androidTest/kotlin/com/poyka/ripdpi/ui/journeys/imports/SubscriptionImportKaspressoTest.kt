@@ -1,6 +1,8 @@
 package com.poyka.ripdpi.ui.journeys.imports
 
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
 import com.poyka.ripdpi.R
 import com.poyka.ripdpi.data.ProxyGroupRepository
 import com.poyka.ripdpi.data.ProxyGroupType
@@ -8,6 +10,7 @@ import com.poyka.ripdpi.integration.RipDpiKaspressoTest
 import com.poyka.ripdpi.integration.automationLaunchIntent
 import com.poyka.ripdpi.platform.AutomationDataPreset
 import com.poyka.ripdpi.ui.journeys.settings.ConnectionPage
+import com.poyka.ripdpi.ui.journeys.settings.routing.backTo
 import com.poyka.ripdpi.ui.journeys.waitWithTree
 import com.poyka.ripdpi.ui.navigation.Route
 import com.poyka.ripdpi.ui.navigation.connectionRelayCreateProfile
@@ -142,19 +145,35 @@ class SubscriptionImportKaspressoTest :
     @Test
     fun linkThatIsNotASubscriptionIsRejectedAndSavesNothing() =
         run {
+            val invalidText = "not a subscription link"
             step("A plain http link and free text are both refused with an error") {
                 openSubscriptionAdd()
                 with(SubscriptionAddPage(composeRule)) {
                     enterUrl("http://$TypedSubscriptionHost/journey")
                     composeRule.awaitText(string(R.string.subscription_add_url_invalid))
                     node(continueAction).assertIsNotEnabled()
-                    enterUrl("not a subscription link")
+                    enterUrl(invalidText)
                     composeRule.awaitText(string(R.string.subscription_add_url_invalid))
                     node(continueAction).assertIsNotEnabled()
                 }
             }
-            step("Leaving the screen creates no subscription") {
-                pressBackToMainScreen()
+            step("Keeping the draft preserves the rejected text") {
+                with(SubscriptionAddPage(composeRule)) {
+                    composeRule.onNodeWithContentDescription(string(R.string.navigation_back)).performClick()
+                    waitFor(RipDpiTestTags.UnsavedChangesDialog)
+                    click(RipDpiTestTags.UnsavedChangesKeepEditing)
+                    waitGone(RipDpiTestTags.UnsavedChangesDialog)
+                    composeRule.awaitText(invalidText)
+                    node(continueAction).assertIsNotEnabled()
+                }
+            }
+            step("Discarding the draft creates no subscription") {
+                with(SubscriptionAddPage(composeRule)) {
+                    composeRule.backTo(RipDpiTestTags.UnsavedChangesDialog)
+                    click(RipDpiTestTags.UnsavedChangesDiscard)
+                    waitGone(screenTag)
+                }
+                with(SettingsEntryPage(composeRule)) { waitFor(bottomNavSettings) }
                 assertTrue(subscriptionGroups().isEmpty())
             }
         }
