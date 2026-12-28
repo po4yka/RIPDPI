@@ -8,9 +8,11 @@ shasum -a 256 -c RipdpiKit.zip.sha256
 stage=$(mktemp -d "$build/consumer.XXXXXX")
 server=""
 trojan=""
+started_simulator=""
 cleanup() {
     if [[ -n "$server" ]]; then kill "$server" 2>/dev/null || true; fi
     if [[ -n "$trojan" ]]; then kill "$trojan" 2>/dev/null || true; fi
+    if [[ -n "$started_simulator" ]]; then xcrun simctl shutdown "$started_simulator" || true; fi
     rm -rf "$stage"
 }
 trap cleanup EXIT
@@ -36,6 +38,11 @@ fi
 
 workspace="$root/native/rust"
 (cd "$workspace" && bash ../../scripts/ci/cargo-guarded.sh cargo build --locked -p ripdpi-ios-proof --example trojan_loopback)
+if ! xcrun simctl list devices booted | grep -Fq "($simulator)"; then
+    xcrun simctl boot "$simulator"
+    started_simulator="$simulator"
+fi
+xcrun simctl bootstatus "$simulator"
 TEST_RUNNER_RIPDPI_TEST_PASSWORD=$(uuidgen)
 "${CARGO_TARGET_DIR:-$workspace/target}/debug/examples/trojan_loopback" "$TEST_RUNNER_RIPDPI_TEST_PASSWORD" "$stage/ca.pem" --udp >"$stage/trojan" &
 trojan=$!

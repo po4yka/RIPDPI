@@ -1,4 +1,5 @@
 import NetworkExtension
+import os
 import XCTest
 @testable import RipdpiKit
 
@@ -64,23 +65,27 @@ final class TrojanPacketTests: XCTestCase {
         let config = try TunnelConfiguration(profile(port))
         let engine = try RipdpiEngine(config, credentials: secret)
         defer { engine.stop() }
+        let packet = Data([69, 0, 0, 32, 0, 0, 64, 0, 64, 17, 177, 126, 10, 77, 0, 1, 127, 0, 0, 1,
+                           195, 81, UInt8(target >> 8), UInt8(truncatingIfNeeded: target), 0, 12, 0, 0, 1, 2, 3, 4])
+        let replyBox = OSAllocatedUnfairLock<Result<Data, Error>?>(initialState: nil)
         let done = expectation(description: "Trojan UDP reply")
-        DispatchQueue.global().async {
-            defer { done.fulfill() }
-            let packet = Data([69, 0, 0, 32, 0, 0, 64, 0, 64, 17, 177, 126, 10, 77, 0, 1, 127, 0, 0, 1,
-                               195, 81, UInt8(target >> 8), UInt8(truncatingIfNeeded: target), 0, 12, 0, 0, 1, 2, 3, 4])
-            do {
-                try engine.write(packet)
-                let reply = try engine.read()
-                guard reply.count == packet.count else { return XCTFail("Unexpected reply size") }
-                XCTAssertEqual(reply[12..<20], Data([127, 0, 0, 1, 10, 77, 0, 1]))
-                XCTAssertEqual(reply[20..<22], packet[22..<24])
-                XCTAssertEqual(reply[22..<24], packet[20..<22])
-                XCTAssertEqual(reply.suffix(4), packet.suffix(4))
-                XCTAssertNil(engine.udpFailure)
-            } catch { XCTFail("Trojan UDP failed") }
+        try engine.write(packet)
+        DispatchQueue.global(qos: .userInitiated).async {
+            let result = Result { try engine.read() }
+            replyBox.withLock { $0 = result }
+            done.fulfill()
         }
-        wait(for: [done], timeout: 10)
+        guard XCTWaiter.wait(for: [done], timeout: 10) == .completed else {
+            let code = engine.udpFailure?.code ?? 0
+            return XCTFail("Trojan UDP reply timed out. UDP failure code \(code), queue drops \(engine.queueDrops ?? 0)")
+        }
+        let reply = try XCTUnwrap(replyBox.withLock { $0 }).get()
+        guard reply.count == packet.count else { return XCTFail("Unexpected reply size") }
+        XCTAssertEqual(reply[12..<20], Data([127, 0, 0, 1, 10, 77, 0, 1]))
+        XCTAssertEqual(reply[20..<22], packet[22..<24])
+        XCTAssertEqual(reply[22..<24], packet[20..<22])
+        XCTAssertEqual(reply.suffix(4), packet.suffix(4))
+        XCTAssertNil(engine.udpFailure)
     }
 
     func testRestartRequiresANewSecretLookup() throws {
