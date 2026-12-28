@@ -33,6 +33,26 @@ final class PacketTunnelTests: XCTestCase {
         XCTAssertEqual(settings.dnsSettings?.matchDomains, [""])
     }
 
+    func testIPv6ResolverStaysInsideTunnelForBothServerFamilies() throws {
+        let dns = "2001:db8::53"
+        let config = try configuration(server: "proxy.example", dns: dns)
+        XCTAssertThrowsError(try config.resolved(using: ["2001:DB8:0:0::53"]))
+        for server in ["192.0.2.8", "2001:db8::8"] {
+            let settings = try config.resolved(using: [dns, server]).networkSettings()
+            XCTAssertEqual(settings.dnsSettings?.servers, [dns])
+            XCTAssertEqual(settings.dnsSettings?.matchDomains, [""])
+            let v4 = settings.ipv4Settings?.excludedRoutes?.map(\.destinationAddress) ?? []
+            let v6 = settings.ipv6Settings?.excludedRoutes?.map(\.destinationAddress) ?? []
+            XCTAssertEqual(v4 + v6, [server])
+        }
+        for invalid in [dns, "2001:DB8::53", "::", "::1", "::ffff:192.0.2.53", "fe80::1%1", "fd77::4", "ff02::1"] {
+            XCTAssertThrowsError(try configuration(server: dns, dns: invalid))
+        }
+        let translated = "64:ff9b::c000:235"
+        XCTAssertThrowsError(try configuration(server: "192.0.2.53", dns: translated))
+        XCTAssertEqual(TunnelConfiguration.candidates(["192.0.2.53", "192.0.2.1"], dns: translated), ["192.0.2.1"])
+    }
+
     func testDomainResolutionPinsOnlyTheChosenServerForOneSession() throws {
         let config = try configuration(server: "proxy.example")
         XCTAssertThrowsError(try config.networkSettings())
@@ -377,15 +397,25 @@ final class PacketTunnelTests: XCTestCase {
         ])
     }
 
+    private var dnsQuery6: Data {
+        var query = Data([0x60, 0, 0, 0, 0, 37, 17, 64])
+        query.append(IPv6Address("fd77::1")!.rawValue)
+        query.append(IPv6Address("2001:db8::53")!.rawValue)
+        query.append(contentsOf: [195, 80, 0, 53, 0, 37, 0x3b, 0xbc])
+        query.append(dnsQuery.dropFirst(28))
+        return query
+    }
+
     func testWorkerFailuresThroughSOCKS() throws {
         let port = try XCTUnwrap(ProcessInfo.processInfo.environment["RIPDPI_TEST_FAILURE_PORT"].flatMap(Int.init))
-        let config = try configuration(server: "127.0.0.1", port: port)
         let queue = DispatchQueue(label: "test.failures")
         var batch: PacketPump.Batch?
         let pump = PacketPump(control: queue, nextBatch: { batch = $0 }, deliver: { _, _ in true },
                               failed: { XCTFail("Unexpected failure: \($0)") })
         defer { queue.sync { pump.stop() } }
         for code: UInt32 in 1...8 {
+            let ipv6 = code == 7
+            let config = try configuration(server: "127.0.0.1", port: port, dns: ipv6 ? "2001:db8::53" : "192.0.2.53")
             try queue.sync {
                 try pump.start(config, reconnect: code > 1)
                 XCTAssertNil(pump.stats.udpFailure)
@@ -393,7 +423,9 @@ final class PacketTunnelTests: XCTestCase {
                 // Retire the outstanding read from the previous worker.
                 if code > 1 { try XCTUnwrap(batch)([], []) }
             }
-            try queue.sync { try XCTUnwrap(batch)([dnsQuery], [NSNumber(value: AF_INET)]) }
+            try queue.sync {
+                try XCTUnwrap(batch)([ipv6 ? dnsQuery6 : dnsQuery], [NSNumber(value: ipv6 ? AF_INET6 : AF_INET)])
+            }
             let deadline = ProcessInfo.processInfo.systemUptime + (code == 3 ? 14 : 8)
             var failure: TunnelFailure?
             repeat {
@@ -411,21 +443,30 @@ final class PacketTunnelTests: XCTestCase {
     func testDNSExchangeThroughSOCKS() throws { try checkDNS(remoteEngine()) }
     func testDNSExchangeThroughIPv6SOCKS() throws { try checkDNS(ipv6Engine()) }
 
-    private func checkDNS(_ engine: RipdpiEngine) throws {
+    func testIPv6DNSThroughIPv4SOCKS() throws { try checkDNS(remoteEngine(), ipv6: true) }
+    func testIPv6DNSThroughIPv6SOCKS() throws { try checkDNS(ipv6Engine(), ipv6: true) }
+
+    private func checkDNS(_ engine: RipdpiEngine, ipv6: Bool = false) throws {
         defer { engine.stop() }
-        let query = dnsQuery
+        let query = ipv6 ? dnsQuery6 : dnsQuery
         try engine.write(query)
         let received = expectation(description: "DNS A response")
         DispatchQueue.global().async {
             defer { received.fulfill() }
             do {
                 let reply = try engine.read()
-                guard reply.count >= 61 else { return XCTFail("Incomplete answer") }
-                XCTAssertEqual(reply[9], 17)
-                XCTAssertEqual(reply[12..<24], Data([192, 0, 2, 53, 10, 77, 0, 1, 0, 53, 195, 80]))
-                XCTAssertEqual(reply[28..<30], Data([172, 171]))
-                XCTAssertEqual(reply[30] & 0x80, 0x80)
-                XCTAssertEqual(reply[34..<36], Data([0, 1]))
+                let udp = ipv6 ? 40 : 20
+                let source = ipv6 ? 8 : 12
+                let destination = ipv6 ? 24 : 16
+                guard reply.count >= query.count + 16 else { return XCTFail("Incomplete answer") }
+                XCTAssertEqual(reply[0] >> 4, query[0] >> 4)
+                XCTAssertEqual(reply[ipv6 ? 6 : 9], 17)
+                XCTAssertEqual(reply[source..<destination], query[destination..<udp])
+                XCTAssertEqual(reply[destination..<udp], query[source..<destination])
+                XCTAssertEqual(reply[udp..<(udp + 4)], Data([0, 53, 195, 80]))
+                XCTAssertEqual(reply[(udp + 8)..<(udp + 10)], Data([172, 171]))
+                XCTAssertEqual(reply[udp + 10] & 0x80, 0x80)
+                XCTAssertEqual(reply[(udp + 14)..<(udp + 16)], Data([0, 1]))
                 XCTAssertEqual(reply.suffix(4), Data([203, 0, 113, 7]))
             } catch {
                 XCTFail("DNS read failed: \(error)")

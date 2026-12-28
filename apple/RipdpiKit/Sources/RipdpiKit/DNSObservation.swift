@@ -3,7 +3,7 @@ import Network
 
 final class DNSObservation {
     private struct Question: Equatable {
-        let address: UInt32
+        let address: Data
         let port: UInt16
         let id: UInt16
         let digest: Int
@@ -19,7 +19,7 @@ final class DNSObservation {
     init(resolver: String,
          now: @escaping () -> UInt64 = { DispatchTime.now().uptimeNanoseconds / 1_000_000 },
          wallTime: @escaping () -> UInt64 = { UInt64(Date().timeIntervalSince1970 * 1_000) }) {
-        self.resolver = IPv4Address(resolver)?.rawValue
+        self.resolver = IPv4Address(resolver)?.rawValue ?? IPv6Address(resolver)?.rawValue
         self.now = now
         self.wallTime = wallTime
     }
@@ -83,19 +83,47 @@ final class DNSObservation {
             UInt16(packet[offset]) << 8 | UInt16(packet[offset + 1])
         }
         let ip = packet.startIndex
-        guard packet.count >= 20, packet[ip] >> 4 == 4, packet[ip + 9] == 17,
-              let resolver, word(ip + 2) == packet.count, word(ip + 6) & 0x9fff == 0 else { return nil }
-        let remote = ip + (reply ? 12 : 16)
-        let local = ip + (reply ? 16 : 12)
-        let udp = ip + Int(packet[ip] & 15) * 4
+        guard let resolver, packet.count >= 20 else { return nil }
+        let source: Int
+        var udp: Int
+        var fragmented = false
+        switch (packet[ip] >> 4, resolver.count) {
+        case (4, 4):
+            guard packet[ip + 9] == 17, word(ip + 2) == packet.count,
+                  word(ip + 6) & 0x9fff == 0 else { return nil }
+            source = ip + 12
+            udp = ip + Int(packet[ip] & 15) * 4
+            guard udp >= ip + 20 else { return nil }
+            fragmented = word(ip + 6) & 0x2000 != 0
+            if fragmented && word(ip + 6) & 0x4000 != 0 { return nil }
+        case (6, 16):
+            guard packet.count >= 40, word(ip + 4) == packet.count - 40 else { return nil }
+            source = ip + 8
+            udp = ip + 40
+            var next = packet[ip + 6]
+            for kind: UInt8 in [0, 44, 60] where next == kind {
+                guard udp + 8 <= packet.endIndex else { return nil }
+                next = packet[udp]
+                if kind == 44 {
+                    guard word(udp + 2) <= 1 else { return nil }
+                    fragmented = word(udp + 2) == 1
+                    udp += 8
+                } else {
+                    udp += (Int(packet[udp + 1]) + 1) * 8
+                }
+            }
+            guard next == 17 else { return nil }
+        default: return nil
+        }
+        let remote = reply ? source : source + resolver.count
+        let local = reply ? source + resolver.count : source
         let dns = udp + 8
-        guard udp >= ip + 20, dns + 12 <= packet.endIndex,
-              packet[remote..<(remote + 4)] == resolver,
+        guard dns + 12 <= packet.endIndex,
+              packet[remote..<(remote + resolver.count)] == resolver,
               word(udp + (reply ? 0 : 2)) == 53 else { return nil }
-        let fragmented = word(ip + 6) & 0x2000 != 0
         let payload = packet.endIndex - udp
         if fragmented {
-            guard reply, word(ip + 6) & 0x4000 == 0, payload.isMultiple(of: 8),
+            guard reply, payload.isMultiple(of: 8),
                   word(udp + 4) > payload else { return nil }
         } else if word(udp + 4) != payload { return nil }
         let port = word(udp + (reply ? 2 : 0))
@@ -103,7 +131,7 @@ final class DNSObservation {
         guard port != 0, flags & 0xf840 == (reply ? 0x8000 : 0),
               reply || flags & 0x020f == 0, word(dns + 4) == 1,
               let (digest, end) = questionHash(packet, start: dns + 12) else { return nil }
-        let address = UInt32(word(local)) << 16 | UInt32(word(local + 2))
+        let address = Data(packet[local..<(local + resolver.count)])
         let question = Question(address: address, port: port, id: word(dns), digest: digest)
         // A matching reply clears the timeout even when its full RCODE is ambiguous.
         let code = flags & 0x020f

@@ -55,9 +55,12 @@ def serve(connection, scenario=None):
                 udp.sendto(packet, peer)
             require(control.read(1) == b"", "data after UDP echo")
             return
-        require(packet[:10] == bytes.fromhex("00000001c00002350035"), "SOCKS DNS destination")
+        ipv4_dns = bytes.fromhex("00000001c00002350035")
+        ipv6_dns = bytes.fromhex("00000004") + socket.inet_pton(socket.AF_INET6, "2001:db8::53") + bytes.fromhex("0035")
+        require(packet.startswith((ipv4_dns, ipv6_dns)), "SOCKS DNS destination")
+        prefix = packet[:len(ipv6_dns if packet.startswith(ipv6_dns) else ipv4_dns) + 2]
         question = b"\x06ripdpi\x04test\x00\x00\x01\x00\x01"
-        require(packet[12:] == bytes.fromhex("01000001000000000000") + question, "DNS question")
+        require(packet[len(prefix):] == bytes.fromhex("01000001000000000000") + question, "DNS question")
         if scenario == "closed":
             return
         if scenario == "dns-timeout":
@@ -65,12 +68,12 @@ def serve(connection, scenario=None):
             return
         if scenario in ("servfail", "refused"):
             code = 2 if scenario == "servfail" else 5
-            udp.sendto(packet[:12] + struct.pack("!5H", 0x8180 | code, 1, 0, 0, 0) + question, peer)
+            udp.sendto(prefix + struct.pack("!5H", 0x8180 | code, 1, 0, 0, 0) + question, peer)
             require(control.read(1) == b"", "control after DNS error")
             return
         header = bytes.fromhex("81800001000100000000")
         answer = bytes.fromhex("c00c000100010000003c0004cb007107")
-        udp.sendto(packet[:12] + header + question + answer, peer)
+        udp.sendto(prefix + header + question + answer, peer)
         require(control.read(1) == b"", "data after DNS response")
 
 
@@ -91,7 +94,7 @@ with closing(socket.create_server((local_ipv4(), 0))) as remote, closing(
 ) as ipv6:
     print(*remote.getsockname(), loopback.getsockname()[1], failures.getsockname()[1], ipv6.getsockname()[1], flush=True)
     cases = ["denied", "mismatch", "setup-timeout", "malformed", "closed", "dns-timeout", "servfail", "refused"]
-    for _ in range(5 + len(cases)):
+    for _ in range(7 + len(cases)):
         listeners, _, _ = select.select([remote, loopback, failures, ipv6], [], [], 900)
         require(listeners, "timeout waiting for SOCKS connection")
         with listeners[0].accept()[0] as client:

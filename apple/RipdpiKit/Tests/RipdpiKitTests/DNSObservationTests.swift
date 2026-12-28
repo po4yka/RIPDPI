@@ -16,6 +16,54 @@ final class DNSObservationTests: XCTestCase {
         return data
     }
 
+    private func packet6(reply: Bool = false, rcode: UInt8 = 0) -> Data {
+        let client: [UInt8] = [0xfd, 0x77] + Array(repeating: 0, count: 13) + [1]
+        let server: [UInt8] = [0x20, 1, 0x0d, 0xb8] + Array(repeating: 0, count: 11) + [0x53]
+        var data = Data([0x60, 0, 0, 0, 0, 27, 17, 64])
+        data.append(contentsOf: reply ? server + client : client + server)
+        data.append(packet(reply: reply, rcode: rcode).dropFirst(20))
+        return data
+    }
+
+    func testIPv6MatchesBothFullAddressesAndRejectsTruncatedAndUnrelatedReplies() {
+        var time: UInt64 = 0
+        let dns = DNSObservation(resolver: "2001:db8::53", now: { time })
+        let query = packet6()
+        dns.send(query) {}
+        let reply = packet6(reply: true, rcode: 5)
+        for index in [5, 6, 23, 39, 41, 43, 45, 49] {
+            var invalid = reply
+            invalid[index] ^= 1
+            dns.received(invalid)
+        }
+        for size in 0..<reply.count { dns.received(reply.prefix(size)) }
+        dns.received(packet(reply: true, rcode: 2))
+        XCTAssertNil(dns.failure)
+        dns.received((Data([0]) + reply).dropFirst())
+        XCTAssertEqual(dns.failure?.code, 8)
+        dns.send(query) {}
+        time = 5000
+        XCTAssertEqual(dns.failure?.code, 6)
+        XCTAssertEqual(dns.failure?.count, 2)
+    }
+
+    func testIPv6OptionsAndFragmentBounds() {
+        let dns = DNSObservation(resolver: "2001:db8::53")
+        dns.send(packet6()) {}
+        var reply = packet6(reply: true, rcode: 2)
+        reply[6] = 44
+        reply[5] += 16
+        reply.insert(contentsOf: [60, 0, 0, 8, 0, 0, 0, 1, 17, 0, 0, 0, 0, 0, 0, 0], at: 40)
+        dns.received(reply)
+        reply[43] = 0
+        reply[49] = 255
+        dns.received(reply)
+        XCTAssertNil(dns.failure)
+        reply[49] = 0
+        dns.received(reply)
+        XCTAssertEqual(dns.failure?.code, 7)
+    }
+
     func testDeadlineStartsAfterSuccessfulWrite() {
         var time: UInt64 = 0
         let dns = DNSObservation(resolver: resolver, now: { time })

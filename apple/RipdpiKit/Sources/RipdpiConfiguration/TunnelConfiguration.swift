@@ -30,6 +30,24 @@ public struct TunnelConfiguration: Sendable {
         return value != "10.77.0.1"
     }
 
+    private static let nat64: [UInt8] = [0, 0x64, 0xff, 0x9b, 0, 0, 0, 0, 0, 0, 0, 0]
+
+    public static func canonicalDNS(_ value: String) -> String? {
+        if validAddress(value), !value.hasPrefix("127."), !value.hasPrefix("169.254.") { return value }
+        return canonicalIPv6(value)
+    }
+
+    public static func addressKey(_ value: String) -> Data? {
+        if let ip = IPv4Address(value) { return ip.rawValue }
+        guard let bytes = IPv6Address(value)?.rawValue else { return nil }
+        return bytes.starts(with: nat64) ? Data(bytes.suffix(4)) : bytes
+    }
+
+    public static func conflicts(server: String, dns: String) -> Bool {
+        guard let key = addressKey(dns) else { return false }
+        return key == addressKey(server)
+    }
+
     public static func canonicalIPv6(_ value: String, dns: String? = nil) -> String? {
         guard value.contains(":"), value.utf8.count < INET6_ADDRSTRLEN,
               value.utf8.allSatisfy({ $0 == 58 || $0 == 46 || (48...57).contains($0) ||
@@ -39,8 +57,8 @@ public struct TunnelConfiguration: Sendable {
               !ip.rawValue.starts(with: [0xfd, 0x77, 0, 0, 0, 0, 0, 0]) else { return nil }
         let suffix = ip.rawValue.suffix(4).map(String.init).joined(separator: ".")
         if value.contains("."), value.split(separator: ":").last != Substring(suffix) { return nil }
-        if ip.rawValue.starts(with: [0, 0x64, 0xff, 0x9b, 0, 0, 0, 0, 0, 0, 0, 0]),
-           !eligibleIPv4(suffix, dns: dns) { return nil }
+        if let dns, conflicts(server: value, dns: dns) { return nil }
+        if ip.rawValue.starts(with: nat64), !eligibleIPv4(suffix, dns: nil) { return nil }
         var buffer = [CChar](repeating: 0, count: Int(INET6_ADDRSTRLEN))
         return ip.rawValue.withUnsafeBytes { bytes in
             guard inet_ntop(AF_INET6, bytes.baseAddress, &buffer, socklen_t(buffer.count)) != nil else { return nil }
@@ -49,8 +67,9 @@ public struct TunnelConfiguration: Sendable {
     }
 
     private static func eligibleIPv4(_ ip: String, dns: String?) -> Bool {
-        validAddress(ip) && ip != dns && !ip.hasPrefix("127.") &&
-            !ip.hasPrefix("169.254.") && !ip.hasPrefix("10.77.0.")
+        guard validAddress(ip), !ip.hasPrefix("127."), !ip.hasPrefix("169.254."),
+              !ip.hasPrefix("10.77.0.") else { return false }
+        return dns.map { !conflicts(server: ip, dns: $0) } ?? true
     }
 
     public static func candidates(_ answers: [String], dns: String?) -> [String] {
@@ -96,10 +115,10 @@ public struct TunnelConfiguration: Sendable {
               let number = options["port"] as? NSNumber,
               CFGetTypeID(number) != CFBooleanGetTypeID(),
               let port = UInt16(exactly: number.doubleValue), port > 0,
-              let dns = options["dns"] as? String, Self.validAddress(dns),
-              !dns.hasPrefix("127."), !dns.hasPrefix("169.254."), dns != server,
+              let dns = options["dns"] as? String, Self.canonicalDNS(dns) == dns,
+              !Self.conflicts(server: server, dns: dns),
               Self.validAddress(server) || Self.canonicalHostname(server) == server ||
-                  Self.canonicalIPv6(server, dns: dns) == server else {
+                  Self.canonicalIPv6(server) == server else {
             throw RipdpiError.invalidConfiguration
         }
         // Legacy profiles have no selector. Never downgrade an incomplete secret reference.

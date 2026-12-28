@@ -10,7 +10,7 @@ Let an iOS 17 or later consumer use the Rust engine from a packet tunnel extensi
 
 #### Scenario: Start with an accepted profile
 
-- **WHEN** a `RipdpiPacketTunnelProvider` subclass receives a profile with a numeric IPv4 or IPv6 SOCKS5 `serverAddress`, integer `port` and distinct IPv4 `dns` in `providerConfiguration`
+- **WHEN** a `RipdpiPacketTunnelProvider` subclass receives a profile with a numeric IPv4 or IPv6 SOCKS5 `serverAddress`, integer `port` and a distinct canonical IPv4 or IPv6 `dns` in `providerConfiguration`
 - **THEN** the provider sets IPv4 and IPv6 default routes, excludes only the server host route (/32 or /128) and selects the specified DNS resolver for all domains. The MTU is 1500.
 - **AND** the provider reports success only after the settings and engine are ready. Invalid settings and engine errors fail startup.
 - **AND** the provider transfers IP packets with their address families. A rejected output batch ends the session.
@@ -18,7 +18,7 @@ Let an iOS 17 or later consumer use the Rust engine from a packet tunnel extensi
 #### Scenario: Resolve a SOCKS5 or Trojan server name
 
 - **WHEN** the server is a canonical ASCII DNS name, the provider uses the system resolver before it sets the tunnel routes. An unavailable Trojan credential stops startup before the lookup.
-- **THEN** it checks A and AAAA answers and skips the tunnel subnets, resolver, loopback, link-local, multicast and invalid addresses. It also checks IPv4 destinations in the well-known NAT64 prefix.
+- **THEN** it checks A and AAAA answers and skips the tunnel subnets, resolver, loopback, link-local, multicast and invalid addresses. It compares binary addresses and treats an IPv4 address and its equivalent in the well-known NAT64 prefix as the same destination for both the resolver and the server.
 - **AND** it keeps up to eight distinct addresses in system order and moves the first address of the other family to second place. For multiple answers it starts TCP checks 250 ms apart without credentials or application data. The first connection to become ready wins. After four seconds without a winner, startup fails.
 - **AND** it closes the probes and uses only the selected address for the excluded route and packet engine. The 12-second startup lookup limit includes TCP selection.
 - **AND** it keeps the original server name for credential checks. A path change keeps the address of this session. Each new tunnel start resolves the name again.
@@ -48,7 +48,7 @@ Let an iOS 17 or later consumer use the Rust engine from a packet tunnel extensi
 
 - **WHEN** a worker is active
 - **THEN** the provider reports a random nonzero `workerID` for that worker. It resets the ID and both optional observations on replacement. Each of `udpFailure` and `dnsFailure` gives the last `code`, Unix time `atMillis` and cumulative `count` for its category. UDP uses the engine codes 1 through 5.
-- **AND** the provider observes up to 128 outstanding single-question IPv4 UDP queries to the configured resolver on port 53. It matches the local endpoint, transaction ID and a temporary hash of the question. Code 6 means no matching reply was observed within five seconds of the last accepted write. Codes 7 and 8 indicate SERVFAIL and REFUSED for complete replies with no answer or authority records and at most one EDNS(0) OPT record with no extended error. A truncated reply or NXDOMAIN does not indicate a failure.
+- **AND** the provider observes up to 128 outstanding single-question IPv4 or IPv6 UDP queries to the configured resolver on port 53. It matches the local endpoint, transaction ID and a temporary hash of the question. Code 6 means no matching reply was observed within five seconds of the last accepted write. Codes 7 and 8 indicate SERVFAIL and REFUSED for complete replies with no answer or authority records and at most one EDNS(0) OPT record with no extended error. A truncated reply or NXDOMAIN does not indicate a failure.
 - **AND** observation sends no traffic and exports no address, transaction ID, question or hash. A timeout does not identify the cause of packet loss.
 
 #### Scenario: Restart a Trojan worker
@@ -86,7 +86,7 @@ read and write queues before releasing the engine.
 Run `just ios-test` with an available iPhone simulator. Set
 `RIPDPI_IOS_SIMULATOR` to select a specific simulator UUID. The test
 runs from the extracted archive. The test needs an active Ethernet or Wi-Fi
-IPv4 address on the Mac. An IPv6 loopback server also checks TCP and UDP ASSOCIATE with an IPv4 DNS destination.
+IPv4 address on the Mac. The IPv4 and IPv6 SOCKS5 servers each check UDP ASSOCIATE with both IPv4 and IPv6 DNS destinations. The IPv6 loopback server also checks TCP.
 A loopback listener replies to 1024 UDP packets. A separate local Trojan
 server accepts a TLS connection and forwards a packet to a UDP echo target.
 The restart test checks that a failed credential lookup retires the worker. The log records elapsed
