@@ -70,6 +70,7 @@ IOS_PATHS = (
     "native/rust/Cargo.lock",
     "native/rust/Cargo.toml",
     "native/rust/crates/apple",
+    "native/rust/crates/tunnel",
     "native/rust/network",
     "native/rust/rust-toolchain.toml",
     "scripts/ci/cargo-guarded.sh",

@@ -35,15 +35,17 @@ public final class RipdpiEngine: Sendable {
     }
 
     init(_ config: TunnelConfiguration, credentials: TrojanCredentials?) throws {
-        guard let address = config.address else { throw RipdpiError.invalidConfiguration }
-        let id: UInt64
-        switch (config.trojan, credentials) {
-        case (.none, .none):
-            id = ripdpi_start(address, config.port)
-        case (.some, .some(let secret)):
-            id = ripdpi_start_trojan(address, config.port, secret.serverName, secret.password, secret.rootPEM)
-        default:
+        guard let address = config.address, (config.trojan == nil) == (credentials == nil) else {
             throw RipdpiError.invalidConfiguration
+        }
+        let id: UInt64
+        if config.secureDNS {
+            id = ripdpi_start_secure(address, config.port, config.dns, credentials?.serverName,
+                                     credentials?.password, credentials?.rootPEM)
+        } else if let secret = credentials {
+            id = ripdpi_start_trojan(address, config.port, secret.serverName, secret.password, secret.rootPEM)
+        } else {
+            id = ripdpi_start(address, config.port)
         }
         guard id != 0 else { throw RipdpiError.startFailed }
         handle = OSAllocatedUnfairLock(initialState: id)

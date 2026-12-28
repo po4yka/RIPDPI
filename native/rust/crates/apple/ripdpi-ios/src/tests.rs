@@ -1,3 +1,5 @@
+mod dns;
+
 use super::*;
 use nix::sys::resource::{Resource, getrlimit, setrlimit};
 use std::time::Duration;

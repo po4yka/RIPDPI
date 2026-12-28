@@ -299,7 +299,10 @@ See [ADR 0039](../adr/0039-vendored-sysinfo-for-ios.md).
 ### iOS packet engine
 
 `ripdpi-ios` links the tunnel without its privileged packet features. It owns
-one current-thread runtime per session. The Apple adapter and the tunnel
+one current-thread runtime per session. For encrypted DNS, the application
+workspace's `ripdpi-packet-dns` crate implements the tunnel relay for
+`10.77.0.2`. It consumes the network resolver and handles UDP and TCP DNS
+on that runtime. The Apple adapter and the tunnel
 exchange complete IP packets through a bounded `PacketPipe`. The
 [Apple contract](../specs/ios-packet-engine.md) defines the C entry points,
 buffer ownership and shutdown order. The `ios-release` Cargo profile inherits

@@ -12,6 +12,7 @@ crate-type = ["staticlib"]
 workspace = true
 
 [dependencies]
+ripdpi-packet-dns = { workspace = true }
 nix = { workspace = true, features = ["resource"] }
 ripdpi-ffi-support = { workspace = true }
 ripdpi-packet-io = { workspace = true }
@@ -19,5 +20,11 @@ ripdpi-tunnel-config = { workspace = true }
 ripdpi-tunnel-core = { workspace = true }
 ripdpi-native-protect = { workspace = true }
 ripdpi-trojan = { workspace = true, features = ["packet-relay"] }
-tokio = { workspace = true, features = ["rt", "net", "time"] }
+tokio = { workspace = true, features = ["macros", "net", "rt", "time"] }
 tokio-util = { workspace = true, features = ["rt"] }
+
+[dev-dependencies]
+ripdpi-dns-resolver = { workspace = true }
+ripdpi-packet-dns = { workspace = true, features = ["test-support"] }
+local-network-fixture = { workspace = true }
+rustls = { workspace = true }

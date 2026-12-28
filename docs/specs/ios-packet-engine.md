@@ -36,6 +36,14 @@ Expose the packet tunnel to an iOS provider without a file descriptor or JNI.
 #### Scenario: Exchange packets over Trojan TLS
 
 - **WHEN** the caller supplies a numeric IPv4 server, port, valid TLS name and password to `ripdpi_start_trojan`
-- **THEN** the engine copies the strings before return. TCP and UDP use Trojan over TLS. DNS uses the same packet path. The engine does not start a local proxy or retry over SOCKS5.
+- **THEN** the engine copies the strings before return. TCP and UDP use Trojan over TLS. Plain DNS uses the same packet path. The engine does not start a local proxy or retry over SOCKS5.
 - **AND** the TLS client checks the server name and certificate. A caller can add a trusted certificate in PEM format. The default trust store uses Mozilla roots.
 - **AND** readiness confirms only the packet loop. Each connection must verify TLS. Each test must check a payload because the protocol has no password acknowledgement.
+
+#### Scenario: Resolve the tunnel DNS address over an encrypted transport
+
+- **WHEN** the caller passes a validated endpoint and a nonempty bootstrap list to `ripdpi_start_secure`
+- **THEN** startup requires both packet loops. Only the local IPv4 destination `10.77.0.2` enters the DNS loop. Its relay accepts TCP and UDP only on port 53. It opens no listener. Other destinations stay on the original packet path.
+- **AND** DNS over HTTPS uses port 443 and path `/dns-query`. DNS over TLS and DNS over QUIC use port 853. All three check the certificate against the configured name. The Trojan certificate does not change DNS trust.
+- **AND** the relay tries the supplied bootstrap addresses in order within a five-second budget. It prefers a working address on later queries. A transport failure, SERVFAIL or REFUSED can trigger another attempt with the same transport and TLS name. A failed exchange does not send an unencrypted query or select a new route.
+- **AND** UDP replies fit the requester's advertised size and the MTU. A larger response sets TC for a TCP retry. Both packet loops share cancellation and stop before the worker exits.

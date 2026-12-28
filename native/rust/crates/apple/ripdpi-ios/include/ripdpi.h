@@ -13,6 +13,10 @@ uint64_t ripdpi_start(const char *server, uint16_t port);
    trust store. A non-null PEM adds a caller-trusted certificate. */
 uint64_t ripdpi_start_trojan(const char *server, uint16_t port, const char *server_name,
                              const char *password, const char *root_pem);
+/* Pass a canonical encrypted endpoint and bootstrap IPs. Use NULL for all
+   credentials for SOCKS5. The string lifetime rules above apply. */
+uint64_t ripdpi_start_secure(const char *server, uint16_t port, const char *dns,
+                             const char *server_name, const char *password, const char *root_pem);
 /* Use separate blocking queues. Keep buffers valid for the entire call.
    Read requires exclusive access to at least 1500 initialized bytes.
    Write accepts one IP packet up to 1500 bytes. Both return a byte count

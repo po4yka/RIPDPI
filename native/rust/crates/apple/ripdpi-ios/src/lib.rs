@@ -14,15 +14,18 @@ use ripdpi_tunnel_core::{Stats, UdpFailure, run_packet_tunnel, run_packet_tunnel
 use tokio::runtime::{Builder, Handle};
 use tokio_util::sync::CancellationToken;
 
+use ripdpi_packet_dns as dns;
+
 #[cfg(test)]
 mod tests;
 
-const MTU: usize = 1500;
+const MTU: usize = dns::MTU;
 const OPEN_FILES: rlim_t = 2048;
 static TUNNELS: LazyLock<HandleRegistry<Tunnel>> = LazyLock::new(HandleRegistry::new);
 
 struct Tunnel {
     pipe: PacketPipe,
+    dns_pipe: Option<PacketPipe>,
     stats: Arc<Stats>,
     udp_failure: Arc<Mutex<RipdpiUdpFailure>>,
     runtime: Handle,
@@ -39,7 +42,7 @@ fn raise_open_file_limit() {
     }
 }
 
-fn start(server: IpAddr, port: u16, trojan: Option<TrojanClientConfig>) -> io::Result<Tunnel> {
+fn start(server: IpAddr, port: u16, trojan: Option<TrojanClientConfig>, dns: Option<dns::Dns>) -> io::Result<Tunnel> {
     if port == 0 || !valid_server(server) {
         return Err(ErrorKind::InvalidInput.into());
     }
@@ -67,10 +70,16 @@ fn start(server: IpAddr, port: u16, trojan: Option<TrojanClientConfig>) -> io::R
         misc: MiscConfig { tcp_buffer_size: 32768, max_session_count: 128, ..MiscConfig::default() },
     };
     let (pipe, peer) = PacketPipe::pair(MTU, 64)?;
+    let stats = dns.as_ref().map_or_default(|d| Arc::clone(&d.stats));
+    let (dns_pipe, gateway) = if let Some(dns) = dns {
+        let (output, input) = PacketPipe::pair(MTU, 32)?;
+        (Some(output), Some((input, dns::Relay(Arc::new(dns)))))
+    } else {
+        (None, None)
+    };
     let cancel = CancellationToken::new();
     let token = cancel.clone();
     let (ready, started) = mpsc::channel();
-    let stats = Arc::new(Stats::default());
     let udp_failure = Arc::new(Mutex::new(RipdpiUdpFailure::default()));
     let latest = Arc::clone(&udp_failure);
     stats.callbacks.set_udp_failure_observer(Arc::new(move |failure| {
@@ -79,22 +88,57 @@ fn start(server: IpAddr, port: u16, trojan: Option<TrojanClientConfig>) -> io::R
     let worker_stats = Arc::clone(&stats);
     let worker = thread::Builder::new().name("ripdpi-tunnel".into()).spawn(move || {
         let runtime = Builder::new_current_thread().enable_all().build()?;
-        let on_ready = move || {
-            let _ = ready.send(Handle::current());
-        };
         let config = Arc::new(config);
-        match trojan {
-            Some(client) => {
-                runtime.block_on(run_packet_tunnel_with_relay(config, peer, token, worker_stats, client, on_ready))
-            }
-            None => runtime.block_on(run_packet_tunnel(config, peer, token, worker_stats, on_ready)),
-        }
+        let dns_ready = ready.clone();
+        let data_token = token.clone();
+        let data_config = Arc::clone(&config);
+        let data_stats = Arc::clone(&worker_stats);
+        let data = async move {
+            let on_ready = move || {
+                let _ = ready.send(Handle::current());
+            };
+            let result = match trojan {
+                Some(client) => {
+                    run_packet_tunnel_with_relay(data_config, peer, data_token.clone(), data_stats, client, on_ready)
+                        .await
+                }
+                None => run_packet_tunnel(data_config, peer, data_token.clone(), data_stats, on_ready).await,
+            };
+            data_token.cancel();
+            result
+        };
+        let Some((input, relay)) = gateway else { return runtime.block_on(data) };
+        let mut settings = (*config).clone();
+        settings.socks5.address = dns::GATEWAY.to_string();
+        settings.socks5.port = 53;
+        settings.misc.max_session_count = 32;
+        let dns = async move {
+            let result = run_packet_tunnel_with_relay(
+                Arc::new(settings),
+                input,
+                token.clone(),
+                worker_stats,
+                relay,
+                move || {
+                    let _ = dns_ready.send(Handle::current());
+                },
+            )
+            .await;
+            token.cancel();
+            result
+        };
+        runtime.block_on(async {
+            let (normal, encrypted) = tokio::join!(data, dns);
+            normal.and(encrypted)
+        })
     })?;
-    let Ok(runtime) = started.recv() else {
+    let runtime = started.recv().and_then(|handle| if dns_pipe.is_some() { started.recv() } else { Ok(handle) });
+    let Ok(runtime) = runtime else {
+        cancel.cancel();
         let _ = worker.join();
         return Err(ErrorKind::NotConnected.into());
     };
-    Ok(Tunnel { pipe, stats, udp_failure, runtime, cancel, worker: Mutex::new(Some(worker)) })
+    Ok(Tunnel { pipe, dns_pipe, stats, udp_failure, runtime, cancel, worker: Mutex::new(Some(worker)) })
 }
 
 /// # Safety
@@ -111,7 +155,7 @@ pub unsafe extern "C" fn ripdpi_start(server: *const c_char, port: u16) -> u64 {
             .to_str()
             .ok()
             .and_then(|ip| ip.parse().ok())
-            .and_then(|ip| start(ip, port, None).ok())
+            .and_then(|ip| start(ip, port, None, None).ok())
             .map_or(0, |tunnel| TUNNELS.insert(tunnel))
     })
 }
@@ -127,33 +171,76 @@ pub unsafe extern "C" fn ripdpi_start_trojan(
     root_pem: *const c_char,
 ) -> u64 {
     ffi_boundary(0, || {
-        let owned = |ptr: *const c_char, limit| {
-            if ptr.is_null() {
-                return None;
-            }
-            // SAFETY: Each pointer comes from this call and is non-null, readable and NUL-terminated.
-            let bytes = unsafe { CStr::from_ptr(ptr) };
-            let text = bytes.to_str().ok()?;
-            (!text.is_empty() && text.len() <= limit).then(|| text.to_owned())
-        };
-        let Some(ip) = owned(server, 45).and_then(|text| text.parse::<IpAddr>().ok()) else { return 0 };
-        let (Some(name), Some(password)) = (owned(server_name, 253), owned(password, 4096)) else { return 0 };
-        let root = owned(root_pem, 65536);
-        if !root_pem.is_null() && root.is_none() {
+        if server_name.is_null() || password.is_null() {
             return 0;
         }
-        let client = TrojanClientConfig {
-            server_host: ip.to_string(),
-            server_port: port,
-            server_name: name,
-            password,
-            tls_fingerprint_profile: "chrome_stable".to_owned(),
-            root_certificate_pem: root,
-            socket_protection: SocketProtectionPolicy::Inactive,
-            outbound_bind_ip: None,
-        };
-        start(ip, port, Some(client)).map_or(0, |tunnel| TUNNELS.insert(tunnel))
+        // SAFETY: The strings are live for the entire call.
+        unsafe { start_profile(server, port, None, server_name, password, root_pem) }
     })
+}
+
+/// # Safety
+/// Each non-null pointer must be a readable NUL-terminated string until return.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn ripdpi_start_secure(
+    server: *const c_char,
+    port: u16,
+    dns: *const c_char,
+    server_name: *const c_char,
+    password: *const c_char,
+    root_pem: *const c_char,
+) -> u64 {
+    ffi_boundary(0, || {
+        // SAFETY: The strings are live for the entire call. A null DNS string fails validation.
+        unsafe { start_profile(server, port, Some(dns), server_name, password, root_pem) }
+    })
+}
+
+unsafe fn start_profile(
+    server: *const c_char,
+    port: u16,
+    dns: Option<*const c_char>,
+    server_name: *const c_char,
+    password: *const c_char,
+    root_pem: *const c_char,
+) -> u64 {
+    let owned = |ptr: *const c_char, limit| {
+        if ptr.is_null() {
+            return None;
+        }
+        // SAFETY: Each pointer comes from this call and is non-null, readable and NUL-terminated.
+        let bytes = unsafe { CStr::from_ptr(ptr) };
+        let text = bytes.to_str().ok()?;
+        (!text.is_empty() && text.len() <= limit).then(|| text.to_owned())
+    };
+    let Some(ip) = owned(server, 45).and_then(|text| text.parse::<IpAddr>().ok()) else { return 0 };
+    let trojan = !server_name.is_null() || !password.is_null() || !root_pem.is_null();
+    let resolver = if let Some(ptr) = dns {
+        let Some(value) = owned(ptr, 420) else { return 0 };
+        let Some(parsed) = dns::Dns::parse(&value, (ip, port).into(), trojan) else { return 0 };
+        Some(parsed)
+    } else {
+        None
+    };
+    if !trojan {
+        return start(ip, port, None, resolver).map_or(0, |tunnel| TUNNELS.insert(tunnel));
+    }
+    let (Some(name), Some(password)) = (owned(server_name, 253), owned(password, 4096)) else { return 0 };
+    let root = owned(root_pem, 65536);
+    if !root_pem.is_null() && root.is_none() {
+        return 0;
+    }
+    let client = TrojanClientConfig {
+        server_host: ip.to_string(),
+        server_port: port,
+        server_name: name,
+        password,
+        tls_fingerprint_profile: "chrome_stable".to_owned(),
+        root_certificate_pem: root,
+        socket_protection: SocketProtectionPolicy::Inactive,
+        outbound_bind_ip: None,
+    };
+    start(ip, port, Some(client), resolver).map_or(0, |tunnel| TUNNELS.insert(tunnel))
 }
 
 /// # Safety
@@ -167,6 +254,24 @@ pub unsafe extern "C" fn ripdpi_read(handle: u64, output: *mut u8, capacity: usi
         }
         // SAFETY: The caller grants exclusive access to at least MTU initialized bytes, aligned for u8.
         let packet = unsafe { std::slice::from_raw_parts_mut(output, MTU) };
+        if let Some(dns) = &tunnel.dns_pipe {
+            return tunnel.runtime.block_on(async {
+                loop {
+                    let (pipe, available) = tokio::select! {
+                        result = dns.readable() => (dns, result),
+                        result = tunnel.pipe.readable() => (&tunnel.pipe, result),
+                    };
+                    if available.is_err() {
+                        return -1;
+                    }
+                    match pipe.try_recv(packet) {
+                        Err(error) if error.kind() == ErrorKind::WouldBlock => continue,
+                        Ok(n) if n > 0 => return i32::try_from(n).unwrap_or(-1),
+                        _ => return -1,
+                    }
+                }
+            });
+        }
         loop {
             match tunnel.pipe.try_recv(packet) {
                 Err(error) if error.kind() == ErrorKind::WouldBlock => {
@@ -192,10 +297,15 @@ pub unsafe extern "C" fn ripdpi_write(handle: u64, packet: *const u8, length: us
         }
         // SAFETY: The non-null input is readable for length bytes, aligned for u8 and borrowed only here.
         let packet = unsafe { std::slice::from_raw_parts(packet, length) };
+        let pipe = tunnel
+            .dns_pipe
+            .as_ref()
+            .filter(|_| packet[0] >> 4 == 4 && packet.get(16..20) == Some(dns::GATEWAY.octets().as_slice()))
+            .unwrap_or(&tunnel.pipe);
         loop {
-            match tunnel.pipe.try_send(packet) {
+            match pipe.try_send(packet) {
                 Err(error) if error.kind() == ErrorKind::WouldBlock => {
-                    if tunnel.runtime.block_on(tunnel.pipe.writable()).is_err() {
+                    if tunnel.runtime.block_on(pipe.writable()).is_err() {
                         return -1;
                     }
                 }

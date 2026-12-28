@@ -24,6 +24,8 @@ public struct TunnelConfiguration: Sendable {
     public let port: UInt16
     public let dns: String
     package let resolvers: [String]
+    package let secureDNS: Bool
+    private static let dnsGateway = "10.77.0.2"
 
     package static func validAddress(_ value: String) -> Bool {
         guard let ip = IPv4Address(value), ip.rawValue.map({ String($0) }).joined(separator: ".") == value,
@@ -33,8 +35,63 @@ public struct TunnelConfiguration: Sendable {
 
     private static let nat64: [UInt8] = [0, 0x64, 0xff, 0x9b, 0, 0, 0, 0, 0, 0, 0, 0]
 
+    private struct DNS {
+        let endpoint: String?
+        let addresses: [String]
+
+        var canonical: String {
+            (endpoint.map { $0 + "|" } ?? "") + addresses.joined(separator: ",")
+        }
+
+        func supports(trojan: Bool) -> Bool {
+            guard let endpoint, !endpoint.hasPrefix("direct+quic://") else { return true }
+            return endpoint.hasPrefix("direct+") == trojan
+        }
+
+        func conflicts(server: String) -> Bool {
+            guard let key = addressKey(server) else { return false }
+            if endpoint != nil, key == addressKey(dnsGateway) { return true }
+            if endpoint?.hasPrefix("https://") == true, server.hasPrefix("127.") { return true }
+            return addresses.contains { addressKey($0) == key }
+        }
+    }
+
     public static func canonicalDNS(_ value: String) -> String? {
-        guard value.utf8.count <= 256 else { return nil }
+        parseDNS(value)?.canonical
+    }
+
+    public static func supportsDNS(_ value: String, trojan: Bool) -> Bool {
+        parseDNS(value)?.supports(trojan: trojan) == true
+    }
+
+    public static func dnsAddresses(_ value: String) -> [String] {
+        parseDNS(value)?.addresses ?? []
+    }
+
+    private static func parseDNS(_ value: String) -> DNS? {
+        guard value.utf8.count <= 420 else { return nil }
+        let parts = value.components(separatedBy: "|")
+        if parts.count == 1 {
+            guard value.utf8.count <= 256, let addresses = canonicalAddresses(value) else { return nil }
+            return DNS(endpoint: nil, addresses: addresses)
+        }
+        guard parts.count == 2, let addresses = canonicalAddresses(parts[1]),
+              !addresses.contains(dnsGateway) else { return nil }
+        let endpoint = parts[0].components(separatedBy: "://")
+        guard endpoint.count == 2 else { return nil }
+        let scheme = endpoint[0]
+        let path: String
+        switch scheme {
+        case "https", "direct+https": path = "/dns-query"
+        case "tls", "direct+tls", "direct+quic": path = ""
+        default: return nil
+        }
+        guard path.isEmpty || endpoint[1].hasSuffix(path),
+              let host = canonicalHostname(String(endpoint[1].dropLast(path.count))) else { return nil }
+        return DNS(endpoint: "\(scheme)://\(host)\(path)", addresses: addresses)
+    }
+
+    private static func canonicalAddresses(_ value: String) -> [String]? {
         let entries = value.components(separatedBy: ",")
         guard entries.count <= 3 else { return nil }
         var keys = Set<Data>()
@@ -50,7 +107,7 @@ public struct TunnelConfiguration: Sendable {
             guard let key = addressKey(address), keys.insert(key).inserted else { return nil }
             addresses.append(address)
         }
-        return addresses.joined(separator: ",")
+        return addresses
     }
 
     public static func addressKey(_ value: String) -> Data? {
@@ -60,10 +117,7 @@ public struct TunnelConfiguration: Sendable {
     }
 
     public static func conflicts(server: String, dns: String) -> Bool {
-        guard let key = addressKey(server) else { return false }
-        return dns.split(separator: ",").contains {
-            addressKey($0.trimmingCharacters(in: .whitespacesAndNewlines)) == key
-        }
+        parseDNS(dns)?.conflicts(server: server) == true
     }
 
     public static func canonicalIPv6(_ value: String, dns: String? = nil) -> String? {
@@ -133,8 +187,8 @@ public struct TunnelConfiguration: Sendable {
               let number = options["port"] as? NSNumber,
               CFGetTypeID(number) != CFBooleanGetTypeID(),
               let port = UInt16(exactly: number.doubleValue), port > 0,
-              let dns = options["dns"] as? String, Self.canonicalDNS(dns) == dns,
-              !Self.conflicts(server: server, dns: dns),
+              let dns = options["dns"] as? String, let parsed = Self.parseDNS(dns), parsed.canonical == dns,
+              !parsed.conflicts(server: server),
               Self.validAddress(server) || Self.canonicalHostname(server) == server ||
                   Self.canonicalIPv6(server) == server else {
             throw RipdpiError.invalidConfiguration
@@ -154,11 +208,13 @@ public struct TunnelConfiguration: Sendable {
             }
             trojan = nil
         }
+        guard parsed.supports(trojan: trojan != nil) else { throw RipdpiError.invalidConfiguration }
         self.server = server
         address = Self.canonicalHostname(server) == nil ? server : nil
         self.port = port
         self.dns = dns
-        resolvers = dns.components(separatedBy: ",")
+        secureDNS = parsed.endpoint != nil
+        resolvers = secureDNS ? [Self.dnsGateway] : parsed.addresses
     }
 }
 

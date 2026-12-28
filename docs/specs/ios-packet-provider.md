@@ -15,9 +15,16 @@ Let an iOS 17 or later consumer use the Rust engine from a packet tunnel extensi
 - **AND** the provider reports success only after the settings and engine are ready. Invalid settings and engine errors fail startup.
 - **AND** the provider transfers IP packets with their address families. A rejected output batch ends the session.
 
-#### Scenario: Switch the DNS resolver without a host app or a new tunnel
+#### Scenario: Select an encrypted resolver
 
-- **WHEN** a profile has two or three resolvers, the provider observes UDP requests to the active resolver. It rejects duplicate addresses, including NAT64 aliases, before startup.
+- **WHEN** the `dns` string contains an encrypted endpoint, a vertical bar and one to three comma-separated IP addresses for one TLS name
+- **THEN** the provider installs only `10.77.0.2` for DNS. Only the selected proxy server has an excluded host route. The DNS gateway and bootstrap addresses cannot be the proxy address.
+- **AND** `https://name/dns-query` and `tls://name` require SOCKS5. The same schemes with the `direct+` prefix require Trojan. Both profiles accept `direct+quic://name`. Invalid routes fail startup. No setting can select an implicit direct fallback.
+- **AND** the provider passes this exact canonical value to `ripdpi_start_secure`. Only the app can obtain the user's consent to a direct route. The extension must never add that prefix.
+
+#### Scenario: Switch the plain DNS resolver without a host app or a new tunnel
+
+- **WHEN** a plain DNS profile has two or three resolvers, the provider observes UDP requests to the active resolver. It rejects duplicate addresses, including NAT64 aliases, before startup.
 - **THEN** a five-second timeout from the first accepted write, SERVFAIL or REFUSED selects the next address in order. A repeated query cannot extend this timeout. NXDOMAIN and truncated replies do not trigger a switch.
 - **AND** the provider applies the same routes with one new DNS address. It does not replay queries, send probes or restart the engine. The system controls retries. Only a successful settings update changes the active address.
 - **AND** only one update can run at a time. The provider ignores failures from a retired observer. After a return to the first resolver or a settings error it waits 30 seconds before another failure can trigger an update.
@@ -37,7 +44,7 @@ Let an iOS 17 or later consumer use the Rust engine from a packet tunnel extensi
 - **WHEN** the provider has installed the server route and the engine opens a TCP connection or a UDP association
 - **THEN** the engine uses the excluded IPv4 or IPv6 address without an Android callback or a Unix socket server.
 - **AND** an unspecified UDP relay address selects the control peer. The relay port can differ from the control port. The engine rejects any other relay IP before it sends data.
-- **AND** the server route does not authorize direct encrypted DNS sockets. The configured resolver receives DNS packets through SOCKS5.
+- **AND** the server route by itself does not authorize direct DNS. Plain DNS packets and proxy-mode encrypted DNS connections use SOCKS5. Only an explicit direct setting authorizes an encrypted connection from the provider to a supplied IP.
 
 #### Scenario: The network path changes
 

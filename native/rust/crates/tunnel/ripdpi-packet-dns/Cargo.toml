@@ -1,0 +1,20 @@
+[package]
+name = "ripdpi-packet-dns"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+test-support = []
+
+[dependencies]
+hickory-proto = { workspace = true }
+ripdpi-dns-resolver = { workspace = true }
+ripdpi-packet-io = { workspace = true }
+ripdpi-tunnel-core = { workspace = true }
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+tokio-util = { workspace = true, features = ["rt"] }

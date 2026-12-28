@@ -58,6 +58,7 @@ class NativeReuseTest(unittest.TestCase):
         self.assertEqual({"xray-native"} | rust, self.changed_by("native/xray/input", "two"))
         self.assertEqual(rust | ios, self.changed_by("native/rust/network/input", "two"))
         self.assertEqual(rust | {"rust-ios-check"}, self.changed_by("native/rust/crates/apple/input", "two"))
+        self.assertEqual(rust | {"rust-ios-check"}, self.changed_by("native/rust/crates/tunnel/input", "two"))
         self.assertEqual({"rust-ios-check"}, self.changed_by("apple/input", "two"))
         self.assertEqual(android, self.changed_by("gradle.properties", "two"))
         self.assertEqual(

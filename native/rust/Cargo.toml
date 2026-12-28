@@ -7,6 +7,7 @@ members = [
     "crates/dev/repo-test-support",
     "crates/apple/ripdpi-ios",
     "crates/apple/ripdpi-ios-proof",
+    "crates/tunnel/ripdpi-packet-dns",
     "crates/android/ripdpi-android-bridge-support",
     "crates/android/ripdpi-android-proxy-adapter",
     "crates/android/ripdpi-android-diagnostics-adapter",
@@ -75,6 +76,7 @@ ripdpi-android-vpn-protect-adapter = { path = "crates/android/ripdpi-android-vpn
 ripdpi-relay-core = { path = "network/crates/relay/ripdpi-relay-core" }
 ripdpi-warp-core = { path = "network/crates/wireguard/ripdpi-warp-core" }
 ripdpi-warp-provisioning = { path = "network/crates/wireguard/ripdpi-warp-provisioning" }
+ripdpi-packet-dns = { path = "crates/tunnel/ripdpi-packet-dns" }
 ripdpi-packet-io = { path = "network/crates/foundation/ripdpi-packet-io" }
 ripdpi-packets = { path = "network/crates/foundation/ripdpi-packets" }
 ripdpi-ipfrag = { path = "network/crates/foundation/ripdpi-ipfrag" }
@@ -100,6 +102,7 @@ criterion = { version = "0.8", features = ["html_reports"] }
 ripdpi-tunnel-config = { path = "network/crates/tunnel/ripdpi-tunnel-config", default-features = false }
 ripdpi-tunnel-core = { path = "network/crates/tunnel/ripdpi-tunnel-core", default-features = false }
 
+hickory-proto = { git = "https://github.com/hickory-dns/hickory-dns.git", rev = "ac6cc706d9641ce8440bd20e2da20d51b522555f", default-features = false, features = ["std"] }
 android_logger = "0.15"
 pico-args = "0.5"
 jni = "0.22"

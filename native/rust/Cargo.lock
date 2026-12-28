@@ -5457,13 +5457,17 @@ dependencies = [
 name = "ripdpi-ios"
 version = "0.1.0"
 dependencies = [
+ "local-network-fixture",
  "nix 0.32.0",
+ "ripdpi-dns-resolver",
  "ripdpi-ffi-support",
  "ripdpi-native-protect",
+ "ripdpi-packet-dns",
  "ripdpi-packet-io",
  "ripdpi-trojan",
  "ripdpi-tunnel-config",
  "ripdpi-tunnel-core",
+ "rustls",
  "tokio",
  "tokio-util",
 ]
@@ -5670,6 +5674,18 @@ dependencies = [
  "tokio-rustls",
  "url",
  "webpki-roots",
+]
+
+[[package]]
+name = "ripdpi-packet-dns"
+version = "0.1.0"
+dependencies = [
+ "hickory-proto",
+ "ripdpi-dns-resolver",
+ "ripdpi-packet-io",
+ "ripdpi-tunnel-core",
+ "tokio",
+ "tokio-util",
 ]
 
 [[package]]
