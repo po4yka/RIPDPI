@@ -559,11 +559,11 @@ jobs:
         with:
           rust-components: ""
           rust-targets: ${{ matrix.abi.rust-target }}
-          rust-cache-shared-key: rust-android-${{ matrix.abi.name }}
-          rust-cache-workspaces: |
-            native/rust -> ../../core/engine-native/build/intermediates/rust-native-libs
-            native/rust -> ../../core/engine-native/build/intermediates/rust-play-native-libs
-          rust-cache-save: ${{ github.ref == 'refs/heads/main' }}
+          # Each compiled ABI cache takes about 1.3 GiB. Keep targets only
+          # for x86_64, which unblocks the emulator tests.
+          rust-cache-shared-key: rust-registry
+          rust-cache-targets: "false"
+          rust-cache-save: "false"
           gradle-cache-read-only: "true"
           restore-gradle-tasks: "false"
 
@@ -1032,10 +1032,7 @@ jobs:
         with:
           setup-rust: "false"
           setup-android-ndk: "false"
-          # Only the GitHub shard writes the cache. The other shards run only
-          # on main and are not on the critical path. A cache entry for each
-          # flavor costs about 500 MB on each push. The other flavors use the
-          # module outputs from the GitHub entry.
+          # Only this shard writes Gradle User Home and the debug task cache.
           gradle-cache-key-prefix: gradle-debug-github-build-cache
           gradle-cache-read-only: ${{ matrix.shard.id != 'github' || github.event_name != 'push' || github.ref != 'refs/heads/main' }}
           gradle-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
