@@ -1,0 +1,426 @@
+pub mod ripdpi_dns_resolver
+pub enum ripdpi_dns_resolver::DirectTcpConnection
+pub ripdpi_dns_resolver::DirectTcpConnection::Async(ripdpi_dns_resolver::BoxedDnsTcpStream)
+pub ripdpi_dns_resolver::DirectTcpConnection::Std(std::net::tcp::TcpStream)
+impl core::convert::From<alloc::boxed::Box<dyn ripdpi_dns_resolver::resolver::connect_hooks::DnsTcpStream>> for ripdpi_dns_resolver::DirectTcpConnection
+pub fn ripdpi_dns_resolver::DirectTcpConnection::from(ripdpi_dns_resolver::BoxedDnsTcpStream) -> Self
+impl core::convert::From<std::net::tcp::TcpStream> for ripdpi_dns_resolver::DirectTcpConnection
+pub fn ripdpi_dns_resolver::DirectTcpConnection::from(std::net::tcp::TcpStream) -> Self
+pub enum ripdpi_dns_resolver::DohBatchRecordType
+pub ripdpi_dns_resolver::DohBatchRecordType::A
+pub ripdpi_dns_resolver::DohBatchRecordType::Aaaa
+pub ripdpi_dns_resolver::DohBatchRecordType::Cname
+pub ripdpi_dns_resolver::DohBatchRecordType::Https
+pub ripdpi_dns_resolver::DohBatchRecordType::Svcb
+pub enum ripdpi_dns_resolver::DohIpFamily
+pub ripdpi_dns_resolver::DohIpFamily::Ipv4
+pub ripdpi_dns_resolver::DohIpFamily::Ipv6
+impl core::convert::From<ripdpi_dns_resolver::IpAnswerFamily> for ripdpi_dns_resolver::DohIpFamily
+pub fn ripdpi_dns_resolver::DohIpFamily::from(ripdpi_dns_resolver::IpAnswerFamily) -> Self
+pub enum ripdpi_dns_resolver::DohResolverRole
+pub ripdpi_dns_resolver::DohResolverRole::Primary
+pub ripdpi_dns_resolver::DohResolverRole::Secondary
+pub enum ripdpi_dns_resolver::DoqErrorKind
+pub ripdpi_dns_resolver::DoqErrorKind::Alpn
+pub ripdpi_dns_resolver::DoqErrorKind::Connect
+pub ripdpi_dns_resolver::DoqErrorKind::ConnectTimeout
+pub ripdpi_dns_resolver::DoqErrorKind::Exchange
+pub ripdpi_dns_resolver::DoqErrorKind::QueryTimeout
+pub ripdpi_dns_resolver::DoqErrorKind::Setup
+pub ripdpi_dns_resolver::DoqErrorKind::Tls
+pub enum ripdpi_dns_resolver::EncryptedDnsError
+pub ripdpi_dns_resolver::EncryptedDnsError::ClientBuild(alloc::string::String)
+pub ripdpi_dns_resolver::EncryptedDnsError::DnsCryptCertificate(alloc::string::String)
+pub ripdpi_dns_resolver::EncryptedDnsError::DnsCryptDecrypt(alloc::string::String)
+pub ripdpi_dns_resolver::EncryptedDnsError::DnsCryptVerification(alloc::string::String)
+pub ripdpi_dns_resolver::EncryptedDnsError::DnsMessageTooLarge
+pub ripdpi_dns_resolver::EncryptedDnsError::DnsMessageTooLarge::max: usize
+pub ripdpi_dns_resolver::EncryptedDnsError::DnsMessageTooLarge::size: usize
+pub ripdpi_dns_resolver::EncryptedDnsError::DnsMessageTooLarge::transport: &'static str
+pub ripdpi_dns_resolver::EncryptedDnsError::DnsParse(alloc::string::String)
+pub ripdpi_dns_resolver::EncryptedDnsError::Doq
+pub ripdpi_dns_resolver::EncryptedDnsError::Doq::kind: ripdpi_dns_resolver::DoqErrorKind
+pub ripdpi_dns_resolver::EncryptedDnsError::Doq::message: alloc::string::String
+pub ripdpi_dns_resolver::EncryptedDnsError::HttpStatus(http::status::StatusCode)
+pub ripdpi_dns_resolver::EncryptedDnsError::InvalidDnsCryptPublicKey(alloc::string::String)
+pub ripdpi_dns_resolver::EncryptedDnsError::InvalidEndpoint(alloc::string::String)
+pub ripdpi_dns_resolver::EncryptedDnsError::InvalidUrl(alloc::string::String)
+pub ripdpi_dns_resolver::EncryptedDnsError::MissingBootstrapIps
+pub ripdpi_dns_resolver::EncryptedDnsError::MissingDnsCryptProviderName
+pub ripdpi_dns_resolver::EncryptedDnsError::MissingDohUrl
+pub ripdpi_dns_resolver::EncryptedDnsError::MissingHost
+pub ripdpi_dns_resolver::EncryptedDnsError::NoAnswer
+pub ripdpi_dns_resolver::EncryptedDnsError::Request(alloc::string::String)
+pub ripdpi_dns_resolver::EncryptedDnsError::Socks5(alloc::string::String)
+pub ripdpi_dns_resolver::EncryptedDnsError::TaskJoin(alloc::string::String)
+pub ripdpi_dns_resolver::EncryptedDnsError::Tls(alloc::string::String)
+impl ripdpi_dns_resolver::EncryptedDnsError
+pub fn ripdpi_dns_resolver::EncryptedDnsError::kind(&self) -> ripdpi_dns_resolver::EncryptedDnsErrorKind
+pub enum ripdpi_dns_resolver::EncryptedDnsErrorKind
+pub ripdpi_dns_resolver::EncryptedDnsErrorKind::Bootstrap
+pub ripdpi_dns_resolver::EncryptedDnsErrorKind::Connect
+pub ripdpi_dns_resolver::EncryptedDnsErrorKind::Decode
+pub ripdpi_dns_resolver::EncryptedDnsErrorKind::DnsCrypt
+pub ripdpi_dns_resolver::EncryptedDnsErrorKind::Http
+pub ripdpi_dns_resolver::EncryptedDnsErrorKind::NoAnswer
+pub ripdpi_dns_resolver::EncryptedDnsErrorKind::SniBlocked
+pub ripdpi_dns_resolver::EncryptedDnsErrorKind::Timeout
+pub ripdpi_dns_resolver::EncryptedDnsErrorKind::Tls
+pub enum ripdpi_dns_resolver::EncryptedDnsProtocol
+pub ripdpi_dns_resolver::EncryptedDnsProtocol::DnsCrypt
+pub ripdpi_dns_resolver::EncryptedDnsProtocol::Doh
+pub ripdpi_dns_resolver::EncryptedDnsProtocol::Doq
+pub ripdpi_dns_resolver::EncryptedDnsProtocol::Dot
+pub ripdpi_dns_resolver::EncryptedDnsProtocol::Odoh
+impl ripdpi_dns_resolver::EncryptedDnsProtocol
+pub fn ripdpi_dns_resolver::EncryptedDnsProtocol::as_str(self) -> &'static str
+#[non_exhaustive] pub enum ripdpi_dns_resolver::EncryptedDnsTransport
+pub ripdpi_dns_resolver::EncryptedDnsTransport::Direct
+pub ripdpi_dns_resolver::EncryptedDnsTransport::Socks5
+pub ripdpi_dns_resolver::EncryptedDnsTransport::Socks5::credentials: core::option::Option<ripdpi_dns_resolver::EncryptedDnsSocks5Credentials>
+pub ripdpi_dns_resolver::EncryptedDnsTransport::Socks5::host: alloc::string::String
+pub ripdpi_dns_resolver::EncryptedDnsTransport::Socks5::port: u16
+pub ripdpi_dns_resolver::EncryptedDnsTransport::Socks5Unix
+pub ripdpi_dns_resolver::EncryptedDnsTransport::Socks5Unix::credentials: core::option::Option<ripdpi_dns_resolver::EncryptedDnsSocks5Credentials>
+pub ripdpi_dns_resolver::EncryptedDnsTransport::Socks5Unix::path: ripdpi_dns_resolver::EncryptedDnsUnixPath
+pub enum ripdpi_dns_resolver::HttpsRrRecordType
+pub ripdpi_dns_resolver::HttpsRrRecordType::Https
+pub ripdpi_dns_resolver::HttpsRrRecordType::Svcb
+pub enum ripdpi_dns_resolver::HttpsServiceSelection
+pub ripdpi_dns_resolver::HttpsServiceSelection::Alias(alloc::string::String)
+pub ripdpi_dns_resolver::HttpsServiceSelection::Service(alloc::vec::Vec<ripdpi_dns_resolver::HttpsRr>)
+pub enum ripdpi_dns_resolver::HttpsSvcbParseError
+pub ripdpi_dns_resolver::HttpsSvcbParseError::EmptyEchConfigList
+pub ripdpi_dns_resolver::HttpsSvcbParseError::MalformedEchConfigList(alloc::string::String)
+pub ripdpi_dns_resolver::HttpsSvcbParseError::Response(alloc::string::String)
+pub enum ripdpi_dns_resolver::IpAnswerFamily
+pub ripdpi_dns_resolver::IpAnswerFamily::Ipv4
+pub ripdpi_dns_resolver::IpAnswerFamily::Ipv6
+impl core::convert::From<ripdpi_dns_resolver::IpAnswerFamily> for ripdpi_dns_resolver::DohIpFamily
+pub fn ripdpi_dns_resolver::DohIpFamily::from(ripdpi_dns_resolver::IpAnswerFamily) -> Self
+pub enum ripdpi_dns_resolver::OdohConfigLookupSecurity
+pub ripdpi_dns_resolver::OdohConfigLookupSecurity::EncryptedDns
+pub ripdpi_dns_resolver::OdohConfigLookupSecurity::PlainDns
+pub enum ripdpi_dns_resolver::OdohConfigSource
+pub ripdpi_dns_resolver::OdohConfigSource::Bundled
+pub ripdpi_dns_resolver::OdohConfigSource::Bundled::configs_wire: alloc::vec::Vec<u8>
+pub ripdpi_dns_resolver::OdohConfigSource::Bundled::retrieved_at_secs: u64
+pub ripdpi_dns_resolver::OdohConfigSource::Bundled::ttl_secs: u64
+pub ripdpi_dns_resolver::OdohConfigSource::CustomBytes
+pub ripdpi_dns_resolver::OdohConfigSource::CustomBytes::configs_wire: alloc::vec::Vec<u8>
+pub ripdpi_dns_resolver::OdohConfigSource::CustomBytes::retrieved_at_secs: u64
+pub ripdpi_dns_resolver::OdohConfigSource::CustomBytes::ttl_secs: u64
+pub ripdpi_dns_resolver::OdohConfigSource::HttpsSvcb
+pub ripdpi_dns_resolver::OdohConfigSource::HttpsSvcb::lookup_security: ripdpi_dns_resolver::OdohConfigLookupSecurity
+pub ripdpi_dns_resolver::OdohConfigSource::HttpsSvcb::response_packet: alloc::vec::Vec<u8>
+pub ripdpi_dns_resolver::OdohConfigSource::HttpsSvcb::retrieved_at_secs: u64
+impl ripdpi_dns_resolver::OdohConfigSource
+pub fn ripdpi_dns_resolver::OdohConfigSource::resolve_at(&self, u64) -> core::result::Result<ripdpi_dns_resolver::OdohResolvedConfig, ripdpi_dns_resolver::OdohError>
+pub enum ripdpi_dns_resolver::OdohConfigSourceKind
+pub ripdpi_dns_resolver::OdohConfigSourceKind::Bundled
+pub ripdpi_dns_resolver::OdohConfigSourceKind::CustomBytes
+pub ripdpi_dns_resolver::OdohConfigSourceKind::HttpsSvcb
+pub enum ripdpi_dns_resolver::OdohError
+pub ripdpi_dns_resolver::OdohError::FutureConfig
+pub ripdpi_dns_resolver::OdohError::FutureConfig::now_secs: u64
+pub ripdpi_dns_resolver::OdohError::FutureConfig::retrieved_at_secs: u64
+pub ripdpi_dns_resolver::OdohError::HttpsSvcb(ripdpi_dns_resolver::HttpsSvcbParseError)
+pub ripdpi_dns_resolver::OdohError::MissingConfig
+pub ripdpi_dns_resolver::OdohError::NoSupportedConfig
+pub ripdpi_dns_resolver::OdohError::PlaintextConfigLookup
+pub ripdpi_dns_resolver::OdohError::Protocol(odoh_rs::protocol::Error)
+pub ripdpi_dns_resolver::OdohError::StaleConfig
+pub ripdpi_dns_resolver::OdohError::StaleConfig::expires_at_secs: u64
+pub ripdpi_dns_resolver::OdohError::StaleConfig::now_secs: u64
+pub ripdpi_dns_resolver::OdohError::TrailingBytes(usize)
+pub enum ripdpi_dns_resolver::ResolverOracleObservation
+pub ripdpi_dns_resolver::ResolverOracleObservation::Agreement
+pub ripdpi_dns_resolver::ResolverOracleObservation::Disagreement
+pub ripdpi_dns_resolver::ResolverOracleObservation::PartialOverlap
+pub ripdpi_dns_resolver::ResolverOracleObservation::PartialOverlap::oracle_only_answers: usize
+pub ripdpi_dns_resolver::ResolverOracleObservation::PartialOverlap::resolver_only_answers: usize
+pub ripdpi_dns_resolver::ResolverOracleObservation::PartialOverlap::shared_answers: usize
+pub ripdpi_dns_resolver::ResolverOracleObservation::Poisoned
+pub struct ripdpi_dns_resolver::DnsExchangeGroup<K>
+impl<K: core::cmp::Eq + core::hash::Hash + core::marker::Send + core::marker::Sync + 'static> ripdpi_dns_resolver::DnsExchangeGroup<K>
+pub async fn ripdpi_dns_resolver::DnsExchangeGroup<K>::exchange<F, Fut>(&self, K, &[u8], F) -> core::result::Result<ripdpi_dns_resolver::EncryptedDnsExchangeSuccess, ripdpi_dns_resolver::EncryptedDnsError> where F: core::ops::function::FnOnce(alloc::vec::Vec<u8>) -> Fut + core::marker::Send + 'static, Fut: core::future::future::Future<Output = core::result::Result<ripdpi_dns_resolver::EncryptedDnsExchangeSuccess, ripdpi_dns_resolver::EncryptedDnsError>> + core::marker::Send + 'static
+impl<K> core::default::Default for ripdpi_dns_resolver::DnsExchangeGroup<K>
+pub fn ripdpi_dns_resolver::DnsExchangeGroup<K>::default() -> Self
+impl<K> core::fmt::Debug for ripdpi_dns_resolver::DnsExchangeGroup<K>
+pub fn ripdpi_dns_resolver::DnsExchangeGroup<K>::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct ripdpi_dns_resolver::DohBatchLookup
+pub ripdpi_dns_resolver::DohBatchLookup::cache_ttl_secs: core::option::Option<u32>
+pub ripdpi_dns_resolver::DohBatchLookup::domain: alloc::string::String
+pub ripdpi_dns_resolver::DohBatchLookup::endpoint_label: alloc::string::String
+pub ripdpi_dns_resolver::DohBatchLookup::records: alloc::vec::Vec<ripdpi_dns_resolver::DohBatchRecordResponse>
+pub ripdpi_dns_resolver::DohBatchLookup::resolver_role: ripdpi_dns_resolver::DohResolverRole
+impl ripdpi_dns_resolver::DohBatchLookup
+pub fn ripdpi_dns_resolver::DohBatchLookup::ech_capable(&self) -> core::result::Result<bool, ripdpi_dns_resolver::HttpsSvcbParseError>
+pub fn ripdpi_dns_resolver::DohBatchLookup::https_service_bindings(&self) -> core::result::Result<alloc::vec::Vec<ripdpi_dns_resolver::HttpsRr>, ripdpi_dns_resolver::HttpsSvcbParseError>
+pub struct ripdpi_dns_resolver::DohBatchRecordResponse
+pub ripdpi_dns_resolver::DohBatchRecordResponse::min_ttl_secs: core::option::Option<u32>
+pub ripdpi_dns_resolver::DohBatchRecordResponse::record_type: ripdpi_dns_resolver::DohBatchRecordType
+pub ripdpi_dns_resolver::DohBatchRecordResponse::response_bytes: alloc::vec::Vec<u8>
+pub struct ripdpi_dns_resolver::DohIpAnswerCandidate
+pub ripdpi_dns_resolver::DohIpAnswerCandidate::ip: alloc::string::String
+pub ripdpi_dns_resolver::DohIpAnswerCandidate::ip_family: ripdpi_dns_resolver::DohIpFamily
+pub ripdpi_dns_resolver::DohIpAnswerCandidate::resolver_role: ripdpi_dns_resolver::DohResolverRole
+pub ripdpi_dns_resolver::DohIpAnswerCandidate::ttl_secs: core::option::Option<u32>
+pub struct ripdpi_dns_resolver::DohResolverPipeline
+impl ripdpi_dns_resolver::DohResolverPipeline
+pub fn ripdpi_dns_resolver::DohResolverPipeline::https_service_bindings(&self, &ripdpi_dns_resolver::DohBatchLookup) -> core::result::Result<alloc::vec::Vec<ripdpi_dns_resolver::HttpsRr>, ripdpi_dns_resolver::HttpsSvcbParseError>
+impl ripdpi_dns_resolver::DohResolverPipeline
+pub async fn ripdpi_dns_resolver::DohResolverPipeline::resolve(&self, &str) -> core::result::Result<ripdpi_dns_resolver::DohBatchLookup, ripdpi_dns_resolver::EncryptedDnsError>
+pub fn ripdpi_dns_resolver::DohResolverPipeline::resolve_blocking(&self, &str) -> core::result::Result<ripdpi_dns_resolver::DohBatchLookup, ripdpi_dns_resolver::EncryptedDnsError>
+impl core::fmt::Debug for ripdpi_dns_resolver::DohResolverPipeline
+pub fn ripdpi_dns_resolver::DohResolverPipeline::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct ripdpi_dns_resolver::DohResolverPipelineBuilder
+impl ripdpi_dns_resolver::DohResolverPipelineBuilder
+pub fn ripdpi_dns_resolver::DohResolverPipelineBuilder::build(self) -> core::result::Result<ripdpi_dns_resolver::DohResolverPipeline, ripdpi_dns_resolver::EncryptedDnsError>
+pub fn ripdpi_dns_resolver::DohResolverPipelineBuilder::cache_size(self, usize) -> Self
+pub fn ripdpi_dns_resolver::DohResolverPipelineBuilder::connect_hooks(self, ripdpi_dns_resolver::EncryptedDnsConnectHooks) -> Self
+pub fn ripdpi_dns_resolver::DohResolverPipelineBuilder::new() -> Self
+pub fn ripdpi_dns_resolver::DohResolverPipelineBuilder::primary_endpoint(self, ripdpi_dns_resolver::EncryptedDnsEndpoint) -> Self
+pub fn ripdpi_dns_resolver::DohResolverPipelineBuilder::secondary_endpoint(self, ripdpi_dns_resolver::EncryptedDnsEndpoint) -> Self
+pub fn ripdpi_dns_resolver::DohResolverPipelineBuilder::timeout(self, core::time::Duration) -> Self
+pub fn ripdpi_dns_resolver::DohResolverPipelineBuilder::tls_roots(self, alloc::vec::Vec<rustls_pki_types::CertificateDer<'static>>) -> Self
+pub fn ripdpi_dns_resolver::DohResolverPipelineBuilder::transport(self, ripdpi_dns_resolver::EncryptedDnsTransport) -> Self
+impl core::default::Default for ripdpi_dns_resolver::DohResolverPipelineBuilder
+pub fn ripdpi_dns_resolver::DohResolverPipelineBuilder::default() -> Self
+pub struct ripdpi_dns_resolver::EchCipherSuite
+pub ripdpi_dns_resolver::EchCipherSuite::aead_id: u16
+pub ripdpi_dns_resolver::EchCipherSuite::kdf_id: u16
+pub struct ripdpi_dns_resolver::EchConfig
+pub ripdpi_dns_resolver::EchConfig::configs: alloc::vec::Vec<ripdpi_dns_resolver::EchConfigEntry>
+pub ripdpi_dns_resolver::EchConfig::raw_list_bytes: alloc::vec::Vec<u8>
+impl ripdpi_dns_resolver::EchConfig
+pub fn ripdpi_dns_resolver::EchConfig::supported_config_list(&self) -> core::option::Option<alloc::vec::Vec<u8>>
+pub struct ripdpi_dns_resolver::EchConfigEntry
+pub ripdpi_dns_resolver::EchConfigEntry::cipher_suites: alloc::vec::Vec<ripdpi_dns_resolver::EchCipherSuite>
+pub ripdpi_dns_resolver::EchConfigEntry::config_id: core::option::Option<u8>
+pub ripdpi_dns_resolver::EchConfigEntry::extensions: alloc::vec::Vec<ripdpi_dns_resolver::EchExtension>
+pub ripdpi_dns_resolver::EchConfigEntry::has_unknown_mandatory_extension: bool
+pub ripdpi_dns_resolver::EchConfigEntry::kem_id: core::option::Option<u16>
+pub ripdpi_dns_resolver::EchConfigEntry::maximum_name_length: core::option::Option<u8>
+pub ripdpi_dns_resolver::EchConfigEntry::public_key_len: core::option::Option<usize>
+pub ripdpi_dns_resolver::EchConfigEntry::public_name: core::option::Option<alloc::string::String>
+pub ripdpi_dns_resolver::EchConfigEntry::raw_contents: alloc::vec::Vec<u8>
+pub ripdpi_dns_resolver::EchConfigEntry::version: u16
+impl ripdpi_dns_resolver::EchConfigEntry
+pub fn ripdpi_dns_resolver::EchConfigEntry::is_supported(&self) -> bool
+pub struct ripdpi_dns_resolver::EchExtension
+pub ripdpi_dns_resolver::EchExtension::data_len: usize
+pub ripdpi_dns_resolver::EchExtension::extension_type: u16
+pub struct ripdpi_dns_resolver::EncryptedDnsConnectHooks
+pub ripdpi_dns_resolver::EncryptedDnsConnectHooks::direct_tcp_connector: core::option::Option<alloc::sync::Arc<(dyn core::ops::function::Fn(core::net::socket_addr::SocketAddr, core::time::Duration) -> core::pin::Pin<alloc::boxed::Box<(dyn core::future::future::Future<Output = std::io::error::Result<ripdpi_dns_resolver::DirectTcpConnection>> + core::marker::Send)>> + core::marker::Send + core::marker::Sync)>>
+pub ripdpi_dns_resolver::EncryptedDnsConnectHooks::direct_udp_binder: core::option::Option<alloc::sync::Arc<(dyn core::ops::function::Fn(core::net::socket_addr::SocketAddr) -> std::io::error::Result<std::net::udp::UdpSocket> + core::marker::Send + core::marker::Sync)>>
+pub ripdpi_dns_resolver::EncryptedDnsConnectHooks::dot_tls_connector_builder: core::option::Option<alloc::sync::Arc<(dyn core::ops::function::Fn() -> core::result::Result<boring::ssl::connector::SslConnectorBuilder, alloc::string::String> + core::marker::Send + core::marker::Sync)>>
+impl ripdpi_dns_resolver::EncryptedDnsConnectHooks
+pub fn ripdpi_dns_resolver::EncryptedDnsConnectHooks::new() -> Self
+pub fn ripdpi_dns_resolver::EncryptedDnsConnectHooks::require_direct_tcp_connector(self) -> Self
+pub fn ripdpi_dns_resolver::EncryptedDnsConnectHooks::require_direct_udp_binder(self) -> Self
+pub fn ripdpi_dns_resolver::EncryptedDnsConnectHooks::with_direct_tcp_connector<F, Fut, S>(self, F) -> Self where F: core::ops::function::Fn(core::net::socket_addr::SocketAddr, core::time::Duration) -> Fut + core::marker::Send + core::marker::Sync + 'static, Fut: core::future::future::Future<Output = std::io::error::Result<S>> + core::marker::Send + 'static, S: core::convert::Into<ripdpi_dns_resolver::DirectTcpConnection> + 'static
+pub fn ripdpi_dns_resolver::EncryptedDnsConnectHooks::with_direct_tcp_socket<F>(self, F) -> Self where F: core::ops::function::Fn(core::net::socket_addr::SocketAddr) -> std::io::error::Result<std::net::tcp::TcpStream> + core::marker::Send + core::marker::Sync + 'static
+pub fn ripdpi_dns_resolver::EncryptedDnsConnectHooks::with_direct_udp_binder<F>(self, F) -> Self where F: core::ops::function::Fn(core::net::socket_addr::SocketAddr) -> std::io::error::Result<std::net::udp::UdpSocket> + core::marker::Send + core::marker::Sync + 'static
+pub fn ripdpi_dns_resolver::EncryptedDnsConnectHooks::with_dot_tls_connector_builder<F>(self, F) -> Self where F: core::ops::function::Fn() -> core::result::Result<boring::ssl::connector::SslConnectorBuilder, alloc::string::String> + core::marker::Send + core::marker::Sync + 'static
+impl core::fmt::Debug for ripdpi_dns_resolver::EncryptedDnsConnectHooks
+pub fn ripdpi_dns_resolver::EncryptedDnsConnectHooks::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct ripdpi_dns_resolver::EncryptedDnsEndpoint
+pub ripdpi_dns_resolver::EncryptedDnsEndpoint::bootstrap_ips: alloc::vec::Vec<core::net::ip_addr::IpAddr>
+pub ripdpi_dns_resolver::EncryptedDnsEndpoint::dnscrypt_provider_name: core::option::Option<alloc::string::String>
+pub ripdpi_dns_resolver::EncryptedDnsEndpoint::dnscrypt_public_key: core::option::Option<alloc::string::String>
+pub ripdpi_dns_resolver::EncryptedDnsEndpoint::doh_url: core::option::Option<alloc::string::String>
+pub ripdpi_dns_resolver::EncryptedDnsEndpoint::host: alloc::string::String
+pub ripdpi_dns_resolver::EncryptedDnsEndpoint::odoh: core::option::Option<ripdpi_dns_resolver::OdohEndpointConfig>
+pub ripdpi_dns_resolver::EncryptedDnsEndpoint::port: u16
+pub ripdpi_dns_resolver::EncryptedDnsEndpoint::protocol: ripdpi_dns_resolver::EncryptedDnsProtocol
+pub ripdpi_dns_resolver::EncryptedDnsEndpoint::resolver_id: core::option::Option<alloc::string::String>
+pub ripdpi_dns_resolver::EncryptedDnsEndpoint::tls_server_name: core::option::Option<alloc::string::String>
+pub struct ripdpi_dns_resolver::EncryptedDnsEndpointSpec<'a>
+pub ripdpi_dns_resolver::EncryptedDnsEndpointSpec::bootstrap_ips: &'a [alloc::string::String]
+pub ripdpi_dns_resolver::EncryptedDnsEndpointSpec::dnscrypt_provider_name: core::option::Option<&'a str>
+pub ripdpi_dns_resolver::EncryptedDnsEndpointSpec::dnscrypt_public_key: core::option::Option<&'a str>
+pub ripdpi_dns_resolver::EncryptedDnsEndpointSpec::doh_url: core::option::Option<&'a str>
+pub ripdpi_dns_resolver::EncryptedDnsEndpointSpec::host: core::option::Option<&'a str>
+pub ripdpi_dns_resolver::EncryptedDnsEndpointSpec::port: core::option::Option<u16>
+pub ripdpi_dns_resolver::EncryptedDnsEndpointSpec::protocol: core::option::Option<&'a str>
+pub ripdpi_dns_resolver::EncryptedDnsEndpointSpec::resolver_id: core::option::Option<&'a str>
+pub ripdpi_dns_resolver::EncryptedDnsEndpointSpec::tls_server_name: core::option::Option<&'a str>
+pub struct ripdpi_dns_resolver::EncryptedDnsExchangeSuccess
+pub ripdpi_dns_resolver::EncryptedDnsExchangeSuccess::endpoint_label: alloc::string::String
+pub ripdpi_dns_resolver::EncryptedDnsExchangeSuccess::latency_ms: u64
+pub ripdpi_dns_resolver::EncryptedDnsExchangeSuccess::response_bytes: alloc::vec::Vec<u8>
+pub struct ripdpi_dns_resolver::EncryptedDnsResolver
+impl ripdpi_dns_resolver::EncryptedDnsResolver
+pub fn ripdpi_dns_resolver::EncryptedDnsResolver::endpoint(&self) -> &ripdpi_dns_resolver::EncryptedDnsEndpoint
+pub fn ripdpi_dns_resolver::EncryptedDnsResolver::endpoint_label(&self) -> alloc::string::String
+pub async fn ripdpi_dns_resolver::EncryptedDnsResolver::exchange(&self, &[u8]) -> core::result::Result<alloc::vec::Vec<u8>, ripdpi_dns_resolver::EncryptedDnsError>
+pub fn ripdpi_dns_resolver::EncryptedDnsResolver::exchange_blocking(&self, &[u8]) -> core::result::Result<alloc::vec::Vec<u8>, ripdpi_dns_resolver::EncryptedDnsError>
+pub fn ripdpi_dns_resolver::EncryptedDnsResolver::exchange_blocking_with_cancel(&self, &[u8], &dyn core::ops::function::Fn() -> bool) -> core::result::Result<alloc::vec::Vec<u8>, ripdpi_dns_resolver::EncryptedDnsError>
+pub fn ripdpi_dns_resolver::EncryptedDnsResolver::exchange_blocking_with_metadata(&self, &[u8]) -> core::result::Result<ripdpi_dns_resolver::EncryptedDnsExchangeSuccess, ripdpi_dns_resolver::EncryptedDnsError>
+pub async fn ripdpi_dns_resolver::EncryptedDnsResolver::exchange_doq_until(&self, &[u8], std::time::Instant) -> core::result::Result<alloc::vec::Vec<u8>, ripdpi_dns_resolver::EncryptedDnsError>
+pub async fn ripdpi_dns_resolver::EncryptedDnsResolver::exchange_with_metadata(&self, &[u8]) -> core::result::Result<ripdpi_dns_resolver::EncryptedDnsExchangeSuccess, ripdpi_dns_resolver::EncryptedDnsError>
+pub fn ripdpi_dns_resolver::EncryptedDnsResolver::new(ripdpi_dns_resolver::EncryptedDnsEndpoint, ripdpi_dns_resolver::EncryptedDnsTransport) -> core::result::Result<Self, ripdpi_dns_resolver::EncryptedDnsError>
+pub fn ripdpi_dns_resolver::EncryptedDnsResolver::with_connect_hooks(ripdpi_dns_resolver::EncryptedDnsEndpoint, ripdpi_dns_resolver::EncryptedDnsTransport, ripdpi_dns_resolver::EncryptedDnsConnectHooks) -> core::result::Result<Self, ripdpi_dns_resolver::EncryptedDnsError>
+pub fn ripdpi_dns_resolver::EncryptedDnsResolver::with_pinned_tls_verifier(ripdpi_dns_resolver::EncryptedDnsEndpoint, ripdpi_dns_resolver::EncryptedDnsTransport, alloc::sync::Arc<dyn rustls::verify::ServerCertVerifier>) -> core::result::Result<Self, ripdpi_dns_resolver::EncryptedDnsError>
+pub fn ripdpi_dns_resolver::EncryptedDnsResolver::with_pinned_tls_verifier_and_connect_hooks(ripdpi_dns_resolver::EncryptedDnsEndpoint, ripdpi_dns_resolver::EncryptedDnsTransport, alloc::sync::Arc<dyn rustls::verify::ServerCertVerifier>, ripdpi_dns_resolver::EncryptedDnsConnectHooks) -> core::result::Result<Self, ripdpi_dns_resolver::EncryptedDnsError>
+pub fn ripdpi_dns_resolver::EncryptedDnsResolver::with_timeout(ripdpi_dns_resolver::EncryptedDnsEndpoint, ripdpi_dns_resolver::EncryptedDnsTransport, core::time::Duration) -> core::result::Result<Self, ripdpi_dns_resolver::EncryptedDnsError>
+pub fn ripdpi_dns_resolver::EncryptedDnsResolver::with_timeout_and_connect_hooks(ripdpi_dns_resolver::EncryptedDnsEndpoint, ripdpi_dns_resolver::EncryptedDnsTransport, core::time::Duration, ripdpi_dns_resolver::EncryptedDnsConnectHooks) -> core::result::Result<Self, ripdpi_dns_resolver::EncryptedDnsError>
+pub fn ripdpi_dns_resolver::EncryptedDnsResolver::with_tls_verifier(ripdpi_dns_resolver::EncryptedDnsEndpoint, ripdpi_dns_resolver::EncryptedDnsTransport, core::option::Option<alloc::sync::Arc<dyn rustls::verify::ServerCertVerifier>>) -> core::result::Result<Self, ripdpi_dns_resolver::EncryptedDnsError>
+pub fn ripdpi_dns_resolver::EncryptedDnsResolver::with_tls_verifier_and_connect_hooks(ripdpi_dns_resolver::EncryptedDnsEndpoint, ripdpi_dns_resolver::EncryptedDnsTransport, core::option::Option<alloc::sync::Arc<dyn rustls::verify::ServerCertVerifier>>, ripdpi_dns_resolver::EncryptedDnsConnectHooks) -> core::result::Result<Self, ripdpi_dns_resolver::EncryptedDnsError>
+impl ripdpi_dns_resolver::EncryptedDnsResolver
+pub fn ripdpi_dns_resolver::EncryptedDnsResolver::resolve_address_candidates_blocking(&self, &[u8], core::option::Option<&[u8]>, std::time::Instant, &dyn core::ops::function::Fn() -> bool) -> core::result::Result<alloc::vec::Vec<core::net::ip_addr::IpAddr>, ripdpi_dns_resolver::EncryptedDnsError>
+pub struct ripdpi_dns_resolver::EncryptedDnsSocks5Credentials
+pub ripdpi_dns_resolver::EncryptedDnsSocks5Credentials::password: alloc::string::String
+pub ripdpi_dns_resolver::EncryptedDnsSocks5Credentials::username: alloc::string::String
+impl core::fmt::Debug for ripdpi_dns_resolver::EncryptedDnsSocks5Credentials
+pub fn ripdpi_dns_resolver::EncryptedDnsSocks5Credentials::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct ripdpi_dns_resolver::EncryptedDnsUnixPath(_)
+impl ripdpi_dns_resolver::EncryptedDnsUnixPath
+pub fn ripdpi_dns_resolver::EncryptedDnsUnixPath::as_path(&self) -> &std::path::Path
+pub fn ripdpi_dns_resolver::EncryptedDnsUnixPath::new(impl core::convert::Into<std::path::PathBuf>) -> Self
+impl core::fmt::Debug for ripdpi_dns_resolver::EncryptedDnsUnixPath
+pub fn ripdpi_dns_resolver::EncryptedDnsUnixPath::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct ripdpi_dns_resolver::HealthRegistry
+impl ripdpi_dns_resolver::HealthRegistry
+pub fn ripdpi_dns_resolver::HealthRegistry::is_quarantined_in_scope(&self, &ripdpi_dns_resolver::ResolverNetworkScope, &str) -> bool
+pub fn ripdpi_dns_resolver::HealthRegistry::new(core::time::Duration) -> Self
+pub fn ripdpi_dns_resolver::HealthRegistry::observation_count(&self, &str) -> u64
+pub fn ripdpi_dns_resolver::HealthRegistry::observation_count_in_scope(&self, &ripdpi_dns_resolver::ResolverNetworkScope, &str) -> u64
+pub fn ripdpi_dns_resolver::HealthRegistry::rank_bootstrap_ips(&self, &[core::net::ip_addr::IpAddr], u16, bool) -> alloc::vec::Vec<core::net::ip_addr::IpAddr>
+pub fn ripdpi_dns_resolver::HealthRegistry::rank_bootstrap_ips_in_scope(&self, &ripdpi_dns_resolver::ResolverNetworkScope, &[core::net::ip_addr::IpAddr], u16, bool) -> alloc::vec::Vec<core::net::ip_addr::IpAddr>
+pub fn ripdpi_dns_resolver::HealthRegistry::rank_indices(&self, &[&str]) -> alloc::vec::Vec<usize>
+pub fn ripdpi_dns_resolver::HealthRegistry::rank_indices_in_scope(&self, &ripdpi_dns_resolver::ResolverNetworkScope, &[&str]) -> alloc::vec::Vec<usize>
+pub fn ripdpi_dns_resolver::HealthRegistry::record_bootstrap_outcome(&self, core::net::ip_addr::IpAddr, u16, bool, bool, u64)
+pub fn ripdpi_dns_resolver::HealthRegistry::record_bootstrap_outcome_in_scope(&self, &ripdpi_dns_resolver::ResolverNetworkScope, core::net::ip_addr::IpAddr, u16, bool, bool, u64)
+pub fn ripdpi_dns_resolver::HealthRegistry::record_endpoint_outcome(&self, &str, bool, u64)
+pub fn ripdpi_dns_resolver::HealthRegistry::record_endpoint_outcome_in_scope(&self, &ripdpi_dns_resolver::ResolverNetworkScope, &str, bool, u64)
+pub fn ripdpi_dns_resolver::HealthRegistry::record_oracle_observation(&self, &str, ripdpi_dns_resolver::ResolverOracleObservation)
+pub fn ripdpi_dns_resolver::HealthRegistry::record_oracle_observation_in_scope(&self, &ripdpi_dns_resolver::ResolverNetworkScope, &str, ripdpi_dns_resolver::ResolverOracleObservation)
+pub fn ripdpi_dns_resolver::HealthRegistry::snapshot(&self, &str) -> core::option::Option<ripdpi_dns_resolver::HealthScoreSnapshot>
+pub fn ripdpi_dns_resolver::HealthRegistry::snapshot_in_scope(&self, &ripdpi_dns_resolver::ResolverNetworkScope, &str) -> core::option::Option<ripdpi_dns_resolver::HealthScoreSnapshot>
+impl core::fmt::Debug for ripdpi_dns_resolver::HealthRegistry
+pub fn ripdpi_dns_resolver::HealthRegistry::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct ripdpi_dns_resolver::HealthScoreSnapshot
+pub ripdpi_dns_resolver::HealthScoreSnapshot::ewma_latency_ms: f64
+pub ripdpi_dns_resolver::HealthScoreSnapshot::ewma_oracle_score: f64
+pub ripdpi_dns_resolver::HealthScoreSnapshot::ewma_success_rate: f64
+pub ripdpi_dns_resolver::HealthScoreSnapshot::observation_count: u64
+pub ripdpi_dns_resolver::HealthScoreSnapshot::oracle_disagreement_streak: u32
+pub ripdpi_dns_resolver::HealthScoreSnapshot::oracle_observation_count: u64
+pub ripdpi_dns_resolver::HealthScoreSnapshot::quarantined: bool
+pub struct ripdpi_dns_resolver::HttpsRr
+pub ripdpi_dns_resolver::HttpsRr::alpn: alloc::vec::Vec<alloc::string::String>
+pub ripdpi_dns_resolver::HttpsRr::ech_capable: bool
+pub ripdpi_dns_resolver::HttpsRr::ech_config: core::option::Option<ripdpi_dns_resolver::EchConfig>
+pub ripdpi_dns_resolver::HttpsRr::ipv4_hints: alloc::vec::Vec<core::net::ip_addr::Ipv4Addr>
+pub ripdpi_dns_resolver::HttpsRr::ipv6_hints: alloc::vec::Vec<core::net::ip_addr::Ipv6Addr>
+pub ripdpi_dns_resolver::HttpsRr::no_default_alpn: bool
+pub ripdpi_dns_resolver::HttpsRr::odoh_capable: bool
+pub ripdpi_dns_resolver::HttpsRr::odoh_config: core::option::Option<alloc::vec::Vec<u8>>
+pub ripdpi_dns_resolver::HttpsRr::owner_name: alloc::string::String
+pub ripdpi_dns_resolver::HttpsRr::port: core::option::Option<u16>
+pub ripdpi_dns_resolver::HttpsRr::record_type: ripdpi_dns_resolver::HttpsRrRecordType
+pub ripdpi_dns_resolver::HttpsRr::service_priority: u16
+pub ripdpi_dns_resolver::HttpsRr::target_name: alloc::string::String
+pub ripdpi_dns_resolver::HttpsRr::ttl_secs: u32
+pub struct ripdpi_dns_resolver::IpAnswerRecord
+pub ripdpi_dns_resolver::IpAnswerRecord::family: ripdpi_dns_resolver::IpAnswerFamily
+pub ripdpi_dns_resolver::IpAnswerRecord::ip: core::net::ip_addr::IpAddr
+pub struct ripdpi_dns_resolver::OdohEncryptedQuery
+impl ripdpi_dns_resolver::OdohEncryptedQuery
+pub fn ripdpi_dns_resolver::OdohEncryptedQuery::decrypt_response(&self, &[u8]) -> core::result::Result<ripdpi_dns_resolver::OdohPlainResponse, ripdpi_dns_resolver::OdohError>
+pub fn ripdpi_dns_resolver::OdohEncryptedQuery::key_id(&self) -> &[u8]
+pub fn ripdpi_dns_resolver::OdohEncryptedQuery::wire_message(&self) -> &[u8]
+pub struct ripdpi_dns_resolver::OdohEndpointConfig
+pub ripdpi_dns_resolver::OdohEndpointConfig::config_source: ripdpi_dns_resolver::OdohConfigSource
+pub ripdpi_dns_resolver::OdohEndpointConfig::proxy_operator_id: alloc::string::String
+pub ripdpi_dns_resolver::OdohEndpointConfig::proxy_url: alloc::string::String
+pub ripdpi_dns_resolver::OdohEndpointConfig::target_host: alloc::string::String
+pub ripdpi_dns_resolver::OdohEndpointConfig::target_operator_id: alloc::string::String
+pub ripdpi_dns_resolver::OdohEndpointConfig::target_path: alloc::string::String
+pub struct ripdpi_dns_resolver::OdohPlainResponse
+impl ripdpi_dns_resolver::OdohPlainResponse
+pub fn ripdpi_dns_resolver::OdohPlainResponse::dns_message(&self) -> &[u8]
+pub fn ripdpi_dns_resolver::OdohPlainResponse::padding_len(&self) -> usize
+pub struct ripdpi_dns_resolver::OdohQueryContext
+impl ripdpi_dns_resolver::OdohQueryContext
+pub fn ripdpi_dns_resolver::OdohQueryContext::decrypt_response(&self, &[u8]) -> core::result::Result<ripdpi_dns_resolver::OdohPlainResponse, ripdpi_dns_resolver::OdohError>
+pub struct ripdpi_dns_resolver::OdohResolvedConfig
+impl ripdpi_dns_resolver::OdohResolvedConfig
+pub fn ripdpi_dns_resolver::OdohResolvedConfig::expires_at_secs(&self) -> u64
+pub fn ripdpi_dns_resolver::OdohResolvedConfig::is_fresh_at(&self, u64) -> bool
+pub fn ripdpi_dns_resolver::OdohResolvedConfig::retrieved_at_secs(&self) -> u64
+pub fn ripdpi_dns_resolver::OdohResolvedConfig::source_kind(&self) -> ripdpi_dns_resolver::OdohConfigSourceKind
+pub fn ripdpi_dns_resolver::OdohResolvedConfig::target_config(&self) -> &ripdpi_dns_resolver::OdohTargetConfig
+pub struct ripdpi_dns_resolver::OdohTargetConfig
+impl ripdpi_dns_resolver::OdohTargetConfig
+pub fn ripdpi_dns_resolver::OdohTargetConfig::encrypt_query(&self, &[u8], usize) -> core::result::Result<ripdpi_dns_resolver::OdohEncryptedQuery, ripdpi_dns_resolver::OdohError>
+pub fn ripdpi_dns_resolver::OdohTargetConfig::key_id(&self) -> &[u8]
+pub fn ripdpi_dns_resolver::OdohTargetConfig::parse_configs(&[u8]) -> core::result::Result<Self, ripdpi_dns_resolver::OdohError>
+pub struct ripdpi_dns_resolver::ResolverNetworkScope(_)
+impl ripdpi_dns_resolver::ResolverNetworkScope
+pub fn ripdpi_dns_resolver::ResolverNetworkScope::as_str(&self) -> &str
+pub fn ripdpi_dns_resolver::ResolverNetworkScope::global() -> Self
+pub fn ripdpi_dns_resolver::ResolverNetworkScope::new(impl core::convert::Into<alloc::string::String>) -> Self
+impl core::convert::From<&str> for ripdpi_dns_resolver::ResolverNetworkScope
+pub fn ripdpi_dns_resolver::ResolverNetworkScope::from(&str) -> Self
+impl core::convert::From<alloc::string::String> for ripdpi_dns_resolver::ResolverNetworkScope
+pub fn ripdpi_dns_resolver::ResolverNetworkScope::from(alloc::string::String) -> Self
+impl core::default::Default for ripdpi_dns_resolver::ResolverNetworkScope
+pub fn ripdpi_dns_resolver::ResolverNetworkScope::default() -> Self
+pub struct ripdpi_dns_resolver::ResolverPool
+impl ripdpi_dns_resolver::ResolverPool
+pub async fn ripdpi_dns_resolver::ResolverPool::exchange(&self, &[u8]) -> core::result::Result<ripdpi_dns_resolver::EncryptedDnsExchangeSuccess, ripdpi_dns_resolver::EncryptedDnsError>
+pub fn ripdpi_dns_resolver::ResolverPool::exchange_blocking(&self, &[u8]) -> core::result::Result<ripdpi_dns_resolver::EncryptedDnsExchangeSuccess, ripdpi_dns_resolver::EncryptedDnsError>
+impl ripdpi_dns_resolver::ResolverPool
+pub fn ripdpi_dns_resolver::ResolverPool::health_registry(&self) -> &ripdpi_dns_resolver::HealthRegistry
+pub fn ripdpi_dns_resolver::ResolverPool::is_empty(&self) -> bool
+pub fn ripdpi_dns_resolver::ResolverPool::len(&self) -> usize
+pub fn ripdpi_dns_resolver::ResolverPool::network_scope(&self) -> &ripdpi_dns_resolver::ResolverNetworkScope
+pub fn ripdpi_dns_resolver::ResolverPool::record_oracle_observation(&self, &str, ripdpi_dns_resolver::ResolverOracleObservation)
+impl core::fmt::Debug for ripdpi_dns_resolver::ResolverPool
+pub fn ripdpi_dns_resolver::ResolverPool::fmt(&self, &mut core::fmt::Formatter<'_>) -> core::fmt::Result
+pub struct ripdpi_dns_resolver::ResolverPoolBuilder
+impl ripdpi_dns_resolver::ResolverPoolBuilder
+pub fn ripdpi_dns_resolver::ResolverPoolBuilder::add_endpoint(self, ripdpi_dns_resolver::EncryptedDnsEndpoint, ripdpi_dns_resolver::EncryptedDnsTransport) -> Self
+pub fn ripdpi_dns_resolver::ResolverPoolBuilder::build(self) -> core::result::Result<ripdpi_dns_resolver::ResolverPool, ripdpi_dns_resolver::EncryptedDnsError>
+pub fn ripdpi_dns_resolver::ResolverPoolBuilder::fallback_cache_size(self, usize) -> Self
+pub fn ripdpi_dns_resolver::ResolverPoolBuilder::health_half_life(self, core::time::Duration) -> Self
+pub fn ripdpi_dns_resolver::ResolverPoolBuilder::health_registry(self, ripdpi_dns_resolver::HealthRegistry) -> Self
+pub fn ripdpi_dns_resolver::ResolverPoolBuilder::network_scope(self, ripdpi_dns_resolver::ResolverNetworkScope) -> Self
+pub fn ripdpi_dns_resolver::ResolverPoolBuilder::new() -> Self
+pub fn ripdpi_dns_resolver::ResolverPoolBuilder::timeout(self, core::time::Duration) -> Self
+pub fn ripdpi_dns_resolver::ResolverPoolBuilder::tls_roots(self, alloc::vec::Vec<rustls_pki_types::CertificateDer<'static>>) -> Self
+impl core::default::Default for ripdpi_dns_resolver::ResolverPoolBuilder
+pub fn ripdpi_dns_resolver::ResolverPoolBuilder::default() -> Self
+pub struct ripdpi_dns_resolver::TlsPinVerifier
+impl ripdpi_dns_resolver::TlsPinVerifier
+pub fn ripdpi_dns_resolver::TlsPinVerifier::from_cert_sha256(impl core::iter::traits::collect::IntoIterator<Item = [u8; 32]>) -> Self
+pub fn ripdpi_dns_resolver::TlsPinVerifier::from_spki_sha256(impl core::iter::traits::collect::IntoIterator<Item = [u8; 32]>) -> Self
+pub fn ripdpi_dns_resolver::TlsPinVerifier::is_empty(&self) -> bool
+pub fn ripdpi_dns_resolver::TlsPinVerifier::new(impl core::iter::traits::collect::IntoIterator<Item = [u8; 32]>, impl core::iter::traits::collect::IntoIterator<Item = [u8; 32]>) -> Self
+impl rustls::verify::ServerCertVerifier for ripdpi_dns_resolver::TlsPinVerifier
+pub fn ripdpi_dns_resolver::TlsPinVerifier::supported_verify_schemes(&self) -> alloc::vec::Vec<rustls::enums::SignatureScheme>
+pub fn ripdpi_dns_resolver::TlsPinVerifier::verify_server_cert(&self, &rustls_pki_types::CertificateDer<'_>, &[rustls_pki_types::CertificateDer<'_>], &rustls_pki_types::server_name::ServerName<'_>, &[u8], rustls_pki_types::UnixTime) -> core::result::Result<rustls::verify::ServerCertVerified, rustls::error::Error>
+pub fn ripdpi_dns_resolver::TlsPinVerifier::verify_tls12_signature(&self, &[u8], &rustls_pki_types::CertificateDer<'_>, &rustls::verify::DigitallySignedStruct) -> core::result::Result<rustls::verify::HandshakeSignatureValid, rustls::error::Error>
+pub fn ripdpi_dns_resolver::TlsPinVerifier::verify_tls13_signature(&self, &[u8], &rustls_pki_types::CertificateDer<'_>, &rustls::verify::DigitallySignedStruct) -> core::result::Result<rustls::verify::HandshakeSignatureValid, rustls::error::Error>
+pub const ripdpi_dns_resolver::ODOH_MESSAGE_MEDIA_TYPE: &str
+pub fn ripdpi_dns_resolver::bootstrap_ips_for_resolver(&str) -> alloc::vec::Vec<core::net::ip_addr::IpAddr>
+pub fn ripdpi_dns_resolver::build_fallback_encrypted_dns_endpoints(core::option::Option<&str>) -> alloc::vec::Vec<ripdpi_dns_resolver::EncryptedDnsEndpoint>
+pub fn ripdpi_dns_resolver::doh_ip_answer_candidates(&ripdpi_dns_resolver::DohBatchLookup) -> alloc::vec::Vec<ripdpi_dns_resolver::DohIpAnswerCandidate>
+pub fn ripdpi_dns_resolver::encrypted_dns_endpoint_for_resolver_id(&str) -> ripdpi_dns_resolver::EncryptedDnsEndpoint
+pub fn ripdpi_dns_resolver::encrypted_dns_endpoint_from_spec(&ripdpi_dns_resolver::EncryptedDnsEndpointSpec<'_>) -> core::result::Result<(ripdpi_dns_resolver::EncryptedDnsEndpoint, alloc::vec::Vec<alloc::string::String>), alloc::string::String>
+pub fn ripdpi_dns_resolver::encrypted_dns_protocol(core::option::Option<&str>) -> ripdpi_dns_resolver::EncryptedDnsProtocol
+pub fn ripdpi_dns_resolver::ensure_response_matches_query(&[u8], &[u8]) -> core::result::Result<(), ripdpi_dns_resolver::EncryptedDnsError>
+pub fn ripdpi_dns_resolver::extract_ip_answer_records(&[u8]) -> core::result::Result<alloc::vec::Vec<ripdpi_dns_resolver::IpAnswerRecord>, ripdpi_dns_resolver::EncryptedDnsError>
+pub fn ripdpi_dns_resolver::extract_ip_answers(&[u8]) -> core::result::Result<alloc::vec::Vec<alloc::string::String>, ripdpi_dns_resolver::EncryptedDnsError>
+pub fn ripdpi_dns_resolver::extract_ip_answers_for_query(&[u8], &[u8]) -> core::result::Result<alloc::vec::Vec<core::net::ip_addr::IpAddr>, ripdpi_dns_resolver::EncryptedDnsError>
+pub fn ripdpi_dns_resolver::parse_bootstrap_ips(&[alloc::string::String]) -> core::result::Result<alloc::vec::Vec<core::net::ip_addr::IpAddr>, alloc::string::String>
+pub fn ripdpi_dns_resolver::parse_ech_config_list(&[u8]) -> core::result::Result<ripdpi_dns_resolver::EchConfig, ripdpi_dns_resolver::HttpsSvcbParseError>
+pub fn ripdpi_dns_resolver::parse_https_service_bindings(&[u8]) -> core::result::Result<alloc::vec::Vec<ripdpi_dns_resolver::HttpsRr>, ripdpi_dns_resolver::HttpsSvcbParseError>
+pub fn ripdpi_dns_resolver::parse_url_host(&str) -> core::option::Option<alloc::string::String>
+pub fn ripdpi_dns_resolver::select_https_service_bindings(&[u8]) -> core::result::Result<ripdpi_dns_resolver::HttpsServiceSelection, ripdpi_dns_resolver::HttpsSvcbParseError>
+pub fn ripdpi_dns_resolver::sha256_array(&[u8]) -> [u8; 32]
+pub fn ripdpi_dns_resolver::validate_dns_response_for_query(&[u8], &[u8]) -> core::result::Result<(), ripdpi_dns_resolver::EncryptedDnsError>
+pub type ripdpi_dns_resolver::BoxedDnsTcpStream = alloc::boxed::Box<dyn ripdpi_dns_resolver::resolver::connect_hooks::DnsTcpStream>

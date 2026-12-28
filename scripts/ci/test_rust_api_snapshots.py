@@ -29,6 +29,25 @@ def dependency(name: str, kind: str | None = None) -> dict[str, object]:
 
 
 class RustApiSnapshotTests(unittest.TestCase):
+    def test_consumer_owns_missing_network_snapshot_and_checks_drift(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp, patch.object(sut, "REPO_ROOT", Path(tmp)), patch.object(
+            sut, "RUST_ROOT", Path(tmp) / "rust"
+        ), patch.object(sut, "cargo_public_api", return_value="pub fn example()\n"):
+            folder = sut.RUST_ROOT / "network" / "crates" / "resolver"
+            folder.mkdir(parents=True)
+            crate = sut.WorkspaceCrate("resolver", folder / "Cargo.toml")
+            target = sut.SnapshotTarget(crate, 10, "high indegree")
+            self.assertTrue(sut.check_snapshot(target, update=False))
+            self.assertFalse(sut.check_snapshot(target, update=True))
+            self.assertFalse(sut.check_snapshot(target, update=False))
+            snapshot = sut.RUST_ROOT / "api-snapshots" / "resolver.txt"
+            snapshot.write_text("old\n", encoding="utf-8")
+            self.assertTrue(sut.check_snapshot(target, update=False))
+            upstream = folder / "api-snapshot.txt"
+            upstream.write_text("pub fn example()\n", encoding="utf-8")
+            self.assertEqual(sut.snapshot_path(crate), upstream)
+            self.assertFalse(sut.check_snapshot(target, update=False))
+
     def test_runtime_platform_snapshot_is_checked_only_on_linux(self) -> None:
         target = sut.SnapshotTarget(
             crate=sut.WorkspaceCrate("ripdpi-runtime-platform", Path("crates/runtime/Cargo.toml")),

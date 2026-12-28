@@ -135,7 +135,10 @@ def snapshot_targets(
 
 
 def snapshot_path(crate: WorkspaceCrate) -> Path:
-    return crate.manifest_path.parent / "api-snapshot.txt"
+    local = crate.manifest_path.parent / "api-snapshot.txt"
+    if crate.manifest_path.is_relative_to(RUST_ROOT / "network") and not local.exists():
+        return RUST_ROOT / "api-snapshots" / f"{crate.name}.txt"
+    return local
 
 
 def should_check_snapshot_on_host(target: SnapshotTarget, platform: str = sys.platform) -> bool:
@@ -187,6 +190,7 @@ def check_snapshot(target: SnapshotTarget, update: bool) -> list[SnapshotViolati
     current_api = cargo_public_api(target.crate)
 
     if update:
+        path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(current_api, encoding="utf-8")
         return []
 
