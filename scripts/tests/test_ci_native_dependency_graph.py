@@ -526,21 +526,24 @@ class NativeDependencyGraphTest(unittest.TestCase):
         self.assertIn("scripts.tests.test_libxray_artifacts", action)
         self.assertNotIn("GOSUMDB=off", action)
 
-    def test_native_producers_cache_the_gradle_cargo_target_per_abi(self) -> None:
+    def test_native_producers_share_registry_but_only_emulator_caches_targets(self) -> None:
         packaging = job_source("rust-native-packaging")
         x86_64 = job_source("rust-native-x86_64")
         for producer in (packaging, x86_64):
-            for target_dir in ("rust-native-libs", "rust-play-native-libs"):
-                self.assertIn(f"native/rust -> ../../core/engine-native/build/intermediates/{target_dir}", producer)
-        self.assertIn(
-            "rust-cache-shared-key: rust-android-${{ matrix.abi.name }}",
-            packaging,
+            self.assertIn(":core:engine-native:buildRustNativeLibs ", producer)
+            self.assertIn(":core:engine-native:buildPlayRustNativeLibs ", producer)
+        self.assertEqual(
+            ["arm64-v8a", "armeabi-v7a", "x86"],
+            re.findall(r"- \{ name: ([\w-]+),", packaging),
         )
-        self.assertIn(
-            "rust-cache-save: ${{ github.ref == 'refs/heads/main' }}",
-            packaging,
-        )
+        self.assertIn("rust-cache-shared-key: rust-registry", packaging)
+        self.assertIn('rust-cache-targets: "false"', packaging)
+        self.assertIn('rust-cache-save: "false"', packaging)
+        self.assertNotIn("rust-cache-workspaces:", packaging)
 
+        for target_dir in ("rust-native-libs", "rust-play-native-libs"):
+            self.assertIn(f"native/rust -> ../../core/engine-native/build/intermediates/{target_dir}", x86_64)
+        self.assertNotIn('rust-cache-targets: "false"', x86_64)
         self.assertIn("rust-cache-shared-key: rust-android-x86_64", x86_64)
         self.assertIn(
             "rust-cache-save: ${{ github.ref == 'refs/heads/main' }}",

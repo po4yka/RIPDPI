@@ -308,10 +308,20 @@ class CiToolPinningTest(unittest.TestCase):
             writers,
         )
 
-    def test_gradle_cache_writers_persist_configuration_cache(self) -> None:
-        # setup-gradle saves configuration-cache data only with an encryption
-        # key. A writer restores its own Gradle home entry, so only writers
-        # get the key; readers restore entries from other jobs and tasks.
+    def test_only_github_debug_can_write_shared_gradle_home(self) -> None:
+        # setup-gradle shares Kotlin DSL keys across all task cache namespaces.
+        paths = [*(ROOT / ".github/workflows").glob("*.yml"), *(ROOT / ".github/actions").glob("*/action.yml")]
+        action = ROOT / ".github/actions/setup-android-rust/action.yml"
+        self.assertEqual([action], [p for p in paths if "uses: gradle/actions/setup-gradle@" in p.read_text()])
+        setup = action.read_text().split("uses: gradle/actions/setup-gradle@")[1]
+        self.assertIn(
+            "cache-read-only: ${{ github.job != 'build-android-debug' || inputs.gradle-cache-read-only != 'false' }}",
+            setup,
+        )
+
+    def test_only_task_cache_producers_receive_the_gradle_encryption_key(self) -> None:
+        # Producers can restore encrypted configuration data. Only the
+        # Gradle User Home writer can also save it.
         action = (ROOT / ".github/actions/setup-android-rust/action.yml").read_text(
             encoding="utf-8"
         )
