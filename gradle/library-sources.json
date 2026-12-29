@@ -4,7 +4,7 @@
     "version": "0.5.2"
   },
   "network": {
-    "commit": "9fcadb002386296f20e780cc79e7daae43a8330c",
-    "version": "0.5.13"
+    "commit": "5e959d985d76cc9775a4ab9d47f48379f468d31a",
+    "version": "0.5.17"
   }
 }
