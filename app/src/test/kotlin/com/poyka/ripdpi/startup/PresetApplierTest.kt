@@ -21,6 +21,7 @@ import com.poyka.ripdpi.data.testing.RoomProfileFixture
 import com.poyka.ripdpi.data.testing.backupRestoreUseCase
 import com.poyka.ripdpi.pcap.PcapCaptureRuntimeController
 import com.poyka.ripdpi.pcap.PcapController
+import com.poyka.ripdpi.service.session.config.DefaultHostAutolearnStoreController
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -205,7 +206,11 @@ class PresetApplierTest : BackupRoomTest() {
             fixture.deletePresetGroup()
             fixture.settings.replace(AppSettingsSerializer.defaultValue)
 
-            DefaultUserArtifactResetStore(context, PcapCaptureRuntimeController(PcapController(context))).clearAll()
+            DefaultUserArtifactResetStore(
+                context,
+                PcapCaptureRuntimeController(PcapController(context)),
+                DefaultHostAutolearnStoreController(context),
+            ).clearAll()
 
             assertEquals(PresetOutcome.Applied, applier(fixture, preset).applyIfFresh())
             assertEquals(listOf("preset-group"), fixture.groups.list().map { it.id })

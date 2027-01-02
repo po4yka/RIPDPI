@@ -102,6 +102,8 @@ loops or captured rollback after-images to simulate atomic persistence.
 - **WHEN** the app restarts after a successful reset
 - **THEN** obsolete preferences cannot restore deleted profiles or credentials.
 - **AND** the strategy editor MUST have no saved drafts from before the reset.
+- **AND** the learned hosts and the stored local DNS choices MUST be gone, and an
+  engine that stops later MUST NOT bring the learned hosts back.
   The reset MUST preserve unrelated files in the no-backup directory.
 
 ### Requirement: REQ-PERSIST-SECURITY — Secret protection and runtime authority
