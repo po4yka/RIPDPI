@@ -6,6 +6,10 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.poyka.ripdpi.platform.AppClock
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,9 +25,9 @@ class AppLockLifecycleObserver
         internal var timeSource: () -> Long = clock::wallMillis
         internal var elapsedTimeSource: () -> Long = clock::elapsedRealtimeMillis
 
-        var onRelockNeeded: (() -> Unit)? = null
-        var isAuthenticated: () -> Boolean = { false }
-        var isBiometricEnabled: () -> Boolean = { false }
+        private val _graceExpirations =
+            MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+        val graceExpirations: SharedFlow<Unit> = _graceExpirations.asSharedFlow()
 
         private var observing = false
 
@@ -42,11 +46,11 @@ class AppLockLifecycleObserver
         }
 
         override fun onStart(owner: LifecycleOwner) {
-            if (!isBiometricEnabled() || !isAuthenticated() || !prefs.contains(KEY_LAST_BACKGROUNDED)) return
+            if (!prefs.contains(KEY_LAST_BACKGROUNDED)) return
             val backgroundedElapsedMs = prefs.getLong(KEY_LAST_BACKGROUNDED_ELAPSED, -1L)
             val elapsed = elapsedTimeSource() - backgroundedElapsedMs
             if (backgroundedElapsedMs < 0L || elapsed < 0L || elapsed > GRACE_PERIOD_MS) {
-                onRelockNeeded?.invoke()
+                _graceExpirations.tryEmit(Unit)
             }
         }
 

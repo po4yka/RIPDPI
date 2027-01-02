@@ -46,3 +46,13 @@ without depending on wall time continuity.
 - **GIVEN** an authenticated app entered the background
 - **WHEN** the device restarts or boot identity cannot be read
 - **THEN** the app requires authentication when it returns to the foreground
+
+### Requirement: REQ-APP-LOCK-RELOCK-EVERY-WINDOW — Relock every open window
+
+The app MUST relock each authenticated window after the background grace period, regardless of which window opened last and which windows were closed.
+
+#### Scenario: A second window was opened and closed
+
+- **GIVEN** an authenticated window and a second window that another app opened through a link
+- **WHEN** the second window closes and the app then stays in the background for over five seconds
+- **THEN** the first window requires authentication when it returns to the foreground

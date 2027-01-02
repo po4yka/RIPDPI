@@ -76,6 +76,7 @@ internal class MainLifecycleStateOwner(
 
     fun initialize() {
         dependencies.appLockLifecycleCoordinator.start(
+            scope = scope,
             isBiometricEnabled = { settingsState.value.biometricEnabled },
         ) {
             effects.tryEmit(MainEffect.RelockRequested)
