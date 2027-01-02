@@ -5,6 +5,7 @@ import android.content.ContextWrapper
 import com.poyka.ripdpi.pcap.PcapCaptureRuntimeController
 import com.poyka.ripdpi.pcap.PcapController
 import com.poyka.ripdpi.platform.SystemAppClock
+import com.poyka.ripdpi.service.session.config.DefaultHostAutolearnStoreController
 import com.poyka.ripdpi.ui.screens.settings.strategy.FileStrategyConfigDraftStore
 import com.poyka.ripdpi.ui.screens.settings.strategy.StrategyConfigEditorSession
 import com.poyka.ripdpi.ui.screens.settings.strategy.newStrategyConfigSessionId
@@ -32,6 +33,7 @@ class UserArtifactResetStoreTest {
             "selector_shortcut_capability",
             "server_capability_cache",
             "subscription_user_checks",
+            "local_network_dns",
         )
     private val artifactFiles =
         listOf(
@@ -89,7 +91,22 @@ class UserArtifactResetStoreTest {
                 val rotated = context.filesDir.resolve("keylogs/tls.keys.123").apply { writeText("rotated") }
                 Files.createSymbolicLink(context.filesDir.resolve("keylogs/link").toPath(), unrelated.toPath())
 
-                DefaultUserArtifactResetStore(context, PcapCaptureRuntimeController(PcapController(context))).clearAll()
+                val learnedHosts = context.noBackupFilesDir.resolve("ripdpi/host-autolearn-v2.json")
+                checkNotNull(learnedHosts.parentFile).mkdirs()
+                learnedHosts.writeText("visited.example")
+                val learnedHostsController = DefaultHostAutolearnStoreController(context)
+                assertTrue(learnedHostsController.hasStore())
+
+                DefaultUserArtifactResetStore(
+                    context,
+                    PcapCaptureRuntimeController(PcapController(context)),
+                    learnedHostsController,
+                ).clearAll()
+
+                assertFalse(learnedHosts.exists())
+                learnedHosts.writeText("written back by the stopping engine")
+                assertTrue(learnedHostsController.applyPendingErase())
+                assertFalse(learnedHosts.exists())
 
                 assertTrue(unrelated.isFile)
                 assertTrue(other.isFile)

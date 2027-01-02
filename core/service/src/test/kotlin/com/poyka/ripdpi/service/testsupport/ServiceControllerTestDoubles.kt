@@ -946,6 +946,10 @@ internal class TestRelayRuntime(
             exitCode.complete(code)
         }
     }
+
+    fun fail(error: Exception) {
+        exitCode.completeExceptionally(error)
+    }
 }
 
 internal class TestRipDpiRelayFactory(

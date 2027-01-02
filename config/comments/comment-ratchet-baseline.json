@@ -1,5 +1,5 @@
 {
- "total": 43787,
+ "total": 43781,
  "files": {
   ".claude/scripts/subagent-stop-audit-log.sh": 16,
   ".github/scripts/check-jni-symbols.sh": 24,
@@ -484,7 +484,7 @@
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/advanced/mutation/DesyncSettingsMutationWriter.kt": 1,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/advanced/routing/HostPackHelpers.kt": 1,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/advanced/sections/AdvancedSettingsComponents.kt": 3,
-  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/backup/BackupRestoreScreen.kt": 75,
+  "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/backup/BackupRestoreScreen.kt": 74,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/customization/AboutScreen.kt": 1,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/customization/IconPickerGrid.kt": 2,
   "app/src/main/kotlin/com/poyka/ripdpi/ui/screens/settings/customization/OpenSourceLicensesScreen.kt": 5,
@@ -1136,7 +1136,7 @@
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/runtime/policy/RuntimeLocalNetworkPreflight.kt": 1,
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/runtime/proxy/ProxyRuntimeSupervisor.kt": 11,
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/runtime/proxy/ProxyServiceRuntimeCoordinator.kt": 8,
-  "core/service/src/main/kotlin/com/poyka/ripdpi/service/runtime/proxy/ProxySupervisorExitHandler.kt": 4,
+  "core/service/src/main/kotlin/com/poyka/ripdpi/service/runtime/proxy/ProxySupervisorExitHandler.kt": 1,
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/runtime/proxy/SharedProxyRuntimeStack.kt": 16,
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/runtime/receipt/ProviderRuntimeInputIdentity.kt": 2,
   "core/service/src/main/kotlin/com/poyka/ripdpi/service/runtime/receipt/RuntimeConfigurationLifecycle.kt": 1,
@@ -1290,7 +1290,7 @@
   "core/service/src/test/kotlin/com/poyka/ripdpi/service/runtime/proxy/ProxyRuntimeSupervisorTest.kt": 3,
   "core/service/src/test/kotlin/com/poyka/ripdpi/service/runtime/proxy/ProxyServiceAutoApplyLifecycleTest.kt": 1,
   "core/service/src/test/kotlin/com/poyka/ripdpi/service/runtime/proxy/ProxyServiceRuntimeCoordinatorTest.kt": 2,
-  "core/service/src/test/kotlin/com/poyka/ripdpi/service/runtime/proxy/ProxySupervisorExitHandlerTest.kt": 7,
+  "core/service/src/test/kotlin/com/poyka/ripdpi/service/runtime/proxy/ProxySupervisorExitHandlerTest.kt": 5,
   "core/service/src/test/kotlin/com/poyka/ripdpi/service/runtime/proxy/SharedProxyRuntimeStackTest.kt": 1,
   "core/service/src/test/kotlin/com/poyka/ripdpi/service/runtime/session/DiagnosticsRuntimeCoordinatorTest.kt": 1,
   "core/service/src/test/kotlin/com/poyka/ripdpi/service/runtime/status/ServiceStatusReporterTest.kt": 28,

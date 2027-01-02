@@ -37,16 +37,15 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
 
 /**
- * Regression guard for audit finding P1-1: a foreign relay that dies AFTER connecting must
- * raise a sticky "relay failed" signal (so the Home actuator flips Locked -> Degraded) while
- * keeping the base proxy runtime alive — it must NOT silently swallow the failure, and it
- * must NOT tear down the service. An expected stop must clear / do nothing.
+ * Regression guard: a relay that dies after connecting must stop the proxy, because the proxy keeps
+ * sending traffic to a loopback port that any other app can then bind. An expected stop does nothing.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProxySupervisorExitHandlerTest {
@@ -129,7 +128,7 @@ class ProxySupervisorExitHandlerTest {
     }
 
     @Test
-    fun `unexpected relay crash raises the sticky signal without stopping the base`() =
+    fun `unexpected relay crash fails closed`() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)
             val harness = Harness(backgroundScope, dispatcher)
@@ -137,12 +136,12 @@ class ProxySupervisorExitHandlerTest {
             harness.handler.handleRelayExit(SupervisorExitCause.Crash(7))
             advanceUntilIdle()
 
+            assertEquals(listOf(FailureReason.NativeError("Relay exited with code 7")), harness.failAndStopReasons)
             assertTrue("foreign relay failure must set the sticky signal", harness.currentRelayFailed())
-            assertTrue("the base must not be failed or stopped", harness.failAndStopReasons.isEmpty())
         }
 
     @Test
-    fun `startup failure after connect also raises the sticky signal`() =
+    fun `relay startup failure after connect fails closed`() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)
             val harness = Harness(backgroundScope, dispatcher)
@@ -150,8 +149,8 @@ class ProxySupervisorExitHandlerTest {
             harness.handler.handleRelayExit(SupervisorExitCause.StartupFailure(IOException("relay boom")))
             advanceUntilIdle()
 
+            assertEquals(1, harness.failAndStopReasons.size)
             assertTrue(harness.currentRelayFailed())
-            assertTrue(harness.failAndStopReasons.isEmpty())
         }
 
     @Test

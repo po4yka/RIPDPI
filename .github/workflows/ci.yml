@@ -3900,6 +3900,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
+      - name: Reserve the fixture ports from outgoing connections
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=46000-46100
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
@@ -3968,7 +3971,8 @@ jobs:
           scripts/ci/start-local-network-fixture.sh \
             "$RUNNER_TEMP/local-network-fixture/fixture.log" \
             "$RUNNER_TEMP/local-network-fixture/fixture-manifest.json" \
-            "$RUNNER_TEMP/local-network-fixture/fixture.pid"
+            "$RUNNER_TEMP/local-network-fixture/fixture.pid" ||
+            { sudo ss -tunap 'sport >= :46000 and sport <= :46100'; exit 1; }
           cat "$RUNNER_TEMP/local-network-fixture/fixture-manifest.json"
 
       - name: Provision network E2E emulator

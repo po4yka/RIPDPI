@@ -20,6 +20,9 @@ import com.poyka.ripdpi.data.rules.RuleEntity
 import com.poyka.ripdpi.data.rules.RuleNetwork
 import com.poyka.ripdpi.data.runtime.AppCoroutineDispatchers
 import com.poyka.ripdpi.data.runtime.state.ProfileMutationOrigin
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingAction
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRule
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingRuleOrigin
 import com.poyka.ripdpi.data.testing.RoomProfileFixture
 import com.poyka.ripdpi.data.testing.backupExportUseCase
 import com.poyka.ripdpi.data.testing.backupPrivateDataStore
@@ -155,6 +158,29 @@ class BackupRestoreUseCaseTest {
     }
 
     @Test
+    fun `preview names weakened protection and counts the rules that bypass the VPN`() {
+        val bypass = sampleRule.copy(enabled = true, outboundTag = OutboundTag.Bypass)
+        val appRule =
+            PackageRoutingRule("com.example.app", PackageRoutingAction.BYPASS, PackageRoutingRuleOrigin.User)
+        val group =
+            sampleGroup.copy(
+                packageRoutingRules = listOf(appRule, appRule.copy(action = PackageRoutingAction.VIA_TUN)),
+            )
+        val document =
+            document(
+                groups = listOf(group),
+                rules = listOf(bypass, bypass.copy(enabled = false), sampleRule.copy(enabled = true)),
+                settings = settings(1080).toBuilder().setWsTunnelAllowInsecureSni(true).build(),
+            )
+
+        val preview = (fixture.backupRestoreUseCase().preview(document) as BackupPreviewResult.Ready).preview
+
+        assertEquals(BackupSecurityEffects(skipsCertificateCheck = true), preview.securityEffects)
+        assertEquals(1, preview.bypassRuleCount)
+        assertEquals(1, preview.groupBypassRuleCount)
+    }
+
+    @Test
     fun `full restore preserves portable settings including routing and boot selection`() =
         runTest {
             val portable =
@@ -172,9 +198,11 @@ class BackupRestoreUseCaseTest {
                 portable
                     .toBuilder()
                     .setBackupPin("local PIN")
+                    .setBiometricEnabled(true)
                     .setAppLockResetNoticePending(true)
                     .build()
-            seed(settings = deviceSettings)
+            seed()
+            fixture.settings.replace(deviceSettings)
             val archive = BackupSerializer.encodeToString(snapshot())
             fixture.coordinator.runReset {}
 
@@ -189,17 +217,29 @@ class BackupRestoreUseCaseTest {
             assertTrue(restored.detectionCheckPrivacyModeEnabled)
             assertEquals("custom root", restored.encryptedDnsTlsRootsPem)
             assertEquals("", restored.backupPin)
+            assertFalse(restored.biometricEnabled)
             assertFalse(restored.appLockResetNoticePending)
         }
 
     @Test
-    fun `restore clears a pending app lock reset notice`() =
+    fun `restore keeps the app lock of this device and its reset notice`() =
         runTest {
-            seed(settings = settings(1111).toBuilder().setAppLockResetNoticePending(true).build())
+            seed()
+            fixture.settings.replace(
+                settings(1111)
+                    .toBuilder()
+                    .setBiometricEnabled(true)
+                    .setBackupPin("local PIN")
+                    .setAppLockResetNoticePending(true)
+                    .build(),
+            )
             val result = fixture.backupRestoreUseCase().restore(document(), RestoreSelection(false, false, true))
             assertTrue(result is RestoreResult.Success)
-            assertEquals(9999, fixture.settings.snapshot().proxyPort)
-            assertFalse(fixture.settings.snapshot().appLockResetNoticePending)
+            val restored = fixture.settings.snapshot()
+            assertEquals(9999, restored.proxyPort)
+            assertTrue(restored.biometricEnabled)
+            assertEquals("local PIN", restored.backupPin)
+            assertTrue(restored.appLockResetNoticePending)
         }
 
     @Test

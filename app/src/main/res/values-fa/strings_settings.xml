@@ -309,6 +309,10 @@
     <string name="backup_encryption_confirm_passphrase">تکرار عبارت عبور</string>
     <string name="backup_encryption_passphrase_mismatch">عبارت‌های عبور یکسان نیستند</string>
     <string name="backup_import_legacy_full_warning">این پشتیبان کامل قدیمی رمزگذاری نشده است. آن را فقط از منبعی مورد اعتماد بازیابی کنید و سپس یک پشتیبان رمزگذاری‌شدهٔ جدید برون‌بری کنید.</string>
+    <string name="backup_import_security_title">تنظیمات امنیتی این پشتیبان</string>
+    <string name="backup_import_security_dns">سرور DNS: %1$s</string>
+    <string name="backup_import_security_bypass">بخشی از ترافیک می‌تواند خارج از VPN برود</string>
+    <string name="backup_import_security_bypass_rules">قوانینی که VPN را دور می‌زنند: %1$d</string>
     <string name="settings_backup_pin_clear_dialog_title">PIN پشتیبان پاک شود؟</string>
     <string name="settings_backup_pin_clear_dialog_body">PIN از این دستگاه حذف می‌شود. دیگر نمی‌توانید از آن برای احراز هویت پشتیبان استفاده کنید.</string>
     <string name="support_settings_back_action">بازگشت</string>

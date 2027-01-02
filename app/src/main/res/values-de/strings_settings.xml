@@ -308,6 +308,10 @@
     <string name="backup_encryption_confirm_passphrase">Passphrase bestätigen</string>
     <string name="backup_encryption_passphrase_mismatch">Passphrasen stimmen nicht überein</string>
     <string name="backup_import_legacy_full_warning">Diese ältere vollständige Sicherung ist nicht verschlüsselt. Stellen Sie sie nur aus einer vertrauenswürdigen Quelle wieder her und exportieren Sie danach eine neue verschlüsselte Sicherung.</string>
+    <string name="backup_import_security_title">Sicherheitseinstellungen in dieser Sicherung</string>
+    <string name="backup_import_security_dns">DNS-Server: %1$s</string>
+    <string name="backup_import_security_bypass">Ein Teil des Datenverkehrs kann das VPN umgehen</string>
+    <string name="backup_import_security_bypass_rules">Regeln, die das VPN umgehen: %1$d</string>
     <string name="settings_backup_pin_clear_dialog_title">Backup-PIN löschen?</string>
     <string name="settings_backup_pin_clear_dialog_body">Die PIN wird von diesem Gerät entfernt. Sie können sie danach nicht mehr für die Fallback-Authentifizierung verwenden.</string>
     <string name="support_settings_back_action">Zurück</string>

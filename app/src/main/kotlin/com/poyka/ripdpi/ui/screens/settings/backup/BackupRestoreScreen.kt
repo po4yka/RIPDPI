@@ -26,7 +26,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -1005,31 +1004,6 @@ private fun BackupImportPreviewSheet(
                 leadingIcon = RipDpiIcons.Restore,
             )
         }
-    }
-}
-
-@Composable
-private fun BackupPreviewWarnings(preview: BackupImportPreview) {
-    val summary = preview.preview
-    // SHARE backups cannot restore profiles: surface that honestly.
-    if (summary.hasUndecodableProfiles) {
-        WarningBanner(
-            title = stringResource(R.string.backup_import_shareable_title),
-            message =
-                pluralStringResource(
-                    R.plurals.backup_import_shareable_body,
-                    summary.undecodableProfiles.size,
-                    summary.undecodableProfiles.size,
-                ),
-            tone = WarningBannerTone.Restricted,
-        )
-    }
-    if (summary.containsCredentials && !preview.encrypted) {
-        WarningBanner(
-            title = stringResource(R.string.backup_variant_full_warning_title),
-            message = stringResource(R.string.backup_import_legacy_full_warning),
-            tone = WarningBannerTone.Restricted,
-        )
     }
 }
 

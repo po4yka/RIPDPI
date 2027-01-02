@@ -30,8 +30,9 @@ selects `ripdpi-relay-core` (shared relay backend and capability surface) or
 ## Plane
 
 **Control-plane** at the JNI seam. Relay transport (the data plane) runs natively
-inside `libripdpi-relay.so`'s linked-in transport crates; relay failures must
-surface as relay errors without tearing down the base proxy/VPN session.
+inside `libripdpi-relay.so`'s linked-in transport crates; transport failures must
+surface as relay errors without ending the relay runtime. An unexpected exit of
+the relay runtime stops the proxy or VPN service.
 
 ---
 See [`JNI_CONTRACT.md`](../../../../../docs/architecture/JNI_CONTRACT.md) for the

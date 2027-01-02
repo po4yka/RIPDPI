@@ -337,9 +337,10 @@ mode-specific orchestration through concrete subclasses and composed collaborato
 - **Handover restart rotates the local listener contract.** The Unix socket path
   and auth token change on a full restart; any component caching the old
   endpoint must re-read it. DNS-only rebuilds intentionally keep the endpoint.
-- **Relay failure must not kill the base path.** Relay composes into proxy/VPN;
-  a relay transport fault should surface as a relay error, not tear down the
-  proxy or VPN session.
+- **A dead relay runtime stops the service.** The proxy sends relayed traffic to
+  a loopback port that any other app can bind once the relay is gone, so an
+  unexpected relay exit fails and stops the session in both modes. A transport
+  fault inside a running relay stays a relay error and does not stop the session.
 - **The active service owns the helper.** If the helper is unavailable, the
   service uses a compatible ordinary policy after privileged cleanup. If
   cleanup remains pending, the service reports that failure.

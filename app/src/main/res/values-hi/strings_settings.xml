@@ -29,6 +29,10 @@
     <string name="backup_encryption_confirm_passphrase">पासफ़्रेज़ की पुष्टि करें</string>
     <string name="backup_encryption_passphrase_mismatch">पासफ़्रेज़ मेल नहीं खाते</string>
     <string name="backup_import_legacy_full_warning">यह पुराना पूर्ण बैकअप एन्क्रिप्टेड नहीं है। इसे केवल विश्वसनीय स्रोत से पुनर्स्थापित करें, फिर नया एन्क्रिप्टेड बैकअप निर्यात करें।</string>
+    <string name="backup_import_security_title">इस बैकअप की सुरक्षा सेटिंग्स</string>
+    <string name="backup_import_security_dns">DNS सर्वर: %1$s</string>
+    <string name="backup_import_security_bypass">कुछ ट्रैफ़िक VPN को बायपास कर सकता है</string>
+    <string name="backup_import_security_bypass_rules">VPN को बायपास करने वाले नियम: %1$d</string>
     <string name="about_category">परिचय</string>
     <string name="settings_mixed_inbound_title">मिश्रित इनबाउंड (SOCKS5 + HTTP)</string>
     <string name="settings_mixed_inbound_body">SOCKS5 और HTTP CONNECT एक ही प्रॉक्सी पोर्ट का उपयोग करते हैं।</string>

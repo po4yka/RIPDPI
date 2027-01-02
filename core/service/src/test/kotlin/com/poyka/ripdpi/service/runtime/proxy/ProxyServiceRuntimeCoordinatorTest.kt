@@ -514,7 +514,7 @@ class ProxyServiceRuntimeCoordinatorTest {
         }
 
     @Test
-    fun relayExitDetachesRelayWithoutHaltingProxyService() =
+    fun relayExitHaltsProxyService() =
         runTest {
             val env =
                 newEnv(
@@ -541,10 +541,16 @@ class ProxyServiceRuntimeCoordinatorTest {
             env.relayFactory.lastRuntime.complete(17)
             repeat(3) { runCurrent() }
 
-            assertEquals(AppStatus.Running to Mode.Proxy, env.store.status.value)
-            assertNotNull(env.runtimeRegistry.current(Mode.Proxy))
-            assertTrue(env.store.eventHistory.none { it is ServiceEvent.Failed })
-            assertEquals(0, env.factory.lastRuntime.stopCount)
+            assertEquals(AppStatus.Halted to Mode.Proxy, env.store.status.value)
+            assertNull(env.runtimeRegistry.current(Mode.Proxy))
+            assertEquals(
+                FailureReason.NativeError("Relay exited with code 17"),
+                env.store.eventHistory
+                    .filterIsInstance<ServiceEvent.Failed>()
+                    .last()
+                    .reason,
+            )
+            assertEquals(1, env.factory.lastRuntime.stopCount)
         }
 
     @Test

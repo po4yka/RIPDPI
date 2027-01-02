@@ -1,6 +1,8 @@
 package com.poyka.ripdpi.ui.screens.status.lifecycle
 
 import com.poyka.ripdpi.security.AppLockLifecycleObserver
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class MainAppLockLifecycleCoordinator
@@ -11,14 +13,17 @@ class MainAppLockLifecycleCoordinator
         private var authenticated = false
 
         fun start(
+            scope: CoroutineScope,
             isBiometricEnabled: () -> Boolean,
             onRelockNeeded: () -> Unit,
         ) {
-            appLockLifecycleObserver.isAuthenticated = { authenticated }
-            appLockLifecycleObserver.isBiometricEnabled = isBiometricEnabled
-            appLockLifecycleObserver.onRelockNeeded = {
-                authenticated = false
-                onRelockNeeded()
+            scope.launch {
+                appLockLifecycleObserver.graceExpirations.collect {
+                    if (authenticated && isBiometricEnabled()) {
+                        authenticated = false
+                        onRelockNeeded()
+                    }
+                }
             }
             appLockLifecycleObserver.startObserving()
         }

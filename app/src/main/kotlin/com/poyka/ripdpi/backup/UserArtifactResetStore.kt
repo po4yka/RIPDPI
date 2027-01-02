@@ -3,6 +3,7 @@ package com.poyka.ripdpi.backup
 import android.content.Context
 import com.poyka.ripdpi.diagnostics.dpi.reach.diagnosticTlsKeylogDirectory
 import com.poyka.ripdpi.pcap.PcapCaptureRuntimeController
+import com.poyka.ripdpi.service.session.config.HostAutolearnStoreController
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -25,6 +26,7 @@ class DefaultUserArtifactResetStore
     constructor(
         @param:ApplicationContext private val context: Context,
         private val captureRuntime: PcapCaptureRuntimeController,
+        private val learnedHosts: HostAutolearnStoreController,
     ) : UserArtifactResetStore {
         @OptIn(ExperimentalPathApi::class)
         override suspend fun clearAll() {
@@ -49,6 +51,7 @@ class DefaultUserArtifactResetStore
                 .resolve(StrategyConfigDraftDirectoryName)
                 .toPath()
                 .deleteRecursively()
+            check(learnedHosts.markErasePending() && learnedHosts.clearStore())
         }
 
         private companion object {
@@ -65,6 +68,7 @@ class DefaultUserArtifactResetStore
                     "selector_shortcut_capability",
                     "server_capability_cache",
                     "subscription_user_checks",
+                    "local_network_dns",
                 )
             val RelativeArtifacts =
                 listOf(

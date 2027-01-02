@@ -290,13 +290,12 @@ internal class UpstreamRelaySupervisor(
             scope.launch(dispatcher, start = CoroutineStart.UNDISPATCHED) {
                 try {
                     val result = runCatching { runtime.start(resolvedConfig) }
-                    val stopping = stopRequested.get()
                     // A helper killed by signal exits with 128+signal; a requested stop is never a crash.
                     exitCause.complete(
-                        if (stopping && result.isSuccess) {
+                        if (stopRequested.get()) {
                             SupervisorExitCause.ExpectedStop
                         } else {
-                            result.toSupervisorExitCause(stopRequested = stopping)
+                            result.toSupervisorExitCause(stopRequested = false)
                         },
                     )
                 } finally {

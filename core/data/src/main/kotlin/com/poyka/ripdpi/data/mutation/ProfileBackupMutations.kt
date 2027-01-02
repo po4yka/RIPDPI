@@ -84,7 +84,17 @@ internal class ProfileBackupMutations(
                     rows.rules.clear()
                     rows.rules.insert(it)
                 }
-                settings?.let(rows.settings::replace)
+                settings?.let { restored ->
+                    val device = rows.settings.snapshot()
+                    rows.settings.replace(
+                        restored
+                            .toBuilder()
+                            .setBiometricEnabled(device.biometricEnabled)
+                            .setBackupPin(device.backupPin)
+                            .setAppLockResetNoticePending(device.appLockResetNoticePending)
+                            .build(),
+                    )
+                }
                 result
             }
         }

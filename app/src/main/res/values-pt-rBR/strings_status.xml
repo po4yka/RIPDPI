@@ -362,7 +362,7 @@
     <string name="status_connection_actuator_degraded_network">A rede mudou ou perdeu o acesso validado à internet. A conexão pode ficar instável.</string>
     <string name="status_connection_actuator_degraded_handshake">Os handshakes TLS falharam. Alguns sites podem não abrir.</string>
     <string name="status_connection_actuator_degraded_tunnel">O túnel relatou erros. O tráfego pode não passar.</string>
-    <string name="status_connection_actuator_degraded_relay_lost">O relay não está disponível. O tráfego agora vai direto.</string>
+    <string name="status_connection_actuator_degraded_relay_lost">O relay não está disponível. A conexão está sendo encerrada.</string>
     <string name="status_connection_actuator_degraded_route">Algumas conexões falharam ou passaram para outra rota. Alguns sites podem não abrir ou ficar mais lentos.</string>
     <string name="status_connection_actuator_action_activate">Conectar</string>
     <string name="status_connection_actuator_action_deactivate">Desconectar</string>
