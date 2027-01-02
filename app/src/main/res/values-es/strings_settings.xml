@@ -310,6 +310,10 @@
     <string name="backup_encryption_confirm_passphrase">Confirmar frase de contraseña</string>
     <string name="backup_encryption_passphrase_mismatch">Las frases de contraseña no coinciden</string>
     <string name="backup_import_legacy_full_warning">Esta copia completa antigua no está cifrada. Restáurala solo desde una fuente de confianza y exporta después una nueva copia cifrada.</string>
+    <string name="backup_import_security_title">Ajustes de seguridad en esta copia</string>
+    <string name="backup_import_security_dns">Servidor DNS: %1$s</string>
+    <string name="backup_import_security_bypass">Parte del tráfico puede salir fuera de la VPN</string>
+    <string name="backup_import_security_bypass_rules">Reglas que evitan la VPN: %1$d</string>
     <string name="settings_backup_pin_clear_dialog_title">¿Borrar el PIN de respaldo?</string>
     <string name="settings_backup_pin_clear_dialog_body">El PIN se eliminará de este dispositivo. Ya no podrás usarlo para la autenticación de respaldo.</string>
     <string name="support_settings_back_action">Volver</string>

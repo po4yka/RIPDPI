@@ -12,7 +12,9 @@ import com.poyka.ripdpi.data.backup.BackupV1
 import com.poyka.ripdpi.data.backup.ProfileDecodeResult
 import com.poyka.ripdpi.data.backup.UnsupportedBackupVersion
 import com.poyka.ripdpi.data.backup.validateBackupPrivateData
+import com.poyka.ripdpi.data.rules.OutboundTag
 import com.poyka.ripdpi.data.rules.RuleEntity
+import com.poyka.ripdpi.data.subscription.singbox.PackageRoutingAction
 import com.poyka.ripdpi.proto.AppSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
@@ -81,6 +83,9 @@ data class BackupPreview(
      * user understands why a SHARE backup cannot restore profiles.
      */
     val undecodableProfiles: List<String>,
+    val securityEffects: BackupSecurityEffects = BackupSecurityEffects(),
+    val bypassRuleCount: Int = 0,
+    val groupBypassRuleCount: Int = 0,
     val commandLineForReachability: SecretString? = null,
     val commandLineMode: String? = null,
     val commandLineConflictsWithStrategy: Boolean = false,
@@ -182,10 +187,9 @@ class BackupRestoreUseCase
                 }
             }
 
-        private fun previewCommandSettings(settings: Map<String, String>): AppSettings? =
+        private fun previewSettings(settings: Map<String, String>): AppSettings? =
             try {
-                val restored = BackupSettingsConverter.fromMap(settings)
-                restored?.takeIf { it.enableCmdSettings }
+                BackupSettingsConverter.fromMap(settings)
             } catch (_: IllegalArgumentException) {
                 null
             } catch (_: IllegalStateException) {
@@ -209,7 +213,8 @@ class BackupRestoreUseCase
                 } ?: 0
 
             val restorableCount = restorableProfileIds.size + separateProfileCount
-            val commandSettings = previewCommandSettings(settings)
+            val restoredSettings = previewSettings(settings)
+            val commandSettings = restoredSettings?.takeIf { it.enableCmdSettings }
             return BackupPreviewResult.Ready(
                 BackupPreview(
                     schemaVersion = schemaVersion,
@@ -230,6 +235,15 @@ class BackupRestoreUseCase
                             }
                         } else {
                             failed.map { it.displayName }
+                        },
+                    securityEffects = restoredSettings?.backupSecurityEffects() ?: BackupSecurityEffects(),
+                    bypassRuleCount =
+                        rules.map(BackupRestoreDecoder::ruleExportToEntity).count {
+                            it.enabled && it.outboundTag == OutboundTag.Bypass
+                        },
+                    groupBypassRuleCount =
+                        groups.sumOf { group ->
+                            group.packageRoutingRules.count { it.action == PackageRoutingAction.BYPASS }
                         },
                     commandLineForReachability = commandSettings?.let { SecretString(it.cmdArgs) },
                     commandLineMode = commandSettings?.ripdpiMode,

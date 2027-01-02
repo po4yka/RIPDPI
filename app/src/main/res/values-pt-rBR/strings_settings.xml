@@ -307,6 +307,10 @@
     <string name="backup_encryption_confirm_passphrase">Confirmar frase secreta</string>
     <string name="backup_encryption_passphrase_mismatch">As frases secretas não coincidem</string>
     <string name="backup_import_legacy_full_warning">Este backup completo legado não é criptografado. Restaure-o apenas de uma fonte confiável e exporte um novo backup criptografado.</string>
+    <string name="backup_import_security_title">Configurações de segurança deste backup</string>
+    <string name="backup_import_security_dns">Servidor DNS: %1$s</string>
+    <string name="backup_import_security_bypass">Parte do tráfego pode ficar fora da VPN</string>
+    <string name="backup_import_security_bypass_rules">Regras que ficam fora da VPN: %1$d</string>
     <string name="settings_backup_pin_clear_dialog_title">Limpar o PIN de backup?</string>
     <string name="settings_backup_pin_clear_dialog_body">O PIN será removido deste dispositivo. Você não poderá mais usá-lo para autenticação alternativa.</string>
     <string name="support_settings_back_action">Voltar</string>

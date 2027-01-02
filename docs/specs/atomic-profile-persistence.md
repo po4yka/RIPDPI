@@ -92,6 +92,19 @@ loops or captured rollback after-images to simulate atomic persistence.
   still restore the routes from the archive, and the preview MUST report that no
   server can be restored.
 
+#### Scenario: A backup weakens protection
+
+- **WHEN** the selected categories of a backup set an unlisted DNS server, a
+  private CA certificate, an insecure SNI, a strategy-pack rollback, traffic
+  outside the VPN beyond the built-in app list, or rules that bypass the VPN
+- **THEN** the preview MUST name each of them before the user confirms.
+- **AND** a built-in DNS provider name MUST NOT hide a different server.
+
+#### Scenario: A backup carries another app lock state
+
+- **WHEN** a restore replaces the settings
+- **THEN** app lock, its PIN and its reset notice MUST stay as they are on this device.
+
 #### Scenario: Restore fails
 
 - **WHEN** a restore fails before database commit

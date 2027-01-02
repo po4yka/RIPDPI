@@ -309,6 +309,10 @@
     <string name="backup_encryption_confirm_passphrase">Повторите фразу</string>
     <string name="backup_encryption_passphrase_mismatch">Парольные фразы не совпадают</string>
     <string name="backup_import_legacy_full_warning">Старая копия не зашифрована. Используйте доверенный источник, затем создайте новую зашифрованную копию.</string>
+    <string name="backup_import_security_title">Настройки защиты в этой копии</string>
+    <string name="backup_import_security_dns">DNS-сервер: %1$s</string>
+    <string name="backup_import_security_bypass">Часть трафика может идти в обход VPN</string>
+    <string name="backup_import_security_bypass_rules">Правил в обход VPN: %1$d</string>
     <string name="settings_backup_pin_clear_dialog_title">Удалить резервный PIN?</string>
     <string name="settings_backup_pin_clear_dialog_body">PIN-код будет удалён с этого устройства. Вы больше не сможете использовать его для резервной аутентификации.</string>
     <string name="support_settings_back_action">Назад</string>

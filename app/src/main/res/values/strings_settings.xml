@@ -314,6 +314,10 @@
     <string name="backup_encryption_confirm_passphrase">Confirm passphrase</string>
     <string name="backup_encryption_passphrase_mismatch">Passphrases do not match</string>
     <string name="backup_import_legacy_full_warning">This legacy full backup is not encrypted. Restore it only from a trusted source, then export a new encrypted backup.</string>
+    <string name="backup_import_security_title">Security settings in this backup</string>
+    <string name="backup_import_security_dns">DNS server: %1$s</string>
+    <string name="backup_import_security_bypass">Some traffic can bypass the VPN</string>
+    <string name="backup_import_security_bypass_rules">Rules that bypass the VPN: %1$d</string>
     <string name="settings_backup_pin_clear_dialog_title">Clear backup PIN?</string>
     <string name="settings_backup_pin_clear_dialog_body">The PIN is removed from this device. You can no longer use it for fallback authentication.</string>
     <string name="support_settings_back_action">Back</string>

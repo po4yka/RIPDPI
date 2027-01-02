@@ -395,6 +395,10 @@ app:backup_import_confirm_action
 app:backup_import_legacy_full_warning
 app:backup_import_preview_schema
 app:backup_import_preview_title
+app:backup_import_security_bypass
+app:backup_import_security_bypass_rules
+app:backup_import_security_dns
+app:backup_import_security_title
 app:backup_import_shareable_title
 app:backup_reset_action
 app:backup_reset_cancel_action
