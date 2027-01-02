@@ -656,7 +656,7 @@ class MainViewModelTest {
             ).issueDetail
 
         assertEquals(
-            "The relay is unavailable. Traffic now goes directly.",
+            "The relay is unavailable. The connection is stopping.",
             detail(ServiceTelemetrySnapshot(relayFailed = true)),
         )
         assertEquals(

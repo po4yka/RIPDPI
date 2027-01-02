@@ -126,3 +126,12 @@ The implementation MUST pass the controlled Pixel 7 startup/failover matrix usin
 
 - **WHEN** normal starts, target-only failure, actual primary failure, total candidate failure, and recovery are exercised on the connected Pixel 7
 - **THEN** evidence records Android validation, TUN routing, real DNS/HTTPS traffic, active transport, bounded probes and restarts, cleanup isolation, exact failure stages, and final restoration without exposing profile secrets
+
+### Requirement: REQ-RLY-1786707070050078-009 — An unexpected relay exit stops the service
+
+When a relay runtime exits without a stop request after the service started, the implementation MUST report a failure and stop the proxy in VPN mode and in proxy mode. The proxy sends relayed traffic to a loopback port that any other app can bind once the relay is gone, so the proxy MUST NOT keep running without its relay.
+
+#### Scenario: Relay exits in proxy mode
+
+- **WHEN** the relay runtime exits with an error while the proxy service runs
+- **THEN** the service reports the relay failure, stops the proxy, and leaves no runtime behind

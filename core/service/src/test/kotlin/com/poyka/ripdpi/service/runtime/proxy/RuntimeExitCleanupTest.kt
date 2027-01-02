@@ -62,6 +62,9 @@ class RuntimeExitCleanupTest {
     fun proxyExitStopsRelayAndWarp() = verifyExitCleanup(vpn = false, exited = Component.Proxy)
 
     @Test
+    fun proxyRelayExitStopsProxyAndWarp() = verifyExitCleanup(vpn = false, exited = Component.Relay)
+
+    @Test
     fun proxyWarpExitStopsProxyAndRelay() = verifyExitCleanup(vpn = false, exited = Component.Warp)
 
     @Test

@@ -561,8 +561,8 @@ private fun telemetryWarningStage(
     recentStages: Set<StatusConnectionActuatorStage>,
 ): StatusConnectionActuatorStage? =
     when {
-        // Foreign exit lost after connecting (audit P1-1): the base stays up but traffic now
-        // egresses direct, so surface a Route-stage warning that flips Locked -> Degraded.
+        // Foreign exit lost after connecting (audit P1-1): the service is stopping, so
+        // surface a Route-stage warning that flips Locked -> Degraded until it has stopped.
         // The egress-aware predicate lives in isForeignExitLost (ActuatorEgressHonesty) so
         // this aggregator stays free of that feature family.
         isForeignExitLost(telemetry) -> {

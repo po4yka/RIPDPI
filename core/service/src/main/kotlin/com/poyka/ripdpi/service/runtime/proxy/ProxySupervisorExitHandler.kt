@@ -98,12 +98,32 @@ internal class ProxySupervisorExitHandler(
             return
         }
 
-        // The foreign relay died after connecting. The base proxy is intentionally kept
-        // alive (traffic now egresses DIRECT), so we do NOT stop the service — instead we
-        // raise a sticky signal that flips the Home actuator from Locked to Degraded.
-        logRelayExit(cause)
+        val failureReason =
+            when (cause) {
+                is SupervisorExitCause.Crash -> {
+                    Logger.e(tag = LogTags.SERVICE) { "Relay stopped with code ${cause.code}" }
+                    FailureReason.NativeError("Relay exited with code ${cause.code}")
+                }
+
+                is SupervisorExitCause.StartupFailure -> {
+                    val error = cause.throwable
+                    Logger.e(error, tag = LogTags.SERVICE) { "Relay failed after startup" }
+                    classifyFailureReason(error)
+                }
+
+                SupervisorExitCause.Cancellation -> {
+                    Logger.e(tag = LogTags.SERVICE) { "Relay runtime was cancelled unexpectedly" }
+                    FailureReason.NativeError("Relay runtime was cancelled unexpectedly")
+                }
+
+                SupervisorExitCause.ExpectedStop -> {
+                    null
+                }
+            }
+
         markForeignRelayFailed()
         upstreamRelaySupervisor.detach()
+        failAndStop(failureReason)
     }
 
     suspend fun handleAwgExit(cause: SupervisorExitCause) {
@@ -136,30 +156,5 @@ internal class ProxySupervisorExitHandler(
 
         amneziaWgRuntimeSupervisor.detach()
         failAndStop(failureReason)
-    }
-
-    private fun logRelayExit(cause: SupervisorExitCause) {
-        when (cause) {
-            is SupervisorExitCause.Crash -> {
-                Logger.e(
-                    tag = LogTags.SERVICE,
-                ) { "Relay stopped with code ${cause.code}; keeping base proxy runtime active" }
-            }
-
-            is SupervisorExitCause.StartupFailure -> {
-                Logger.e(
-                    cause.throwable,
-                    tag = LogTags.SERVICE,
-                ) { "Relay failed after startup; keeping base proxy runtime active" }
-            }
-
-            SupervisorExitCause.Cancellation -> {
-                Logger.e(
-                    tag = LogTags.SERVICE,
-                ) { "Relay runtime was cancelled unexpectedly; keeping base proxy runtime active" }
-            }
-
-            SupervisorExitCause.ExpectedStop -> {}
-        }
     }
 }

@@ -146,28 +146,42 @@ class UpstreamRelaySupervisorTest {
     @Test
     fun `requested stop of a helper killed by signal is not reported as a crash`() =
         runTest {
-            val runtime = TestRelayRuntime().apply { keepRunningOnStop = true }
-            val supervisor = endpointSupervisor(runtime)
-            val exits = mutableListOf<SupervisorExitCause>()
-            supervisor.start(
-                expectedSelection =
-                    com.poyka.ripdpi.data.runtime.state
-                        .RuntimeConfigurationSelection("native"),
-                inputs = testRelayResolutionInputs(),
-                requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
-                config = RipDpiRelayConfig(enabled = true, kind = RelayKindVlessReality, profileId = "requested"),
-                onUnexpectedExit = { exits += it },
-            )
-
-            val stopping = async { supervisor.stop() }
-            runCurrent()
             // 128 + SIGTERM: what Process.waitFor() returns after destroy().
-            runtime.complete(143)
-            stopping.await()
-            advanceUntilIdle()
-
-            assertEquals(listOf<SupervisorExitCause>(SupervisorExitCause.ExpectedStop), exits)
+            assertEquals(listOf(SupervisorExitCause.ExpectedStop), exitsAfterRequestedStop { complete(143) })
         }
+
+    @Test
+    fun `requested stop that interrupts a helper restart is not reported as a failure`() =
+        runTest {
+            assertEquals(
+                listOf(SupervisorExitCause.ExpectedStop),
+                exitsAfterRequestedStop { fail(IOException("helper launch interrupted")) },
+            )
+        }
+
+    private suspend fun TestScope.exitsAfterRequestedStop(
+        endRuntime: TestRelayRuntime.() -> Unit,
+    ): List<SupervisorExitCause> {
+        val runtime = TestRelayRuntime().apply { keepRunningOnStop = true }
+        val supervisor = endpointSupervisor(runtime)
+        val exits = mutableListOf<SupervisorExitCause>()
+        supervisor.start(
+            expectedSelection =
+                com.poyka.ripdpi.data.runtime.state
+                    .RuntimeConfigurationSelection("native"),
+            inputs = testRelayResolutionInputs(),
+            requirements = EgressRequirements(tcpConnect = true, udpAssociate = false),
+            config = RipDpiRelayConfig(enabled = true, kind = RelayKindVlessReality, profileId = "requested"),
+            onUnexpectedExit = { exits += it },
+        )
+
+        val stopping = async { supervisor.stop() }
+        runCurrent()
+        runtime.endRuntime()
+        stopping.await()
+        advanceUntilIdle()
+        return exits
+    }
 
     @Test
     fun `normal start rejects missing or invalid bound endpoint and stops relay`() =
