@@ -72,7 +72,7 @@ brotli = "0.1.2"
 zstd-jni = "1.6.0-2"
 camerax = "1.7.0"
 mlkit-barcode = "17.3.0"
-zxing-core = "3.5.4"
+zxing-core = "3.6.0"
 glance = "1.2.0"
 
 # --- libXray / Xray-core native packaging pins (Xray provider mode) ---------
